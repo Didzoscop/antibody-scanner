@@ -40,9 +40,11 @@ async function loadTeams(){
   const last = store.get('lastTeam', ''); if (last && teams.some(x => x.id === last)) sel.value = last;
 }
 async function showLogin(){
-  $('loginPage').classList.remove('hidden'); $('lgMsg').textContent = ''; $('lgPass').value = ''; $('lgUser').value = user;
+  $('loginPage').classList.remove('hidden'); document.body.classList.add('loggingin'); $('lgMsg').textContent = ''; $('lgPass').value = ''; $('lgUser').value = user;
   try { await loadTeams(); } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
 }
+// page de connexion : utilisable en portrait (l'écran « tournez le téléphone » est masqué tant qu'elle est ouverte)
+function hideLogin(){ $('loginPage').classList.add('hidden'); document.body.classList.remove('loggingin'); }
 async function signIn(){
   const tm = teams.find(x => x.id === $('lgTeam').value), pass = $('lgPass').value, id = cleanId($('lgUser').value);
   if (!id){ $('lgMsg').textContent = t('lgNeedId'); $('lgUser').focus(); return; }
@@ -52,13 +54,18 @@ async function signIn(){
   try {
     await lib();
     const { error } = await sb.auth.signInWithPassword({ email: tm.login_email, password: pass });
-    if (error){ $('lgMsg').textContent = t('lgWrong'); return; }
+    // message précis : « Wrong password » seul cachait la vraie cause (compte non confirmé, compte absent…)
+    if (error){
+      const m = String(error.message || '').toLowerCase();
+      $('lgMsg').textContent = m.includes('not confirmed') ? t('lgUnconfirmed') : m.includes('invalid login') ? t('lgWrong') : t('lgErr', { s: error.message });
+      return;
+    }
     const prev = team;
     team = { id: tm.id, name: tm.name, is_admin: tm.is_admin };
     // autre équipe que la dernière sur ce téléphone : on repart d'une copie vide (l'ancienne équipe est déjà dans la base)
     if (prev && prev.id !== team.id) await wipeLocal();
     store.set('team', team); store.set('lastTeam', team.id); store.set('offline', false);
-    $('loginPage').classList.add('hidden'); $('lgPass').value = '';
+    hideLogin(); $('lgPass').value = '';
     toast(t('lgHello', { s: team.name })); renderAccount(); log('sign-in', team.name); syncNow();
   } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
   finally { $('lgGo').disabled = false; }
@@ -78,7 +85,7 @@ $('lgPass').onkeydown = e => { if (e.key === 'Enter') signIn(); };
 // sans compte : l'app marche sur ce téléphone seulement ; « Se connecter » dans les Paramètres plus tard (le stock local est alors envoyé à l'équipe)
 $('lgOffline').onclick = () => {
   const id = cleanId($('lgUser').value); if (!id){ $('lgMsg').textContent = t('lgNeedId'); $('lgUser').focus(); return; }
-  user = id; store.set('userId', id); store.set('offline', true); $('loginPage').classList.add('hidden'); renderAccount();
+  user = id; store.set('userId', id); store.set('offline', true); hideLogin(); renderAccount();
 };
 
 /* ---------- Suivi des modifications locales ---------- */

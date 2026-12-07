@@ -228,7 +228,7 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rv-fields label{grid-template-columns:6.5rem 1fr}
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
-body.reviewing .rotate{display:none!important}
+body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 /* connexion et équipes */
 .lg-id{display:flex;align-items:center;gap:.3rem}.lg-id input{flex:1;min-width:0}.lg-id i{font-style:normal;color:var(--muted);font-size:.85rem}
 #lgFilter{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
@@ -565,7 +565,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.27';
+const VERSION = 'v0.28';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -599,7 +599,7 @@ const I18N = {
     onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
     account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
     accLocal: 'Sign in to share the inventory with your team.', syncBusy: 'Syncing…', syncOffline: 'No network: changes will be sent later.', syncErr: 'Sync failed: {s}', syncOk: 'Synced {d}',
-    lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password.', lgOffline: 'No connection to the shared database.',
+    lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
     tmRename: 'Rename', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
@@ -667,7 +667,7 @@ const I18N = {
     onlyLeft: 'Plus que {n} {s}', noneLeft: 'Plus aucun {s}', manyLow: '{n} anticorps bientôt épuisés', noReminders: 'Aucun rappel.', inStock: '{n} en stock', remWhen: 'seuil', remDelete: 'Supprimer',
     account: 'Compte', syncNow: 'Synchroniser', signIn: 'Se connecter', signOut: 'Se déconnecter', manageTeams: 'Équipes', accTeam: 'Équipe : {s}', accNone: 'Pas connecté : les scans restent sur ce téléphone.',
     accLocal: "Connectez-vous pour partager l'inventaire avec votre équipe.", syncBusy: 'Synchronisation…', syncOffline: 'Pas de réseau : les changements partiront plus tard.', syncErr: 'Échec de la synchronisation : {s}', syncOk: 'Synchronisé le {d}',
-    lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: 'Mot de passe incorrect.', lgOffline: 'Pas de connexion à la base partagée.',
+    lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: "Mot de passe incorrect, ou pas de compte pour cette équipe (Supabase : Authentication > Users).", lgUnconfirmed: "Ce compte n'est pas confirmé dans Supabase (Authentication > Users : le confirmer, ou le recréer avec Auto Confirm User).", lgErr: 'Connexion impossible : {s}', lgOffline: 'Pas de connexion à la base partagée.',
     lgHello: 'Connecté : {s}', lgOutAsk: "Se déconnecter ? L'inventaire reste dans la base partagée ; la copie de ce téléphone est effacée.",
     tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
     tmRename: 'Renommer', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
