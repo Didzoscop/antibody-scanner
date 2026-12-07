@@ -26,6 +26,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 
 - `index.html` : l'interface (accueil, écran de scan, paramètres, registre). Publiée par GitHub Pages
   sur https://didzoscop.github.io/antibody-scanner/, mise à jour à chaque push sur `main`.
+- `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
 - `engine.js` : le moteur de scan (`ScanEngine`), indépendant de la caméra : il reçoit les pixels RGBA de la zone.
@@ -158,6 +159,23 @@ une case occupée demande confirmation et l'ancien anticorps perd sa case (`pos`
 ne range qu'une fois (`saving`). Formats et boîtes : localStorage (`boxPresets`, `boxes`) et sauvegarde .json ; la case
 est gardée avec le scan (`box`, `boxName`, `pos`), modifiable dans la fiche. CSV : colonnes `box` et `position` après la
 date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fioles rangées (dont un remplacement).
+
+## Inventaire (inventory.js, v0.25)
+
+- Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
+  consommés (`status !== 'consumed'`), non partiels.
+- Registre en onglets : Scans (stock), Boxes (liste des boîtes → grille → case occupée : Ouvrir / Marquer consommé),
+  Consumed (date, ancienne place `prevBox` `prevPos`, CAT, LOT…, « Remettre en stock » dans la fiche).
+- Mode Consumed (3e bouton du scan) : la fiole scannée n'entre pas au stock ; l'étiquette est lue, puis toutes les
+  fioles en stock de même clé sont proposées (même lot d'abord, puis rangées, puis plus anciennes) ; recherche à la
+  main si besoin. La case redevient libre.
+- Rappels (`store 'reminders'` par clé : seuil, libellé) posés depuis la fiche ; page Rappels (cloche de l'accueil) ;
+  « ! » et bandeau tant qu'un anticorps est à son seuil ou en dessous.
+- Chaque fiole a un `uid` et un `updatedAt` (DB.add/put) pour la future synchronisation Supabase.
+- CSV : + status, consumed_date, previous_location. Sauvegarde : + reminders.
+- Testé : vidéo socle v2 (3 fioles consommées par scan, depuis la grille et la fiche), rappel et cloche.
+- **Base partagée : choisie (Supabase), pas encore faite** ; il faut l'URL du projet et la clé publique (anon), et l'accord
+  du service informatique du Malaghan.
 
 ## Détection du socle (index.html, `detect` + `gainFit`)
 

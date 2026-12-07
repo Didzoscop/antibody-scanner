@@ -229,6 +229,27 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
 body.reviewing .rotate{display:none!important}
+/* inventaire */
+.home .bell{position:absolute;top:.8rem;left:calc(.8rem + var(--sl))}
+.bell svg{width:22px;height:22px}
+.bell .dot{position:absolute;top:-8px;right:-8px;background:var(--err);color:#fff;font-style:normal;font-weight:700;width:20px;height:20px;display:grid;place-items:center;border:2px solid var(--ink);font-size:.8rem}
+.bellmsg{border:var(--b) solid var(--err);background:#FBE3DF;color:var(--ink);text-align:left;padding:.3rem .55rem;font-weight:600;font-size:.85rem}
+.rp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;padding:0 var(--b) var(--b) 0}
+.boxview{grid-column:1/-1;display:flex;flex-direction:column;gap:.4rem}
+.bv-head{display:flex;align-items:center;gap:.6rem}
+.bv-grid{display:flex;align-items:center;justify-content:center}
+.slwhat{margin:0 0 .6rem}.slwhat b{display:block;font-size:1.1rem}.slwhat span{display:block;color:var(--muted);font-size:.85rem}
+.con-list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0;padding:0 var(--b) var(--b) 0}
+.btn.cand{flex-direction:column;align-items:flex-start;text-align:left;min-height:56px;gap:.1rem}
+.btn.cand b{font-size:1.1rem}.btn.cand span{font-size:.8rem;font-weight:400}
+#conSearch{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
+.remlist{grid-template-columns:1fr}
+.remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.4rem .6rem}
+.remrow.low{border-color:var(--err);background:#FBE3DF}
+.remrow b{display:block}.remrow div span{display:block;font-size:.78rem;color:var(--muted)}
+.remrow label{display:flex;align-items:center;gap:.3rem;font-size:.78rem}
+.remrow input{width:3.5rem;border:2px solid var(--ink);padding:.1rem .3rem;font-size:16px;border-radius:0}
+.panel .modes{flex-wrap:wrap}.panel .modes .btn{flex:1 1 40%}
 /* modes de scan et boîtes */
 .panel .modes{gap:.5rem}.panel .modes .btn{font-size:1rem;letter-spacing:.04em}
 .boxinfo{margin:0;font-weight:600;font-size:.9rem;border:2px solid var(--ink);background:var(--bg);padding:.25rem .45rem}
@@ -296,12 +317,15 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <svg class="fl-en" viewBox="0 0 60 30"><clipPath id="ukT"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath><path d="M0 0h60v30H0z" fill="#012169"/><path d="M0 0l60 30m0-30L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0l60 30m0-30L0 30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg>
     <svg class="fl-fr" viewBox="0 0 3 2"><path d="M0 0h1v2H0z" fill="#002395"/><path d="M1 0h1v2H1z" fill="#fff"/><path d="M2 0h1v2H2z" fill="#ED2939"/></svg>
   </button>
+  <button class="flag bell" id="btnBell" type="button" data-i18n-aria="reminders"><svg viewBox="0 0 11 11" fill="currentColor"><path d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg><i class="dot hidden" id="bellDot">!</i></button>
   <div class="home-card">
     <div class="mascot" id="homeMascot" aria-hidden="true"></div>
     <div class="home-main">
       <div class="brand"><h1>Antibody·Scanner</h1><span class="ver" id="ver"></span></div>
       <p class="tag" data-i18n="tag"></p>
       <button class="btn primary start" id="btnStart" type="button" data-i18n="start"></button>
+      <!-- rappel de stock : un anticorps sous son seuil -->
+      <button class="bellmsg hidden" id="bellMsg" type="button"></button>
       <nav class="nav">
         <button class="btn" id="btnSettings" type="button" data-i18n="settings"></button>
         <button class="btn" id="btnRegister" type="button"><span data-i18n="register"></span> <span class="count" id="countBadge">0</span></button>
@@ -333,7 +357,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <button class="last hidden" id="lastScan" type="button"></button>
     <div class="row"><button class="btn" id="btnReg2" type="button"><span data-i18n="register"></span> <span class="count" id="countBadge2">0</span></button></div>
     <p class="boxinfo hidden" id="boxInfo"></p>
-    <div class="row modes" id="modeRow"><button class="btn primary run" id="btnBatch" type="button" data-i18n="batchScan"></button><button class="btn primary run" id="btnBox" type="button" data-i18n="boxScan"></button></div>
+    <div class="row modes" id="modeRow"><button class="btn primary run" id="btnBatch" type="button" data-i18n="batchScan"></button><button class="btn primary run" id="btnBox" type="button" data-i18n="boxScan"></button><button class="btn run" id="btnConsume" type="button" data-i18n="consumeScan"></button></div>
     <div class="row" id="runRow"><button class="btn primary run" id="btnRun" type="button"></button></div>
   </div>
   <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div><div class="rest"></div><b id="pct">0 %</b></div>
@@ -362,6 +386,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <section class="regpage" id="sheetRegister" data-i18n-aria="register">
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm" type="button" data-close data-i18n="close"></button></div>
+    <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button></div>
     <p class="regstat" id="regStat"></p>
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
@@ -397,6 +422,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_box"></span><input name="boxName"></label>
         <label><span data-i18n="f_pos"></span><input name="pos"></label>
         <div class="row"><button class="btn primary" type="submit" id="btnChecked" data-i18n="markChecked"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button></div>
+        <div class="row"><button class="btn" type="button" id="btnConsumed"></button><button class="btn" type="button" id="btnRemind" data-i18n="remSetBtn"></button></div>
       </form>
       <div class="row"><a class="btn" id="viewDl" download data-i18n="save"></a><button class="btn danger" id="viewDel" type="button" data-i18n="del"></button><button class="btn" id="viewClose" type="button" data-i18n="close"></button></div>
     </div>
@@ -448,6 +474,32 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <button class="btn big" id="bpSkip" type="button" data-i18n="boxSkip"></button>
   </div>
 </section>
+<!-- case occupée d'une boîte, dans le registre -->
+<dialog class="pix choose" id="slotDlg">
+  <h2 id="slTitle"></h2>
+  <p class="slwhat"><b id="slWhat"></b><span id="slInfo"></span></p>
+  <div class="col"><button class="btn" id="slOpen" type="button" data-i18n="slOpen"></button><button class="btn danger" id="slConsume" type="button" data-i18n="markConsumed"></button><button class="btn" id="slCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
+<!-- mode Consumed : quelle fiole vient d'être finie ? -->
+<section class="boxpage hidden" id="conPage">
+  <div class="con-list" id="conList"></div>
+  <div class="bp-side">
+    <p class="bp-box" data-i18n="conTitle"></p>
+    <p class="bp-what"><b id="conWhat"></b><span id="conWhat2"></span></p>
+    <input type="search" id="conSearch" data-i18n-ph="conSearch" autocomplete="off">
+    <p class="note" data-i18n="conHelp"></p>
+    <button class="btn primary big" id="conOk" type="button" data-i18n="markConsumed"></button>
+    <button class="btn big" id="conCancel" type="button" data-i18n="cancel"></button>
+  </div>
+</section>
+<!-- rappels de stock -->
+<section class="regpage rempage" id="remPage">
+  <div class="rp-side">
+    <div class="rp-title"><h2 data-i18n="reminders"></h2><button class="btn sm" id="remClose" type="button" data-i18n="close"></button></div>
+    <p class="note" data-i18n="remHelp"></p>
+  </div>
+  <ul class="reglist remlist" id="remList"></ul>
+</section>
 <!-- choix de la relecture : tout ce qui reste à vérifier, ou seulement la dernière session -->
 <dialog class="pix choose" id="rvChoose">
   <h2 data-i18n="reviewWhat"></h2>
@@ -465,7 +517,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.24';
+const VERSION = 'v0.25';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -488,6 +540,15 @@ const I18N = {
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Register unavailable in this browser.',
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
+    tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
+    emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumeScan: 'Consumed', consumeMode: ['Consumed', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
+    conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
+    noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
+    reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
+    remSetBtn: 'Reminder…', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
+    onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
@@ -535,6 +596,15 @@ const I18N = {
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Registre indisponible sur ce navigateur.',
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
+    tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
+    emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
+    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
+    consumeScan: 'Consommé', consumeMode: ['Consommé', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
+    conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
+    noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
+    reminders: 'Rappels', remHelp: "Un rappel prévient quand un anticorps descend à son seuil ou en dessous. Créez-le depuis la fiche d'un anticorps (Rappel…).",
+    remSetBtn: 'Rappel…', remAsk: "Me prévenir quand il reste ce nombre de fioles de {s}, ou moins :", remSet: 'Rappel : {s} à {n} ou moins', remNoKey: 'Ni catalogue ni marqueur à suivre.',
+    onlyLeft: 'Plus que {n} {s}', noneLeft: 'Plus aucun {s}', manyLow: '{n} anticorps bientôt épuisés', noReminders: 'Aucun rappel.', inStock: '{n} en stock', remWhen: 'seuil', remDelete: 'Supprimer',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
@@ -619,8 +689,9 @@ const DB = {
     r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); })); },
   async tx(mode, fn){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('scans', mode), s = t.objectStore('scans'), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); },
   all(){ return this.tx('readonly', s => s.getAll()); },
-  add(rec){ return this.tx('readwrite', s => s.add(rec)); },
-  put(rec){ return this.tx('readwrite', s => s.put(rec)); },
+  // uid : identifiant stable entre appareils ; updatedAt : pour la synchronisation avec la base partagée (à venir)
+  add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.add(rec)); },
+  put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.put(rec)); },
   get(id){ return this.tx('readonly', s => s.get(id)); },
   del(id){ return this.tx('readwrite', s => s.delete(id)); }
 };
@@ -636,18 +707,21 @@ const label = r => r.fields && (r.fields.marker || r.fields.fluor) ? [r.fields.m
 async function renderRegister(){
   let recs = [];
   try { recs = await DB.all(); } catch (e){ $('regList').innerHTML = `<li class="empty">${t('regFail')}</li>`; return; }
-  $('countBadge').textContent = $('countBadge2').textContent = recs.length;
+  const stock = recs.filter(r => r.status !== 'consumed');
+  $('countBadge').textContent = $('countBadge2').textContent = stock.length;
+  if (typeof Inventory !== 'undefined') Inventory.refreshBell();
   if (!$('sheetRegister').classList.contains('open')) return;
-  const nc = recs.filter(isChecked).length, nr = recs.filter(r => readingIds.has(r.id)).length;
-  $('regStat').textContent = t('regStat', { n: recs.length, c: nc, t: recs.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
+  const nc = stock.filter(isChecked).length, nr = recs.filter(r => readingIds.has(r.id)).length;
+  $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
   $('statNote').textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   $('btnCsvLast').textContent = t('csvLast', { n: lastSession(recs).length });
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const list = $('regList'); list.innerHTML = '';
-  if (!recs.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
+  if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes et Consumed
+  if (!stock.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
   const q = regSearch.trim().toLowerCase();
-  for (const r of recs.reverse()){
+  for (const r of stock.reverse()){
     const f = r.fields || {};
     if (q && !Object.values(f).join(' ').toLowerCase().includes(q)) continue;
     const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
@@ -721,7 +795,7 @@ function markConf(form, r){
 }
 // scan dont tous les champs clés présents sont sûrs (ou lus dans le code) : la relecture peut les valider d'un coup
 const allSure = r => r.conf && KEY.every(k => r.conf[k] === 'sure' || r.conf[k] === 'code') ;
-const needsReview = r => !isChecked(r) && !r.partial && (r.read || r.manual);
+const needsReview = r => !isChecked(r) && !r.partial && (r.read || r.manual) && r.status !== 'consumed';
 /* Fiabilité mesurée sur les scans vérifiés : un champ dont la valeur lue n'a pas été corrigée était juste. Séparément
    pour les champs que l'app jugeait sûrs et ceux qu'elle jugeait incertains. */
 function readingStats(recs){
@@ -779,6 +853,13 @@ $('btnRescan').onclick = async () => {
 };
 function openScan(r, u){
   viewing = r; fillFields(r);
+  $('btnConsumed').textContent = t(r.status === 'consumed' ? 'backToStock' : 'markConsumed');
+  $('btnConsumed').onclick = async () => {
+    const id = r.id, back = r.status === 'consumed';
+    if (!back && !confirm(t('consumeAsk', { s: label(r) || '?', p: r.pos ? `${r.boxName} ${r.pos}` : '—' }))) return;
+    $('viewDlg').close(); back ? await Inventory.restore(id) : await Inventory.consume(id);
+  };
+  $('btnRemind').onclick = () => Inventory.setReminder(r);
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
@@ -907,11 +988,12 @@ $('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
 $('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source'];
+  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? r.boxName || '' : '', r.pos || '', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan'].map(q).join(','); });
+    return [r.id, iso(r.date), r.pos ? r.boxName || '' : '', r.pos || '', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+      r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
@@ -924,7 +1006,7 @@ $('btnBackup').onclick = async () => {
     const img = r.blob ? (await blobCanvas(r.blob)).toDataURL('image/jpeg', .85) : null;
     const { blob, ...rest } = r; out.push({ ...rest, image: img });
   }
-  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out, ...Boxes.exportData() })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out, ...Boxes.exportData(), ...Inventory.exportData() })], { type: 'application/json' });
   await giveFile(blob, `antibody-scanner_backup_${stamp()}.json`); toast(t('backupDone'));
 };
 $('btnRestore').onclick = () => $('restoreFile').click();
@@ -932,7 +1014,7 @@ $('restoreFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   try {
     const data = JSON.parse(await file.text()); if (data.app !== 'antibody-scanner' || !Array.isArray(data.scans)) throw new Error('format');
-    Boxes.importData(data);
+    Boxes.importData(data); Inventory.importData(data);
     const have = new Set((await DB.all()).map(r => r.date)); let n = 0, d = 0;
     for (const sc of data.scans){
       if (have.has(sc.date)){ d++; continue; }   // déjà là (même instant de scan)
@@ -1154,6 +1236,7 @@ $('file').onchange = e => { const f = e.target.files[0]; if (!f) return; source 
 var scanMode = 'batch', placing = false;
 $('btnBatch').onclick = () => { Boxes.stop(); startRun(); };
 $('btnBox').onclick = () => Boxes.openSetup();
+$('btnConsume').onclick = () => { Boxes.stop(); scanMode = 'consume'; startRun(); setStatus(...t('consumeMode')); };
 function startRun(){
   if (state !== 'zone') return;
   store.set('roi', roi); setupCrop();
@@ -1352,6 +1435,12 @@ async function finish(){
   const { canvas, junction } = engine.result(); engine = null;
   setGauge(100);
   navigator.vibrate && navigator.vibrate([60, 60, 120]);
+  // mode Consumed : la fiole n'entre pas dans le stock ; on choisit laquelle des fioles connues vient d'être finie
+  if (scanMode === 'consume'){
+    placing = true; Inventory.consumeScan(canvas, liveCodes.slice(), () => { placing = false; });
+    if ((source.kind === 'file' && !FILE_DETECT) || !prefs.autoNext){ setState('zone'); return; }
+    setState('done'); return;
+  }
   const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
   try {
     let id = null;
@@ -1435,5 +1524,6 @@ function stepFile(ts){
 }
 </script>
 <script src="boxes.js"></script>
+<script src="inventory.js"></script>
 </body>
 </html>

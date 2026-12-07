@@ -1,0 +1,184 @@
+/* Inventaire : boîtes à parcourir dans le registre, fioles consommées, rappels de stock.
+   - Un anticorps = un n° de catalogue (sans catalogue : marqueur + fluorochrome + fabricant). Ses fioles en stock sont
+     les scans de même clé qui ne sont pas consommés (`status !== 'consumed'`).
+   - Consommer une fiole : elle passe au registre Consumed avec sa date et son ancienne place (`prevBox`, `prevPos`) ;
+     sa case redevient libre. Soit en la scannant (mode Consumed : l'app montre toutes les fioles en stock de cet
+     anticorps, on touche celle qu'on vient de finir), soit depuis la grille d'une boîte, soit depuis sa fiche.
+   - Rappel : « préviens-moi quand il reste X fioles ou moins » ; la cloche de l'accueil porte un « ! » tant qu'un
+     anticorps est sous son seuil (elle s'éteint quand on rescanne une fiole ou qu'on supprime le rappel).
+   Utilise les fonctions de index.html ($, t, store, DB, toast, openScan, renderRegister…) et de boxes.js. */
+(function(){
+'use strict';
+const norm = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+// clé d'un anticorps : catalogue, ou à défaut marqueur + fluorochrome + fabricant
+const keyOf = r => { const f = r.fields || {}; return f.cat ? 'cat:' + norm(f.cat).replace(/[^a-z0-9]/g, '') : (f.marker || f.fluor) ? 'mf:' + [f.marker, f.fluor, f.maker].map(norm).join('|') : ''; };
+const nameOf = r => { const f = r.fields || {}; return [f.marker, f.fluor].filter(Boolean).join(' · ') || (f.cat ? 'Cat ' + f.cat : '?'); };
+const inStock = r => r.status !== 'consumed' && !r.partial;
+const place = r => r.pos ? `${r.boxName || ''} ${r.pos}`.trim() : '';
+
+async function consume(id){
+  const r = await DB.get(id); if (!r) return;
+  r.status = 'consumed'; r.consumedAt = Date.now(); r.prevBox = r.pos ? r.boxName || '' : ''; r.prevPos = r.pos || ''; r.box = ''; r.pos = '';
+  await DB.put(r); toast(t('consumedDone', { s: nameOf(r) })); renderRegister(); refreshBell();
+}
+async function restore(id){
+  const r = await DB.get(id); if (!r) return;
+  r.status = 'stock'; r.consumedAt = null; await DB.put(r); toast(t('restoredStock', { s: nameOf(r) })); renderRegister(); refreshBell();
+}
+
+/* ---------- Registre : onglets ---------- */
+let tab = 'scans', openBox = null;
+function setTab(v){ tab = v; openBox = null; document.querySelectorAll('.rp-tabs .btn').forEach(b => b.classList.toggle('primary', b.dataset.tab === v)); renderRegister(); }
+document.querySelectorAll('.rp-tabs .btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+// rendu des onglets Boxes et Consumed dans la liste du registre ; renvoie false pour l'onglet Scans (rendu par index.html)
+async function renderTab(list, recs){
+  if (tab === 'boxes') return renderBoxes(list, recs), true;
+  if (tab === 'consumed') return renderConsumed(list, recs), true;
+  return false;
+}
+function row(list, title, l2, l3, onClick, img){
+  const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'rrow';
+  b.innerHTML = (img ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">▦</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
+  if (img) b.querySelector('img').src = img;
+  b.querySelector('b').textContent = title; b.querySelector('.l2').textContent = l2; b.querySelector('.l3').textContent = l3;
+  b.onclick = onClick; li.appendChild(b); list.appendChild(li); return b;
+}
+async function renderBoxes(list, recs){
+  const bs = Boxes.list();
+  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
+  if (openBox){ const b = bs.find(x => x.id === openBox); if (b) return renderBox(list, recs, b); openBox = null; }
+  const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
+  for (const b of bs.slice().reverse()){
+    const L = b.layout, tot = Boxes.slotsOf(L).length;
+    row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: tot }), `${L.preset || L.rows + ' × ' + L.cols}`, () => { openBox = b.id; renderRegister(); });
+  }
+}
+async function renderBox(list, recs, b){
+  const li = document.createElement('li'); li.className = 'boxview';
+  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b></div><div class="bv-grid"></div>';
+  li.querySelector('.btn').textContent = t('backBoxes'); li.querySelector('.btn').onclick = () => { openBox = null; renderRegister(); };
+  li.querySelector('b').textContent = b.name;
+  list.appendChild(li);
+  const occ = new Map(), byPos = new Map();
+  for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r) }); byPos.set(r.pos, r); }
+  const g = li.querySelector('.bv-grid');
+  g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
+  Boxes.drawGrid(g, b.layout, { occupied: occ, onTap: s => { const r = byPos.get(s.label); if (r) slotActions(r, s.label, b.name); else toast(t('emptySlot', { p: s.label })); } });
+}
+// actions sur une case occupée : ouvrir la fiche, marquer consommée
+function slotActions(r, pos, boxName){
+  const f = r.fields || {};
+  $('slTitle').textContent = `${boxName} · ${pos}`;
+  $('slWhat').textContent = nameOf(r);
+  $('slInfo').textContent = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
+  $('slOpen').onclick = async () => { $('slotDlg').close(); const rec = await DB.get(r.id); const u = rec.blob ? URL.createObjectURL(rec.blob) : ''; openScan(rec, u); };
+  $('slConsume').onclick = async () => { if (!confirm(t('consumeAsk', { s: nameOf(r), p: pos }))) return; $('slotDlg').close(); await consume(r.id); };
+  $('slCancel').onclick = () => $('slotDlg').close();
+  $('slotDlg').showModal();
+}
+function renderConsumed(list, recs){
+  const c = recs.filter(r => r.status === 'consumed').sort((a, b) => (b.consumedAt || 0) - (a.consumedAt || 0));
+  if (!c.length){ list.innerHTML = `<li class="empty">${t('noConsumed')}</li>`; return; }
+  for (const r of c){
+    const f = r.fields || {}, u = r.blob ? URL.createObjectURL(r.blob) : '';
+    row(list, nameOf(r), [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · '),
+      t('consumedOn', { d: fmtDate(r.consumedAt || r.date) }) + (r.prevPos ? ' · ' + t('wasIn', { p: `${r.prevBox} ${r.prevPos}`.trim() }) : ''),
+      () => openScan(r, u), u);
+  }
+}
+
+/* ---------- Mode Consumed : scanner la fiole finie ---------- */
+let cTarget = null, cDone = null, cCands = [];
+async function consumeScan(canvas, codes, done){
+  cDone = done; cTarget = null; cCands = [];
+  $('conPage').classList.remove('hidden');
+  $('conWhat').textContent = t('lastReading'); $('conWhat2').textContent = ''; $('conList').innerHTML = ''; $('conSearch').value = '';
+  $('conOk').disabled = true;
+  let fields = {};
+  try { fields = (await LabelReader.readLabel(canvas, codes)).fields; } catch (e){}
+  $('conWhat').textContent = [fields.marker, fields.fluor].filter(Boolean).join(' · ') || '?';
+  $('conWhat2').textContent = [fields.cat && 'Cat ' + fields.cat, fields.lot && 'Lot ' + fields.lot].filter(Boolean).join(' · ');
+  const key = keyOf({ fields }), recs = (await DB.all()).filter(inStock);
+  cCands = key ? recs.filter(r => keyOf(r) === key) : [];
+  // même lot d'abord, puis les fioles rangées dans une boîte, puis les plus anciennes
+  cCands.sort((a, b) => ((b.fields || {}).lot === fields.lot) - ((a.fields || {}).lot === fields.lot) || !!b.pos - !!a.pos || a.date - b.date);
+  drawCands(fields.lot);
+}
+function drawCands(lot){
+  const list = $('conList'); list.innerHTML = '';
+  if (!cCands.length){ list.innerHTML = `<p class="note">${t('noMatch')}</p>`; return; }
+  for (const r of cCands){
+    const f = r.fields || {}, b = document.createElement('button'); b.type = 'button'; b.className = 'btn cand' + (cTarget === r.id ? ' primary' : '');
+    b.innerHTML = '<b></b><span></span>';
+    b.querySelector('b').textContent = place(r) || t('notInBox');
+    b.querySelector('span').textContent = [nameOf(r), f.lot && 'Lot ' + f.lot + (lot && f.lot === lot ? ' ✓' : ''), fmtDate(r.date)].filter(Boolean).join(' · ');
+    b.onclick = () => { cTarget = r.id; $('conOk').disabled = false; drawCands(lot); };
+    list.appendChild(b);
+  }
+}
+// recherche à la main (catalogue, marqueur…) si l'étiquette a été mal lue
+$('conSearch').oninput = async () => {
+  const q = norm($('conSearch').value); if (q.length < 2) return;
+  cCands = (await DB.all()).filter(r => inStock(r) && Object.values(r.fields || {}).some(v => norm(v).includes(q))).slice(0, 30);
+  cTarget = null; $('conOk').disabled = true; drawCands('');
+};
+let cSaving = false;
+$('conOk').onclick = async () => {
+  if (!cTarget || cSaving) return; cSaving = true;
+  try { await consume(cTarget); closeConsume(); } finally { cSaving = false; }
+};
+$('conCancel').onclick = () => closeConsume();
+function closeConsume(){ $('conPage').classList.add('hidden'); const d = cDone; cDone = null; if (d) d(); }
+
+/* ---------- Rappels ---------- */
+const reminders = () => store.get('reminders', {});
+async function alerts(){
+  const rs = reminders(), recs = (await DB.all()).filter(inStock), n = new Map();
+  for (const r of recs){ const k = keyOf(r); if (k) n.set(k, (n.get(k) || 0) + 1); }
+  return Object.entries(rs).map(([k, v]) => ({ key: k, ...v, count: n.get(k) || 0 })).map(a => ({ ...a, low: a.count <= a.threshold }));
+}
+async function refreshBell(){
+  const low = (await alerts()).filter(a => a.low);
+  $('bellDot').classList.toggle('hidden', !low.length);
+  $('bellMsg').classList.toggle('hidden', !low.length);
+  if (low.length) $('bellMsg').textContent = low.length > 1 ? t('manyLow', { n: low.length }) : low[0].count ? t('onlyLeft', { n: low[0].count, s: low[0].label }) : t('noneLeft', { s: low[0].label });
+}
+async function setReminder(r){
+  const k = keyOf(r); if (!k){ toast(t('remNoKey')); return; }
+  const rs = reminders(), cur = rs[k] ? rs[k].threshold : 1;
+  const v = prompt(t('remAsk', { s: nameOf(r) }), cur); if (v === null) return;
+  const n = Math.max(0, parseInt(v, 10) || 0);
+  rs[k] = { threshold: n, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs);
+  toast(t('remSet', { s: nameOf(r), n })); refreshBell();
+}
+async function openReminders(){
+  const list = $('remList'), all = (await alerts()).sort((a, b) => b.low - a.low || a.label.localeCompare(b.label));
+  list.innerHTML = '';
+  if (!all.length) list.innerHTML = `<li class="empty">${t('noReminders')}</li>`;
+  for (const a of all){
+    const li = document.createElement('li'); li.className = 'remrow' + (a.low ? ' low' : '');
+    li.innerHTML = '<div><b></b><span></span></div><label><span></span><input type="number" min="0" inputmode="numeric"></label><button class="btn sm" type="button"></button>';
+    li.querySelector('b').textContent = (a.low ? '! ' : '') + a.label;
+    li.querySelector('div span').textContent = (a.cat ? 'Cat ' + a.cat + ' · ' : '') + t('inStock', { n: a.count });
+    li.querySelector('label span').textContent = t('remWhen');
+    const inp = li.querySelector('input'); inp.value = a.threshold;
+    inp.onchange = () => { const rs = reminders(); if (rs[a.key]){ rs[a.key].threshold = Math.max(0, parseInt(inp.value, 10) || 0); store.set('reminders', rs); refreshBell(); openReminders(); } };
+    const del = li.querySelector('.btn'); del.textContent = t('remDelete');
+    del.onclick = () => { const rs = reminders(); delete rs[a.key]; store.set('reminders', rs); refreshBell(); openReminders(); };
+    list.appendChild(li);
+  }
+  $('remPage').classList.add('open');
+}
+$('btnBell').onclick = openReminders;
+$('bellMsg').onclick = openReminders;
+$('remClose').onclick = () => $('remPage').classList.remove('open');
+
+window.Inventory = {
+  renderTab, keyOf, inStock, consume, restore, consumeScan, setReminder, refreshBell,
+  get tab(){ return tab; },
+  exportData: () => ({ reminders: reminders() }),
+  importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }
+};
+refreshBell();
+})();

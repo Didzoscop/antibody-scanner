@@ -61,9 +61,9 @@ function drawGrid(el, L, opt = {}){
 
 /* ---------- Choix de la boîte ---------- */
 let layout = null, layoutName = '', selMode = false, sel = new Set(), editing = false;
-async function counts(){
+async function counts(){   // fioles rangées (en stock) par boîte
   const recs = await DB.all(), n = new Map();
-  for (const r of recs) if (r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
+  for (const r of recs) if (r.box && r.pos && r.status !== 'consumed') n.set(r.box, (n.get(r.box) || 0) + 1);
   return n;
 }
 async function openBoxSetup(){
@@ -135,7 +135,7 @@ async function updateInfo(){
 }
 async function occupancy(){
   const map = new Map();
-  for (const r of await DB.all()) if (r.box === current.id && r.pos && r.id !== placeId){
+  for (const r of await DB.all()) if (r.box === current.id && r.pos && r.id !== placeId && r.status !== 'consumed'){
     const f = r.fields || {};
     map.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' });
   }
@@ -211,7 +211,8 @@ window.addEventListener('resize', () => {
 });
 
 window.Boxes = {
-  openSetup: openBoxSetup, place: placeScan, slotsOf,
+  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes,
+  counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),
   importData(d){

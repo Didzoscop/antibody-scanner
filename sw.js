@@ -1,7 +1,7 @@
 /* Service worker : rend l'app installable et utilisable hors ligne.
    Réseau d'abord (on récupère toujours la dernière version publiée), cache en secours. */
-const CACHE = 'antibody-scanner-v21';
-const ASSETS = ['./', 'index.html', 'engine.js', 'reader.js', 'code-worker.js', 'boxes.js', 'mascot.js', 'fonts/ByteBounce.ttf', 'manifest.webmanifest',
+const CACHE = 'antibody-scanner-v22';
+const ASSETS = ['./', 'index.html', 'engine.js', 'reader.js', 'code-worker.js', 'boxes.js', 'inventory.js', 'mascot.js', 'fonts/ByteBounce.ttf', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
