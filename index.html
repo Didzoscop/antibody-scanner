@@ -229,6 +229,13 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
 body.reviewing .rotate{display:none!important}
+/* connexion et équipes */
+.loginpage{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:1rem}
+.lg-card{width:min(24rem,100%);background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
+.lg-card h2{margin:0;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
+.lg-card label{display:flex;flex-direction:column;gap:.2rem;font-size:.85rem}
+.lg-card select,.lg-card input,#teamsPage input{border:2px solid var(--ink);background:var(--paper);padding:.3rem .45rem;font-size:16px;border-radius:0;width:100%}
+.lg-msg{margin:0;color:var(--err);font-size:.85rem;min-height:1em}
 /* inventaire */
 .home .bell{position:absolute;top:.8rem;left:calc(.8rem + var(--sl))}
 .bell svg{width:22px;height:22px}
@@ -367,6 +374,11 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <aside class="sheet" id="sheetSettings" data-i18n-aria="settings">
   <div class="sheet-head"><h2 data-i18n="settings"></h2><button class="btn" type="button" data-close data-i18n="close"></button></div>
   <div class="sheet-body">
+    <h3 class="group-title" data-i18n="account"></h3>
+    <p class="note" id="accTeam"></p>
+    <p class="note" id="syncNote"></p>
+    <div class="row"><button class="btn" id="accSync" type="button" data-i18n="syncNow"></button><button class="btn" id="accIn" type="button" data-i18n="signIn"></button><button class="btn" id="accOut" type="button" data-i18n="signOut"></button></div>
+    <div class="row"><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
     <h3 class="group-title" data-i18n="camera"></h3>
     <p class="note" id="camNote" data-i18n="camLater"></p>
     <div id="camCtl"></div>
@@ -500,6 +512,28 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <ul class="reglist remlist" id="remList"></ul>
 </section>
+<!-- connexion : équipe + mot de passe de l'équipe -->
+<section class="loginpage hidden" id="loginPage">
+  <div class="lg-card">
+    <h2>Antibody·Scanner</h2>
+    <label><span data-i18n="lgTeam"></span><select id="lgTeam"></select></label>
+    <label><span data-i18n="lgPass"></span><input type="password" id="lgPass" autocomplete="current-password"></label>
+    <p class="lg-msg" id="lgMsg"></p>
+    <button class="btn primary" id="lgGo" type="button" data-i18n="signIn"></button>
+    <button class="btn sm" id="lgOffline" type="button" data-i18n="lgOfflineBtn"></button>
+  </div>
+</section>
+<!-- équipes (Admin) -->
+<section class="regpage" id="teamsPage">
+  <div class="rp-side">
+    <div class="rp-title"><h2 data-i18n="manageTeams"></h2><button class="btn sm" id="tmClose" type="button" data-i18n="close"></button></div>
+    <p class="note" data-i18n="tmHelp"></p>
+    <input id="tmName" data-i18n-ph="tmNamePh" autocomplete="off">
+    <input id="tmNewPass" type="password" data-i18n-ph="tmPassPh" autocomplete="new-password">
+    <button class="btn sm primary" id="tmAdd" type="button" data-i18n="tmAddBtn"></button>
+  </div>
+  <ul class="reglist remlist" id="tmList"></ul>
+</section>
 <!-- choix de la relecture : tout ce qui reste à vérifier, ou seulement la dernière session -->
 <dialog class="pix choose" id="rvChoose">
   <h2 data-i18n="reviewWhat"></h2>
@@ -517,7 +551,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.25';
+const VERSION = 'v0.26';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -549,6 +583,13 @@ const I18N = {
     reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
     remSetBtn: 'Reminder…', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
     onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
+    account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
+    accLocal: 'Sign in to share the inventory with your team.', syncBusy: 'Syncing…', syncOffline: 'No network: changes will be sent later.', syncErr: 'Sync failed: {s}', syncOk: 'Synced {d}',
+    lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password.', lgOffline: 'No connection to the shared database.',
+    lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
+    tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
+    tmRename: 'Rename', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
+    tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
@@ -605,6 +646,13 @@ const I18N = {
     reminders: 'Rappels', remHelp: "Un rappel prévient quand un anticorps descend à son seuil ou en dessous. Créez-le depuis la fiche d'un anticorps (Rappel…).",
     remSetBtn: 'Rappel…', remAsk: "Me prévenir quand il reste ce nombre de fioles de {s}, ou moins :", remSet: 'Rappel : {s} à {n} ou moins', remNoKey: 'Ni catalogue ni marqueur à suivre.',
     onlyLeft: 'Plus que {n} {s}', noneLeft: 'Plus aucun {s}', manyLow: '{n} anticorps bientôt épuisés', noReminders: 'Aucun rappel.', inStock: '{n} en stock', remWhen: 'seuil', remDelete: 'Supprimer',
+    account: 'Compte', syncNow: 'Synchroniser', signIn: 'Se connecter', signOut: 'Se déconnecter', manageTeams: 'Équipes', accTeam: 'Équipe : {s}', accNone: 'Pas connecté : les scans restent sur ce téléphone.',
+    accLocal: "Connectez-vous pour partager l'inventaire avec votre équipe.", syncBusy: 'Synchronisation…', syncOffline: 'Pas de réseau : les changements partiront plus tard.', syncErr: 'Échec de la synchronisation : {s}', syncOk: 'Synchronisé le {d}',
+    lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: 'Mot de passe incorrect.', lgOffline: 'Pas de connexion à la base partagée.',
+    lgHello: 'Connecté : {s}', lgOutAsk: "Se déconnecter ? L'inventaire reste dans la base partagée ; la copie de ce téléphone est effacée.",
+    tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
+    tmRename: 'Renommer', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
+    tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
@@ -693,6 +741,10 @@ const DB = {
   add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.add(rec)); },
   put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.put(rec)); },
   get(id){ return this.tx('readonly', s => s.get(id)); },
+  // écritures venues de la base partagée (sync.js) : sans toucher à updatedAt ni signaler de modification
+  addRaw(rec){ return this.tx('readwrite', s => s.add(rec)); },
+  putRaw(rec){ return this.tx('readwrite', s => s.put(rec)); },
+  delRaw(id){ return this.tx('readwrite', s => s.delete(id)); },
   del(id){ return this.tx('readwrite', s => s.delete(id)); }
 };
 const fmtDate = d => new Date(d).toLocaleString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1525,5 +1577,6 @@ function stepFile(ts){
 </script>
 <script src="boxes.js"></script>
 <script src="inventory.js"></script>
+<script src="sync.js"></script>
 </body>
 </html>

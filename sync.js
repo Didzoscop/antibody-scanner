@@ -1,0 +1,265 @@
+/* Base partagée (Supabase) : connexion par équipe et synchronisation de l'inventaire.
+   - Connexion : on choisit son équipe dans un menu et on tape le mot de passe de l'équipe (un compte Supabase par
+     équipe, adresse fictive en @example.com). L'équipe « Admin » crée, renomme, supprime les équipes et change leur
+     mot de passe. Aucun mot de passe dans le code.
+   - Le téléphone garde une copie complète (IndexedDB) : l'app marche sans réseau. Toutes les 30 s, au retour du réseau
+     et après chaque modification, les changements partent vers la table `items` (fioles, boîtes, formats, rappels) et
+     ceux des autres téléphones de l'équipe arrivent. En cas de conflit, la modification la plus récente gagne.
+   - Images des étiquettes : stockage « labels », dossier de l'équipe ; téléchargées à la demande sur les autres téléphones.
+   Script SQL de la base : supabase/setup.sql. */
+(function(){
+'use strict';
+const SB_URL = 'https://mzvtqxodajmwakkjngzb.supabase.co';
+const SB_KEY = 'sb_publishable_HWYrBFstjxyFHxn0MY8BrA_1pi5IDXA';   // clé publique, faite pour être dans l'app (accès réglé par RLS)
+const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+
+let sb = null, team = store.get('team', null), syncing = false, again = false, soon = null, teams = [];
+const iso = ms => new Date(ms || 0).toISOString();
+const toMs = s => Date.parse(s) || 0;
+let libP = null;
+function lib(){
+  return libP || (libP = new Promise((ok, ko) => {
+    if (window.supabase) return ok();
+    const s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = () => { libP = null; ko(new Error('offline')); }; document.head.appendChild(s);
+  }).then(() => { if (!sb) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'abs-auth' } }); return sb; }));
+}
+
+/* ---------- Connexion ---------- */
+async function loadTeams(){
+  await lib();
+  const { data, error } = await sb.from('teams').select('id, name, login_email, is_admin').order('is_admin').order('name');
+  if (error) throw error;
+  teams = data || [];
+  const sel = $('lgTeam'); sel.innerHTML = '';
+  for (const tm of teams){ const o = document.createElement('option'); o.value = tm.id; o.textContent = tm.name; sel.appendChild(o); }
+  const last = store.get('lastTeam', ''); if (last && teams.some(x => x.id === last)) sel.value = last;
+}
+async function showLogin(){
+  $('loginPage').classList.remove('hidden'); $('lgMsg').textContent = ''; $('lgPass').value = '';
+  try { await loadTeams(); } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
+}
+async function signIn(){
+  const tm = teams.find(x => x.id === $('lgTeam').value), pass = $('lgPass').value;
+  if (!tm || !pass) return;
+  $('lgGo').disabled = true; $('lgMsg').textContent = '';
+  try {
+    await lib();
+    const { error } = await sb.auth.signInWithPassword({ email: tm.login_email, password: pass });
+    if (error){ $('lgMsg').textContent = t('lgWrong'); return; }
+    const prev = team;
+    team = { id: tm.id, name: tm.name, is_admin: tm.is_admin };
+    // autre équipe que la dernière sur ce téléphone : on repart d'une copie vide (l'ancienne équipe est déjà dans la base)
+    if (prev && prev.id !== team.id) await wipeLocal();
+    store.set('team', team); store.set('lastTeam', team.id); store.set('offline', false);
+    $('loginPage').classList.add('hidden'); $('lgPass').value = '';
+    toast(t('lgHello', { s: team.name })); renderAccount(); syncNow();
+  } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
+  finally { $('lgGo').disabled = false; }
+}
+async function signOut(){
+  if (!confirm(t('lgOutAsk'))) return;
+  await syncNow();
+  try { await lib(); await sb.auth.signOut(); } catch (e){}
+  await wipeLocal(); team = null; store.set('team', null); renderAccount(); renderRegister(); showLogin();
+}
+async function wipeLocal(){
+  for (const r of await DB.all()) await DB.delRaw(r.id);
+  for (const k of ['boxes', 'boxPresets', 'reminders', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
+}
+$('lgGo').onclick = signIn;
+$('lgPass').onkeydown = e => { if (e.key === 'Enter') signIn(); };
+// sans compte : l'app marche sur ce téléphone seulement ; « Se connecter » dans les Paramètres plus tard (le stock local est alors envoyé à l'équipe)
+$('lgOffline').onclick = () => { store.set('offline', true); $('loginPage').classList.add('hidden'); renderAccount(); };
+
+/* ---------- Suivi des modifications locales ---------- */
+// boîtes, formats et rappels vivent dans localStorage : on note quand chaque élément change, et ce qui est supprimé
+const META = { boxes: { kind: 'box', id: b => b.id, list: v => v || [] }, boxPresets: { kind: 'preset', id: p => p.id || p.name, list: v => v || [] },
+  reminders: { kind: 'reminder', id: null, list: v => Object.entries(v || {}).map(([k, x]) => ({ ...x, _key: k })) } };
+const keyOf = (m, x) => m.id ? m.id(x) : x._key;
+const rawSet = store.set.bind(store);
+store.set = (k, v) => {
+  const m = META[k];
+  if (m){
+    const before = new Map(m.list(store.get(k, null)).map(x => [keyOf(m, x), JSON.stringify(x)])), after = m.list(v), ts = store.get('metaTs', {}), now = Date.now();
+    for (const x of after){ const id = keyOf(m, x); if (before.get(id) !== JSON.stringify(x)) ts[m.kind + ':' + id] = now; before.delete(id); }
+    for (const id of before.keys()){ queueDel(m.kind, id); delete ts[m.kind + ':' + id]; }
+    rawSet('metaTs', ts); later();
+  }
+  return rawSet(k, v);
+};
+function queueDel(kind, id){ const p = store.get('pendingDel', []); p.push({ kind, id, at: Date.now() }); rawSet('pendingDel', p); later(); }
+const add0 = DB.add.bind(DB), put0 = DB.put.bind(DB), del0 = DB.del.bind(DB);
+DB.add = async rec => { const r = await add0(rec); later(); return r; };
+DB.put = async rec => { const r = await put0(rec); later(); return r; };
+DB.del = async id => { const r = await DB.get(id); if (r && r.uid) queueDel('vial', r.uid); return del0(id); };
+function later(){ if (!team) return; clearTimeout(soon); soon = setTimeout(syncNow, 3000); }
+
+/* ---------- Synchronisation ---------- */
+const strip = r => { const { blob, id, syncedAt, imgUp, needImg, team: _t, ...d } = r; return { ...d, hasImg: !!(r.blob || r.needImg) }; };
+async function syncNow(){
+  if (!team) return;
+  if (syncing){ again = true; return; }
+  if (!navigator.onLine){ setSyncNote('offline'); return; }
+  syncing = true; setSyncNote('busy');
+  try {
+    await lib();
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session){ team = null; store.set('team', null); renderAccount(); showLogin(); return; }
+    await pushDeletes(); await pushVials(); await pushMeta(); await pull(); await pullImages();
+    store.set('lastSync', Date.now()); setSyncNote('ok');
+  } catch (e){ setSyncNote('err', e.message || String(e)); }
+  finally { syncing = false; if (again){ again = false; setTimeout(syncNow, 500); } }
+}
+async function upsert(rows){
+  for (let i = 0; i < rows.length; i += 200){
+    const { error } = await sb.from('items').upsert(rows.slice(i, i + 200), { onConflict: 'team_id,kind,id' });
+    if (error) throw error;
+  }
+}
+async function pushDeletes(){
+  const p = store.get('pendingDel', []); if (!p.length) return;
+  await upsert(p.map(d => ({ team_id: team.id, kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at) })));
+  rawSet('pendingDel', []);
+}
+async function pushVials(){
+  const recs = (await DB.all()).filter(r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
+  if (recs.length){
+    await upsert(recs.map(r => ({ team_id: team.id, kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date) })));
+    for (const r of recs){ r.syncedAt = r.updatedAt || r.date; r.team = team.id; await DB.putRaw(r); }
+  }
+  // images pas encore envoyées
+  for (const r of (await DB.all()).filter(x => x.team === team.id && x.blob && !x.imgUp).slice(0, 15)){
+    const { error } = await sb.storage.from('labels').upload(`${team.id}/${r.uid}.png`, r.blob, { upsert: true, contentType: 'image/png' });
+    if (error) throw error;
+    r.imgUp = true; await DB.putRaw(r);
+  }
+}
+async function pushMeta(){
+  const ts = store.get('metaTs', {}), sent = store.get('metaSent', {}), rows = [];
+  for (const [k, m] of Object.entries(META)) for (const x of m.list(store.get(k, null))){
+    const id = keyOf(m, x), key = m.kind + ':' + id, at = ts[key] || 1;
+    if ((sent[key] || 0) >= at) continue;
+    const { _key, ...d } = x; rows.push({ team_id: team.id, kind: m.kind, id, data: d, deleted: false, updated_at: iso(at) }); sent[key] = at;
+  }
+  if (rows.length){ await upsert(rows); rawSet('metaSent', sent); }
+}
+async function pull(){
+  let since = store.get('pullTs', {})[team.id] || iso(0);
+  for (let page = 0; page < 50; page++){
+    const { data, error } = await sb.from('items').select('*').eq('team_id', team.id).gt('updated_at', since).order('updated_at').limit(500);
+    if (error) throw error;
+    if (!data.length) break;
+    const local = new Map((await DB.all()).map(r => [r.uid, r]));
+    let metaChanged = false;
+    for (const row of data){
+      const at = toMs(row.updated_at);
+      if (row.kind === 'vial'){
+        const l = local.get(row.id);
+        if (row.deleted){ if (l) await DB.delRaw(l.id); continue; }
+        if (!l) await DB.addRaw({ ...row.data, uid: row.id, team: team.id, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null });
+        else if (at > (l.updatedAt || 0)) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: team.id, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
+      } else if (applyMeta(row, at)) metaChanged = true;
+      since = row.updated_at;
+    }
+    const pt = store.get('pullTs', {}); pt[team.id] = since; rawSet('pullTs', pt);
+    if (metaChanged) Inventory.refreshBell();
+    renderRegister();
+    if (data.length < 500) break;
+  }
+}
+// élément de boîte, format ou rappel venu d'un autre téléphone : appliqué s'il est plus récent que la version locale
+function applyMeta(row, at){
+  const entry = Object.entries(META).find(([, m]) => m.kind === row.kind); if (!entry) return false;
+  const [k, m] = entry, ts = store.get('metaTs', {}), key = row.kind + ':' + row.id;
+  if ((ts[key] || 0) >= at) return false;
+  if (k === 'reminders'){
+    const v = { ...store.get(k, {}) }; if (row.deleted) delete v[row.id]; else v[row.id] = row.data; rawSet(k, v);
+  } else {
+    const v = (store.get(k, []) || []).filter(x => keyOf(m, x) !== row.id); if (!row.deleted) v.push(row.data); rawSet(k, v);
+  }
+  if (row.deleted) delete ts[key]; else ts[key] = at;
+  const sent = store.get('metaSent', {}); sent[key] = at; rawSet('metaSent', sent); rawSet('metaTs', ts);
+  return true;
+}
+async function pullImages(){
+  for (const r of (await DB.all()).filter(x => x.team === team.id && x.needImg && !x.blob).slice(0, 20)){
+    const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
+    if (error) continue;
+    r.blob = data; r.needImg = false; r.imgUp = true; await DB.putRaw(r);
+  }
+}
+
+/* ---------- Compte, dans les Paramètres ---------- */
+function setSyncNote(st, msg){
+  const last = store.get('lastSync', 0);
+  $('syncNote').textContent = st === 'busy' ? t('syncBusy') : st === 'offline' ? t('syncOffline') : st === 'err' ? t('syncErr', { s: msg || '' }) : t('syncOk', { d: last ? fmtDate(last) : '—' });
+}
+function renderAccount(){
+  $('accTeam').textContent = team ? t('accTeam', { s: team.name }) : t('accNone');
+  $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
+  $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
+  if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
+}
+$('accIn').onclick = () => { closeSheets(); showLogin(); };
+$('accOut').onclick = signOut;
+$('accSync').onclick = syncNow;
+$('accTeams').onclick = () => { closeSheets(); openTeams(); };
+
+/* ---------- Équipes (Admin) ---------- */
+// Un compte se crée avec un client à part (sans session), pour que l'admin reste connecté. Changer un mot de passe =
+// nouveau compte relié à la même équipe (l'app n'a pas la clé de service qui permettrait de le modifier directement).
+function tmpClient(){ return window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'abs-tmp' } }); }
+const fakeEmail = () => `team-${Math.random().toString(36).slice(2, 10)}@example.com`;
+async function newAccount(pass){
+  const email = fakeEmail(), { data, error } = await tmpClient().auth.signUp({ email, password: pass });
+  if (error) throw error;
+  if (!data.user) throw new Error('no user');
+  return { email, userId: data.user.id };
+}
+async function openTeams(){
+  await lib(); await loadTeams();
+  const list = $('tmList'); list.innerHTML = '';
+  for (const tm of teams){
+    const li = document.createElement('li'); li.className = 'remrow';
+    li.innerHTML = '<div><b></b><span></span></div><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button>';
+    li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '';
+    const [bRen, bPw, bDel] = li.querySelectorAll('.btn');
+    bRen.textContent = t('tmRename'); bPw.textContent = t('tmPass'); bDel.textContent = t('remDelete');
+    bRen.onclick = async () => { const n = prompt(t('tmNameAsk'), tm.name); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); openTeams(); };
+    bPw.onclick = async () => {
+      const p = prompt(t('tmPassAsk', { s: tm.name })); if (!p) return;
+      try {
+        const acc = await newAccount(p);
+        let r = await sb.from('team_accounts').delete().eq('team_id', tm.id); if (r.error) throw r.error;
+        r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: tm.id }); if (r.error) throw r.error;
+        r = await sb.from('teams').update({ login_email: acc.email }).eq('id', tm.id); if (r.error) throw r.error;
+        toast(t('tmPassDone', { s: tm.name }));
+      } catch (e){ toast(t('tmErr', { s: e.message })); }
+    };
+    bDel.disabled = tm.is_admin;
+    bDel.onclick = async () => { if (!confirm(t('tmDelAsk', { s: tm.name }))) return; const { error } = await sb.from('teams').delete().eq('id', tm.id); if (error) toast(error.message); openTeams(); };
+    list.appendChild(li);
+  }
+  $('teamsPage').classList.add('open');
+}
+$('tmAdd').onclick = async () => {
+  const name = $('tmName').value.trim(), pass = $('tmNewPass').value;
+  if (!name || !pass) return;
+  try {
+    const acc = await newAccount(pass);
+    const { data, error } = await sb.from('teams').insert({ name, login_email: acc.email }).select('id').single(); if (error) throw error;
+    const r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: data.id }); if (r.error) throw r.error;
+    $('tmName').value = ''; $('tmNewPass').value = ''; toast(t('tmAdded', { s: name })); openTeams();
+  } catch (e){ toast(t('tmErr', { s: e.message })); }
+};
+$('tmClose').onclick = () => $('teamsPage').classList.remove('open');
+
+/* ---------- Démarrage ---------- */
+window.Sync = { syncNow, get team(){ return team; } };
+renderAccount();
+if (!team && !store.get('offline', false)) showLogin();
+else if (team) syncNow();
+setInterval(syncNow, 30000);
+window.addEventListener('online', syncNow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncNow(); });
+})();

@@ -26,6 +26,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 
 - `index.html` : l'interface (accueil, écran de scan, paramètres, registre). Publiée par GitHub Pages
   sur https://didzoscop.github.io/antibody-scanner/, mise à jour à chaque push sur `main`.
+- `sync.js` : base partagée Supabase (connexion par équipe, synchronisation, gestion des équipes) ; `supabase/setup.sql`.
 - `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
@@ -174,8 +175,31 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Chaque fiole a un `uid` et un `updatedAt` (DB.add/put) pour la future synchronisation Supabase.
 - CSV : + status, consumed_date, previous_location. Sauvegarde : + reminders.
 - Testé : vidéo socle v2 (3 fioles consommées par scan, depuis la grille et la fiche), rappel et cloche.
-- **Base partagée : choisie (Supabase), pas encore faite** ; il faut l'URL du projet et la clé publique (anon), et l'accord
-  du service informatique du Malaghan.
+- Base partagée : voir « Base partagée (sync.js) ».
+
+## Base partagée (sync.js, supabase/setup.sql, v0.26)
+
+- Projet Supabase https://mzvtqxodajmwakkjngzb.supabase.co ; clé publique (publishable) dans sync.js, publiée avec
+  l'accord explicite de l'utilisateur : faite pour être publique, l'accès est réglé par RLS. Jamais de clé service_role
+  ni de mot de passe dans le dépôt.
+- Choix de l'utilisateur : un compte par équipe (pas par personne), connexion = équipe choisie dans un menu + mot de
+  passe commun de l'équipe ; une équipe « Admin » (is_admin) gère les équipes depuis l'app. Comptes Supabase Auth à
+  adresse fictive (`team-xxxx@example.com`, admin : `admin@example.com`) : « Confirm email » doit être désactivé, et
+  l'inscription autorisée (l'admin crée les comptes d'équipe avec `signUp` d'un client sans session). Mot de passe :
+  6 caractères minimum (Supabase).
+- Tables : `teams` (lisible par tous pour le menu), `team_accounts` (compte → équipe), `items` (team_id, kind :
+  vial / box / preset / reminder, id, data jsonb, deleted, updated_at) ; stockage `labels/<team_id>/<uid>.png`.
+  RLS : son équipe seulement (`my_team()`), l'admin voit tout (`is_admin()`).
+- Synchronisation : copie locale complète (IndexedDB + localStorage) ; envoi des fioles modifiées
+  (`updatedAt > syncedAt`), des boîtes/formats/rappels modifiés (`metaTs`, en interceptant `store.set`) et des
+  suppressions (`pendingDel`) ; réception de ce qui a changé depuis `pullTs` ; la plus récente gagne ; images
+  envoyées puis téléchargées à la demande (`needImg`). Toutes les 30 s, au retour du réseau, 3 s après une modification.
+  `DB.addRaw/putRaw/delRaw` écrivent sans toucher à `updatedAt`.
+- Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
+- Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
+  « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.
+- Pas testé connecté par Claude (pas de connexion avec les mots de passe de production) ; vérifié : la clé et l'URL
+  répondent, écran de connexion, mode sans compte. Tests connectés faits par l'utilisateur.
 
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
