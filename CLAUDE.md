@@ -26,6 +26,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 
 - `index.html` : l'interface (accueil, écran de scan, paramètres, registre). Publiée par GitHub Pages
   sur https://didzoscop.github.io/antibody-scanner/, mise à jour à chaque push sur `main`.
+- `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
 - `engine.js` : le moteur de scan (`ScanEngine`), indépendant de la caméra : il reçoit les pixels RGBA de la zone.
 - `mascot.js` : la mascotte (fiole en pixel art, grille 70 × 75 comme celle de Petri·Capture), l'animation
@@ -144,6 +145,19 @@ Sur l'appareil, rien n'est envoyé : à la fin de chaque scan, en arrière-plan,
   pendant la lecture) sont relus (`readPending`). Un plantage ne perd que la fiole en cours.
 - Aperçu caméra carré, centré (`object-fit: cover`, `videoBox` en mode cover) : le panneau récupère la place ; le cadre
   est gardé dans la partie visible (`clampRoi`).
+
+## Box scan (boxes.js, v0.24)
+
+Écran de scan au repos : « Batch scan » (fioles enchaînées, comme avant) ou « Box scan ». Box scan ouvre le choix de
+la boîte : reprendre une boîte commencée (« nom — n/total ») ou en créer une : format 10 × 10 (défaut), 9 × 9, 5 × 5, ou
+perso (lignes × colonnes ≤ 26, « Sélectionner plusieurs cases » puis Fusionner : un rectangle qui ne coupe aucune
+fusion existante ; Défusionner) enregistré sous un nom, puis nom de la boîte. Après chaque fiole (`finish`), la boîte
+s'affiche en grand (`placing` met le scan en pause) ; la prochaine case libre, ligne par ligne, est présélectionnée ;
+une case occupée demande confirmation et l'ancien anticorps perd sa case (`pos` vide). Position : « B4 », plage
+« A1-B2 » pour une case fusionnée (lignes en lettres, A en haut ; colonnes en chiffres). Un double appui sur Confirm
+ne range qu'une fois (`saving`). Formats et boîtes : localStorage (`boxPresets`, `boxes`) et sauvegarde .json ; la case
+est gardée avec le scan (`box`, `boxName`, `pos`), modifiable dans la fiche. CSV : colonnes `box` et `position` après la
+date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fioles rangées (dont un remplacement).
 
 ## Détection du socle (index.html, `detect` + `gainFit`)
 

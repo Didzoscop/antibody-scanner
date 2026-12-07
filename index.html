@@ -229,6 +229,33 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
 body.reviewing .rotate{display:none!important}
+/* modes de scan et boîtes */
+.panel .modes{gap:.5rem}.panel .modes .btn{font-size:1rem;letter-spacing:.04em}
+.boxinfo{margin:0;font-weight:600;font-size:.9rem;border:2px solid var(--ink);background:var(--bg);padding:.25rem .45rem}
+.boxpage{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;grid-template-columns:1fr clamp(220px,30vw,320px);gap:.8rem;
+  padding:.6rem calc(.6rem + var(--sr)) .6rem calc(.6rem + var(--sl))}
+.bp-grid{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.bp-side{display:flex;flex-direction:column;gap:.55rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
+.bp-side h3{margin:.2rem 0 0;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
+.bp-list{display:flex;flex-wrap:wrap;gap:.4rem}
+.bp-size{display:flex;gap:.5rem;align-items:center}
+.bp-size label{display:flex;align-items:center;gap:.3rem;font-size:.8rem}
+.bp-size input,.bp-name input{width:4rem;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}
+.bp-size input:not([type=number]){flex:1;width:auto;min-width:0}
+.bp-name{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem}.bp-name input{width:100%}
+.bp-actions{display:flex;gap:.5rem;margin-top:auto}.bp-actions .btn{flex:1}
+.bp-box{margin:0;font-weight:700;font-size:1rem}
+.bp-what{margin:0;border:2px solid var(--ink);background:var(--paper);padding:.35rem .5rem}
+.bp-what b{display:block;font-size:1.05rem}.bp-what span{display:block;font-size:.8rem;color:var(--muted)}
+.bp-sel{margin:0;font-size:1rem}.bp-sel b{font-size:2rem;margin-left:.3rem}
+.btn.big{min-height:64px;font-size:1.25rem}
+.bgrid{display:grid;gap:2px}
+.bgrid > b{display:grid;place-items:center;font-weight:700;color:var(--muted)}
+.bgrid .slot{border:2px solid var(--ink);background:var(--paper);padding:0;overflow:hidden;display:grid;place-items:center;line-height:1}
+.bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
+.bgrid .slot.merged{background:#E6EEF6}
+.bgrid .slot.occ{background:#CFE3D6;color:var(--ink)}
+.bgrid .slot.sel{background:var(--ink);color:var(--paper);outline:3px solid #E8812F;outline-offset:-3px}
 dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--b) var(--b) 0;min-width:15rem}
 .panel .last{display:grid;grid-template-columns:44px 1fr;gap:.5rem;align-items:center}
 .panel .last img{width:44px;height:44px;object-fit:cover;background:#000;display:block}
@@ -305,7 +332,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <!-- dernier scan lu et accès au registre pendant une longue série -->
     <button class="last hidden" id="lastScan" type="button"></button>
     <div class="row"><button class="btn" id="btnReg2" type="button"><span data-i18n="register"></span> <span class="count" id="countBadge2">0</span></button></div>
-    <div class="row"><button class="btn primary run" id="btnRun" type="button"></button></div>
+    <p class="boxinfo hidden" id="boxInfo"></p>
+    <div class="row modes" id="modeRow"><button class="btn primary run" id="btnBatch" type="button" data-i18n="batchScan"></button><button class="btn primary run" id="btnBox" type="button" data-i18n="boxScan"></button></div>
+    <div class="row" id="runRow"><button class="btn primary run" id="btnRun" type="button"></button></div>
   </div>
   <div class="gauge" id="gauge" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div><div class="rest"></div><b id="pct">0 %</b></div>
 </section>
@@ -365,6 +394,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
+        <label><span data-i18n="f_box"></span><input name="boxName"></label>
+        <label><span data-i18n="f_pos"></span><input name="pos"></label>
         <div class="row"><button class="btn primary" type="submit" id="btnChecked" data-i18n="markChecked"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button></div>
       </form>
       <div class="row"><a class="btn" id="viewDl" download data-i18n="save"></a><button class="btn danger" id="viewDel" type="button" data-i18n="del"></button><button class="btn" id="viewClose" type="button" data-i18n="close"></button></div>
@@ -389,6 +420,34 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     </form>
   </div>
 </section>
+<!-- Box scan : choix de la boîte (formats, grille perso avec cases fusionnées, nom) -->
+<section class="boxpage hidden" id="boxSetup">
+  <div class="bp-grid" id="bsGrid"></div>
+  <div class="bp-side">
+    <div id="bsContinue"><h3 data-i18n="boxContinue"></h3><div class="bp-list" id="bsBoxes"></div></div>
+    <h3 data-i18n="boxNew"></h3>
+    <div class="bp-list" id="bsPresets"></div>
+    <div class="bp-custom hidden" id="bsCustom">
+      <div class="bp-size"><label><span data-i18n="boxRows"></span><input type="number" id="bsRows" min="1" max="26" inputmode="numeric"></label>
+        <label><span data-i18n="boxCols"></span><input type="number" id="bsCols" min="1" max="26" inputmode="numeric"></label></div>
+      <div class="bp-list"><button class="btn sm" id="bsSelect" type="button"></button><button class="btn sm" id="bsMerge" type="button" data-i18n="boxMerge"></button><button class="btn sm" id="bsUnmerge" type="button" data-i18n="boxUnmerge"></button></div>
+      <div class="bp-size"><input id="bsPresetName" data-i18n-ph="boxPresetName"><button class="btn sm" id="bsSave" type="button" data-i18n="boxSavePreset"></button></div>
+    </div>
+    <label class="bp-name"><span data-i18n="boxName"></span><input id="bsName" autocomplete="off"></label>
+    <div class="bp-actions"><button class="btn" id="bsCancel" type="button" data-i18n="cancel"></button><button class="btn primary" id="bsStart" type="button" data-i18n="boxStart"></button></div>
+  </div>
+</section>
+<!-- Box scan : après chaque fiole, on choisit sa case -->
+<section class="boxpage hidden" id="boxPlace">
+  <div class="bp-grid" id="bpGrid"></div>
+  <div class="bp-side">
+    <p class="bp-box" id="bpBox"></p>
+    <p class="bp-what"><b id="bpWhat"></b><span id="bpWhat2"></span></p>
+    <p class="bp-sel"><span data-i18n="boxSlot"></span> <b id="bpSel"></b></p>
+    <button class="btn primary big" id="bpOk" type="button" data-i18n="boxConfirm"></button>
+    <button class="btn big" id="bpSkip" type="button" data-i18n="boxSkip"></button>
+  </div>
+</section>
 <!-- choix de la relecture : tout ce qui reste à vérifier, ou seulement la dernière session -->
 <dialog class="pix choose" id="rvChoose">
   <h2 data-i18n="reviewWhat"></h2>
@@ -406,7 +465,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.23';
+const VERSION = 'v0.24';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -429,6 +488,10 @@ const I18N = {
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Register unavailable in this browser.',
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
+    batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
+    boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
+    boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
+    boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
     rvPos: '{i} / {n} to check', rvDone: 'All scans are checked.', confirmSure: 'Confirm the {n} scans read with confidence?',
@@ -472,6 +535,10 @@ const I18N = {
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Registre indisponible sur ce navigateur.',
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
+    batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
+    boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
+    boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
+    boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position',
     reviewWhat: 'Que relire ?', rvAllN: 'Tout ce qui est à vérifier ({n})', rvSessionN: 'Dernière session seulement ({n})', cancel: 'Annuler',
     review: 'Relecture ({n})', reviewNone: 'Rien à relire', csvLast: 'CSV · session ({n})', prev: '◀ Retour', skip: 'Passer', okNext: 'Juste ✓ suivant',
     rvPos: '{i} / {n} à vérifier', rvDone: 'Tous les scans sont vérifiés.', confirmSure: 'Valider les {n} scans lus avec certitude ?',
@@ -589,7 +656,7 @@ async function renderRegister(){
     b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">✎</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
     if (u) b.querySelector('img').src = u;
     b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
-    b.querySelector('.l2').textContent = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
+    b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
     const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
     if (!isChecked(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
     const st = document.createElement('i'); st.className = 'badge ' + (r.partial ? 'bad' : isChecked(r) ? 'ok' : 'todo');
@@ -682,6 +749,7 @@ function fillFields(r){
   else for (const c of r.code || []){ const g = LabelReader.parseCode(c); if (g.lot) fromCode.add('lot'); if (g.exp) fromCode.add('exp'); if (g.ref && /^\d{5,8}$/.test(g.ref)) fromCode.add('cat'); }
   for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = fromCode.has(k) ? t('fromCode') : ''; }
   markConf(form, r);
+  form.elements.boxName.value = r.boxName || ''; form.elements.pos.value = r.pos || '';
   $('fieldsNote').textContent = busy ? t('reading') : r.fields && !isChecked(r) && !(r.manual && !r.blob) ? t('checkFields') : '';
   $('btnReread').disabled = busy;
   $('btnChecked').classList.toggle('primary', !isChecked(r));
@@ -693,6 +761,7 @@ async function saveFields(checked){
   const rec = await DB.get(viewing.id); if (!rec) return;
   rec.fields = rec.fields || {};
   for (const k of FIELDS) rec.fields[k] = $('fields').elements[k].value.trim();
+  rec.boxName = $('fields').elements.boxName.value.trim(); rec.pos = $('fields').elements.pos.value.trim().toUpperCase();
   if (checked) rec.checked = true;
   await DB.put(rec); viewing = rec; renderRegister();
 }
@@ -838,11 +907,11 @@ $('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
 $('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source'];
+  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan'].map(q).join(','); });
+    return [r.id, iso(r.date), r.pos ? r.boxName || '' : '', r.pos || '', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan'].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
@@ -855,7 +924,7 @@ $('btnBackup').onclick = async () => {
     const img = r.blob ? (await blobCanvas(r.blob)).toDataURL('image/jpeg', .85) : null;
     const { blob, ...rest } = r; out.push({ ...rest, image: img });
   }
-  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out })], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out, ...Boxes.exportData() })], { type: 'application/json' });
   await giveFile(blob, `antibody-scanner_backup_${stamp()}.json`); toast(t('backupDone'));
 };
 $('btnRestore').onclick = () => $('restoreFile').click();
@@ -863,6 +932,7 @@ $('restoreFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = ''; if (!file) return;
   try {
     const data = JSON.parse(await file.text()); if (data.app !== 'antibody-scanner' || !Array.isArray(data.scans)) throw new Error('format');
+    Boxes.importData(data);
     const have = new Set((await DB.all()).map(r => r.date)); let n = 0, d = 0;
     for (const sc of data.scans){
       if (have.has(sc.date)){ d++; continue; }   // déjà là (même instant de scan)
@@ -1050,8 +1120,9 @@ function setState(s, small){
   $('swapCard').classList.toggle('hidden', !(s === 'done' || s === 'next'));
   if (!(s === 'scan' || s === 'done')) setGauge(0);
   if (s !== 'scan') $('fps').textContent = '';
-  $('btnRun').textContent = zone ? t('run') : t('stop');
-  $('btnRun').classList.toggle('primary', zone);
+  $('btnRun').textContent = t('stop'); $('btnRun').classList.remove('primary');
+  // au repos : les deux modes ; pendant un scan : Stop
+  $('modeRow').classList.toggle('hidden', !zone); $('runRow').classList.toggle('hidden', zone);
 }
 
 async function enterScan(){
@@ -1067,6 +1138,7 @@ async function enterScan(){
   drawRoi(); setState('zone'); loop();
 }
 function leaveScan(){
+  Boxes.stop();
   stopLoop(); state = 'idle'; stopSource(); video.removeAttribute('src'); video.load();
   try { wakeLock && wakeLock.release(); } catch (e){} wakeLock = null;
   try { screen.orientation?.unlock?.(); } catch (e){}
@@ -1078,18 +1150,24 @@ $('btnBack').onclick = leaveScan;
 $('file').onchange = e => { const f = e.target.files[0]; if (!f) return; source = { kind: 'file', url: URL.createObjectURL(f) }; closeSheets();
   if (state === 'idle') enterScan(); else startSource().then(() => { drawRoi(); setState('zone'); }); };
 
+// Batch scan : les fioles s'enchaînent. Box scan : on choisit d'abord la boîte (boxes.js), puis après chaque fiole sa case.
+var scanMode = 'batch', placing = false;
+$('btnBatch').onclick = () => { Boxes.stop(); startRun(); };
+$('btnBox').onclick = () => Boxes.openSetup();
+function startRun(){
+  if (state !== 'zone') return;
+  store.set('roi', roi); setupCrop();
+  // vidéo de test : pas de détection du socle (la fiole y est dès le début), sauf avec ?detect=1, qui rejoue tout
+  // l'enchaînement socle vide → fiole → échange (vidéo de l'utilisateur dans le vrai socle)
+  if (source.kind === 'file'){
+    if (FILE_DETECT){ det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait'); } else startEngine();
+    stepFile(+params.get('start') || 0); return;
+  }
+  det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait');
+}
 $('btnRun').onclick = () => {
-  if (state === 'zone'){
-    store.set('roi', roi); setupCrop();
-    // vidéo de test : pas de détection du socle (la fiole y est dès le début), sauf avec ?detect=1, qui rejoue tout
-    // l'enchaînement socle vide → fiole → échange (vidéo de l'utilisateur dans le vrai socle)
-    if (source.kind === 'file'){
-      if (FILE_DETECT){ det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait'); } else startEngine();
-      stepFile(+params.get('start') || 0); return;
-    }
-    det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait');
-  } else if (state === 'scan' && engine) stopScan();
-  else { engine = null; setState('zone'); }
+  if (state === 'scan' && engine) stopScan();
+  else if (state !== 'zone'){ engine = null; Boxes.stop(); setState('zone'); }
 };
 
 /* Lecture de la zone. On découpe la zone dans l'image vidéo AVANT d'en copier les pixels (createImageBitmap) :
@@ -1285,6 +1363,8 @@ async function finish(){
     }
     if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction }); toast(junction ? t('saved') : t('savedNoJ')); }
     renderRegister(); readInto(id, canvas, liveCodes.slice());
+    // box scan : la boîte s'affiche, on choisit la case ; le scan suivant attend
+    if (scanMode === 'box' && Boxes.current){ placing = true; Boxes.place(id, () => { placing = false; }); }
   }
   catch (e){ toast(t('saveFail') + e.message); }
   if ((source.kind === 'file' && !FILE_DETECT) || !prefs.autoNext){ setState('zone', t('again')); return; }
@@ -1314,7 +1394,7 @@ async function savePartial(e){
 let loopId = null, busy = false;
 const FILE_DETECT = params.get('detect') === '1';
 async function tick(){
-  if (state === 'idle' || state === 'zone' || source.kind === 'file' || video.readyState < 2) return;
+  if (placing || state === 'idle' || state === 'zone' || source.kind === 'file' || video.readyState < 2) return;
   const px = await grab();
   if (state === 'idle' || state === 'zone') return;
   handleFrame(px);
@@ -1343,6 +1423,7 @@ function stopLoop(){
 function stepFile(ts){
   const fps = +(params.get('fps') || 60), live = () => FILE_DETECT ? state !== 'idle' && state !== 'zone' : state === 'scan' && !!(engine || probe);
   if (!live()) return;
+  if (placing){ setTimeout(() => stepFile(ts), 300); return; }   // box scan : on attend que la fiole soit rangée
   if (ts > video.duration){ if (engine && engine.period) finish(); else { const wasScan = state === 'scan'; engine = null; probe = null; setState('zone', wasScan ? t('videoEnd') : t('again')); } return; }
   video.addEventListener('seeked', async () => {
     if (!live()) return;
@@ -1353,5 +1434,6 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
+<script src="boxes.js"></script>
 </body>
 </html>
