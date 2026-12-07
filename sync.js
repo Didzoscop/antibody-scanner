@@ -14,6 +14,11 @@ const SB_KEY = 'sb_publishable_HWYrBFstjxyFHxn0MY8BrA_1pi5IDXA';   // clé publi
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 
 let sb = null, team = store.get('team', null), syncing = false, again = false, soon = null, teams = [];
+// ID de la personne (« lhenry » pour lhenry@malaghan.org.nz) : déclaré à la connexion, gardé sur le téléphone. Il signe
+// les modifications et le journal ; il n'est pas vérifié (le mot de passe est celui de l'équipe).
+const DOMAIN = '@malaghan.org.nz';
+let user = store.get('userId', '');
+const cleanId = v => String(v || '').trim().toLowerCase().replace(/@.*$/, '').replace(/[^a-z0-9._-]/g, '');
 const iso = ms => new Date(ms || 0).toISOString();
 const toMs = s => Date.parse(s) || 0;
 let libP = null;
@@ -35,12 +40,14 @@ async function loadTeams(){
   const last = store.get('lastTeam', ''); if (last && teams.some(x => x.id === last)) sel.value = last;
 }
 async function showLogin(){
-  $('loginPage').classList.remove('hidden'); $('lgMsg').textContent = ''; $('lgPass').value = '';
+  $('loginPage').classList.remove('hidden'); $('lgMsg').textContent = ''; $('lgPass').value = ''; $('lgUser').value = user;
   try { await loadTeams(); } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
 }
 async function signIn(){
-  const tm = teams.find(x => x.id === $('lgTeam').value), pass = $('lgPass').value;
+  const tm = teams.find(x => x.id === $('lgTeam').value), pass = $('lgPass').value, id = cleanId($('lgUser').value);
+  if (!id){ $('lgMsg').textContent = t('lgNeedId'); $('lgUser').focus(); return; }
   if (!tm || !pass) return;
+  user = id; store.set('userId', id);
   $('lgGo').disabled = true; $('lgMsg').textContent = '';
   try {
     await lib();
@@ -52,7 +59,7 @@ async function signIn(){
     if (prev && prev.id !== team.id) await wipeLocal();
     store.set('team', team); store.set('lastTeam', team.id); store.set('offline', false);
     $('loginPage').classList.add('hidden'); $('lgPass').value = '';
-    toast(t('lgHello', { s: team.name })); renderAccount(); syncNow();
+    toast(t('lgHello', { s: team.name })); renderAccount(); log('sign-in', team.name); syncNow();
   } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
   finally { $('lgGo').disabled = false; }
 }
@@ -69,7 +76,10 @@ async function wipeLocal(){
 $('lgGo').onclick = signIn;
 $('lgPass').onkeydown = e => { if (e.key === 'Enter') signIn(); };
 // sans compte : l'app marche sur ce téléphone seulement ; « Se connecter » dans les Paramètres plus tard (le stock local est alors envoyé à l'équipe)
-$('lgOffline').onclick = () => { store.set('offline', true); $('loginPage').classList.add('hidden'); renderAccount(); };
+$('lgOffline').onclick = () => {
+  const id = cleanId($('lgUser').value); if (!id){ $('lgMsg').textContent = t('lgNeedId'); $('lgUser').focus(); return; }
+  user = id; store.set('userId', id); store.set('offline', true); $('loginPage').classList.add('hidden'); renderAccount();
+};
 
 /* ---------- Suivi des modifications locales ---------- */
 // boîtes, formats et rappels vivent dans localStorage : on note quand chaque élément change, et ce qui est supprimé
@@ -87,7 +97,7 @@ store.set = (k, v) => {
   }
   return rawSet(k, v);
 };
-function queueDel(kind, id){ const p = store.get('pendingDel', []); p.push({ kind, id, at: Date.now() }); rawSet('pendingDel', p); later(); }
+function queueDel(kind, id){ const p = store.get('pendingDel', []); p.push({ kind, id, at: Date.now(), by: user }); rawSet('pendingDel', p); later(); }
 const add0 = DB.add.bind(DB), put0 = DB.put.bind(DB), del0 = DB.del.bind(DB);
 DB.add = async rec => { const r = await add0(rec); later(); return r; };
 DB.put = async rec => { const r = await put0(rec); later(); return r; };
@@ -105,7 +115,7 @@ async function syncNow(){
     await lib();
     const { data: { session } } = await sb.auth.getSession();
     if (!session){ team = null; store.set('team', null); renderAccount(); showLogin(); return; }
-    await pushDeletes(); await pushVials(); await pushMeta(); await pull(); await pullImages();
+    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages();
     store.set('lastSync', Date.now()); setSyncNote('ok');
   } catch (e){ setSyncNote('err', e.message || String(e)); }
   finally { syncing = false; if (again){ again = false; setTimeout(syncNow, 500); } }
@@ -118,13 +128,13 @@ async function upsert(rows){
 }
 async function pushDeletes(){
   const p = store.get('pendingDel', []); if (!p.length) return;
-  await upsert(p.map(d => ({ team_id: team.id, kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at) })));
+  await upsert(p.map(d => ({ team_id: team.id, kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at), updated_by: d.by || '' })));
   rawSet('pendingDel', []);
 }
 async function pushVials(){
   const recs = (await DB.all()).filter(r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
   if (recs.length){
-    await upsert(recs.map(r => ({ team_id: team.id, kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date) })));
+    await upsert(recs.map(r => ({ team_id: team.id, kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date), updated_by: r.updatedBy || '' })));
     for (const r of recs){ r.syncedAt = r.updatedAt || r.date; r.team = team.id; await DB.putRaw(r); }
   }
   // images pas encore envoyées
@@ -139,7 +149,7 @@ async function pushMeta(){
   for (const [k, m] of Object.entries(META)) for (const x of m.list(store.get(k, null))){
     const id = keyOf(m, x), key = m.kind + ':' + id, at = ts[key] || 1;
     if ((sent[key] || 0) >= at) continue;
-    const { _key, ...d } = x; rows.push({ team_id: team.id, kind: m.kind, id, data: d, deleted: false, updated_at: iso(at) }); sent[key] = at;
+    const { _key, ...d } = x; rows.push({ team_id: team.id, kind: m.kind, id, data: d, deleted: false, updated_at: iso(at), updated_by: user }); sent[key] = at;
   }
   if (rows.length){ await upsert(rows); rawSet('metaSent', sent); }
 }
@@ -189,13 +199,60 @@ async function pullImages(){
   }
 }
 
+/* ---------- Journal d'activité ----------
+   Chaque action importante (scan, correction, rangement, consommation…) est notée avec la personne et l'heure ; la
+   file attend sur le téléphone et part à la synchronisation suivante. Le journal ne se modifie pas (règles SQL). */
+function log(action, target, details){
+  const q = store.get('logQueue', []); q.push({ at: Date.now(), who: user, action, target: target || '', details: details || {} });
+  rawSet('logQueue', q.slice(-2000)); later();
+}
+async function pushLogs(){
+  const q = store.get('logQueue', []); if (!q.length) return;
+  for (let i = 0; i < q.length; i += 200){
+    const { error } = await sb.from('logs').insert(q.slice(i, i + 200).map(l => ({ team_id: team.id, at: iso(l.at), who: l.who, action: l.action, target: l.target, details: l.details })));
+    if (error) throw error;
+  }
+  rawSet('logQueue', []);
+}
+async function openLogs(){
+  const list = $('lgList'); list.innerHTML = `<li class="empty">${t('syncBusy')}</li>`;
+  $('logsPage').classList.add('open');
+  let rows = store.get('logQueue', []).map(l => ({ ...l, local: true }));
+  if (team && navigator.onLine){
+    try {
+      await lib();
+      const { data, error } = await sb.from('logs').select('at, who, action, target, details, team_id').order('at', { ascending: false }).limit(300);
+      if (error) throw error;
+      const names = new Map(teams.map(x => [x.id, x.name]));
+      rows = rows.concat(data.map(l => ({ ...l, at: toMs(l.at), team: team.is_admin ? names.get(l.team_id) : '' })));
+    } catch (e){ toast(t('syncErr', { s: e.message })); }
+  }
+  rows.sort((a, b) => b.at - a.at);
+  const q = ($('lgFilter').value || '').trim().toLowerCase();
+  if (q) rows = rows.filter(l => [l.who, l.action, l.target, l.team].join(' ').toLowerCase().includes(q));
+  list.innerHTML = '';
+  if (!rows.length) list.innerHTML = `<li class="empty">${t('logsNone')}</li>`;
+  for (const l of rows){
+    const li = document.createElement('li'); li.className = 'logrow';
+    li.innerHTML = '<span class="lw"></span><b></b><span class="lt"></span>';
+    li.querySelector('.lw').textContent = `${fmtDate(l.at)} · ${l.who || '?'}${l.team ? ' · ' + l.team : ''}${l.local ? ' · ' + t('logsPending') : ''}`;
+    li.querySelector('b').textContent = I18N.en['act_' + l.action] ? t('act_' + l.action) : l.action;
+    const det = l.details && Object.keys(l.details).length ? ' — ' + Object.entries(l.details).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' → ') : v}`).join(', ') : '';
+    li.querySelector('.lt').textContent = (l.target || '') + det;
+    list.appendChild(li);
+  }
+}
+$('lgFilter').oninput = () => { clearTimeout(openLogs.t); openLogs.t = setTimeout(openLogs, 300); };
+$('logsClose').onclick = () => $('logsPage').classList.remove('open');
+$('accLogs').onclick = () => { closeSheets(); openLogs(); };
+
 /* ---------- Compte, dans les Paramètres ---------- */
 function setSyncNote(st, msg){
   const last = store.get('lastSync', 0);
   $('syncNote').textContent = st === 'busy' ? t('syncBusy') : st === 'offline' ? t('syncOffline') : st === 'err' ? t('syncErr', { s: msg || '' }) : t('syncOk', { d: last ? fmtDate(last) : '—' });
 }
 function renderAccount(){
-  $('accTeam').textContent = team ? t('accTeam', { s: team.name }) : t('accNone');
+  $('accTeam').textContent = (team ? t('accTeam', { s: team.name }) : t('accNone')) + (user ? ' · ' + user + DOMAIN : '');
   $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
   $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
@@ -225,7 +282,7 @@ async function openTeams(){
     li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '';
     const [bRen, bPw, bDel] = li.querySelectorAll('.btn');
     bRen.textContent = t('tmRename'); bPw.textContent = t('tmPass'); bDel.textContent = t('remDelete');
-    bRen.onclick = async () => { const n = prompt(t('tmNameAsk'), tm.name); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); openTeams(); };
+    bRen.onclick = async () => { const n = prompt(t('tmNameAsk'), tm.name); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); else log('team-rename', tm.name, { name: [tm.name, n.trim()] }); openTeams(); };
     bPw.onclick = async () => {
       const p = prompt(t('tmPassAsk', { s: tm.name })); if (!p) return;
       try {
@@ -233,11 +290,11 @@ async function openTeams(){
         let r = await sb.from('team_accounts').delete().eq('team_id', tm.id); if (r.error) throw r.error;
         r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: tm.id }); if (r.error) throw r.error;
         r = await sb.from('teams').update({ login_email: acc.email }).eq('id', tm.id); if (r.error) throw r.error;
-        toast(t('tmPassDone', { s: tm.name }));
+        toast(t('tmPassDone', { s: tm.name })); log('team-password', tm.name);
       } catch (e){ toast(t('tmErr', { s: e.message })); }
     };
     bDel.disabled = tm.is_admin;
-    bDel.onclick = async () => { if (!confirm(t('tmDelAsk', { s: tm.name }))) return; const { error } = await sb.from('teams').delete().eq('id', tm.id); if (error) toast(error.message); openTeams(); };
+    bDel.onclick = async () => { if (!confirm(t('tmDelAsk', { s: tm.name }))) return; const { error } = await sb.from('teams').delete().eq('id', tm.id); if (error) toast(error.message); else log('team-delete', tm.name); openTeams(); };
     list.appendChild(li);
   }
   $('teamsPage').classList.add('open');
@@ -249,13 +306,13 @@ $('tmAdd').onclick = async () => {
     const acc = await newAccount(pass);
     const { data, error } = await sb.from('teams').insert({ name, login_email: acc.email }).select('id').single(); if (error) throw error;
     const r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: data.id }); if (r.error) throw r.error;
-    $('tmName').value = ''; $('tmNewPass').value = ''; toast(t('tmAdded', { s: name })); openTeams();
+    $('tmName').value = ''; $('tmNewPass').value = ''; toast(t('tmAdded', { s: name })); log('team-add', name); openTeams();
   } catch (e){ toast(t('tmErr', { s: e.message })); }
 };
 $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 
 /* ---------- Démarrage ---------- */
-window.Sync = { syncNow, get team(){ return team; } };
+window.Sync = { syncNow, log, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();

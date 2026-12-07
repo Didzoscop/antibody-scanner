@@ -171,8 +171,8 @@ async function confirmPlace(){
 async function doPlace(){
   const occ = await occupancy(), other = occ.get(placeSel);
   if (other && !confirm(t('boxReplace', { s: other.long, p: placeSel }))) return;
-  if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); } }   // l'ancien anticorps n'a plus de case
-  const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; await DB.put(r); }
+  if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); logAct('unplace', o, { box: current.name, pos: placeSel }); } }   // l'ancien anticorps n'a plus de case
+  const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; await DB.put(r); logAct('place', r, { box: current.name, pos: placeSel }); }
   toast(t('boxPlaced', { p: placeSel }));
   closePlace();
 }

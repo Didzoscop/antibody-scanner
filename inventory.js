@@ -19,11 +19,11 @@ const place = r => r.pos ? `${r.boxName || ''} ${r.pos}`.trim() : '';
 async function consume(id){
   const r = await DB.get(id); if (!r) return;
   r.status = 'consumed'; r.consumedAt = Date.now(); r.prevBox = r.pos ? r.boxName || '' : ''; r.prevPos = r.pos || ''; r.box = ''; r.pos = '';
-  await DB.put(r); toast(t('consumedDone', { s: nameOf(r) })); renderRegister(); refreshBell();
+  await DB.put(r); logAct('consume', r, r.prevPos ? { from: `${r.prevBox} ${r.prevPos}` } : {}); toast(t('consumedDone', { s: nameOf(r) })); renderRegister(); refreshBell();
 }
 async function restore(id){
   const r = await DB.get(id); if (!r) return;
-  r.status = 'stock'; r.consumedAt = null; await DB.put(r); toast(t('restoredStock', { s: nameOf(r) })); renderRegister(); refreshBell();
+  r.status = 'stock'; r.consumedAt = null; await DB.put(r); logAct('restore', r); toast(t('restoredStock', { s: nameOf(r) })); renderRegister(); refreshBell();
 }
 
 /* ---------- Registre : onglets ---------- */
@@ -150,7 +150,7 @@ async function setReminder(r){
   const v = prompt(t('remAsk', { s: nameOf(r) }), cur); if (v === null) return;
   const n = Math.max(0, parseInt(v, 10) || 0);
   rs[k] = { threshold: n, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs);
-  toast(t('remSet', { s: nameOf(r), n })); refreshBell();
+  logAct('reminder', r, { threshold: n }); toast(t('remSet', { s: nameOf(r), n })); refreshBell();
 }
 async function openReminders(){
   const list = $('remList'), all = (await alerts()).sort((a, b) => b.low - a.low || a.label.localeCompare(b.label));
@@ -165,7 +165,7 @@ async function openReminders(){
     const inp = li.querySelector('input'); inp.value = a.threshold;
     inp.onchange = () => { const rs = reminders(); if (rs[a.key]){ rs[a.key].threshold = Math.max(0, parseInt(inp.value, 10) || 0); store.set('reminders', rs); refreshBell(); openReminders(); } };
     const del = li.querySelector('.btn'); del.textContent = t('remDelete');
-    del.onclick = () => { const rs = reminders(); delete rs[a.key]; store.set('reminders', rs); refreshBell(); openReminders(); };
+    del.onclick = () => { const rs = reminders(); delete rs[a.key]; store.set('reminders', rs); if (window.Sync) Sync.log('reminder-delete', a.label); refreshBell(); openReminders(); };
     list.appendChild(li);
   }
   $('remPage').classList.add('open');

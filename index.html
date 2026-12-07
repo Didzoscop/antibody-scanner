@@ -230,6 +230,10 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
 body.reviewing .rotate{display:none!important}
 /* connexion et équipes */
+.lg-id{display:flex;align-items:center;gap:.3rem}.lg-id input{flex:1;min-width:0}.lg-id i{font-style:normal;color:var(--muted);font-size:.85rem}
+#lgFilter{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
+.logrow{border:2px solid var(--ink);background:var(--paper);padding:.3rem .55rem;display:flex;flex-direction:column;gap:.1rem}
+.logrow .lw{font-size:.72rem;color:var(--muted)}.logrow b{font-size:.9rem}.logrow .lt{font-size:.8rem}
 .loginpage{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:1rem}
 .lg-card{width:min(24rem,100%);background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
 .lg-card h2{margin:0;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
@@ -378,7 +382,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="note" id="accTeam"></p>
     <p class="note" id="syncNote"></p>
     <div class="row"><button class="btn" id="accSync" type="button" data-i18n="syncNow"></button><button class="btn" id="accIn" type="button" data-i18n="signIn"></button><button class="btn" id="accOut" type="button" data-i18n="signOut"></button></div>
-    <div class="row"><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
+    <div class="row"><button class="btn" id="accLogs" type="button" data-i18n="logs"></button><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
     <h3 class="group-title" data-i18n="camera"></h3>
     <p class="note" id="camNote" data-i18n="camLater"></p>
     <div id="camCtl"></div>
@@ -516,12 +520,22 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <section class="loginpage hidden" id="loginPage">
   <div class="lg-card">
     <h2>Antibody·Scanner</h2>
+    <label><span data-i18n="lgId"></span><span class="lg-id"><input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"><i>@malaghan.org.nz</i></span></label>
     <label><span data-i18n="lgTeam"></span><select id="lgTeam"></select></label>
     <label><span data-i18n="lgPass"></span><input type="password" id="lgPass" autocomplete="current-password"></label>
     <p class="lg-msg" id="lgMsg"></p>
     <button class="btn primary" id="lgGo" type="button" data-i18n="signIn"></button>
     <button class="btn sm" id="lgOffline" type="button" data-i18n="lgOfflineBtn"></button>
   </div>
+</section>
+<!-- journal d'activité -->
+<section class="regpage" id="logsPage">
+  <div class="rp-side">
+    <div class="rp-title"><h2 data-i18n="logs"></h2><button class="btn sm" id="logsClose" type="button" data-i18n="close"></button></div>
+    <input type="search" id="lgFilter" data-i18n-ph="logsFilter" autocomplete="off">
+    <p class="note" data-i18n="logsHelp"></p>
+  </div>
+  <ul class="reglist remlist" id="lgList"></ul>
 </section>
 <!-- équipes (Admin) -->
 <section class="regpage" id="teamsPage">
@@ -551,7 +565,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.26';
+const VERSION = 'v0.27';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -590,6 +604,11 @@ const I18N = {
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
     tmRename: 'Rename', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
+    lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
+    logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
+    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot',
+    act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
+    'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
@@ -653,6 +672,11 @@ const I18N = {
     tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
     tmRename: 'Renommer', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
+    lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
+    logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',
+    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case',
+    act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
+    'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
@@ -738,8 +762,9 @@ const DB = {
   async tx(mode, fn){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('scans', mode), s = t.objectStore('scans'), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); },
   all(){ return this.tx('readonly', s => s.getAll()); },
   // uid : identifiant stable entre appareils ; updatedAt : pour la synchronisation avec la base partagée (à venir)
-  add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.add(rec)); },
-  put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); return this.tx('readwrite', s => s.put(rec)); },
+  // addedBy / updatedBy : l'ID déclaré à la connexion (« lhenry »), pour savoir qui a ajouté ou modifié une fiole
+  add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.addedBy = rec.addedBy || store.get('userId', ''); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.add(rec)); },
+  put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.put(rec)); },
   get(id){ return this.tx('readonly', s => s.get(id)); },
   // écritures venues de la base partagée (sync.js) : sans toucher à updatedAt ni signaler de modification
   addRaw(rec){ return this.tx('readwrite', s => s.add(rec)); },
@@ -756,6 +781,12 @@ const fileName = d => { d = new Date(d); const p = n => String(n).padStart(2, '0
 let urls = [], regSearch = '';
 const isChecked = r => !!(r.checked || r.edited);
 const label = r => r.fields && (r.fields.marker || r.fields.fluor) ? [r.fields.marker, r.fields.fluor].filter(Boolean).join(' · ') : '';
+// journal d'activité (sync.js) : « CD45 · BV510 (Cat 563891, Lot 7293934) »
+function describe(r){ const f = (r && r.fields) || {}, c = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot].filter(Boolean).join(', '); return (label(r) || '?') + (c ? ` (${c})` : ''); }
+function logAct(action, r, details){ if (window.Sync) Sync.log(action, r ? describe(r) : '', details); }
+// valeurs changées entre deux versions d'une fiche : { lot: ['3079083', '3079093'] }
+function diffFields(a, b){ const d = {}; for (const k of [...FIELDS, 'boxName', 'pos']){ const x = (k in (a.fields || {}) ? (a.fields || {})[k] : a[k]) || '', y = (k in (b.fields || {}) ? (b.fields || {})[k] : b[k]) || ''; if (x !== y) d[k] = [x, y]; } return d; }
+let scanLog = new Map();   // scans qui attendent leur lecture avant d'être notés (on note alors l'anticorps lu)
 async function renderRegister(){
   let recs = [];
   try { recs = await DB.all(); } catch (e){ $('regList').innerHTML = `<li class="empty">${t('regFail')}</li>`; return; }
@@ -815,6 +846,7 @@ async function readInto(id, canvas, codes = []){
     rec.code = res.code.map(c => c.text); rec.codeFmt = res.code.map(c => c.format || ''); rec.ocr = res.text; rec.read = true;
     // confiance de chaque champ, et ce que l'app avait lu : comparé à la version vérifiée, ça mesure sa fiabilité
     rec.conf = res.conf; rec.auto = { ...res.fields };
+    if (scanLog.has(id)){ logAct(scanLog.get(id), rec); scanLog.delete(id); }
     await DB.put(rec);
     if (viewing && viewing.id === id){ viewing = rec; }
     const sum = [res.fields.marker, res.fields.fluor, res.fields.lot && 'Lot ' + res.fields.lot].filter(Boolean).join(' · ');
@@ -892,40 +924,48 @@ async function saveFields(checked){
   await DB.put(rec); viewing = rec; renderRegister();
 }
 $('fields').oninput = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveFields(false), 400); };
-$('fields').onsubmit = async e => { e.preventDefault(); clearTimeout(saveTimer); await saveFields(true); fillFields(viewing); toast(t('fieldsSaved')); $('viewDlg').close(); };
+$('fields').onsubmit = async e => { e.preventDefault(); clearTimeout(saveTimer); await saveFields(true); logAct('check', viewing); toast(t('fieldsSaved')); await closeFiche(); };
 $('btnReread').onclick = () => { if (viewing) readInto(viewing.id); };
 // Rescanner : le prochain scan terminé remplace celui-ci (même place dans le registre)
 let rescanId = null;
 $('btnRescan').onclick = async () => {
   if (!viewing) return;
   rescanId = viewing.id; const name = label(viewing) || fmtDate(viewing.date);
-  $('viewDlg').close(); closeSheets();
+  await closeFiche(); closeSheets();
   if (state === 'idle') await enterScan();
   toast(t('rescanOn', { s: name }));
 };
+let viewSnap = null;
 function openScan(r, u){
-  viewing = r; fillFields(r);
+  viewing = r; fillFields(r); viewSnap = JSON.parse(JSON.stringify({ fields: r.fields || {}, boxName: r.boxName || '', pos: r.pos || '' }));
   $('btnConsumed').textContent = t(r.status === 'consumed' ? 'backToStock' : 'markConsumed');
   $('btnConsumed').onclick = async () => {
     const id = r.id, back = r.status === 'consumed';
     if (!back && !confirm(t('consumeAsk', { s: label(r) || '?', p: r.pos ? `${r.boxName} ${r.pos}` : '—' }))) return;
-    $('viewDlg').close(); back ? await Inventory.restore(id) : await Inventory.consume(id);
+    await closeFiche(); back ? await Inventory.restore(id) : await Inventory.consume(id);
   };
   $('btnRemind').onclick = () => Inventory.setReminder(r);
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
   $('viewTitle').textContent = u ? t('viewTitle', { d: fmtDate(r.date) }) : t('newEntry'); $('viewImg').src = u || ''; $('viewDl').href = u || '#'; $('viewDl').download = fileName(r.date);
-  $('viewDel').onclick = async () => { if (!confirm(t('delAsk'))) return; await DB.del(r.id); $('viewDlg').close(); renderRegister(); };
+  $('viewDel').onclick = async () => { if (!confirm(t('delAsk'))) return; logAct('delete', r); await DB.del(r.id); viewSnap = null; viewing = null; $('viewDlg').close(); renderRegister(); };
   $('viewDlg').showModal();
 }
-$('viewClose').onclick = () => $('viewDlg').close();
-$('viewDlg').addEventListener('close', async () => {
+$('viewClose').onclick = () => closeFiche();
+// Fermeture de la fiche : dernières frappes enregistrées, modification notée au journal. Appelé directement par les
+// boutons : l'événement « close » du dialogue n'arrive pas toujours (onglet en arrière-plan), il ne sert qu'en secours (Échap).
+async function closeFiche(){ await finishFiche(); if ($('viewDlg').open) $('viewDlg').close(); }
+$('viewDlg').addEventListener('close', () => finishFiche());
+async function finishFiche(){
   clearTimeout(saveTimer); const v = viewing; viewing = null; if (!v) return;
   const f = $('fields').elements, empty = FIELDS.every(k => !f[k].value.trim());
-  if (v.manual && !v.blob && empty){ await DB.del(v.id); renderRegister(); return; }
+  if (v.manual && !v.blob && empty){ await DB.del(v.id); renderRegister(); return; }   // fiche manuelle laissée vide
   viewing = v; await saveFields(false); viewing = null;
-});
+  const now = await DB.get(v.id);
+  if (now && viewSnap){ const d = diffFields(viewSnap, now); if (Object.keys(d).length) logAct(v.manual && !Object.values(viewSnap.fields).some(Boolean) ? 'add-manual' : 'edit', now, d); }
+  viewSnap = null;
+}
 // Dernier anticorps lu, dans le panneau du scan : vignette, marqueur, fluorochrome, Cat, Lot. Mis à jour seulement
 // quand aucun scan n'est en cours (la lecture d'une fiole finit souvent pendant la rotation de la suivante : la carte
 // changeait alors en plein scan). Un appui ouvre la fiche.
@@ -1000,7 +1040,10 @@ async function rvSave(checked){
   await DB.put(rec); rvRec = rec;
 }
 $('rvFields').oninput = () => { clearTimeout(rvTimer); rvTimer = setTimeout(() => rvSave(false), 400); };
-$('rvFields').onsubmit = async e => { e.preventDefault(); clearTimeout(rvTimer); await rvSave(true); rvIdx++; showReview(); };
+$('rvFields').onsubmit = async e => {
+  e.preventDefault(); clearTimeout(rvTimer); const before = rvRec ? JSON.parse(JSON.stringify(rvRec)) : null;
+  await rvSave(true); if (before && rvRec) logAct('check', rvRec, diffFields(before, rvRec)); rvIdx++; showReview();
+};
 $('rvSkip').onclick = async () => { clearTimeout(rvTimer); await rvSave(false); rvIdx++; showReview(); };
 $('rvPrev').onclick = async () => { clearTimeout(rvTimer); await rvSave(false); rvIdx = Math.max(0, rvIdx - 1); showReview(); };
 async function closeReview(){
@@ -1040,12 +1083,12 @@ $('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
 $('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location'];
+  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
     return [r.id, iso(r.date), r.pos ? r.boxName || '' : '', r.pos || '', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
-      r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : ''].map(q).join(','); });
+      r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
@@ -1502,7 +1545,8 @@ async function finish(){
       if (old){ id = old.id; await DB.put({ ...old, date: Date.now(), blob, w: canvas.width, h: canvas.height, junction, partial: false, fields: old.manual ? old.fields : null, code: [], read: false, checked: old.manual ? old.checked : false, edited: false }); toast(t('rescanDone')); }
       rescanId = null;
     }
-    if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction }); toast(junction ? t('saved') : t('savedNoJ')); }
+    if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction }); toast(junction ? t('saved') : t('savedNoJ')); scanLog.set(id, 'scan'); }
+    else scanLog.set(id, 'rescan');
     renderRegister(); readInto(id, canvas, liveCodes.slice());
     // box scan : la boîte s'affiche, on choisit la case ; le scan suivant attend
     if (scanMode === 'box' && Boxes.current){ placing = true; Boxes.place(id, () => { placing = false; }); }

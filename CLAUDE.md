@@ -195,6 +195,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   suppressions (`pendingDel`) ; réception de ce qui a changé depuis `pullTs` ; la plus récente gagne ; images
   envoyées puis téléchargées à la demande (`needImg`). Toutes les 30 s, au retour du réseau, 3 s après une modification.
   `DB.addRaw/putRaw/delRaw` écrivent sans toucher à `updatedAt`.
+- **ID de la personne (v0.27)** : champ « Votre ID » + « @malaghan.org.nz » fixe à la connexion (obligatoire, gardé sur le
+  téléphone, `userId`). Déclaré, pas vérifié (le mot de passe est celui de l'équipe). Signe les fioles (`addedBy`,
+  `updatedBy`, colonne `items.updated_by`) ; CSV : added_by, last_modified_by.
+- **Journal (v0.27)** : table `logs` (team_id, at, who, action, target, details) en ajout seul (pas de modification ni
+  d'effacement). `Sync.log` met en file (`logQueue`), envoyée à la synchronisation. Actions : scan, rescan, add-manual,
+  edit (détails : valeurs avant → après), check, delete, place, unplace, consume, restore, reminder, reminder-delete,
+  sign-in, team-add/rename/password/delete. Page « Journal d'activité » dans les Paramètres (300 dernières, filtre).
+  La fermeture de la fiche (`closeFiche`) enregistre et note les modifications ; l'événement « close » du dialogue
+  n'arrive pas quand l'onglet est en arrière-plan, il ne sert qu'en secours.
 - Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
 - Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.

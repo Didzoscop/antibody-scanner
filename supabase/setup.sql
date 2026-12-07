@@ -26,6 +26,20 @@ create table if not exists public.items (
   primary key (team_id, kind, id)
 );
 create index if not exists items_team_updated on public.items (team_id, updated_at);
+-- qui a fait la dernière modification (ID déclaré à la connexion, ex. « lhenry » pour lhenry@malaghan.org.nz)
+alter table public.items add column if not exists updated_by text;
+-- journal d'activité : qui a fait quoi, quand
+create table if not exists public.logs (
+  id bigserial primary key,
+  team_id uuid not null references public.teams(id) on delete cascade,
+  at timestamptz not null default now(),
+  who text not null default '',
+  action text not null,
+  target text not null default '',
+  details jsonb not null default '{}'::jsonb
+);
+create index if not exists logs_team_at on public.logs (team_id, at desc);
+alter table public.logs enable row level security;
 
 alter table public.teams enable row level security;
 alter table public.team_accounts enable row level security;
@@ -47,6 +61,8 @@ drop policy if exists teams_admin on public.teams;
 drop policy if exists acc_read on public.team_accounts;
 drop policy if exists acc_admin on public.team_accounts;
 drop policy if exists items_team on public.items;
+drop policy if exists logs_read on public.logs;
+drop policy if exists logs_write on public.logs;
 -- la liste des équipes est lisible par tous (menu déroulant de connexion) ; seul l'admin la modifie
 create policy teams_read on public.teams for select to anon, authenticated using (true);
 create policy teams_admin on public.teams for all to authenticated using (public.is_admin()) with check (public.is_admin());
@@ -57,7 +73,13 @@ create policy items_team on public.items for all to authenticated
   using (team_id = public.my_team() or public.is_admin())
   with check (team_id = public.my_team() or public.is_admin());
 
+-- journal : on lit celui de son équipe (l'admin, tous) ; on ne peut qu'ajouter, jamais modifier ni effacer
+create policy logs_read on public.logs for select to authenticated using (team_id = public.my_team() or public.is_admin());
+create policy logs_write on public.logs for insert to authenticated with check (team_id = public.my_team() or public.is_admin());
+
 grant usage on schema public to anon, authenticated;
+grant select, insert on public.logs to authenticated;
+grant usage, select on sequence public.logs_id_seq to authenticated;
 grant select (id, name, login_email, is_admin) on public.teams to anon;
 grant select, insert, update, delete on public.teams to authenticated;
 grant select, insert, delete on public.team_accounts to authenticated;
