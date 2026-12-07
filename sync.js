@@ -40,7 +40,10 @@ async function loadTeams(){
   const last = store.get('lastTeam', ''); if (last && teams.some(x => x.id === last)) sel.value = last;
 }
 async function showLogin(){
-  $('loginPage').classList.remove('hidden'); document.body.classList.add('loggingin'); $('lgMsg').textContent = ''; $('lgPass').value = ''; $('lgUser').value = user;
+  $('loginPage').classList.remove('hidden'); document.body.classList.add('loggingin'); $('lgMsg').textContent = '';
+  // l'app installée garde parfois l'ancien réglage « paysage » de son manifeste : on demande toutes les orientations
+  // (accepté sur Android pour une app installée ; sans effet ailleurs)
+  try { screen.orientation?.lock?.('any')?.catch?.(() => {}); } catch (e){} $('lgPass').value = ''; $('lgUser').value = user;
   try { await loadTeams(); } catch (e){ $('lgMsg').textContent = t('lgOffline'); }
 }
 // page de connexion : utilisable en portrait (l'écran « tournez le téléphone » est masqué tant qu'elle est ouverte)
