@@ -207,6 +207,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   sign-in, team-add/rename/password/delete. Page « Journal d'activité » dans les Paramètres (300 dernières, filtre).
   La fermeture de la fiche (`closeFiche`) enregistre et note les modifications ; l'événement « close » du dialogue
   n'arrive pas quand l'onglet est en arrière-plan, il ne sert qu'en secours.
+- **Compte Admin réel (décembre 2026)** : créé dans Supabase avec l'adresse `lhenry@malaghan.org.nz` (et non
+  `admin@example.com`) ; `teams.login_email` de l'équipe Admin a été changé pour elle. La connexion échouait (« identifiants
+  invalides ») tant que l'adresse ne correspondait pas. Mot de passe remis par `extensions.crypt(…, gen_salt('bf'))`.
+  Relancer setup.sql ne touche pas à ce compte.
 - Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
 - Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.
