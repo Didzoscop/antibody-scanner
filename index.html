@@ -304,6 +304,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 .phone{width:46px;height:78px;border:var(--b) solid var(--ink);background:var(--paper);box-shadow:var(--b) var(--b) 0 var(--ink);padding:6px 4px 12px;animation:turn 2.4s steps(1) infinite}
 .phone::before{content:'';display:block;width:100%;height:100%;background:var(--bg);border:2px solid var(--ink)}
 @keyframes turn{50%{transform:rotate(-90deg)}}
+/* le manifeste laisse toutes les orientations (sinon l'app installée ne pouvait jamais passer en portrait, même pour
+   la connexion) : le paysage est demandé par cet écran, et verrouillé pendant le scan */
 @media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
 
 /* paysage sur téléphone : peu de hauteur */
@@ -519,7 +521,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <!-- connexion : équipe + mot de passe de l'équipe -->
 <section class="loginpage hidden" id="loginPage">
   <div class="lg-card">
-    <h2>Antibody·Scanner</h2>
+    <h2>Antibody·Scanner <span class="ver" id="lgVer"></span></h2>
     <label><span data-i18n="lgId"></span><span class="lg-id"><input id="lgUser" autocomplete="username" autocapitalize="none" spellcheck="false"><i>@malaghan.org.nz</i></span></label>
     <label><span data-i18n="lgTeam"></span><select id="lgTeam"></select></label>
     <label><span data-i18n="lgPass"></span><input type="password" id="lgPass" autocomplete="current-password"></label>
@@ -565,13 +567,13 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.28';
+const VERSION = 'v0.29';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
 const store = { get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e){ return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e){} } };
-$('ver').textContent = VERSION;
+$('ver').textContent = VERSION; $('lgVer').textContent = VERSION;
 VialMascot.create($('homeMascot'));
 const swapAnim = VialMascot.swap($('swap')), spinAnim = VialMascot.spin($('spin'));
 

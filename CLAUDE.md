@@ -195,6 +195,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   suppressions (`pendingDel`) ; réception de ce qui a changé depuis `pullTs` ; la plus récente gagne ; images
   envoyées puis téléchargées à la demande (`needImg`). Toutes les 30 s, au retour du réseau, 3 s après une modification.
   `DB.addRaw/putRaw/delRaw` écrivent sans toucher à `updatedAt`.
+- **Portrait (v0.29)** : manifeste en `"orientation": "any"` (avec `landscape`, l'app installée ne pouvait jamais
+  passer en portrait) ; le paysage est demandé par l'écran « tournez le téléphone » et verrouillé pendant le scan ;
+  connexion et relecture utilisables en portrait (`body.loggingin`, `body.reviewing`). Version affichée sur la connexion.
 - **ID de la personne (v0.27)** : champ « Votre ID » + « @malaghan.org.nz » fixe à la connexion (obligatoire, gardé sur le
   téléphone, `userId`). Déclaré, pas vérifié (le mot de passe est celui de l'équipe). Signe les fioles (`addedBy`,
   `updatedBy`, colonne `items.updated_by`) ; CSV : added_by, last_modified_by.
