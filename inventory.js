@@ -344,7 +344,7 @@ $('bellMsg').onclick = openReminders;
 $('remClose').onclick = () => $('remPage').classList.remove('open');
 
 window.Inventory = {
-  renderTab, keyOf, inStock, consume, startMove, restore, consumeScan, setReminder, refreshBell,
+  renderTab, keyOf, inStock, consume, startMove, dotOf, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

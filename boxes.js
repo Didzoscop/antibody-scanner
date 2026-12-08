@@ -292,8 +292,8 @@ window.addEventListener('resize', () => {
    Deux boîtes côte à côte : « From… » (d'où on prend) et « To… » (une boîte existante, ou une nouvelle créée avec la
    fenêtre habituelle). Un appui sur une fiole la sélectionne (dans l'une ou l'autre boîte), un appui sur une case vide
    l'y range ; on peut en déplacer autant qu'on veut, dans les deux sens. */
-let swFrom = null, swTo = null, swSel = null, swBusy = false;
-function openSwap(){ swFrom = swTo = null; swSel = null; $('swapPage').classList.remove('hidden'); drawSwap(); }
+let swFrom = null, swTo = null, swSel = null, swBusy = false, swHist = [], swAt = 0;   // swHist : déplacements, pour ↶ ↷
+function openSwap(){ swFrom = swTo = null; swSel = null; swHist = []; swAt = 0; $('swapPage').classList.remove('hidden'); drawSwap(); }
 function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; renderRegister(); }
 async function pickBox(which){
   const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)), n = await counts();
@@ -313,10 +313,11 @@ async function drawSwap(){
     g.classList.toggle('empty', !b); g.innerHTML = '';
     if (!b) continue;
     const occ = new Map(), byPos = new Map();
-    for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' }); byPos.set(r.pos, r); }
+    for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', dot: Inventory.dotOf(r) }); byPos.set(r.pos, r); }
     drawGrid(g, b.layout, { occupied: occ, selected: s => !!swSel && swSel.box === b.id && swSel.pos === s.label, onTap: s => swapTap(b, s.label, byPos) });
   }
   const r = swSel && recs.find(x => x.id === swSel.id), f = r ? r.fields || {} : {};
+  $('swUndo').disabled = swAt === 0; $('swRedo').disabled = swAt >= swHist.length;
   $('swInfo').textContent = !swFrom || !swTo ? t('swHelp0') : r ? t('swHelpSel', { s: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', p: swSel.pos }) : t('swHelp1');
 }
 async function swapTap(b, label, byPos){
@@ -327,13 +328,33 @@ async function swapTap(b, label, byPos){
   swBusy = true;
   try {
     const x = await DB.get(swSel.id); if (!x) return;
-    const from = `${x.boxName || ''} ${x.pos}`.trim();
-    x.box = b.id; x.boxName = b.name; x.pos = label; await DB.put(x);
-    logAct('move', x, { from, to: `${b.name} ${label}` });
+    const a = { box: x.box, boxName: x.boxName, pos: x.pos }, to = { box: b.id, boxName: b.name, pos: label };
+    if (!(await place(x.id, to))) return;
+    swHist = swHist.slice(0, swAt); swHist.push({ id: x.id, a, b: to }); swAt = swHist.length;
     swSel = { id: x.id, box: b.id, pos: label };   // reste sélectionnée : on peut la reposer ailleurs
   } finally { swBusy = false; }
   drawSwap();
 }
+// range une fiole à un endroit (boîte + case) ; refusé si la case a été prise entre-temps
+async function place(id, at){
+  const x = await DB.get(id); if (!x) return false;
+  const taken = (await DB.all()).some(r => r.id !== id && r.box === at.box && r.pos === at.pos && r.status !== 'consumed');
+  if (taken){ toast(t('swTaken', { p: at.pos })); return false; }
+  const from = `${x.boxName || ''} ${x.pos}`.trim();
+  x.box = at.box; x.boxName = at.boxName; x.pos = at.pos; await DB.put(x);
+  logAct('move', x, { from, to: `${at.boxName} ${at.pos}` });
+  return true;
+}
+async function swStep(dir){
+  if (swBusy) return;
+  const h = dir < 0 ? swHist[swAt - 1] : swHist[swAt]; if (!h) return;
+  swBusy = true;
+  try { if (await place(h.id, dir < 0 ? h.a : h.b)){ swAt += dir; swSel = { id: h.id, ...(dir < 0 ? h.a : h.b) }; } }
+  finally { swBusy = false; }
+  drawSwap();
+}
+$('swUndo').onclick = () => swStep(-1);
+$('swRedo').onclick = () => swStep(1);
 $('swFrom').onclick = () => pickBox('from');
 $('swTo').onclick = () => pickBox('to');
 $('swClose').onclick = closeSwap;

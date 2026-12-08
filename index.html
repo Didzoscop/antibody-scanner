@@ -324,6 +324,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .sw-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;min-height:0}
 .sw-col{display:flex;flex-direction:column;gap:.6rem;min-height:0}
 .sw-pick{min-height:56px;font-size:1rem}
+#swUndo,#swRedo{font-size:1.5rem;min-width:52px}
 .sw-grid{flex:1;min-height:0}.sw-grid.empty{border:3px dashed var(--muted)}
 @media (orientation:portrait){.sw-body{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
 .bp-name{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem}.bp-name input,.bp-name select{width:100%}
@@ -594,7 +595,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <!-- petite fenêtre de saisie de l'app (remplace la fenêtre du système : rappels, noms, mots de passe) -->
 <!-- Changer de boîte : deux boîtes côte à côte (boxes.js, openSwap) -->
 <section class="swappage hidden" id="swapPage">
-  <div class="sw-head"><b data-i18n="swapBox"></b><span class="note" id="swInfo"></span><button class="btn" id="swClose" type="button" data-i18n="close"></button></div>
+  <div class="sw-head"><b data-i18n="swapBox"></b><span class="note" id="swInfo"></span><button class="btn" id="swUndo" type="button" data-i18n-aria="undo">↶</button><button class="btn" id="swRedo" type="button" data-i18n-aria="redo">↷</button><button class="btn" id="swClose" type="button" data-i18n="close"></button></div>
   <div class="sw-body">
     <div class="sw-col"><button class="btn sw-pick" id="swFrom" type="button"></button><div class="sw-grid" id="swFromGrid"></div></div>
     <div class="sw-col"><button class="btn sw-pick" id="swTo" type="button"></button><div class="sw-grid" id="swToGrid"></div></div>
@@ -689,7 +690,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.57';
+const VERSION = 'v0.58';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -786,7 +787,7 @@ const I18N = {
     lastReading: 'Reading…',
     addManual: '+ Add', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
-    search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
+    search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
     markChecked: 'Checked ✓', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
@@ -863,7 +864,7 @@ const I18N = {
     lastReading: 'Lecture…',
     addManual: '+ Ajouter', manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
-    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
+    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
     markChecked: 'Vérifié ✓', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",

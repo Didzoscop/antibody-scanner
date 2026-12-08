@@ -126,7 +126,7 @@ async function syncNow(){
     await lib();
     const { data: { session } } = await sb.auth.getSession();
     if (!session){ team = null; store.set('team', null); renderAccount(); showLogin(); return; }
-    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages(); await cleanOrphans();
+    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages(); await cleanOrphans(); await refreshTeam();
     store.set('lastSync', Date.now()); setSyncNote('ok');
   } catch (e){ setSyncNote('err', e.message || String(e)); }
   finally { syncing = false; if (again){ again = false; setTimeout(syncNow, 500); } }
@@ -377,10 +377,19 @@ async function openTeams(){
   for (const tm of teams){
     const li = document.createElement('li'); li.className = 'remrow';
     li.innerHTML = '<div><b></b><span></span></div><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button>';
-    li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '';
+    li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '…';
+    if (!tm.is_admin) teamCounts(tm.id).then(c => { li.querySelector('div span').textContent = t('tmCounts', c); }).catch(() => {});
     const [bRen, bPw, bDel] = li.querySelectorAll('.btn');
     bRen.textContent = t('tmRename'); bPw.textContent = t('tmPass'); bDel.textContent = t('remDelete');
-    bRen.onclick = async () => { const n = await ask({ title: tm.name, text: t('tmNameAsk'), value: tm.name }); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); else log('team-rename', tm.name, { name: [tm.name, n.trim()] }); openTeams(); };
+    // renommer : boîtes, fioles et journal sont rattachés à l'identifiant de l'équipe, pas à son nom : tout suit. Les
+    // téléphones de l'équipe prennent le nouveau nom à leur prochaine synchronisation (refreshTeam).
+    bRen.onclick = async () => {
+      const n = (await ask({ title: tm.name, text: t('tmNameAsk'), value: tm.name }) || '').trim(); if (!n || n === tm.name) return;
+      const { error } = await sb.from('teams').update({ name: n }).eq('id', tm.id); if (error){ toast(error.message); return; }
+      log('team-rename', tm.name, { name: [tm.name, n] });
+      if (team && team.id === tm.id){ team.name = n; store.set('team', team); renderAccount(); }
+      openTeams();
+    };
     bPw.onclick = async () => {
       const p = await ask({ title: tm.name, text: t('tmPassAsk', { s: tm.name }), type: 'password' }); if (!p) return;
       try {
@@ -392,10 +401,61 @@ async function openTeams(){
       } catch (e){ toast(t('tmErr', { s: e.message })); }
     };
     bDel.disabled = tm.is_admin;
-    bDel.onclick = async () => { if (!confirm(t('tmDelAsk', { s: tm.name }))) return; const { error } = await sb.from('teams').delete().eq('id', tm.id); if (error) toast(error.message); else log('team-delete', tm.name); openTeams(); };
+    // supprimer : si l'équipe a un inventaire, le déplacer vers une autre équipe ou tout effacer (sinon la base
+    // effacerait boîtes et fioles avec l'équipe, sans rien demander)
+    bDel.onclick = async () => {
+      let c; try { c = await teamCounts(tm.id); } catch (e){ toast(t('tmErr', { s: e.message })); return; }
+      let to = null;
+      if (c.v || c.b){
+        const k = await choose({ title: t('tmDelTitle', { s: tm.name }), text: t('tmDelHas', c), options: [
+          { label: t('tmDelMove'), value: 'move', primary: true }, { label: t('tmDelAll', c), value: 'all' }] });
+        if (!k) return;
+        if (k === 'move'){
+          to = await choose({ title: t('tmDelMove'), options: teams.filter(x => !x.is_admin && x.id !== tm.id).map(x => ({ label: x.name, value: x.id })) });
+          if (!to) return;
+        } else if (!confirm(t('tmDelAllSure', { ...c, s: tm.name }))) return;
+      } else if (!confirm(t('tmDelAsk', { s: tm.name }))) return;
+      bDel.disabled = true;
+      try {
+        if (team && team.id === tm.id && team.home) await switchTeam(team.home);   // l'admin travaillait pour cette équipe
+        await moveTeam(tm.id, to);
+        const { error } = await sb.from('teams').delete().eq('id', tm.id); if (error) throw error;
+        log('team-delete', tm.name, to ? { movedTo: (teams.find(x => x.id === to) || {}).name, ...c } : c);
+        toast(t('tmDeleted', { s: tm.name }));
+      } catch (e){ toast(t('tmErr', { s: e.message })); }
+      openTeams();
+    };
     list.appendChild(li);
   }
   $('teamsPage').classList.add('open');
+}
+// nombre de boîtes et de fioles (en stock ou consommées) d'une équipe
+async function teamCounts(id){
+  const n = async kind => { const { count, error } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('team_id', id).eq('kind', kind).eq('deleted', false); if (error) throw error; return count || 0; };
+  return { b: await n('box'), v: await n('vial') };
+}
+// tout l'inventaire d'une équipe (boîtes, fioles, pièces, formats, rappels) vers une autre (to), images comprises ;
+// sans « to », seules les images sont effacées (les lignes partent avec l'équipe)
+async function moveTeam(from, to){
+  const rows = [];
+  for (let page = 0; page < 100; page++){
+    const { data, error } = await sb.from('items').select('*').eq('team_id', from).eq('deleted', false).range(page * 1000, page * 1000 + 999);
+    if (error) throw error; rows.push(...data); if (data.length < 1000) break;
+  }
+  const imgs = rows.filter(r => r.kind === 'vial' && r.data && r.data.hasImg).map(r => r.id);
+  if (to){
+    for (const id of imgs) await sb.storage.from('labels').copy(`${from}/${id}.png`, `${to}/${id}.png`);
+    const at = iso(Date.now());
+    await upsert(rows.map(r => ({ team_id: to, kind: r.kind, id: r.id, data: r.data, deleted: false, updated_at: at, updated_by: user })));
+  }
+  for (let i = 0; i < imgs.length; i += 100) await sb.storage.from('labels').remove(imgs.slice(i, i + 100).map(id => `${from}/${id}.png`));
+}
+// nom de l'équipe changé par l'admin : repris à la synchronisation ; équipe supprimée : on le dit
+async function refreshTeam(){
+  const { data, error } = await sb.from('teams').select('name').eq('id', team.id).maybeSingle();
+  if (error || !team) return;
+  if (!data){ setSyncNote('err', t('tmGone')); return; }
+  if (data.name !== team.name){ team.name = data.name; store.set('team', team); renderAccount(); }
 }
 $('tmAdd').onclick = async () => {
   const name = $('tmName').value.trim(), pass = $('tmNewPass').value;

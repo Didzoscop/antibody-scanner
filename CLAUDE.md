@@ -253,6 +253,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Fiche : Rescan et Read again sous l'image ; à droite Checked seul (vert une fois vérifiée, `.btn.done`), puis Mark
   consumed + Move in box, puis Reminder + Add to checklist ; étiquettes des champs plus grandes (1,2 em, gras).
 
+- **v0.58** :
+  - Swap box : ↶ ↷ (`swHist`, `swAt`, `place()` refuse une case prise entre-temps) ; points d'état sur les cases
+    (`Inventory.dotOf`).
+  - Équipes (admin, Réglages → Manage teams, existait déjà : créer, renommer, mot de passe, supprimer) : nombre de
+    boîtes et de fioles par équipe (`teamCounts`) ; renommer : tout est rattaché à l'identifiant, les téléphones prennent
+    le nouveau nom à la synchronisation (`refreshTeam`, qui signale aussi une équipe supprimée) ; supprimer une équipe
+    qui a un inventaire : le déplacer vers une autre équipe (`moveTeam`, images comprises) ou tout effacer (images
+    effacées aussi) — avant, la base effaçait l'inventaire en silence (cascade). Pas testé connecté.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
