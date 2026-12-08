@@ -249,6 +249,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     en mode `onCreate`, sans scan) ; appui sur une fiole = sélection, sur une case vide = rangement, dans les deux sens.
   - `choose()` : n'écoute « close » que si la fenêtre est vraiment fermée (deux choix enchaînés se fermaient).
 
+- **v0.57** : « Register » renommé « Inventory » (« Inventaire ») dans l'interface (le code garde register/regpage).
+  Fiche : Rescan et Read again sous l'image ; à droite Checked seul (vert une fois vérifiée, `.btn.done`), puis Mark
+  consumed + Move in box, puis Reminder + Add to checklist ; étiquettes des champs plus grandes (1,2 em, gras).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
