@@ -278,9 +278,12 @@ $('accTeams').onclick = () => { closeSheets(); openTeams(); };
 function tmpClient(){ return window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'abs-tmp' } }); }
 // adresse technique du compte d'une équipe : domaine du labo (Supabase refuse @example.com : « email address invalid ») ;
 // aucune boîte réelle derrière, aucun e-mail envoyé (confirmation désactivée)
-const fakeEmail = () => `abscanner-team-${Math.random().toString(36).slice(2, 10)}@malaghan.org.nz`;
-async function newAccount(pass){
-  const email = fakeEmail(), { data, error } = await tmpClient().auth.signUp({ email, password: pass });
+// Le nom de l'équipe est dans l'adresse (et dans « Display name ») pour s'y retrouver dans Supabase > Users ; après un
+// renommage, l'adresse garde l'ancien nom (la table teams, elle, est toujours à jour).
+const slug = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'team';
+const fakeEmail = name => `abscanner-${slug(name)}-${Math.random().toString(36).slice(2, 6)}@malaghan.org.nz`;
+async function newAccount(pass, name){
+  const email = fakeEmail(name), { data, error } = await tmpClient().auth.signUp({ email, password: pass, options: { data: { display_name: name, team: name } } });
   if (error) throw error;
   if (!data.user) throw new Error('no user');
   return { email, userId: data.user.id };
@@ -298,7 +301,7 @@ async function openTeams(){
     bPw.onclick = async () => {
       const p = prompt(t('tmPassAsk', { s: tm.name })); if (!p) return;
       try {
-        const acc = await newAccount(p);
+        const acc = await newAccount(p, tm.name);
         let r = await sb.from('team_accounts').delete().eq('team_id', tm.id); if (r.error) throw r.error;
         r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: tm.id }); if (r.error) throw r.error;
         r = await sb.from('teams').update({ login_email: acc.email }).eq('id', tm.id); if (r.error) throw r.error;
@@ -315,7 +318,7 @@ $('tmAdd').onclick = async () => {
   const name = $('tmName').value.trim(), pass = $('tmNewPass').value;
   if (!name || !pass) return;
   try {
-    const acc = await newAccount(pass);
+    const acc = await newAccount(pass, name);
     const { data, error } = await sb.from('teams').insert({ name, login_email: acc.email }).select('id').single(); if (error) throw error;
     const r = await sb.from('team_accounts').insert({ user_id: acc.userId, team_id: data.id }); if (r.error) throw r.error;
     $('tmName').value = ''; $('tmNewPass').value = ''; toast(t('tmAdded', { s: name })); log('team-add', name); openTeams();

@@ -184,7 +184,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   ni de mot de passe dans le dépôt.
 - Choix de l'utilisateur : un compte par équipe (pas par personne), connexion = équipe choisie dans un menu + mot de
   passe commun de l'équipe ; une équipe « Admin » (is_admin) gère les équipes depuis l'app. Comptes Supabase Auth à
-  adresse technique (`abscanner-team-xxxx@malaghan.org.nz` : Supabase refuse `@example.com`, « email address invalid ») : « Confirm email » doit être désactivé, et
+  adresse technique (`abscanner-<nom-de-l-équipe>-xxxx@malaghan.org.nz`, nom aussi en « Display name » ; Supabase refuse
+  `@example.com`, « email address invalid » ; correspondance exacte : `select name, login_email from public.teams`) : « Confirm email » doit être désactivé, et
   l'inscription autorisée (l'admin crée les comptes d'équipe avec `signUp` d'un client sans session). Mot de passe :
   6 caractères minimum (Supabase).
 - Tables : `teams` (lisible par tous pour le menu), `team_accounts` (compte → équipe), `items` (team_id, kind :
