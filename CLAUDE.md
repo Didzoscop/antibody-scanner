@@ -212,6 +212,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   (500 ms, téléphone) ou clic droit (ordinateur) = sélection pour déplacer (`opt.onHold` de `drawGrid`, le clic qui suit
   un appui long est ignoré). Le bouton « Move » de la fiche reste.
 
+- **v0.52** :
+  - Boîte consultée : bouton « CSV of this box » (fioles en stock de la boîte, `exportCsv`).
+  - Checklist : bouton « Add to checklist » de la fiche (à côté de Rescan) → `rec.todo` (synchronisé). Onglet
+    « Checklist (n) » du registre (`renderTodo`) : trié par pièce, boîte, case ; un appui ouvre la fiche, qui affiche
+    « find it in: pièce · boîte · case » (`whereOf`). Rescan garde la même fiche (même boîte, même case). « Checked »
+    (fiche ou relecture) retire la fiole de la checklist. CSV : colonne checklist. Journal : todo, todo-off.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -265,7 +265,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bell svg{width:22px;height:22px}
 .bell .dot{position:absolute;top:-8px;right:-8px;background:var(--err);color:#fff;font-style:normal;font-weight:700;width:20px;height:20px;display:grid;place-items:center;border:2px solid var(--ink);font-size:.8rem}
 .bellmsg{border:var(--b) solid var(--err);background:#FBE3DF;color:var(--ink);text-align:left;padding:.3rem .55rem;font-weight:600;font-size:.85rem}
-.rp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;padding:0 var(--b) var(--b) 0}
+.vnote.todo{background:#FFF1E2;border:2px solid #E8812F;padding:.3rem .45rem;font-weight:600}
+.rp-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.3rem;padding:0 var(--b) var(--b) 0}
 .boxview{grid-column:1/-1;display:flex;flex-direction:column;gap:.4rem}
 .askform{display:flex;flex-direction:column;gap:.8rem;min-width:15rem}
 .askrow{display:flex;gap:.5rem;align-items:center}
@@ -463,7 +464,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm" type="button" data-close data-i18n="close"></button></div>
-    <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button></div>
+    <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button><button class="btn sm" type="button" data-tab="todo" data-i18n="tabTodo"></button></div>
     <p class="regstat" id="regStat"></p>
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
@@ -489,6 +490,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <!-- champs lus sur l'étiquette (reader.js), modifiables -->
       <form class="fields" id="fields" autocomplete="off">
         <p class="small" id="fieldsNote"></p>
+        <p class="vnote todo hidden" id="todoNote"></p>
         <p class="vnote" id="verifyNote"></p>
         <button class="btn sm hidden" type="button" id="btnSuggest"></button>
         <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
@@ -501,7 +503,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
         <label><span data-i18n="f_box"></span><input name="boxName"></label>
         <label><span data-i18n="f_pos"></span><input name="pos"></label>
-        <div class="row"><button class="btn primary" type="submit" id="btnChecked" data-i18n="markChecked"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button></div>
+        <div class="row"><button class="btn primary" type="submit" id="btnChecked" data-i18n="markChecked"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button><button class="btn" type="button" id="btnTodo"></button></div>
         <div class="row"><button class="btn" type="button" id="btnConsumed"></button><button class="btn" type="button" id="btnRemind" data-i18n="remSetBtn"></button><button class="btn hidden" type="button" id="btnMove" data-i18n="moveBtn"></button></div>
       </form>
       <div class="row"><a class="btn" id="viewDl" download data-i18n="save"></a><button class="btn danger" id="viewDel" type="button" data-i18n="del"></button><button class="btn" id="viewClose" type="button" data-i18n="close"></button></div>
@@ -648,7 +650,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.51';
+const VERSION = 'v0.52';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -692,7 +694,7 @@ const I18N = {
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
     tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
-    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
@@ -769,7 +771,7 @@ const I18N = {
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
     tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
-    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
+    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
     conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
     noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
@@ -1049,6 +1051,7 @@ async function saveFields(checked){
   rec.type = $('fields').elements.type.value === 'else' ? 'else' : 'antibody'; if (window.Verify) Verify.showVerify(rec);
   rec.boxName = $('fields').elements.boxName.value.trim(); rec.pos = $('fields').elements.pos.value.trim().toUpperCase();
   if (checked) rec.checked = true;
+  if (checked && rec.todo){ rec.todo = false; toast(t('todoDone')); }   // vérifiée : elle quitte la checklist
   await DB.put(rec); viewing = rec; renderRegister(); if (window.Verify) Verify.soon();
 }
 $('fields').oninput = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveFields(false), 400); };
@@ -1058,11 +1061,21 @@ $('btnReread').onclick = () => { if (viewing) readInto(viewing.id); };
 let rescanId = null;
 $('btnRescan').onclick = async () => {
   if (!viewing) return;
-  rescanId = viewing.id; const name = label(viewing) || fmtDate(viewing.date);
+  rescanId = viewing.id; const name = (label(viewing) || fmtDate(viewing.date)) + (viewing.todo ? ' — ' + whereOf(viewing) : '');
   await closeFiche(); closeSheets();
   if (state === 'idle') await enterScan();
   toast(t('rescanOn', { s: name }));
 };
+// où trouver la fiole (pièce · boîte · case), pour la checklist
+function whereOf(r){
+  if (!r.box || !r.pos) return t('notInBox');
+  const b = Boxes.list().find(x => x.id === r.box) || {};
+  return [b.room, r.boxName || b.name, r.pos].filter(Boolean).join(' · ');
+}
+function showTodo(r){
+  $('btnTodo').textContent = t(r.todo ? 'todoRemove' : 'todoAdd'); $('btnTodo').classList.toggle('primary', !!r.todo);
+  $('todoNote').classList.toggle('hidden', !r.todo); $('todoNote').textContent = r.todo ? t('todoWhere', { s: whereOf(r) }) : '';
+}
 let viewSnap = null;
 function openScan(r, u){
   viewing = r; fillFields(r); viewSnap = JSON.parse(JSON.stringify({ fields: r.fields || {}, boxName: r.boxName || '', pos: r.pos || '' }));
@@ -1073,6 +1086,13 @@ function openScan(r, u){
     await closeFiche(); back ? await Inventory.restore(id) : await Inventory.consume(id);
   };
   $('btnRemind').onclick = () => Inventory.setReminder(r);
+  showTodo(r);
+  // checklist : fioles à revoir au labo (étiquette difficile, scan raté) ; retirée quand on la marque « Checked »
+  $('btnTodo').onclick = async () => {
+    const x = await DB.get(r.id); if (!x) return;
+    x.todo = !x.todo; await DB.put(x); viewing = x; logAct(x.todo ? 'todo' : 'todo-off', x);
+    toast(t(x.todo ? 'todoAdded' : 'todoRemoved')); showTodo(x); renderRegister();
+  };
   // fiole rangée : la déplacer dans sa boîte (croix de flèches)
   $('btnMove').classList.toggle('hidden', !(r.box && r.pos && r.status !== 'consumed'));
   $('btnMove').onclick = async () => { const x = await DB.get(r.id); await closeFiche(); if (x) Inventory.startMove(x); };
@@ -1169,6 +1189,7 @@ async function rvSave(checked){
   rec.fields = rec.fields || {};
   for (const k of FIELDS) rec.fields[k] = $('rvFields').elements[k].value.trim();
   if (checked) rec.checked = true;
+  if (checked) rec.todo = false;
   await DB.put(rec); rvRec = rec;
 }
 $('rvFields').oninput = () => { clearTimeout(rvTimer); rvTimer = setTimeout(() => rvSave(false), 400); };
@@ -1215,13 +1236,13 @@ $('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
 $('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid'];
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
     return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
-      r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : ''].map(q).join(','); });
+      r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);

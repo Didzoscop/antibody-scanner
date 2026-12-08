@@ -34,9 +34,12 @@ document.querySelectorAll('.rp-tabs .btn').forEach(b => b.onclick = () => setTab
 
 // rendu des onglets Boxes et Consumed dans la liste du registre ; renvoie false pour l'onglet Scans (rendu par index.html)
 async function renderTab(list, recs){
+  const nTodo = recs.filter(r => r.todo && r.status !== 'consumed').length, tb = document.querySelector('.rp-tabs [data-tab="todo"]');
+  if (tb) tb.textContent = t('tabTodo') + (nTodo ? ` (${nTodo})` : '');
   if (!(tab === 'boxes' && openBox)){ moveSel = null; $('movePad').classList.add('hidden'); }
   if (tab === 'boxes') return renderBoxes(list, recs), true;
   if (tab === 'consumed') return renderConsumed(list, recs), true;
+  if (tab === 'todo') return renderTodo(list, recs), true;
   return false;
 }
 function row(list, title, l2, l3, onClick, img){
@@ -72,12 +75,14 @@ async function renderBox(list, recs, b){
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
     + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
-    + '<button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+    + '<button class="btn sm bv-csv" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
   const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
   rr.classList.toggle('hidden', !(window.Sync && Sync.team && Sync.team.is_admin));
   rr.onclick = () => rereadBox(b);
+  li.querySelector('.bv-csv').textContent = t('boxCsv');
+  li.querySelector('.bv-csv').onclick = async () => exportCsv((await DB.all()).filter(r => inStock(r) && r.box === b.id && r.pos), '_' + b.name.replace(/[^A-Za-z0-9]+/g, '-'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
   li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room ? '· ' + b.room : '· ' + t('roomNone');
@@ -209,6 +214,18 @@ function slotActions(r, pos, boxName){
   $('slConsume').onclick = async () => { if (!confirm(t('consumeAsk', { s: nameOf(r), p: pos }))) return; $('slotDlg').close(); await consume(r.id); };
   $('slCancel').onclick = () => $('slotDlg').close();
   $('slotDlg').showModal();
+}
+// Checklist : fioles à revoir au labo, rangées par pièce, boîte, case ; un appui ouvre la fiche (rescanner, saisir à la
+// main) ; « Checked » dans la fiche la retire de la liste, la fiole reste à sa place dans sa boîte
+function renderTodo(list, recs){
+  const bs = new Map(Boxes.list().map(b => [b.id, b])), roomOf = r => (bs.get(r.box) || {}).room || '';
+  const c = recs.filter(r => r.todo && r.status !== 'consumed')
+    .sort((a, b) => roomOf(a).localeCompare(roomOf(b)) || (a.boxName || '').localeCompare(b.boxName || '') || (a.pos || '').localeCompare(b.pos || '', undefined, { numeric: true }));
+  if (!c.length){ list.innerHTML = `<li class="empty">${t('todoNone')}</li>`; return; }
+  for (const r of c){
+    const f = r.fields || {}, u = r.blob ? URL.createObjectURL(r.blob) : '';
+    row(list, nameOf(r), whereOf(r), [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot].filter(Boolean).join(' · '), () => openScan(r, u), u);
+  }
 }
 function renderConsumed(list, recs){
   const c = recs.filter(r => r.status === 'consumed').sort((a, b) => (b.consumedAt || 0) - (a.consumedAt || 0));
