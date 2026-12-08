@@ -197,7 +197,8 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rp-title{display:flex;align-items:center;gap:.5rem}
 .rp-title h2{margin:0 auto 0 0;font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em}
 /* ordinateur (souris, grand écran) : boutons plus grands ; le téléphone garde ses tailles */
-@media (hover:hover) and (pointer:fine) and (min-width:1000px){
+/* pas de condition de largeur : un portable affiché à 150 % fait moins de 1000 px CSS ; un téléphone n'a jamais de souris */
+@media (hover:hover) and (pointer:fine){
   .btn{min-height:52px;padding:.45rem 1.1rem;font-size:1.05em}
   .btn.sm{min-height:42px!important;padding:.3rem .8rem!important;font-size:.95rem!important}
   .flag{min-width:52px;min-height:52px}
@@ -644,7 +645,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.47';
+const VERSION = 'v0.48';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
