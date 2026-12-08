@@ -196,6 +196,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   suppressions (`pendingDel`) ; réception de ce qui a changé depuis `pullTs` ; la plus récente gagne ; images
   envoyées puis téléchargées à la demande (`needImg`). Toutes les 30 s, au retour du réseau, 3 s après une modification.
   `DB.addRaw/putRaw/delRaw` écrivent sans toucher à `updatedAt`.
+- **Orientation (v0.34)** : seul l'écran de scan impose le paysage (`body.scanning` : écran « tournez le téléphone » en
+  portrait, verrouillage paysage en plein écran). Accueil, registre, fiche, réglages, rappels, journal, équipes,
+  relecture et connexion s'adaptent au portrait (règles `@media (orientation:portrait)`).
 - **Portrait (v0.29)** : manifeste en `"orientation": "any"` (avec `landscape`, l'app installée ne pouvait jamais
   passer en portrait) ; le paysage est demandé par l'écran « tournez le téléphone » et verrouillé pendant le scan ;
   connexion et relecture utilisables en portrait (`body.loggingin`, `body.reviewing`). Version affichée sur la connexion.

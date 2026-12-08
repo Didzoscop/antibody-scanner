@@ -306,7 +306,15 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 @keyframes turn{50%{transform:rotate(-90deg)}}
 /* le manifeste laisse toutes les orientations (sinon l'app installée ne pouvait jamais passer en portrait, même pour
    la connexion) : le paysage est demandé par cet écran, et verrouillé pendant le scan */
-@media (orientation:portrait) and (pointer:coarse){.rotate{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){body.scanning .rotate{display:flex}}
+/* Seul l'écran de scan impose le paysage (aperçu caméra + panneau). Toutes les autres pages s'adaptent au portrait : */
+@media (orientation:portrait){
+  .home-card{flex-direction:column;text-align:center;gap:1rem}.home-main{width:100%}.home .mascot{display:block;--s:5px}
+  .view{flex-direction:column;align-items:stretch}.view img{max-width:100%;max-height:42vh;margin:0 auto}.view .col{max-width:none}
+  dialog.pix{width:94vw}
+  .boxpage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.boxpage .bp-side{max-height:48vh}
+  .btn.big{min-height:52px;font-size:1.1rem}
+}
 
 /* paysage sur téléphone : peu de hauteur */
 @media (max-height:520px){
@@ -567,7 +575,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.33';
+const VERSION = 'v0.34';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -1014,7 +1022,7 @@ async function openReview(sessionOnly){
   closeSheets();
   if (!rvList.length){ toast(t('rvDone')); renderRegister(); return; }
   document.body.classList.add('reviewing'); $('review').classList.remove('hidden');
-  try { await screen.orientation?.lock?.('portrait'); } catch (e){}
+  try { screen.orientation?.unlock?.(); } catch (e){}   // portrait ou paysage, au choix
   rvIdx = 0; showReview();
 }
 const doubt = r => (r.conf ? FIELDS.filter(k => r.conf[k] === 'unsure').length : 0) + KEY.filter(k => !(r.fields || {})[k]).length;
@@ -1305,6 +1313,7 @@ function setState(s, small){
 }
 
 async function enterScan(){
+  document.body.classList.add('scanning');   // seul l'écran de scan demande le paysage
   $('home').classList.add('hidden'); $('scan').classList.remove('hidden');
   // plein écran puis verrouillage en paysage (Android) ; sans attendre, car certains navigateurs ne répondent jamais.
   // Si le verrouillage n'est pas possible, l'écran « tournez le téléphone » prend le relais.
@@ -1317,6 +1326,7 @@ async function enterScan(){
   drawRoi(); setState('zone'); loop();
 }
 function leaveScan(){
+  document.body.classList.remove('scanning');
   Boxes.stop();
   stopLoop(); state = 'idle'; stopSource(); video.removeAttribute('src'); video.load();
   try { wakeLock && wakeLock.release(); } catch (e){} wakeLock = null;
