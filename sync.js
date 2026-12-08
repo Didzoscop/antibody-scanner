@@ -302,9 +302,9 @@ async function openTeams(){
     li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '';
     const [bRen, bPw, bDel] = li.querySelectorAll('.btn');
     bRen.textContent = t('tmRename'); bPw.textContent = t('tmPass'); bDel.textContent = t('remDelete');
-    bRen.onclick = async () => { const n = prompt(t('tmNameAsk'), tm.name); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); else log('team-rename', tm.name, { name: [tm.name, n.trim()] }); openTeams(); };
+    bRen.onclick = async () => { const n = await ask({ title: tm.name, text: t('tmNameAsk'), value: tm.name }); if (!n || n === tm.name) return; const { error } = await sb.from('teams').update({ name: n.trim() }).eq('id', tm.id); if (error) toast(error.message); else log('team-rename', tm.name, { name: [tm.name, n.trim()] }); openTeams(); };
     bPw.onclick = async () => {
-      const p = prompt(t('tmPassAsk', { s: tm.name })); if (!p) return;
+      const p = await ask({ title: tm.name, text: t('tmPassAsk', { s: tm.name }), type: 'password' }); if (!p) return;
       try {
         const acc = await newAccount(p, tm.name);
         let r = await sb.from('team_accounts').delete().eq('team_id', tm.id); if (r.error) throw r.error;

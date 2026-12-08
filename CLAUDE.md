@@ -170,6 +170,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Mode Consumed (3e bouton du scan) : la fiole scannée n'entre pas au stock ; l'étiquette est lue, puis toutes les
   fioles en stock de même clé sont proposées (même lot d'abord, puis rangées, puis plus anciennes) ; recherche à la
   main si besoin. La case redevient libre.
+- **Supprimer une boîte (v0.36)** : onglet Boîtes du registre, boîte ouverte → « Supprimer la boîte », pour tout membre de
+  l'équipe ; si elle contient des anticorps : les garder (sans emplacement), les marquer consommés (ancienne place
+  gardée) ou les supprimer. Noté au journal (`box-delete`).
+- **Saisies (v0.36)** : `ask()` (index.html) remplace `prompt()` du système (rappel : champ numérique avec − / + ;
+  renommage et mot de passe d'équipe). Réponse rendue par les boutons, pas par l'événement « close ».
 - Rappels (`store 'reminders'` par clé : seuil, libellé) posés depuis la fiche ; page Rappels (cloche de l'accueil) ;
   « ! » et bandeau tant qu'un anticorps est à son seuil ou en dessous.
 - Chaque fiole a un `uid` et un `updatedAt` (DB.add/put) pour la future synchronisation Supabase.

@@ -247,7 +247,11 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bellmsg{border:var(--b) solid var(--err);background:#FBE3DF;color:var(--ink);text-align:left;padding:.3rem .55rem;font-weight:600;font-size:.85rem}
 .rp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem;padding:0 var(--b) var(--b) 0}
 .boxview{grid-column:1/-1;display:flex;flex-direction:column;gap:.4rem}
-.bv-head{display:flex;align-items:center;gap:.6rem}
+.askform{display:flex;flex-direction:column;gap:.8rem;min-width:15rem}
+.askrow{display:flex;gap:.5rem;align-items:center}
+.askrow input{flex:1;min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.35rem .5rem;font-size:16px;border-radius:0;text-align:center}
+.askrow .btn{min-width:44px;min-height:44px;font-size:1.2rem}
+.bv-head{display:flex;align-items:center;gap:.6rem}.bv-head .bv-del{margin-left:auto}
 .bv-grid{display:flex;align-items:center;justify-content:center}
 .slwhat{margin:0 0 .6rem}.slwhat b{display:block;font-size:1.1rem}.slwhat span{display:block;color:var(--muted);font-size:.85rem}
 .con-list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0;padding:0 var(--b) var(--b) 0}
@@ -506,6 +510,21 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <p class="slwhat"><b id="slWhat"></b><span id="slInfo"></span></p>
   <div class="col"><button class="btn" id="slOpen" type="button" data-i18n="slOpen"></button><button class="btn danger" id="slConsume" type="button" data-i18n="markConsumed"></button><button class="btn" id="slCancel" type="button" data-i18n="cancel"></button></div>
 </dialog>
+<!-- petite fenêtre de saisie de l'app (remplace la fenêtre du système : rappels, noms, mots de passe) -->
+<dialog class="pix choose" id="askDlg">
+  <h2 id="askTitle"></h2>
+  <form id="askForm" class="askform">
+    <p class="slwhat"><span id="askText"></span></p>
+    <div class="askrow"><button class="btn sm" type="button" id="askMinus">−</button><input id="askInput" autocomplete="off"><button class="btn sm" type="button" id="askPlus">+</button></div>
+    <div class="col"><button class="btn primary" type="submit" data-i18n="ok"></button><button class="btn" type="button" id="askCancel" data-i18n="cancel"></button></div>
+  </form>
+</dialog>
+<!-- supprimer une boîte : que faire des anticorps qu'elle contient ? -->
+<dialog class="pix choose" id="boxDelDlg">
+  <h2 id="bdTitle"></h2>
+  <p class="slwhat"><span id="bdText"></span></p>
+  <div class="col"><button class="btn" id="bdKeep" type="button"></button><button class="btn" id="bdConsume" type="button" data-i18n="bdConsume"></button><button class="btn danger" id="bdDel" type="button" data-i18n="bdDel"></button><button class="btn" id="bdCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
 <!-- mode Consumed : quelle fiole vient d'être finie ? -->
 <section class="boxpage hidden" id="conPage">
   <div class="con-list" id="conList"></div>
@@ -575,7 +594,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.35';
+const VERSION = 'v0.36';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -585,6 +604,25 @@ $('ver').textContent = VERSION; $('lgVer').textContent = VERSION;
 VialMascot.create($('homeMascot'));
 const swapAnim = VialMascot.swap($('swap')), spinAnim = VialMascot.spin($('spin'));
 
+/* Petite fenêtre de saisie dans le style de l'app, à la place de prompt() du système.
+   ask({ title, text, value, type: 'number' | 'text' | 'password', min }) → la valeur tapée, ou null si Annuler. */
+function ask({ title = '', text = '', value = '', type = 'text', min = 0 } = {}){
+  return new Promise(done => {
+    const d = $('askDlg'), inp = $('askInput'), num = type === 'number';
+    $('askTitle').textContent = title; $('askText').textContent = text;
+    inp.type = num ? 'number' : type; inp.inputMode = num ? 'numeric' : ''; inp.value = value; inp.min = num ? min : '';
+    $('askMinus').classList.toggle('hidden', !num); $('askPlus').classList.toggle('hidden', !num);
+    const step = k => { inp.value = Math.max(min, (parseInt(inp.value, 10) || 0) + k); };
+    $('askMinus').onclick = () => step(-1); $('askPlus').onclick = () => step(1);
+    // réponse rendue directement par les boutons (l'événement « close » n'arrive pas toujours) ; « close » reste pour Échap
+    let finished = false;
+    const end = v => { if (finished) return; finished = true; if (d.open) d.close(); done(v); };
+    $('askForm').onsubmit = e => { e.preventDefault(); end(inp.value); };
+    $('askCancel').onclick = () => end(null);
+    d.addEventListener('close', () => end(null), { once: true });
+    d.showModal(); if (!num) setTimeout(() => inp.focus(), 50);
+  });
+}
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -619,6 +657,9 @@ const I18N = {
     act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
     'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
+    boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
+    bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the register? This cannot be undone.', boxDeleted: 'Box {s} deleted',
+    'act_box-delete': 'Box deleted',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
@@ -629,6 +670,7 @@ const I18N = {
     statCode: 'From barcodes: {p} % right ({n} fields).', statSure: 'Sure text readings: {p} % right ({n} fields checked).', statUnsure: 'Uncertain: {p} % right ({n}).', statNone: 'Reliability: measured as you check scans.',
     lastReading: 'Reading…',
     addManual: '+ Add', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
+    ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'CSV · all', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
     markChecked: 'Checked ✓', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
@@ -687,6 +729,9 @@ const I18N = {
     act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
     'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
+    boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
+    bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps du registre ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
+    'act_box-delete': 'Boîte supprimée',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
@@ -697,6 +742,7 @@ const I18N = {
     statCode: 'Codes-barres : {p} % justes ({n} champs).', statSure: 'Texte lu avec certitude : {p} % juste ({n} champs vérifiés).', statUnsure: 'Incertaines : {p} % justes ({n}).', statNone: 'Fiabilité : mesurée au fil de vos vérifications.',
     lastReading: 'Lecture…',
     addManual: '+ Ajouter', manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
+    ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
     search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'CSV · tout', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
     markChecked: 'Vérifié ✓', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',

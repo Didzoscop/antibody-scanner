@@ -16,10 +16,11 @@ const nameOf = r => { const f = r.fields || {}; return [f.marker, f.fluor].filte
 const inStock = r => r.status !== 'consumed' && !r.partial;
 const place = r => r.pos ? `${r.boxName || ''} ${r.pos}`.trim() : '';
 
-async function consume(id){
+async function consume(id, quiet){
   const r = await DB.get(id); if (!r) return;
   r.status = 'consumed'; r.consumedAt = Date.now(); r.prevBox = r.pos ? r.boxName || '' : ''; r.prevPos = r.pos || ''; r.box = ''; r.pos = '';
-  await DB.put(r); logAct('consume', r, r.prevPos ? { from: `${r.prevBox} ${r.prevPos}` } : {}); toast(t('consumedDone', { s: nameOf(r) })); renderRegister(); refreshBell();
+  await DB.put(r); logAct('consume', r, r.prevPos ? { from: `${r.prevBox} ${r.prevPos}` } : {});
+  if (!quiet){ toast(t('consumedDone', { s: nameOf(r) })); renderRegister(); refreshBell(); }
 }
 async function restore(id){
   const r = await DB.get(id); if (!r) return;
@@ -56,8 +57,9 @@ async function renderBoxes(list, recs){
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
-  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b></div><div class="bv-grid"></div>';
+  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
   li.querySelector('.btn').textContent = t('backBoxes'); li.querySelector('.btn').onclick = () => { openBox = null; renderRegister(); };
+  li.querySelector('.bv-del').textContent = t('boxDelete'); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
   li.querySelector('b').textContent = b.name;
   list.appendChild(li);
   const occ = new Map(), byPos = new Map();
@@ -65,6 +67,32 @@ async function renderBox(list, recs, b){
   const g = li.querySelector('.bv-grid');
   g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
   Boxes.drawGrid(g, b.layout, { occupied: occ, onTap: s => { const r = byPos.get(s.label); if (r) slotActions(r, s.label, b.name); else toast(t('emptySlot', { p: s.label })); } });
+}
+/* Supprimer une boîte : n'importe quel membre de l'équipe (le mot de passe d'équipe suffit). Si elle contient des
+   anticorps : les supprimer, les marquer consommés (ils gardent leur ancienne place) ou les garder sans emplacement. */
+async function askDeleteBox(b){
+  const inside = (await DB.all()).filter(r => inStock(r) && r.box === b.id && r.pos);
+  $('bdTitle').textContent = t('boxDeleteAsk', { s: b.name });
+  $('bdText').textContent = inside.length ? t('boxDeleteHas', { n: inside.length }) : t('boxDeleteEmpty');
+  $('bdDel').classList.toggle('hidden', !inside.length); $('bdConsume').classList.toggle('hidden', !inside.length);
+  $('bdKeep').textContent = t(inside.length ? 'bdKeep' : 'boxDelete');
+  const go = async mode => {
+    $('boxDelDlg').close();
+    for (const r of inside){
+      if (mode === 'delete'){ logAct('delete', r, { box: b.name, pos: r.pos }); await DB.del(r.id); }
+      else if (mode === 'consume') await consume(r.id, true);
+      else { const x = await DB.get(r.id); if (x){ const was = x.pos; x.box = ''; x.boxName = ''; x.pos = ''; await DB.put(x); logAct('unplace', x, { box: b.name, pos: was }); } }
+    }
+    store.set('boxes', Boxes.list().filter(x => x.id !== b.id));
+    if (Boxes.current && Boxes.current.id === b.id) Boxes.stop();
+    if (window.Sync) Sync.log('box-delete', b.name, { antibodies: inside.length, kept: mode || 'empty' });
+    toast(t('boxDeleted', { s: b.name })); openBox = null; renderRegister(); refreshBell();
+  };
+  $('bdDel').onclick = () => { if (confirm(t('bdDelSure', { n: inside.length }))) go('delete'); };
+  $('bdConsume').onclick = () => go('consume');
+  $('bdKeep').onclick = () => go(inside.length ? 'keep' : '');
+  $('bdCancel').onclick = () => $('boxDelDlg').close();
+  $('boxDelDlg').showModal();
 }
 // actions sur une case occupée : ouvrir la fiche, marquer consommée
 function slotActions(r, pos, boxName){
@@ -147,7 +175,7 @@ async function refreshBell(){
 async function setReminder(r){
   const k = keyOf(r); if (!k){ toast(t('remNoKey')); return; }
   const rs = reminders(), cur = rs[k] ? rs[k].threshold : 1;
-  const v = prompt(t('remAsk', { s: nameOf(r) }), cur); if (v === null) return;
+  const v = await ask({ title: t('remTitle', { s: nameOf(r) }), text: t('remAskShort'), value: cur, type: 'number', min: 0 }); if (v === null) return;
   const n = Math.max(0, parseInt(v, 10) || 0);
   rs[k] = { threshold: n, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs);
   logAct('reminder', r, { threshold: n }); toast(t('remSet', { s: nameOf(r), n })); refreshBell();
