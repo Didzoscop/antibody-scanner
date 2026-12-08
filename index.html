@@ -517,6 +517,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="rv-body">
     <div class="rv-img"><img id="rvImg" alt=""><i class="noimg hidden" id="rvNoImg">✎</i></div>
     <form class="fields rv-fields" id="rvFields" autocomplete="off">
+      <p class="vnote todo hidden" id="rvTodoNote"></p>
       <p class="vnote" id="rvVerify"></p>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
@@ -525,7 +526,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <label><span data-i18n="f_maker"></span><input name="maker"></label>
       <label><span data-i18n="f_clone"></span><input name="clone"></label>
       <label><span data-i18n="f_exp"></span><input name="exp"></label>
-      <div class="row"><button class="btn" type="button" id="rvPrev" data-i18n="prev"></button><button class="btn" type="button" id="rvSkip" data-i18n="skip"></button><button class="btn primary" type="submit" id="rvOk" data-i18n="okNext"></button></div>
+      <div class="row"><button class="btn" type="button" id="rvPrev" data-i18n="prev"></button><button class="btn" type="button" id="rvSkip" data-i18n="skip"></button><button class="btn" type="button" id="rvTodo"></button><button class="btn primary" type="submit" id="rvOk" data-i18n="okNext"></button></div>
     </form>
   </div>
 </section>
@@ -650,7 +651,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.53';
+const VERSION = 'v0.54';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -694,7 +695,7 @@ const I18N = {
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
     tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
-    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
@@ -771,7 +772,7 @@ const I18N = {
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
     tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
-    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
+    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
     conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
     noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
@@ -1154,8 +1155,11 @@ async function askReview(){
 $('rvAll').onclick = () => { $('rvChoose').close(); openReview(false); };
 $('rvSession').onclick = () => { $('rvChoose').close(); openReview(true); };
 $('rvCancel').onclick = () => $('rvChoose').close();
-async function openReview(sessionOnly){
-  const all0 = await DB.all(), sess = new Set(lastSession(all0).map(r => r.id)), inScope = r => !sessionOnly || sess.has(r.id);
+// boxId : seulement les fioles de cette boîte (bouton « Review this box » d'une boîte consultée)
+async function openReview(sessionOnly, boxId){
+  const all0 = await DB.all(), sess = new Set(lastSession(all0).map(r => r.id));
+  // les fioles mises dans la checklist attendent le passage au labo : pas reproposées en relecture
+  const inScope = r => !r.todo && (boxId ? r.box === boxId && !!r.pos : !sessionOnly || sess.has(r.id));
   const recs = all0.filter(r => needsReview(r) && inScope(r));
   const sure = recs.filter(r => allSure(r) && !FIELDS.some(k => r.conf[k] === 'unsure'));
   if (sure.length && confirm(t('confirmSure', { n: sure.length }))){
@@ -1181,6 +1185,7 @@ async function showReview(){
   const form = $('rvFields'), f = rvRec.fields || {};
   for (const k of FIELDS) form.elements[k].value = f[k] || '';
   markConf(form, rvRec); if (window.Verify) Verify.showVerify(rvRec);
+  showRvTodo(rvRec);
   $('rvPrev').disabled = rvIdx === 0;
   document.querySelector('.rv-body').scrollTop = 0;
 }
@@ -1197,6 +1202,17 @@ $('rvFields').oninput = () => { clearTimeout(rvTimer); rvTimer = setTimeout(() =
 $('rvFields').onsubmit = async e => {
   e.preventDefault(); clearTimeout(rvTimer); const before = rvRec ? JSON.parse(JSON.stringify(rvRec)) : null;
   await rvSave(true); if (before && rvRec) logAct('check', rvRec, diffFields(before, rvRec)); rvIdx++; showReview();
+};
+// checklist depuis la relecture : la fiole y est ajoutée (à revoir au labo) et on passe à la suivante
+function showRvTodo(r){
+  $('rvTodo').textContent = t(r.todo ? 'todoRemove' : 'todoAdd'); $('rvTodo').classList.toggle('primary', !!r.todo);
+  $('rvTodoNote').classList.toggle('hidden', !r.todo); $('rvTodoNote').textContent = r.todo ? t('todoWhere', { s: whereOf(r) }) : '';
+}
+$('rvTodo').onclick = async () => {
+  if (!rvRec) return; clearTimeout(rvTimer); await rvSave(false);
+  const x = await DB.get(rvRec.id); if (!x) return;
+  x.todo = !x.todo; await DB.put(x); rvRec = x; logAct(x.todo ? 'todo' : 'todo-off', x); toast(t(x.todo ? 'todoAdded' : 'todoRemoved'));
+  if (x.todo){ rvIdx++; showReview(); } else showRvTodo(x);
 };
 $('rvSkip').onclick = async () => { clearTimeout(rvTimer); await rvSave(false); rvIdx++; showReview(); };
 $('rvPrev').onclick = async () => { clearTimeout(rvTimer); await rvSave(false); rvIdx = Math.max(0, rvIdx - 1); showReview(); };
