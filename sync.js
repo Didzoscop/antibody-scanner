@@ -229,11 +229,12 @@ async function pull(){
     for (const row of data){
       const at = toMs(row.updated_at), tid = row.team_id;
       if (row.kind === 'vial'){
+        if (!row.data) row.data = {};
         const l0 = local.get(row.id), l = l0 ? await DB.get(l0.id) : null;
         // admin : une suppression ne concerne que la fiole de cette équipe (après un changement d'équipe, l'ancienne
         // équipe garde une ligne « supprimée » de même identifiant)
         if (row.deleted){ if (l && (!ALL() || tidOf(l) === tid)) await DB.delRaw(l.id); continue; }
-        if (!l) await DB.addRaw({ ...row.data, uid: row.id, team: tid, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null });
+        if (!l){ const rec = { ...row.data, uid: row.id, team: tid, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null }; delete rec.id; rec.id = await DB.addRaw(rec); local.set(row.id, rec); }
         else if (at > (l.updatedAt || 0) && !l.moveFrom) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: tid, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
       } else if (applyMeta(row, at)) metaChanged = true;
       if (row.updated_at > last) last = row.updated_at;
@@ -334,7 +335,7 @@ function renderAccount(){
   $('accTeam').textContent = (team ? t('accTeam', { s: team.name }) : t('accNone')) + (user ? ' · ' + user + DOMAIN : '');
   $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
   $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
-  $('accActRow').classList.add('hidden');   // v0.64 : l'admin voit toutes les équipes, plus de « Working for »
+  $('accActRow').classList.toggle('hidden', !(team && team.is_admin)); $('accActAs').classList.add('hidden');   // v0.64 : plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
   $('btnBackupAll').classList.toggle('hidden', !(team && team.is_admin));
@@ -346,6 +347,17 @@ $('accOut').onclick = signOut;
 $('accSync').onclick = syncNow;
 $('accTeams').onclick = () => { closeSheets(); openTeams(); };
 $('workForBtn').onclick = () => $('accActAs').onclick();
+// admin : la copie locale est refaite depuis la base (rien n'est supprimé dans la base) ; dit ce que la base contient
+async function reloadAll(){
+  if (!ALL() || !confirm(t('reloadAsk'))) return;
+  try {
+    await flush(); await wipeLocal(); renderRegister();
+    const { count } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('kind', 'vial').eq('deleted', false);
+    await syncNow();
+    toast(t('reloadDone', { n: count || 0, l: (await DB.all()).length })); renderRegister();
+  } catch (e){ toast(t('syncErr', { s: e.message })); }
+}
+$('accReload').onclick = reloadAll;
 $('accActAs').onclick = async () => {
   if (!team || !team.is_admin) return;
   try { await loadTeams(); } catch (e){ toast(t('lgOffline')); return; }
@@ -638,8 +650,8 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
 window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
-if (store.get('needWipe', false)){ store.set('needWipe', false); wipeLocal().then(() => syncNow()); }
 if (!team && !store.get('offline', false)) showLogin();
+else if (team && store.get('needWipe', false)){ store.set('needWipe', false); wipeLocal().then(() => syncNow()); }
 else if (team) syncNow();
 setInterval(syncNow, 30000);
 window.addEventListener('online', syncNow);

@@ -298,6 +298,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Swap box : journal « move » avec fromBox/fromPos/toBox/toPos (+ fromTeam/toTeam si l'équipe change ; admin seulement).
   Testé : interface (équipes simulées). Pas testé contre la vraie base.
 
+- **v0.65** : bug signalé : admin en v0.64 voyait les boîtes de toutes les équipes mais pas leurs fioles (« 1 scans »).
+  Cause pas encore trouvée. Ajouts : Réglages → « Reload everything » (admin) : copie locale refaite depuis la base et
+  message « Base : n fioles · sur cet appareil : m » pour le diagnostic ; au démarrage, plus de synchronisation en même
+  temps que le vidage de l'ancien mode ; pull : données absentes tolérées, même fiole vue deux fois dans une page pas
+  ajoutée deux fois. Règle voulue par l'utilisateur : hors admin, une boîte d'une autre équipe n'est jamais visible ;
+  l'admin voit les boîtes AVEC leur contenu, jamais une boîte vide par manque de droits.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
