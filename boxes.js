@@ -1,5 +1,5 @@
 /* Box scan : ranger chaque fiole scannée dans une case d'une boîte.
-   - Formats : 10 × 10 (par défaut), 9 × 9, 5 × 5, et des formats perso (lignes × colonnes, cases fusionnées en
+   - Formats : 9 × 9 (par défaut, v0.42), 10 × 10, 5 × 5, et des formats perso (lignes × colonnes, cases fusionnées en
      rectangles) enregistrés sous un nom.
    - Boîtes : un nom (« Antibody box 1 ») et un format ; on peut reprendre une boîte commencée.
    - Après chaque scan, la boîte s'affiche en grand ; la prochaine case libre (ligne par ligne) est présélectionnée ;
@@ -9,8 +9,8 @@
 (function(){
 'use strict';
 const BUILTIN = [
-  { id: 'p10', name: '10 × 10', rows: 10, cols: 10, merges: [] },
   { id: 'p9', name: '9 × 9', rows: 9, cols: 9, merges: [] },
+  { id: 'p10', name: '10 × 10', rows: 10, cols: 10, merges: [] },
   { id: 'p5', name: '5 × 5', rows: 5, cols: 5, merges: [] }
 ];
 const rowName = i => { let s = ''; i++; while (i > 0){ const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -126,12 +126,30 @@ function setSize(rows, cols){
 let current = null, placeId = null, placeSel = null, whatTimer = null, onPlaced = null;
 function startBox(b){
   current = b; window.scanMode = 'box';
-  $('boxInfo').classList.remove('hidden'); updateInfo();
+  $('boxInfo').classList.remove('hidden'); $('miniBox').classList.remove('hidden'); updateInfo();
   window.startRun();
 }
 async function updateInfo(){
   if (!current) return;
   const n = await counts(); $('boxInfo').textContent = t('boxInfo', { name: current.name, n: n.get(current.id) || 0, t: slotsOf(current.layout).length });
+  drawMini();
+}
+// Plan de la boîte dans le panneau du scan : un point par case, plein si occupée, vide sinon ; la prochaine case libre
+// (celle qui sera proposée après le scan) est entourée. Juste pour voir où on en est pendant qu'on tourne la fiole.
+async function drawMini(){
+  const el = $('miniBox'); if (!current){ el.innerHTML = ''; return; }
+  const L = current.layout, occ = await occupancy(), slots = slotsOf(L), next = slots.find(x => !occ.has(x.label));
+  const w = el.clientWidth || 160, cell = Math.max(6, Math.min(16, Math.floor(w / L.cols)));
+  const g = document.createElement('div'); g.className = 'mgrid';
+  g.style.gridTemplateColumns = `repeat(${L.cols}, ${cell}px)`; g.style.gridTemplateRows = `repeat(${L.rows}, ${cell}px)`;
+  for (const x of slots){
+    const d = document.createElement('i');
+    d.style.gridRow = `${x.r0 + 1} / ${x.r1 + 2}`; d.style.gridColumn = `${x.c0 + 1} / ${x.c1 + 2}`;
+    if (occ.has(x.label)) d.className = 'on'; else if (next && x.label === next.label) d.className = 'next';
+    if (x.r1 > x.r0 || x.c1 > x.c0) d.classList.add('m');
+    g.appendChild(d);
+  }
+  el.innerHTML = ''; el.appendChild(g);
 }
 async function occupancy(){
   const map = new Map();
@@ -208,12 +226,13 @@ $('bpSkip').onclick = () => { if (!saving && placeId !== null) closePlace(); };
 window.addEventListener('resize', () => {
   if (!$('boxSetup').classList.contains('hidden')) renderSetup();
   if (!$('boxPlace').classList.contains('hidden')) drawPlace();
+  if (current) drawMini();
 });
 
 window.Boxes = {
   openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes,
   counts,
-  get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); },
+  get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),
   importData(d){
     if (!d) return;

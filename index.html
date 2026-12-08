@@ -270,6 +270,12 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .panel .modes{flex-wrap:wrap}.panel .modes .btn{flex:1 1 40%}
 /* modes de scan et boîtes */
 .panel .modes{gap:.5rem}.panel .modes .btn{font-size:1rem;letter-spacing:.04em}
+.minibox{display:flex;justify-content:center}.minibox.hidden{display:none}
+.mgrid{display:grid;gap:0}
+.mgrid i{display:block;margin:1.5px;border:1.5px solid var(--ink);border-radius:50%;opacity:.35}
+.mgrid i.m{border-radius:4px}
+.mgrid i.on{background:var(--ink);opacity:1}
+.mgrid i.next{opacity:1;border-color:#E8812F;background:#FFD9B0}
 .boxinfo{margin:0;font-weight:600;font-size:.9rem;border:2px solid var(--ink);background:var(--bg);padding:.25rem .45rem}
 .boxpage{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;grid-template-columns:1fr clamp(220px,30vw,320px);gap:1.2rem;
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl))}
@@ -385,6 +391,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <button class="last hidden" id="lastScan" type="button"></button>
     <div class="row"><button class="btn" id="btnReg2" type="button"><span data-i18n="register"></span> <span class="count" id="countBadge2">0</span></button></div>
     <p class="boxinfo hidden" id="boxInfo"></p>
+    <div class="minibox hidden" id="miniBox" aria-hidden="true"></div>
     <div class="row modes" id="modeRow"><button class="btn primary run" id="btnBatch" type="button" data-i18n="batchScan"></button><button class="btn primary run" id="btnBox" type="button" data-i18n="boxScan"></button><button class="btn run" id="btnConsume" type="button" data-i18n="consumeScan"></button></div>
     <div class="row" id="runRow"><button class="btn primary run" id="btnRun" type="button"></button></div>
   </div>
@@ -601,7 +608,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.41';
+const VERSION = 'v0.42';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');

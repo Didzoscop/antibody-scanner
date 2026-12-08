@@ -162,6 +162,10 @@ ne range qu'une fois (`saving`). Formats et boîtes : localStorage (`boxPresets`
 est gardée avec le scan (`box`, `boxName`, `pos`), modifiable dans la fiche. CSV : colonnes `box` et `position` après la
 date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fioles rangées (dont un remplacement).
 
+- **Plan de boîte (v0.42)** : en Box scan, le panneau du scan montre la boîte en cours en points (`#miniBox`,
+  `drawMini`) : plein = occupée, vide = libre, orange = prochaine case libre (celle proposée après le scan). Mis à jour
+  à chaque placement (`updateInfo`). Format par défaut : 9 × 9 (avant 10 × 10).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
