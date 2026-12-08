@@ -106,12 +106,12 @@ async function openBoxSetup(opts = {}){
   $('bsName').value = t('boxDefault', { n: boxes().length + 1 });
   fillRooms(); $('bsRoom').value = store.get('lastRoom', '');
   // équipe : celle de la personne, sans choix ; l'admin choisit (l'équipe Admin n'a pas d'inventaire)
-  const admin = !!(window.Sync && Sync.team && Sync.team.is_admin) && !createCb; $('bsTeamRow').classList.toggle('hidden', !admin);
+  const admin = !!(window.Sync && Sync.all); $('bsTeamRow').classList.toggle('hidden', !admin);
   if (admin){
     try { await Sync.loadTeams(); } catch (e){}
     const sel = $('bsTeam'); sel.innerHTML = `<option value="">${t('boxTeamPick')}</option>`;
     for (const tm of Sync.teams.filter(x => !x.is_admin)){ const o = document.createElement('option'); o.value = tm.id; o.textContent = tm.name; sel.appendChild(o); }
-    sel.value = Sync.teams.some(x => x.id === Sync.team.id && !x.is_admin) ? Sync.team.id : '';
+    sel.value = '';
   }
   // boîtes commencées
   const list = $('bsBoxes'), n = await counts(); list.innerHTML = '';
@@ -241,7 +241,7 @@ async function doPlace(){
   const occ = await occupancy(), other = occ.get(placeSel);
   if (other && !confirm(t('boxReplace', { s: other.long, p: placeSel }))) return;
   if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); logAct('unplace', o, { box: current.name, pos: placeSel }); } }   // l'ancien anticorps n'a plus de case
-  const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; await DB.put(r); logAct('place', r, { box: current.name, pos: placeSel }); }
+  const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; if (window.Sync) Sync.retag(r, current.team_id); await DB.put(r); logAct('place', r, { box: current.name, pos: placeSel }); }
   store.set('lastPos', { ...(store.get('lastPos', {}) || {}), [current.id]: placeSel });
   toast(t('boxPlaced', { p: placeSel }));
   closePlace();
@@ -269,17 +269,12 @@ $('bsSave').onclick = () => {
   store.set('boxPresets', list); layoutName = name; editing = false; toast(t('boxPresetSaved', { s: name })); renderSetup();
 };
 $('bsStart').onclick = async () => {
-  if (window.Sync && Sync.team && Sync.team.is_admin && !createCb){
-    const to = $('bsTeam').value; if (!to){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; }
-    if (to !== Sync.team.id){
-      const name = (Sync.teams.find(x => x.id === to) || {}).name || '';
-      if (!(await choose({ title: t('switchTitle', { s: name }), text: t('switchText', { s: name, c: Sync.team.name }), options: [{ label: t('switchCreate', { s: name }), value: 1, primary: true }] }))) return;
-      $('bsStart').disabled = true; try { await Sync.switchTeam(to); } finally { $('bsStart').disabled = false; }
-    }
-  }
+  // admin : la boîte appartient à l'équipe choisie (obligatoire), sans changer ce qu'il voit
+  let teamId = '';
+  if (window.Sync && Sync.all){ teamId = $('bsTeam').value; if (!teamId){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; } }
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
   const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);
-  const b = { id: 'b' + Date.now(), name, room, layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
+  const b = { id: 'b' + Date.now(), name, room, ...(teamId ? { team_id: teamId } : {}), layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
   saveBoxes([...boxes(), b]); closeBoxSetup();
   if (createCb){ const cb = createCb; createCb = null; cb(b); return; }
   startBox(b);
@@ -344,9 +339,14 @@ async function place(id, at){
   const x = await DB.get(id); if (!x) return false;
   const taken = (await DB.all()).some(r => r.id !== id && r.box === at.box && r.pos === at.pos && r.status !== 'consumed');
   if (taken){ toast(t('swTaken', { p: at.pos })); return false; }
-  const from = `${x.boxName || ''} ${x.pos}`.trim();
-  x.box = at.box; x.boxName = at.boxName; x.pos = at.pos; await DB.put(x);
-  logAct('move', x, { from, to: `${at.boxName} ${at.pos}` });
+  const fromBox = x.boxName || '', fromPos = x.pos || '', b = boxes().find(y => y.id === at.box) || {};
+  const tFrom = window.Sync ? Sync.tidOf(x) : '';
+  x.box = at.box; x.boxName = at.boxName; x.pos = at.pos;
+  if (window.Sync) Sync.retag(x, b.team_id);   // admin : boîte d'une autre équipe → la fiole change d'équipe
+  await DB.put(x);
+  const det = { fromBox, fromPos, toBox: at.boxName, toPos: at.pos };
+  if (window.Sync && Sync.all && tFrom !== Sync.tidOf(x)){ const n = id => (Sync.teams.find(y => y.id === id) || {}).name || id; det.fromTeam = n(tFrom); det.toTeam = n(Sync.tidOf(x)); }
+  logAct('move', x, det);
   return true;
 }
 async function swStep(dir){

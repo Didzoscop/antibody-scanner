@@ -284,6 +284,20 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Storage). Restore accepte ce .zip (admin) : choisir l'équipe sauvegardée, puis l'équipe cible si elle n'existe plus ;
   éléments non supprimés réécrits (upsert, la sauvegarde l'emporte), images renvoyées. Pas testé connecté (zip testé).
 
+- **v0.64 — admin « toutes les équipes »** (remplace « Working for ») : l'admin reçoit les éléments de toutes les
+  équipes (pull sans filtre d'équipe, `pullTs.all`) ; chaque fiole garde `rec.team`, chaque boîte/pièce/format/rappel
+  `team_id` ; envois vers l'équipe de l'élément (`tidOf`) ; suppressions notées avec leur équipe (`pendingDel.tid`).
+  Une suppression venue d'une équipe ne touche pas un élément d'une autre équipe de même identifiant (après un
+  changement d'équipe). `retag(r, tid)` : fiole rangée dans une boîte d'une autre équipe (rangement après scan, Swap
+  box) → `moveFrom` : au prochain envoi, ligne dans la nouvelle équipe, image copiée, ligne de l'ancienne notée
+  supprimée. Création de boîte : équipe obligatoire, `box.team_id`, sans changer de vue. Boxes : groupées par équipe
+  (locales). « Team: X » d'une boîte = son équipe ; `moveBox` garde tout en local et change l'équipe. Ancien état
+  « Working for » : retour à l'équipe Admin et copie locale refaite (`needWipe`).
+  pull : pages à décalage depuis un même instant de départ (avant, des lignes de même `updated_at` pouvaient être
+  sautées au-delà de 500).
+  Swap box : journal « move » avec fromBox/fromPos/toBox/toPos (+ fromTeam/toTeam si l'équipe change ; admin seulement).
+  Testé : interface (équipes simulées). Pas testé contre la vraie base.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

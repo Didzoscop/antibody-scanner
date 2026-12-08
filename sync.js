@@ -14,6 +14,14 @@ const SB_KEY = 'sb_publishable_HWYrBFstjxyFHxn0MY8BrA_1pi5IDXA';   // clé publi
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 
 let sb = null, team = store.get('team', null), syncing = false, again = false, soon = null, teams = [];
+/* Admin (v0.64) : il voit et modifie l'inventaire de TOUTES les équipes en même temps, sans « travailler pour » une
+   équipe. Sa copie locale contient tout ; chaque fiole garde son équipe (rec.team), chaque boîte, pièce, format ou rappel
+   la sienne (team_id) ; chaque envoi part vers l'équipe de l'élément. Une fiole rangée dans la boîte d'une autre équipe
+   change d'équipe (retag → moveFrom : copie dans la nouvelle équipe, suppression notée dans l'ancienne). */
+const ALL = () => !!(team && team.is_admin);
+const tidOf = x => (x && (x.team || x.team_id)) || (team && team.id);
+// ancien mode « Working for » (v0.56–0.63) : on revient à l'équipe Admin, et on repart d'une copie complète
+if (team && team.is_admin && team.home){ team = { id: team.home, name: team.homeName || 'Admin', is_admin: true }; store.set('team', team); store.set('needWipe', true); }
 // ID de la personne (« lhenry » pour lhenry@malaghan.org.nz) : déclaré à la connexion, gardé sur le téléphone. Il signe
 // les modifications et le journal ; il n'est pas vérifié (le mot de passe est celui de l'équipe).
 const DOMAIN = '@malaghan.org.nz';
@@ -101,22 +109,29 @@ const rawSet = store.set.bind(store);
 store.set = (k, v) => {
   const m = META[k];
   if (m){
-    const before = new Map(m.list(store.get(k, null)).map(x => [keyOf(m, x), JSON.stringify(x)])), after = m.list(v), ts = store.get('metaTs', {}), now = Date.now();
+    const old = new Map(m.list(store.get(k, null)).map(x => [keyOf(m, x), x])), before = new Map([...old].map(([id, x]) => [id, JSON.stringify(x)])), after = m.list(v), ts = store.get('metaTs', {}), now = Date.now();
     for (const x of after){ const id = keyOf(m, x); if (before.get(id) !== JSON.stringify(x)) ts[m.kind + ':' + id] = now; before.delete(id); }
-    for (const id of before.keys()){ queueDel(m.kind, id); delete ts[m.kind + ':' + id]; }
+    for (const id of before.keys()){ queueDel(m.kind, id, old.get(id).team_id); delete ts[m.kind + ':' + id]; }
     rawSet('metaTs', ts); later();
   }
   return rawSet(k, v);
 };
-function queueDel(kind, id){ const p = store.get('pendingDel', []); p.push({ kind, id, at: Date.now(), by: user }); rawSet('pendingDel', p); later(); }
+function queueDel(kind, id, tid){ const p = store.get('pendingDel', []); p.push({ kind, id, tid: tid || '', at: Date.now(), by: user }); rawSet('pendingDel', p); later(); }
 const add0 = DB.add.bind(DB), put0 = DB.put.bind(DB), del0 = DB.del.bind(DB);
 DB.add = async rec => { const r = await add0(rec); later(); return r; };
 DB.put = async rec => { const r = await put0(rec); later(); return r; };
-DB.del = async id => { const r = await DB.get(id); if (r && r.uid) queueDel('vial', r.uid); return del0(id); };
+DB.del = async id => { const r = await DB.get(id); if (r && r.uid) queueDel('vial', r.uid, r.team); return del0(id); };
+// admin : la fiole passe à l'équipe tid (rangée dans une boîte de cette équipe) ; envoyée là-bas au prochain tour
+function retag(r, tid){
+  if (!ALL() || !r || !tid || tidOf(r) === tid) return r;
+  if (r.syncedAt && !r.moveFrom) r.moveFrom = tidOf(r);
+  r.team = tid; if (r.moveFrom === tid) delete r.moveFrom;
+  return r;
+}
 function later(){ if (!team) return; clearTimeout(soon); soon = setTimeout(syncNow, 3000); }
 
 /* ---------- Synchronisation ---------- */
-const strip = r => { const { blob, id, syncedAt, imgUp, needImg, team: _t, ...d } = r; return { ...d, hasImg: !!(r.blob || r.needImg) }; };
+const strip = r => { const { blob, id, syncedAt, imgUp, needImg, moveFrom, team: _t, ...d } = r; return { ...d, hasImg: !!(r.blob || r.needImg) }; };
 async function syncNow(){
   if (!team) return;
   if (syncing){ again = true; return; }
@@ -139,10 +154,11 @@ async function upsert(rows){
 }
 async function pushDeletes(){
   const p = store.get('pendingDel', []); if (!p.length) return;
-  await upsert(p.map(d => ({ team_id: team.id, kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at), updated_by: d.by || '' })));
+  const tidD = d => (ALL() && d.tid) || team.id;
+  await upsert(p.map(d => ({ team_id: tidD(d), kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at), updated_by: d.by || '' })));
   rawSet('pendingDel', []);
   // fiole supprimée : son image ne sert plus à rien (les consommées gardent la leur, elles restent consultables)
-  const imgs = p.filter(d => d.kind === 'vial').map(d => `${team.id}/${d.id}.png`);
+  const imgs = p.filter(d => d.kind === 'vial').map(d => `${tidD(d)}/${d.id}.png`);
   for (let i = 0; i < imgs.length; i += 100) await sb.storage.from('labels').remove(imgs.slice(i, i + 100));
 }
 // une fois par équipe : efface les images des fioles supprimées avant la v0.38 (elles restaient dans le stockage).
@@ -162,17 +178,27 @@ async function cleanOrphans(){
   done[team.id] = Date.now(); rawSet('imgClean', done);
 }
 async function pushVials(){
-  const recs = (await DB.all()).filter(r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
+  const recs = (await DB.all()).filter(ALL()
+    ? r => r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || !r.team || r.moveFrom)
+    : r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
   if (recs.length){
-    await upsert(recs.map(r => ({ team_id: team.id, kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date), updated_by: r.updatedBy || '' })));
+    const tidV = r => ALL() ? tidOf(r) : team.id;
+    await upsert(recs.map(r => ({ team_id: tidV(r), kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date), updated_by: r.updatedBy || '' })));
+    // admin : fiole passée à une autre équipe → image copiée, ligne de l'ancienne équipe notée supprimée
+    const moved = recs.filter(r => ALL() && r.moveFrom && r.moveFrom !== tidV(r));
+    for (const r of moved) if (r.imgUp) await sb.storage.from('labels').copy(`${r.moveFrom}/${r.uid}.png`, `${tidV(r)}/${r.uid}.png`);
+    if (moved.length){
+      await upsert(moved.map(r => ({ team_id: r.moveFrom, kind: 'vial', id: r.uid, data: {}, deleted: true, updated_at: iso(Date.now()), updated_by: user })));
+      await sb.storage.from('labels').remove(moved.filter(r => r.imgUp).map(r => `${r.moveFrom}/${r.uid}.png`));
+    }
     // Sur la version À JOUR de la fiole (relue), pas sur la copie prise avant l'envoi : la lecture de l'étiquette finit
     // souvent pendant l'envoi, et réécrire la vieille copie effaçait ses résultats (« Not read yet » après un scan).
     // syncedAt = la version envoyée : si la fiole a changé entre-temps, elle repartira au prochain tour.
-    for (const r of recs) await touch(r.id, cur => { cur.syncedAt = r.updatedAt || r.date; cur.team = team.id; });
+    for (const r of recs) await touch(r.id, cur => { cur.syncedAt = r.updatedAt || r.date; cur.team = tidV(r); if (cur.moveFrom === r.moveFrom) delete cur.moveFrom; });
   }
   // images pas encore envoyées
-  for (const r of (await DB.all()).filter(x => x.team === team.id && x.blob && !x.imgUp).slice(0, 15)){
-    const { error } = await sb.storage.from('labels').upload(`${team.id}/${r.uid}.png`, r.blob, { upsert: true, contentType: 'image/png' });
+  for (const r of (await DB.all()).filter(x => (ALL() ? !!x.team : x.team === team.id) && x.blob && !x.imgUp).slice(0, 15)){
+    const { error } = await sb.storage.from('labels').upload(`${ALL() ? tidOf(r) : team.id}/${r.uid}.png`, r.blob, { upsert: true, contentType: 'image/png' });
     if (error) throw error;
     await touch(r.id, cur => { cur.imgUp = true; });
   }
@@ -184,43 +210,53 @@ async function pushMeta(){
   for (const [k, m] of Object.entries(META)) for (const x of m.list(store.get(k, null))){
     const id = keyOf(m, x), key = m.kind + ':' + id, at = ts[key] || 1;
     if ((sent[key] || 0) >= at) continue;
-    const { _key, ...d } = x; rows.push({ team_id: team.id, kind: m.kind, id, data: d, deleted: false, updated_at: iso(at), updated_by: user }); sent[key] = at;
+    const { _key, ...d } = x; rows.push({ team_id: ALL() ? tidOf(d) : team.id, kind: m.kind, id, data: d, deleted: false, updated_at: iso(at), updated_by: user }); sent[key] = at;
   }
   if (rows.length){ await upsert(rows); rawSet('metaSent', sent); }
 }
+// Ce qui a changé depuis le dernier passage. Pages lues à partir d'un même instant de départ (décalage) : avec « plus
+// récent que la dernière ligne lue », des lignes de même instant (boîte déplacée, équipe restaurée) étaient sautées.
 async function pull(){
-  let since = store.get('pullTs', {})[team.id] || iso(0);
-  for (let page = 0; page < 50; page++){
-    const { data, error } = await sb.from('items').select('*').eq('team_id', team.id).gt('updated_at', since).order('updated_at').limit(500);
+  const key = ALL() ? 'all' : team.id, since0 = store.get('pullTs', {})[key] || iso(0);
+  let last = since0;
+  for (let page = 0; page < 200; page++){
+    let q = sb.from('items').select('*'); if (!ALL()) q = q.eq('team_id', team.id);
+    const { data, error } = await q.gt('updated_at', since0).order('updated_at').order('id').range(page * 500, page * 500 + 499);
     if (error) throw error;
     if (!data.length) break;
     const local = new Map((await DB.all()).map(r => [r.uid, r]));
     let metaChanged = false;
     for (const row of data){
-      const at = toMs(row.updated_at);
+      const at = toMs(row.updated_at), tid = row.team_id;
       if (row.kind === 'vial'){
         const l0 = local.get(row.id), l = l0 ? await DB.get(l0.id) : null;
-        if (row.deleted){ if (l) await DB.delRaw(l.id); continue; }
-        if (!l) await DB.addRaw({ ...row.data, uid: row.id, team: team.id, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null });
-        else if (at > (l.updatedAt || 0)) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: team.id, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
+        // admin : une suppression ne concerne que la fiole de cette équipe (après un changement d'équipe, l'ancienne
+        // équipe garde une ligne « supprimée » de même identifiant)
+        if (row.deleted){ if (l && (!ALL() || tidOf(l) === tid)) await DB.delRaw(l.id); continue; }
+        if (!l) await DB.addRaw({ ...row.data, uid: row.id, team: tid, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null });
+        else if (at > (l.updatedAt || 0) && !l.moveFrom) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: tid, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
       } else if (applyMeta(row, at)) metaChanged = true;
-      since = row.updated_at;
+      if (row.updated_at > last) last = row.updated_at;
     }
-    const pt = store.get('pullTs', {}); pt[team.id] = since; rawSet('pullTs', pt);
     if (metaChanged) Inventory.refreshBell();
     renderRegister();
     if (data.length < 500) break;
   }
+  const pt = store.get('pullTs', {}); pt[key] = last; rawSet('pullTs', pt);
 }
 // élément de boîte, format ou rappel venu d'un autre téléphone : appliqué s'il est plus récent que la version locale
 function applyMeta(row, at){
   const entry = Object.entries(META).find(([, m]) => m.kind === row.kind); if (!entry) return false;
   const [k, m] = entry, ts = store.get('metaTs', {}), key = row.kind + ':' + row.id;
   if ((ts[key] || 0) >= at) return false;
+  // admin : chaque élément garde son équipe ; une suppression venue d'une autre équipe ne touche pas celui-ci
+  const data = ALL() ? { ...row.data, team_id: row.team_id } : row.data, mineDel = x => !ALL() || tidOf(x) === row.team_id;
   if (k === 'reminders'){
-    const v = { ...store.get(k, {}) }; if (row.deleted) delete v[row.id]; else v[row.id] = row.data; rawSet(k, v);
+    const v = { ...store.get(k, {}) }; if (row.deleted){ if (v[row.id] && mineDel(v[row.id])) delete v[row.id]; } else v[row.id] = data; rawSet(k, v);
   } else {
-    const v = (store.get(k, []) || []).filter(x => keyOf(m, x) !== row.id); if (!row.deleted) v.push(row.data); rawSet(k, v);
+    const cur = (store.get(k, []) || []).find(x => keyOf(m, x) === row.id);
+    if (row.deleted && cur && !mineDel(cur)) return false;
+    const v = (store.get(k, []) || []).filter(x => keyOf(m, x) !== row.id); if (!row.deleted) v.push(data); rawSet(k, v);
   }
   if (row.deleted) delete ts[key]; else ts[key] = at;
   const sent = store.get('metaSent', {}); sent[key] = at; rawSet('metaSent', sent); rawSet('metaTs', ts);
@@ -230,13 +266,13 @@ function applyMeta(row, at){
 async function fetchImage(id){
   const r = await DB.get(id); if (!r) return false; if (r.blob) return true;
   if (!team || !r.needImg || !navigator.onLine) return false;
-  await lib(); const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
+  await lib(); const { data, error } = await sb.storage.from('labels').download(`${ALL() ? tidOf(r) : team.id}/${r.uid}.png`);
   if (error) return false;
   await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; }); return true;
 }
 async function pullImages(){
-  for (const r of (await DB.all()).filter(x => x.team === team.id && x.needImg && !x.blob).slice(0, 20)){
-    const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
+  for (const r of (await DB.all()).filter(x => (ALL() || x.team === team.id) && x.needImg && !x.blob).slice(0, 20)){
+    const { data, error } = await sb.storage.from('labels').download(`${ALL() ? tidOf(r) : team.id}/${r.uid}.png`);
     if (error) continue;
     await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; });
   }
@@ -298,11 +334,11 @@ function renderAccount(){
   $('accTeam').textContent = (team ? t('accTeam', { s: team.name }) : t('accNone')) + (user ? ' · ' + user + DOMAIN : '');
   $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
   $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
-  $('accActRow').classList.toggle('hidden', !(team && team.is_admin));
+  $('accActRow').classList.add('hidden');   // v0.64 : l'admin voit toutes les équipes, plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
   $('btnBackupAll').classList.toggle('hidden', !(team && team.is_admin));
-  if (team && team.is_admin) $('workForTxt').textContent = t('actAs', { s: team.name });
+  if (team && team.is_admin){ $('workForTxt').textContent = t('allTeams'); $('workForBtn').classList.add('hidden'); }
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
 $('accIn').onclick = () => { closeSheets(); showLogin(); };
@@ -341,20 +377,21 @@ async function switchTeam(id){
 // Déplacer une boîte (et ses fioles en stock) vers une autre équipe : copie dans la nouvelle équipe, suppression notée
 // dans l'ancienne (ses téléphones la retirent à leur synchronisation), images copiées puis effacées.
 async function moveBox(boxId, toId){
-  if (!team || !team.is_admin || !toId || toId === team.id) return false;
+  if (!ALL() || !toId) return false;
   await flush();
   const box = (store.get('boxes', []) || []).find(b => b.id === boxId); if (!box) return false;
-  const vials = (await DB.all()).filter(r => r.box === boxId), at = iso(Date.now()), from = team.id;
-  for (const r of vials) if (r.blob || r.needImg) await sb.storage.from('labels').copy(`${from}/${r.uid}.png`, `${toId}/${r.uid}.png`);
-  const rows = [...vials.map(r => ({ kind: 'vial', id: r.uid, data: strip(r) })), { kind: 'box', id: boxId, data: box }];
+  const from = tidOf(box); if (from === toId) return false;
+  const vials = (await DB.all()).filter(r => r.box === boxId), at = iso(Date.now());
+  for (const r of vials) if (r.blob || r.needImg) await sb.storage.from('labels').copy(`${tidOf(r)}/${r.uid}.png`, `${toId}/${r.uid}.png`);
+  const rows = [...vials.map(r => ({ kind: 'vial', id: r.uid, data: strip(r) })), { kind: 'box', id: boxId, data: { ...box, team_id: toId } }];
   if (box.room) rows.push({ kind: 'room', id: box.room, data: { name: box.room, created: Date.now() } });
   await upsert(rows.map(x => ({ team_id: toId, ...x, deleted: false, updated_at: at, updated_by: user })));
   await upsert(rows.filter(x => x.kind !== 'room').map(x => ({ team_id: from, kind: x.kind, id: x.id, data: {}, deleted: true, updated_at: at, updated_by: user })));
-  const imgs = vials.map(r => `${from}/${r.uid}.png`);
+  const imgs = vials.map(r => `${tidOf(r)}/${r.uid}.png`);
   for (let i = 0; i < imgs.length; i += 100) await sb.storage.from('labels').remove(imgs.slice(i, i + 100));
-  for (const r of vials) await DB.delRaw(r.id);
-  rawSet('boxes', (store.get('boxes', []) || []).filter(b => b.id !== boxId));
-  const ts = store.get('metaTs', {}); delete ts['box:' + boxId]; rawSet('metaTs', ts);
+  // l'admin voit toutes les équipes : la boîte et ses fioles restent affichées, sous leur nouvelle équipe
+  for (const r of vials) await touch(r.id, cur => { cur.team = toId; delete cur.moveFrom; });
+  rawSet('boxes', (store.get('boxes', []) || []).map(b => b.id === boxId ? { ...b, team_id: toId } : b));
   log('box-team', box.name, { to: (teams.find(x => x.id === toId) || {}).name || toId, vials: vials.length });
   return true;
 }
@@ -599,8 +636,9 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
+if (store.get('needWipe', false)){ store.set('needWipe', false); wipeLocal().then(() => syncNow()); }
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();
 setInterval(syncNow, 30000);
