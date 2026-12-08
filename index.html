@@ -142,7 +142,7 @@ html[lang="en"] .fl-fr,html[lang="fr"] .fl-en{display:none}
 @media (prefers-reduced-motion: reduce){.sheet{transition:none}}
 .sheet-head{display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-bottom:5px solid var(--ink)}
 .sheet-head h2{margin:0 auto 0 0;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
-.sheet-body{overflow:auto;padding:1rem;flex:1}
+.sheet-body{overflow:auto;padding:1.2rem 1.3rem;flex:1}
 .scrim{position:fixed;inset:0;background:rgba(26,26,26,.35);z-index:15;display:none}
 .scrim.open{display:block}
 .group-title{font-size:1.4rem;margin:1.2rem 0 .6rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px dashed var(--ink);padding-bottom:.2rem}
@@ -171,29 +171,29 @@ input[type=checkbox]:active{transform:translate(var(--b),var(--b));box-shadow:no
 .thumb .meta{padding:.25rem .4rem;font-size:.78rem;font-variant-numeric:tabular-nums;border-top:2px solid var(--ink);background:var(--paper)}
 .empty{color:var(--muted);text-align:center;padding:2rem 1rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
 /* fiche d'un scan : image à gauche, boutons à droite */
-dialog.pix{border:5px solid var(--ink);background:var(--paper);color:var(--ink);padding:.8rem 1rem;width:fit-content;max-width:94vw;max-height:94vh;overflow:auto;box-shadow:8px 8px 0 var(--ink)}
+dialog.pix{border:5px solid var(--ink);background:var(--paper);color:var(--ink);padding:1.1rem 1.4rem;width:fit-content;max-width:94vw;max-height:94vh;overflow:auto;box-shadow:8px 8px 0 var(--ink)}
 dialog.pix::backdrop{background:rgba(26,26,26,.45)}
 dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
-.view{display:flex;gap:1rem;align-items:flex-start}
+.view{display:flex;gap:1.5rem;align-items:flex-start}
 .view img{display:block;max-width:min(60vw,640px);max-height:calc(94vh - 5.5rem);border:var(--b) solid var(--ink)}
-.view .col{display:flex;flex-direction:column;gap:.7rem;padding:0 var(--b) var(--b) 0;min-width:9rem;max-width:22rem}
+.view .col{display:flex;flex-direction:column;gap:1rem;padding:0 var(--b) var(--b) 0;min-width:9rem;max-width:22rem}
 .view .row{display:flex;flex-wrap:wrap;gap:.5rem}
-.fields{display:flex;flex-direction:column;gap:.35rem}
+.fields{display:flex;flex-direction:column;gap:.6rem}
 /* registre : page entière */
-.regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(200px,24vw,280px) 1fr;
-  padding:.6rem calc(.6rem + var(--sr)) .6rem calc(.6rem + var(--sl));gap:.8rem}
+.regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(210px,25vw,290px) 1fr;
+  padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
-.rp-side{display:flex;flex-direction:column;gap:.5rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
+.rp-side{display:flex;flex-direction:column;gap:.85rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
 .rp-title{display:flex;align-items:center;gap:.5rem}
 .rp-title h2{margin:0 auto 0 0;font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em}
 .btn.sm{min-height:30px;padding:.1rem .45rem;font-size:.72rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
-.rp-actions{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.rp-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .rp-actions .primary{grid-column:1/-1}
 .regstat{margin:0;font-weight:600;font-size:.8rem}
 .regpage input[type=search]{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
 .regpage .note{margin:0;font-size:.72rem;color:var(--muted);line-height:1.3}
 .reglist{list-style:none;margin:0;padding:0 var(--b) var(--b) 0;min-height:0;overflow:auto;display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.5rem;align-content:start}
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.9rem;align-content:start}
 /* portrait : commandes compactes en haut, liste dessous */
 @media (orientation:portrait){
   .regpage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
@@ -201,17 +201,17 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
   .rp-side{max-height:46vh}
 }
 @media (max-height:420px){.regpage .note{display:none}}
-.rrow{display:grid;grid-template-columns:56px 1fr;gap:.55rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.35rem;align-items:center}
-.rrow img{width:56px;height:56px;object-fit:cover;background:#000;display:block}
-.rrow .noimg{width:56px;height:56px;display:grid;place-items:center;border:2px dashed var(--muted);color:var(--muted);font-size:1.6rem}
+.rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
+.rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
+.rrow .noimg{width:64px;height:64px;display:grid;place-items:center;border:2px dashed var(--muted);color:var(--muted);font-size:1.6rem}
 .view.noimg img,.view.noimg #viewDl{display:none}
-.rrow b{display:block;font-size:.85rem;line-height:1.15}
-.rrow span{display:block;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow b{display:block;font-size:.92rem;line-height:1.25;margin-bottom:.2rem}
+.rrow span{display:block;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow > div{min-width:0}
-.badge{display:inline-block;font-size:.72rem;padding:0 .35rem;border:2px solid currentColor;margin-left:.3rem}
+.badge{display:inline-block;font-size:.72rem;padding:0 .4rem;border:2px solid currentColor;margin-left:.5rem}
 .badge.ok{color:var(--ok)}.badge.todo{color:var(--wait)}.badge.bad{color:var(--err)}
 .panel .last{border:2px solid var(--ink);background:var(--bg);text-align:left;padding:.3rem .45rem;font-size:.85rem;line-height:1.25}
-.fields label{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.5rem;font-size:.85rem}
+.fields label{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.8rem;font-size:.85rem}
 .fields input{min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}   /* 16 px : sinon Safari sur iPhone zoome sur le champ */
 .fields input.code{border-color:var(--ok)}
 .fields input.unsure{border-color:#E8812F;background:#FFF1E2}
@@ -232,7 +232,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 /* connexion et équipes */
 .lg-id{display:flex;align-items:center;gap:.3rem}.lg-id input{flex:1;min-width:0}.lg-id i{font-style:normal;color:var(--muted);font-size:.85rem}
 #lgFilter{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
-.logrow{border:2px solid var(--ink);background:var(--paper);padding:.3rem .55rem;display:flex;flex-direction:column;gap:.1rem}
+.logrow{border:2px solid var(--ink);background:var(--paper);padding:.6rem .85rem;display:flex;flex-direction:column;gap:.25rem}
 .logrow .lw{font-size:.72rem;color:var(--muted)}.logrow b{font-size:.9rem}.logrow .lt{font-size:.8rem}
 .loginpage{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:1rem}
 .lg-card{width:min(24rem,100%);background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:1rem 1.2rem;display:flex;flex-direction:column;gap:.6rem}
@@ -254,8 +254,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .btn.cand{flex-direction:column;align-items:flex-start;text-align:left;min-height:56px;gap:.1rem}
 .btn.cand b{font-size:1.1rem}.btn.cand span{font-size:.8rem;font-weight:400}
 #conSearch{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
-.remlist{grid-template-columns:1fr}
-.remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.4rem .6rem}
+.remlist{grid-template-columns:1fr;gap:.75rem}
+.remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.7rem .9rem}
 .remrow.low{border-color:var(--err);background:#FBE3DF}
 .remrow b{display:block}.remrow div span{display:block;font-size:.78rem;color:var(--muted)}
 .remrow label{display:flex;align-items:center;gap:.3rem;font-size:.78rem}
@@ -264,10 +264,10 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 /* modes de scan et boîtes */
 .panel .modes{gap:.5rem}.panel .modes .btn{font-size:1rem;letter-spacing:.04em}
 .boxinfo{margin:0;font-weight:600;font-size:.9rem;border:2px solid var(--ink);background:var(--bg);padding:.25rem .45rem}
-.boxpage{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;grid-template-columns:1fr clamp(220px,30vw,320px);gap:.8rem;
-  padding:.6rem calc(.6rem + var(--sr)) .6rem calc(.6rem + var(--sl))}
+.boxpage{position:fixed;inset:0;z-index:45;background:var(--bg);display:grid;grid-template-columns:1fr clamp(220px,30vw,320px);gap:1.2rem;
+  padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl))}
 .bp-grid{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
-.bp-side{display:flex;flex-direction:column;gap:.55rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
+.bp-side{display:flex;flex-direction:column;gap:.85rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
 .bp-side h3{margin:.2rem 0 0;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em}
 .bp-list{display:flex;flex-wrap:wrap;gap:.4rem}
 .bp-size{display:flex;gap:.5rem;align-items:center}
@@ -575,7 +575,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.34';
+const VERSION = 'v0.35';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -601,7 +601,7 @@ const I18N = {
     tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
     consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
-    consumeScan: 'Consumed', consumeMode: ['Consumed', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
+    consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
     reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
@@ -669,7 +669,7 @@ const I18N = {
     tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
     consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
-    consumeScan: 'Consommé', consumeMode: ['Consommé', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
+    consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
     conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
     noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
     reminders: 'Rappels', remHelp: "Un rappel prévient quand un anticorps descend à son seuil ou en dessous. Créez-le depuis la fiche d'un anticorps (Rappel…).",
