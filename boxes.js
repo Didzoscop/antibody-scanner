@@ -38,6 +38,13 @@ function keepRoom(room){
   if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
 }
 function fillRooms(){ const dl = $('roomList'); dl.innerHTML = ''; for (const r of rooms()){ const o = document.createElement('option'); o.value = r; dl.appendChild(o); } }
+// renommer une boîte : chaque fiole garde aussi le nom de sa boîte (boxName, pour le CSV et la fiche) : mis à jour
+async function rename(id, name){
+  const bs = boxes(), b = bs.find(x => x.id === id); if (!b || !name || b.name === name) return;
+  const old = b.name; b.name = name; saveBoxes(bs); if (current && current.id === id) current.name = name;
+  for (const r of await DB.all()) if (r.box === id && r.boxName !== name){ r.boxName = name; await DB.put(r); }
+  if (window.Sync) Sync.log('boxrename', name, { from: old });
+}
 function setRoom(id, room){
   const bs = boxes(), b = bs.find(x => x.id === id); if (!b) return;
   room = room.trim(); if ((b.room || '') === room) return;
@@ -248,7 +255,7 @@ window.addEventListener('resize', () => {
 });
 
 window.Boxes = {
-  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom,
+  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

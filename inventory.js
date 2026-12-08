@@ -68,19 +68,33 @@ function dotOf(r){
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
-  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><label class="bv-room"><span></span><input list="roomList" autocomplete="off"></label><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+  li.innerHTML = '<div class="bv-head"><button class="btn sm bv-back" type="button"></button>'
+    + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
+    + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
+    + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
+    + '<button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
   const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
   rr.classList.toggle('hidden', !(window.Sync && Sync.team && Sync.team.is_admin));
   rr.onclick = () => rereadBox(b);
-  // pièce de la boîte : modifiable ici, choisie parmi les pièces existantes ou nouvelle
-  const ri = li.querySelector('.bv-room input'); li.querySelector('.bv-room span').textContent = t('boxRoom');
-  ri.value = b.room || ''; ri.placeholder = t('roomPh'); Boxes.fillRooms();
-  ri.onchange = () => { Boxes.setRoom(b.id, ri.value); toast(t('roomSaved', { s: ri.value.trim() || t('roomNone') })); };
-  li.querySelector('.btn').textContent = t('backBoxes'); li.querySelector('.btn').onclick = () => { openBox = null; renderRegister(); };
+  // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
+  const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
+  li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room ? '· ' + b.room : '· ' + t('roomNone');
+  li.querySelector('.bv-pen').setAttribute('aria-label', t('boxEdit'));
+  ni.placeholder = t('boxName'); ri.placeholder = t('roomPh');
+  form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
+  li.querySelector('.bv-pen').onclick = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); title.classList.add('hidden'); form.classList.remove('hidden'); ni.focus(); };
+  li.querySelector('.bv-cancel').onclick = () => { form.classList.add('hidden'); title.classList.remove('hidden'); };
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const name = ni.value.trim() || b.name, room = ri.value.trim();
+    if (room !== (b.room || '')) Boxes.setRoom(b.id, room);
+    if (name !== b.name) await Boxes.rename(b.id, name);
+    toast(t('boxEdited')); renderRegister();
+  };
+  li.querySelector('.bv-back').textContent = t('backBoxes'); li.querySelector('.bv-back').onclick = () => { openBox = null; renderRegister(); };
   li.querySelector('.bv-del').textContent = t('boxDelete'); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
-  li.querySelector('b').textContent = b.name;
   list.appendChild(li);
   const occ = new Map(), byPos = new Map();
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }

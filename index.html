@@ -272,7 +272,10 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .askrow input{flex:1;min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.35rem .5rem;font-size:16px;border-radius:0;text-align:center}
 .askrow .btn{min-width:44px;min-height:44px;font-size:1.2rem}
 .bv-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
-.bv-room{display:flex;align-items:center;gap:.35rem;font-size:.8rem}.bv-room input{width:11rem;border:2px solid var(--ink);background:var(--paper);padding:.1rem .3rem;font-size:16px;border-radius:0}.bv-head .bv-del{margin-left:auto}
+.bv-title{display:flex;align-items:center;gap:.5rem;min-width:0}.bv-rm{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.bv-pen{font-size:1rem}
+.bv-edit{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}.bv-edit.hidden{display:none}
+.bv-edit input{width:11rem;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}.bv-head .bv-del{margin-left:auto}
 .bv-grid{display:flex;align-items:center;justify-content:center}
 .slwhat{margin:0 0 .6rem}.slwhat b{display:block;font-size:1.1rem}.slwhat span{display:block;color:var(--muted);font-size:.85rem}
 .con-list{display:flex;flex-direction:column;gap:.5rem;overflow:auto;min-height:0;padding:0 var(--b) var(--b) 0}
@@ -645,7 +648,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.48';
+const VERSION = 'v0.49';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -716,7 +719,7 @@ const I18N = {
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
-    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomSaved: 'Room: {s}', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
+    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
     boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
@@ -793,7 +796,7 @@ const I18N = {
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
-    boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', roomSaved: 'Pièce : {s}', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
+    boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', roomSaved: 'Pièce : {s}', boxEdit: 'Modifier le nom et la pièce', boxEdited: 'Boîte modifiée', act_boxrename: 'Boîte renommée', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
     boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
     reviewWhat: 'Que relire ?', rvAllN: 'Tout ce qui est à vérifier ({n})', rvSessionN: 'Dernière session seulement ({n})', cancel: 'Annuler',
     review: 'Relecture ({n})', reviewNone: 'Rien à relire', csvLast: 'CSV · session ({n})', prev: '◀ Retour', skip: 'Passer', okNext: 'Juste ✓ suivant',

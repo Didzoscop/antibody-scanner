@@ -201,6 +201,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   non vérifiées et non saisies à la main (les autres restent telles quelles) ; image téléchargée d'abord si l'ordinateur
   ne l'a pas encore (`Sync.fetchImage`). Puis vérification relancée.
 
+- **v0.49** : boîte consultée : titre « nom · pièce » + crayon ✎ qui ouvre la modification du nom et de la pièce.
+  Renommer (`Boxes.rename`) met aussi à jour `boxName` de chaque fiole de la boîte ; journal : boxrename.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
