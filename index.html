@@ -179,6 +179,29 @@ dialog.pix{border:5px solid var(--ink);background:var(--paper);color:var(--ink);
 dialog.pix::backdrop{background:rgba(26,26,26,.45)}
 dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-spacing:.06em}
 .view{display:flex;gap:1.5rem;align-items:flex-start}
+.fhead{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.8rem}.fhead h2{margin:0;font-size:1.25rem}
+.fchip{font-size:.75rem;font-weight:700;padding:.15rem .5rem;border:2px solid currentColor}.fchip:empty{display:none}
+.fchip.ok{color:var(--ok)}.fchip.bad{color:var(--err)}.fchip.list{color:#7A3FC4}.fchip.todo{color:var(--wait)}
+.fwhere{margin-left:auto;color:var(--muted);font-size:.85rem}
+.fsec{margin:.6rem 0 .1rem;font-size:.8rem;font-weight:700;color:var(--muted);border-bottom:2px dashed var(--muted);padding-bottom:.15rem}
+.fbar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;border-top:var(--b) solid var(--ink);margin-top:1rem;padding-top:.8rem}.fbar .fsp{flex:1}
+/* la barre d'actions reste visible : seul le contenu défile */
+.fiche[open]{display:flex;flex-direction:column;max-height:94vh}.fiche .view{flex:1;min-height:0;overflow:auto}
+html.desk .fiche .view img{max-height:calc(94vh - 17rem)}
+html:not(.desk) .desk-only{display:none!important}html.desk .phone-only{display:none!important}
+/* téléphone (maquette B) : étiquette en haut, champs sur deux colonnes (nom au-dessus), Checked sur toute la largeur */
+html:not(.desk) .fiche .view{flex-direction:column;align-items:stretch;gap:.6rem}
+html:not(.desk) .fiche .view img{max-width:100%;max-height:30vh;margin:0 auto}
+html:not(.desk) .fiche .imgbtns{display:none}
+html:not(.desk) .fiche .view .col{max-width:none}
+html:not(.desk) .fiche .fields{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .7rem}
+html:not(.desk) .fiche .fields > :not(label){grid-column:1/-1}
+html:not(.desk) .fiche .fields label{grid-template-columns:1fr;gap:.15rem;font-size:.9em}
+html:not(.desk) .fiche .fwhere{margin-left:0;flex-basis:100%}
+html:not(.desk) .fiche #btnChecked{flex-basis:100%;min-height:52px}
+html:not(.desk) .fiche .fbar{gap:.35rem;margin-top:.5rem;padding-top:.5rem}
+html:not(.desk) .fiche .fbar .btn:not(#btnChecked){min-height:40px;padding:.2rem .55rem;font-size:.75rem;flex:1 1 auto}
+html:not(.desk) .fiche .fbar .fsp{display:none}
 .view .imgcol{display:flex;flex-direction:column;gap:.8rem}
 .view .row.spread{justify-content:space-between}
 .btn.done{background:var(--ok);color:#fff;border-color:var(--ink);font-size:1.05em}
@@ -514,11 +537,14 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <ul class="reglist" id="regList"></ul>
 </section>
 
-<dialog class="pix" id="viewDlg">
-  <h2 id="viewTitle"></h2>
+<!-- Fiche d'un anticorps (v0.70). Ordinateur (html.desk) : maquette A — titre + pastille, étiquette à gauche, champs
+     en trois sections, toutes les actions sur une barre en bas. Téléphone : maquette B — étiquette en haut, champs sur deux
+     colonnes, grand Checked, actions rares dans « ⋯ ». Même HTML, deux mises en page CSS. -->
+<dialog class="pix fiche" id="viewDlg">
+  <div class="fhead"><h2 id="viewTitle"></h2><span class="fchip" id="viewChip"></span><span class="fwhere" id="viewWhere"></span></div>
   <div class="view">
     <div class="imgcol"><img id="viewImg" alt="">
-      <div class="row spread"><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button></div></div>
+      <div class="row spread imgbtns"><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button></div></div>
     <div class="col">
       <!-- champs lus sur l'étiquette (reader.js), modifiables -->
       <form class="fields" id="fields" autocomplete="off">
@@ -526,22 +552,34 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <p class="vnote todo hidden" id="todoNote"></p>
         <p class="vnote" id="verifyNote"></p>
         <button class="btn sm hidden" type="button" id="btnSuggest"></button>
+        <p class="fsec" data-i18n="secAb"></p>
         <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
+        <label><span data-i18n="f_clone"></span><input name="clone"></label>
         <label><span data-i18n="f_maker"></span><input name="maker"></label>
+        <p class="fsec" data-i18n="secRef"></p>
         <label><span data-i18n="f_cat"></span><input name="cat"></label>
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
-        <label><span data-i18n="f_clone"></span><input name="clone"></label>
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
+        <p class="fsec" data-i18n="secLoc"></p>
         <label><span data-i18n="f_box"></span><input name="boxName"></label>
         <label><span data-i18n="f_pos"></span><input name="pos"></label>
-        <div class="row"><button class="btn primary" type="submit" id="btnChecked" data-i18n="markChecked"></button></div>
-        <div class="row"><button class="btn" type="button" id="btnConsumed"></button><button class="btn hidden" type="button" id="btnMove" data-i18n="moveBtn"></button></div>
-        <div class="row"><button class="btn" type="button" id="btnRemind" data-i18n="remSetBtn"></button><button class="btn" type="button" id="btnTodo"></button></div>
       </form>
-      <div class="row"><a class="btn" id="viewDl" download data-i18n="save"></a><button class="btn danger" id="viewDel" type="button" data-i18n="del"></button><button class="btn" id="viewClose" type="button" data-i18n="close"></button></div>
     </div>
+  </div>
+  <div class="fbar">
+    <button class="btn done" type="submit" form="fields" id="btnChecked" data-i18n="markChecked"></button>
+    <button class="btn phone-only" type="button" id="btnRescanP" data-i18n="rescan"></button>
+    <button class="btn hidden" type="button" id="btnMove" data-i18n="moveBtn"></button>
+    <button class="btn desk-only" type="button" id="btnConsumed"></button>
+    <button class="btn desk-only" type="button" id="btnRemind" data-i18n="remSetBtn"></button>
+    <button class="btn" type="button" id="btnTodo"></button>
+    <span class="fsp"></span>
+    <a class="btn desk-only" id="viewDl" download data-i18n="save"></a>
+    <button class="btn danger desk-only" id="viewDel" type="button" data-i18n="del"></button>
+    <button class="btn phone-only" type="button" id="btnMoreF" aria-label="More">⋯</button>
+    <button class="btn" id="viewClose" type="button" data-i18n="close"></button>
   </div>
 </dialog>
 <!-- Relecture : les scans à vérifier défilent un par un, les champs incertains en orange. Utilisable en portrait
@@ -700,7 +738,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.69';
+const VERSION = 'v0.70';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -807,7 +845,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
-    markChecked: 'Checked', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
+    markChecked: 'Checked', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
     reading: 'Reading the label…', readFail: 'Could not read the label: ', reread: 'Read again', saveFields: 'Save fields', fieldsSaved: 'Fields saved',
@@ -884,7 +922,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
     search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
-    markChecked: 'Vérifié', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
+    markChecked: 'Vérifié', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
     csvNone: 'Aucun scan à exporter.', backupDone: 'Sauvegarde prête', restored: '{n} scans restaurés ({d} déjà présents)', restoreFail: 'Restauration impossible : ',
     reading: "Lecture de l'étiquette…", readFail: "Lecture de l'étiquette impossible : ", reread: 'Relire', saveFields: 'Enregistrer les champs', fieldsSaved: 'Champs enregistrés',
@@ -1162,6 +1200,7 @@ function fillFields(r){
   // toujours vert ; case vide tant que la fiole n'est pas vérifiée, cochée ensuite
   $('btnChecked').classList.remove('primary'); $('btnChecked').classList.add('done');
   $('btnChecked').textContent = (isChecked(r) ? '☑ ' : '☐ ') + t('markChecked');
+  if ($('viewChip')) ficheHead(r);   // pastille et nom à jour (lecture finie, vérification)
 }
 // Chaque modification est enregistrée tout de suite (0,4 s après la dernière frappe) : rien n'est perdu si l'app se ferme.
 let saveTimer = null;
@@ -1189,6 +1228,14 @@ $('btnRescan').onclick = async () => {
   if (state === 'idle') await enterScan();
   toast(t('rescanOn', { s: name }));
 };
+// en-tête de la fiche : nom de l'anticorps, pastille d'état (comme dans la liste), emplacement et date du scan
+function ficheHead(r){
+  $('viewTitle').textContent = label(r) || (r.manual && !r.blob ? t('newEntry') : t('viewTitle', { d: fmtDate(r.date) }));
+  const vs = window.Verify ? Verify.state(r) : '';
+  const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : r.read ? 'st_todo' : '';
+  $('viewChip').textContent = sk ? t(sk) : ''; $('viewChip').className = 'fchip ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list', st_todo: 'todo' }[sk] || '');
+  $('viewWhere').textContent = [r.pos ? whereOf(r) : '', fmtDate(r.date)].filter(Boolean).join(' · ');
+}
 // où trouver la fiole (pièce · boîte · case), pour la checklist
 function whereOf(r){
   if (!r.box || !r.pos) return t('notInBox');
@@ -1223,7 +1270,14 @@ function openScan(r, u){
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
-  $('viewTitle').textContent = u ? t('viewTitle', { d: fmtDate(r.date) }) : t('newEntry'); $('viewImg').src = u || ''; $('viewDl').href = u || '#'; $('viewDl').download = fileName(r.date);
+  ficheHead(r);
+  $('btnRescanP').onclick = () => $('btnRescan').click();
+  $('btnMoreF').onclick = async () => {
+    const k = await choose({ title: t('moreTitle'), options: [
+      ...(u ? [{ label: t('reread'), value: 'reread' }] : []), { label: $('btnConsumed').textContent, value: 'cons' }, { label: t('remSetBtn'), value: 'rem' },
+      ...(u ? [{ label: t('save'), value: 'dl' }] : []), { label: t('del'), value: 'del' }] });
+    const id = { reread: 'btnReread', cons: 'btnConsumed', rem: 'btnRemind', dl: 'viewDl', del: 'viewDel' }[k]; if (id) $(id).click();
+  }; $('viewImg').src = u || ''; $('viewDl').href = u || '#'; $('viewDl').download = fileName(r.date);
   $('viewDel').onclick = async () => { if (!confirm(t('delAsk'))) return; logAct('delete', r); await DB.del(r.id); viewSnap = null; viewing = null; $('viewDlg').close(); renderRegister(); };
   $('viewDlg').showModal();
 }

@@ -328,6 +328,14 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.69** : bouton Checked de la fiche toujours vert ; « ☐ Checked » tant que la fiole n'est pas vérifiée,
   « ☑ Checked » ensuite.
 
+- **v0.70 — fiche refaite** (choix de l'utilisateur parmi 3 maquettes) : ordinateur (`html.desk`) = maquette A :
+  en-tête nom + pastille d'état + emplacement/date (`ficheHead`), étiquette à gauche avec Rescan / Read again, champs
+  en trois sections (Antibody, Reference, Location), barre d'actions en bas (Checked, Move, Consumed, Reminder,
+  Checklist … Save, Delete, Close) ; la barre reste visible, le contenu défile. Téléphone = maquette B : étiquette en
+  haut, champs sur deux colonnes, grand Checked, puis Rescan / Move / Checklist / « ⋯ » (Read again, Consumed,
+  Reminder, Save, Delete) / Close. Classes `desk-only` / `phone-only`. Checked est hors du formulaire
+  (`form="fields"`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
