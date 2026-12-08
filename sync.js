@@ -1,6 +1,6 @@
 /* Base partagée (Supabase) : connexion par équipe et synchronisation de l'inventaire.
    - Connexion : on choisit son équipe dans un menu et on tape le mot de passe de l'équipe (un compte Supabase par
-     équipe, adresse fictive en @example.com). L'équipe « Admin » crée, renomme, supprime les équipes et change leur
+     équipe, adresse technique abscanner-team-…@malaghan.org.nz). L'équipe « Admin » crée, renomme, supprime les équipes et change leur
      mot de passe. Aucun mot de passe dans le code.
    - Le téléphone garde une copie complète (IndexedDB) : l'app marche sans réseau. Toutes les 30 s, au retour du réseau
      et après chaque modification, les changements partent vers la table `items` (fioles, boîtes, formats, rappels) et
@@ -276,7 +276,9 @@ $('accTeams').onclick = () => { closeSheets(); openTeams(); };
 // Un compte se crée avec un client à part (sans session), pour que l'admin reste connecté. Changer un mot de passe =
 // nouveau compte relié à la même équipe (l'app n'a pas la clé de service qui permettrait de le modifier directement).
 function tmpClient(){ return window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'abs-tmp' } }); }
-const fakeEmail = () => `team-${Math.random().toString(36).slice(2, 10)}@example.com`;
+// adresse technique du compte d'une équipe : domaine du labo (Supabase refuse @example.com : « email address invalid ») ;
+// aucune boîte réelle derrière, aucun e-mail envoyé (confirmation désactivée)
+const fakeEmail = () => `abscanner-team-${Math.random().toString(36).slice(2, 10)}@malaghan.org.nz`;
 async function newAccount(pass){
   const email = fakeEmail(), { data, error } = await tmpClient().auth.signUp({ email, password: pass });
   if (error) throw error;
