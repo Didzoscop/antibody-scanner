@@ -325,6 +325,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Antibodies (champs, boîte, case, pièce ; consommées en dernier, badge « consumed »), Boxes (nom ou pièce ; un appui
   ouvre la boîte), Rooms (un appui cherche la pièce). `scanRow` partagé. Onglet « Scans » → « All scanned ».
 
+- **v0.69** : bouton Checked de la fiche toujours vert ; « ☐ Checked » tant que la fiole n'est pas vérifiée,
+  « ☑ Checked » ensuite.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
