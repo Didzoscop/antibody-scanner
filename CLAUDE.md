@@ -237,6 +237,22 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Pas testé connecté par Claude (pas de connexion avec les mots de passe de production) ; vérifié : la clé et l'URL
   répondent, écran de connexion, mode sans compte. Tests connectés faits par l'utilisateur.
 
+## Boîte de décembre 2026 (48 fioles, v0.39)
+
+- Boîte « difficile » de l'utilisateur : vieilles étiquettes eBioscience / Caltag / R&D / BD, tétramères (pas des
+  anticorps), Annexin V. Le lecteur rejoué sur les 48 images enregistrées redonne exactement le CSV de l'app : on
+  peut tester toute correction de lecture hors téléphone (images dans un dossier servi, `LabelReader.readLabel`).
+  Attention : le navigateur intégré gèle Tesseract quand son panneau est caché.
+- Corrections : code Thermo « cat lot AAAA-MM » (3 morceaux, fait foi) ; GS1 (91) = catalogue Thermo ; catalogue
+  Thermo `12-4771-82` accepté depuis un code ; « [REF]lRM3030 » ; marqueur sans espèce (« Mouse Anti-GATA3 »),
+  « Anti-Mo », style R&D (« anti-hHB-EGF ») ; R&D reconnu à « Minneapolis ». En secours seulement (champ manquant) :
+  relecture de l'image recoupée là où il y a le moins de texte (`rollSeam`), puis lecture tournée de 90° si presque
+  rien n'est lu (Invitrogen récent, texte vertical). Recouper systématiquement gagnait des champs mais en perdait.
+- Vérification : fabricants regroupés (Invitrogen / eBioscience / Thermo / Caltag / Life Technologies…, BD /
+  Pharmingen, R&D / Bio-Techne) ; marqueurs comparés après grec→latin et l/1/I, 0/O ; fluorochrome sans casse ;
+  variantes de catalogue 3↔5 et catalogues R&D (IC259A).
+- Excel : ouvrir le CSV directement dans Excel transforme MAR-1 en date (46082) et les péremptions en nombres.
+
 ## Contrôle de cohérence (verify.js, supabase/abcheck.sql, v0.37)
 
 - Demande de l'utilisateur : catalogue confirmé par une base d'anticorps → statut « confirmed » ; sinon « manual check

@@ -15,17 +15,23 @@ const N = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const sig = f => [f.cat, f.marker, f.fluor, f.clone, f.maker].map(N).join('|');
 const tokens = s => String(s || '').split(/[^A-Za-z0-9-]+/).map(N).filter(Boolean);
 const MARKER_SKIP = new Set(['AND', 'ANTI', 'MOUSE', 'HUMAN', 'RAT', 'THE']);
+// marqueurs : grec écrit en latin (FcεRIα = FceRIa), et l / 1 / I, 0 / O confondus à la lecture, des deux côtés
+const greek = s => String(s || '').replace(/ε|epsilon/gi, 'e').replace(/α|alpha/gi, 'a').replace(/β|beta/gi, 'b').replace(/γ|gamma/gi, 'g');
+const MK = s => N(greek(s)).replace(/[L1]/g, 'I').replace(/0/g, 'O');
+// fabricants : une marque et sa maison mère comptent pour un (eBioscience, Caltag… sont aujourd'hui Thermo Fisher)
+const VENDORS = [/INVITROGEN|EBIOSCIENCE|THERMO|LIFETECH|CALTAG|MOLECULARPROBES|AFFYMETRIX|APPLIEDBIO/, /^BD|BECTON|PHARMINGEN/, /R&?DSYSTEMS|^RD|BIOTECHNE|NOVUS/, /BIOLEGEND/];
+const vgroup = s => { const n = String(s || '').toUpperCase().replace(/[^A-Z&]/g, ''); const i = VENDORS.findIndex(re => re.test(n)); return i < 0 ? n.replace(/&/g, '') : 'G' + i; };
 
 // compare une fiche du registre à ce qui a été lu : true / false / null (on ne peut pas dire)
 function compare(f, it){
   const ourF = LabelReader.fluorOf(f.fluor), regF = LabelReader.fluorOf(`${it.conj || ''} ${it.name || ''}`);
-  const fluor = ourF && regF ? ourF === regF : null;
-  const mk = tokens(f.marker).filter(x => x.length >= 2 && !MARKER_SKIP.has(x)), regM = N(it.target) + ' ' + N(it.name);
+  const fluor = ourF && regF ? ourF.toUpperCase() === regF.toUpperCase() : null;
+  const mk = tokens(greek(f.marker)).filter(x => x.length >= 2 && !MARKER_SKIP.has(x)).map(MK), regM = MK(it.target) + ' ' + MK(it.name);
   const marker = mk.length && (it.target || it.name) ? mk.some(x => regM.includes(x)) : null;
   const regC = N(String(it.clone || '').replace(/^\s*clone\s*/i, ''));
   const clone = f.clone && regC ? N(f.clone) === regC : null;
-  const w = N(String(f.maker || '').split(/\s+/)[0]);
-  const vendor = w && it.vendor ? N(it.vendor).includes(w) : null;
+  const a = vgroup(f.maker), b = vgroup(it.vendor);
+  const vendor = a && b ? a === b || (a[0] !== 'G' && b.includes(a.slice(0, 6))) : null;
   return { fluor, marker, clone, vendor, regF, it };
 }
 // verdict pour une fiole, d'après les fiches trouvées pour son catalogue
@@ -52,9 +58,9 @@ function judge(f, items){
 }
 // variantes d'un catalogue par confusion de lecture d'un seul chiffre (6/8 d'abord)
 function variants(cat){
-  const swaps = { 6: '8', 8: '63', 3: '8', 0: '9', 9: '0', 5: '6', 1: '7' }, out = [];
-  for (let i = 0; i < cat.length && out.length < 5; i++) for (const r of swaps[cat[i]] || '') out.push(cat.slice(0, i) + r + cat.slice(i + 1));
-  return out.slice(0, 5);
+  const swaps = { 6: '8', 8: '63', 3: '85', 0: '9', 9: '0', 5: '36', 1: '7' }, out = [];
+  for (let i = 0; i < cat.length; i++) for (const r of swaps[cat[i]] || '') out.push(cat.slice(0, i) + r + cat.slice(i + 1));
+  return out.slice(0, 8);
 }
 
 let busy = false, broken = false, timer = null;
@@ -62,7 +68,7 @@ async function lookup(cat){ return Sync.rpc('ab_lookup', { p_query: cat }); }
 async function checkOne(r){
   const f = r.fields || {}, cat = N(f.cat);
   let res = judge(f, await lookup(cat));
-  if (res.state === 'check' && res.reasons[0] === 'notFound' && /^\d{5,8}$/.test(cat)){
+  if (res.state === 'check' && res.reasons[0] === 'notFound' && /^[A-Z]{0,3}\d{4,8}[A-Z]?$/.test(cat)){   // R&D : IC259A lu IC253A
     for (const v of variants(cat)){
       const alt = judge({ ...f, cat: v }, await lookup(v));
       if (alt.state === 'confirmed'){ res.suggest = { cat: v, ref: alt.ref }; break; }
