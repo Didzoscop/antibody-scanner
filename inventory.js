@@ -55,6 +55,16 @@ async function renderBoxes(list, recs){
     row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: tot }), `${L.preset || L.rows + ' × ' + L.cols}`, () => { openBox = b.id; renderRegister(); });
   }
 }
+// point d'état en bas à droite de chaque case : rouge = lecture ratée (scan partiel ou rien lu), vert = vérifiée par
+// la personne ou confirmée par Antibody Registry, orange = vérification manuelle nécessaire ; rien sinon (pas encore lu
+// ou vérifié, type « else »)
+function dotOf(r){
+  const f = r.fields || {};
+  if (r.partial || (r.read && !r.manual && !['marker', 'cat', 'lot', 'fluor'].some(k => f[k]))) return 'bad';
+  if (isChecked(r) || (window.Verify && Verify.state(r) === 'confirmed')) return 'ok';
+  if (window.Verify && Verify.state(r) === 'check') return 'warn';
+  return '';
+}
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
   li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
@@ -63,7 +73,7 @@ async function renderBox(list, recs, b){
   li.querySelector('b').textContent = b.name;
   list.appendChild(li);
   const occ = new Map(), byPos = new Map();
-  for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r) }); byPos.set(r.pos, r); }
+  for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
   const g = li.querySelector('.bv-grid');
   g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
   Boxes.drawGrid(g, b.layout, { occupied: occ, onTap: s => { const r = byPos.get(s.label); if (r) slotActions(r, s.label, b.name); else toast(t('emptySlot', { p: s.label })); } });

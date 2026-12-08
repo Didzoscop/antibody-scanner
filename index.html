@@ -298,6 +298,9 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid > b{display:grid;place-items:center;font-weight:700;color:var(--muted)}
 .bgrid .slot{border:2px solid var(--ink);background:var(--paper);padding:0;overflow:hidden;display:grid;place-items:center;line-height:1}
 .bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
+.bgrid .slot{position:relative}
+.bgrid .slot .dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
+.bgrid .slot .dot.ok{background:#2E9E5B}.bgrid .slot .dot.warn{background:#E8812F}.bgrid .slot .dot.bad{background:#D64545}
 .bgrid .slot.merged{background:#E6EEF6}
 .bgrid .slot.occ{background:#CFE3D6;color:var(--ink)}
 .bgrid .slot.sel{background:var(--ink);color:var(--paper);outline:3px solid #E8812F;outline-offset:-3px}
@@ -608,7 +611,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.42';
+const VERSION = 'v0.43';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');

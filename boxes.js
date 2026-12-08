@@ -50,6 +50,7 @@ function drawGrid(el, L, opt = {}){
     const occ = opt.occupied && opt.occupied.get(s.label);
     b.innerHTML = '<span></span>'; b.querySelector('span').textContent = occ ? occ.short : (cell >= 34 ? s.label : '');
     if (occ) b.classList.add('occ');
+    if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); }
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
     if (opt.selected && opt.selected(s)) b.classList.add('sel');
     b.title = s.label + (occ ? ' · ' + occ.long : '');

@@ -166,6 +166,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   `drawMini`) : plein = occupée, vide = libre, orange = prochaine case libre (celle proposée après le scan). Mis à jour
   à chaque placement (`updateInfo`). Format par défaut : 9 × 9 (avant 10 × 10).
 
+- **Points d'état (v0.43)** : dans une boîte consultée (onglet Boîtes du registre), chaque case occupée a un point en
+  bas à droite (`dotOf`, inventory.js) : rouge = lecture ratée (scan partiel ou rien lu parmi marqueur, catalogue, lot,
+  fluorochrome), vert = vérifiée par la personne ou confirmée par Antibody Registry, orange = vérification manuelle
+  nécessaire ; pas de point sinon (pas encore vérifiée, type « else »).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
