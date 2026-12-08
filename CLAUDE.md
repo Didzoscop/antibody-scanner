@@ -204,6 +204,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.49** : boîte consultée : titre « nom · pièce » + crayon ✎ qui ouvre la modification du nom et de la pièce.
   Renommer (`Boxes.rename`) met aussi à jour `boxName` de chaque fiole de la boîte ; journal : boxrename.
 
+- **v0.50** : boîte consultée : un appui sur une fiole ouvre sa fiche (étiquette + champs). Déplacer : bouton
+  « ✥ Move in box » de la fiche (`Inventory.startMove`) → boîte ouverte, fiole sélectionnée, croix de flèches ; pendant
+  le déplacement, un appui sur une autre fiole la sélectionne, « Open » au centre de la croix ouvre la fiche.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

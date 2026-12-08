@@ -100,12 +100,14 @@ async function renderBox(list, recs, b){
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
   const g = li.querySelector('.bv-grid');
   g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
-  // Déplacer : un appui sur une fiole la sélectionne et ouvre la croix de flèches ; chaque flèche la pousse d'une case
-  // (échange si la case est prise) ; un appui sur une case vide l'y envoie directement.
+  // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : bouton « Move » de la fiche, qui
+  // ouvre la croix de flèches ; chaque flèche pousse la fiole d'une case (échange si la case est prise), un appui sur une
+  // case vide l'y envoie, un appui sur une autre fiole la sélectionne à son tour.
   if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;
   Boxes.drawGrid(g, b.layout, { occupied: occ, selected: s => !!moveSel && s.label === moveSel.pos, onTap: s => {
     const r = byPos.get(s.label);
-    if (r){ moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0(); }
+    if (r && moveSel){ moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0(); }
+    else if (r) openRec(r.id);
     else if (moveSel) moveTo(b, s.label, byPos);
     else toast(t('emptySlot', { p: s.label }));
   } });
@@ -119,7 +121,7 @@ function showPad(b, byPos){
   const r = byPos.get(moveSel.pos);
   $('mpWhat').textContent = `${moveSel.pos} · ${r ? nameOf(r) : ''}`;
   for (const [id, dr, dc] of [['mpUp', -1, 0], ['mpDown', 1, 0], ['mpLeft', 0, -1], ['mpRight', 0, 1]]) $(id).onclick = () => step(b, byPos, dr, dc);
-  $('mpInfo').onclick = () => { const x = byPos.get(moveSel.pos); if (x) slotActions(x, moveSel.pos, b.name); };
+  $('mpInfo').onclick = () => { if (moveSel) openRec(moveSel.id); };
   $('mpDone').onclick = () => { moveSel = null; pad.classList.add('hidden'); renderRegister(); };
 }
 // case voisine dans la direction (dr, dc), en tenant compte des cases fusionnées
@@ -142,6 +144,12 @@ async function moveTo(b, label, byPos){
     moveSel.pos = label;
   } finally { moving = false; }
   renderRegister();
+}
+async function openRec(id){ const r = await DB.get(id); if (r) openScan(r, r.blob ? URL.createObjectURL(r.blob) : ''); }
+// bouton « Move » de la fiche : la boîte de la fiole s'ouvre dans le registre, fiole sélectionnée, flèches prêtes
+function startMove(r){
+  if (!r.box || !r.pos) return;
+  openSheet('sheetRegister'); setTab('boxes'); openBox = r.box; moveSel = { box: r.box, id: r.id, pos: r.pos }; renderRegister();
 }
 let rereading = false;
 async function rereadBox(b){
@@ -296,7 +304,7 @@ $('bellMsg').onclick = openReminders;
 $('remClose').onclick = () => $('remPage').classList.remove('open');
 
 window.Inventory = {
-  renderTab, keyOf, inStock, consume, restore, consumeScan, setReminder, refreshBell,
+  renderTab, keyOf, inStock, consume, startMove, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }
