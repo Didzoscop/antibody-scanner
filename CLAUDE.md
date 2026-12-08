@@ -305,6 +305,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   ajoutée deux fois. Règle voulue par l'utilisateur : hors admin, une boîte d'une autre équipe n'est jamais visible ;
   l'admin voit les boîtes AVEC leur contenu, jamais une boîte vide par manque de droits.
 
+- **v0.66** : cause du bug v0.64 trouvée : au premier démarrage, `wipeLocal` et une synchronisation tournaient en même
+  temps ; le vidage effaçait les fioles juste reçues mais `pullTs.all` restait posé → plus jamais redemandées (les
+  boîtes modifiées récemment revenaient, d'où des boîtes « vides »). Corrigé en v0.65 (pas de parallèle) ; v0.66 :
+  réparation unique `repull66` (pullTs effacé une fois → tout est redemandé, rien n'est effacé). Base vérifiée par
+  l'utilisateur : KH 2 boîtes · 98 fioles, ML 1 boîte · 14 fioles.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -651,6 +651,9 @@ async function rpc(name, args){ await lib(); const { data, error } = await sb.rp
 window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
+// v0.66 : réparation unique — le démarrage de la v0.64 a pu effacer des fioles juste reçues en notant pourtant « tout
+// reçu » : on redemande tout une fois (rien n'est effacé ; les fioles déjà là ne bougent pas, les absentes reviennent)
+if (team && !store.get('repull66', false)){ const pt = store.get('pullTs', {}) || {}; delete pt.all; delete pt[team.id]; rawSet('pullTs', pt); store.set('repull66', true); }
 else if (team && store.get('needWipe', false)){ store.set('needWipe', false); wipeLocal().then(() => syncNow()); }
 else if (team) syncNow();
 setInterval(syncNow, 30000);
