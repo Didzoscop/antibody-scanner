@@ -215,6 +215,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Création d'équipe : si « Confirm email » est resté activé, `signUp` tente d'envoyer un e-mail et Supabase répond
   « email rate limit exceeded » (2 e-mails/heure avec l'envoi intégré). Le désactiver, et supprimer les comptes
   `abscanner-team-…` restés en attente.
+- **Bug corrigé (v0.33)** : après l'envoi, la synchronisation réécrivait sa copie de la fiole prise avant l'envoi ; la
+  lecture de l'étiquette, finie entre-temps, était effacée (« Not read yet »). Toute écriture de synchronisation passe
+  maintenant par `touch(id, fn)`, qui relit la fiole et ne change que les champs de synchronisation.
 - Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
 - Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.

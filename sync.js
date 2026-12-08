@@ -145,15 +145,20 @@ async function pushVials(){
   const recs = (await DB.all()).filter(r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
   if (recs.length){
     await upsert(recs.map(r => ({ team_id: team.id, kind: 'vial', id: r.uid, data: strip(r), deleted: false, updated_at: iso(r.updatedAt || r.date), updated_by: r.updatedBy || '' })));
-    for (const r of recs){ r.syncedAt = r.updatedAt || r.date; r.team = team.id; await DB.putRaw(r); }
+    // Sur la version À JOUR de la fiole (relue), pas sur la copie prise avant l'envoi : la lecture de l'étiquette finit
+    // souvent pendant l'envoi, et réécrire la vieille copie effaçait ses résultats (« Not read yet » après un scan).
+    // syncedAt = la version envoyée : si la fiole a changé entre-temps, elle repartira au prochain tour.
+    for (const r of recs) await touch(r.id, cur => { cur.syncedAt = r.updatedAt || r.date; cur.team = team.id; });
   }
   // images pas encore envoyées
   for (const r of (await DB.all()).filter(x => x.team === team.id && x.blob && !x.imgUp).slice(0, 15)){
     const { error } = await sb.storage.from('labels').upload(`${team.id}/${r.uid}.png`, r.blob, { upsert: true, contentType: 'image/png' });
     if (error) throw error;
-    r.imgUp = true; await DB.putRaw(r);
+    await touch(r.id, cur => { cur.imgUp = true; });
   }
 }
+// modifie seulement des champs de synchronisation, sur la version locale actuelle de la fiole
+async function touch(id, fn){ const cur = await DB.get(id); if (!cur) return; fn(cur); await DB.putRaw(cur); }
 async function pushMeta(){
   const ts = store.get('metaTs', {}), sent = store.get('metaSent', {}), rows = [];
   for (const [k, m] of Object.entries(META)) for (const x of m.list(store.get(k, null))){
@@ -174,7 +179,7 @@ async function pull(){
     for (const row of data){
       const at = toMs(row.updated_at);
       if (row.kind === 'vial'){
-        const l = local.get(row.id);
+        const l0 = local.get(row.id), l = l0 ? await DB.get(l0.id) : null;
         if (row.deleted){ if (l) await DB.delRaw(l.id); continue; }
         if (!l) await DB.addRaw({ ...row.data, uid: row.id, team: team.id, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null });
         else if (at > (l.updatedAt || 0)) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: team.id, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
@@ -205,7 +210,7 @@ async function pullImages(){
   for (const r of (await DB.all()).filter(x => x.team === team.id && x.needImg && !x.blob).slice(0, 20)){
     const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
     if (error) continue;
-    r.blob = data; r.needImg = false; r.imgUp = true; await DB.putRaw(r);
+    await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; });
   }
 }
 
