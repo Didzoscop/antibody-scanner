@@ -291,7 +291,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 #conSearch{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
 .remlist{grid-template-columns:1fr;gap:.75rem}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
-.tmrow{display:flex;flex-wrap:wrap}.tmrow>div:first-child{flex:1 1 12rem}
+/* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
+.remrow.tmrow{display:flex;flex-wrap:wrap}.tmrow>div:first-child{flex:1 1 12rem}
 .tmwho{flex-basis:100%;list-style:none;margin:.3rem 0 0;padding:.5rem 0 0;border-top:2px dashed var(--muted);display:flex;flex-direction:column;gap:.35rem}
 .tmwho.hidden{display:none}.tmwho li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline}
 .remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.7rem .9rem}
@@ -694,7 +695,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.60';
+const VERSION = 'v0.61';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');

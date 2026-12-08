@@ -379,11 +379,13 @@ async function openTeams(){
     li.innerHTML = '<div><b></b><span></span></div><button class="btn sm tm-who" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button><ul class="tmwho hidden"></ul>';
     // qui utilise cette équipe : les ID déclarés à la connexion (pas de comptes personnels), d'après le journal
     const bWho = li.querySelector('.tm-who'), ul = li.querySelector('.tmwho'); bWho.textContent = t('tmWho');
-    bWho.onclick = async () => {
-      if (!ul.classList.contains('hidden')){ ul.classList.add('hidden'); return; }
+    // la liste s'affiche d'office sous l'équipe ; « People » la masque ou la remontre
+    const showWho = async () => {
       ul.innerHTML = `<li class="note">${t('syncBusy')}</li>`; ul.classList.remove('hidden');
       try { renderWho(ul, await teamPeople(tm.id)); } catch (e){ ul.innerHTML = ''; const x = document.createElement('li'); x.className = 'note'; x.textContent = t('tmErr', { s: e.message }); ul.appendChild(x); }
     };
+    bWho.onclick = () => { if (ul.classList.contains('hidden')) showWho(); else ul.classList.add('hidden'); };
+    showWho();
     li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '…';
     if (!tm.is_admin) teamCounts(tm.id).then(c => { li.querySelector('div span').textContent = t('tmCounts', c); }).catch(() => {});
     const [, bRen, bPw, bDel] = li.querySelectorAll('.btn');
