@@ -49,15 +49,40 @@ function row(list, title, l2, l3, onClick, img){
   b.querySelector('b').textContent = title; b.querySelector('.l2').textContent = l2; b.querySelector('.l3').textContent = l3;
   b.onclick = onClick; li.appendChild(b); list.appendChild(li); return b;
 }
+// Admin : toutes les boîtes de toutes les équipes, rangées par équipe. L'équipe pour laquelle il travaille vient de la
+// copie locale ; les autres de la base (relues toutes les 20 s au plus). Ouvrir une boîte d'une autre équipe = travailler
+// pour cette équipe (Sync.switchTeam), puis la boîte s'ouvre.
+let allCache = null, allAt = 0, allBusy = false;
+async function loadAll(){
+  if (allBusy || Date.now() - allAt < 20000) return;
+  allBusy = true;
+  try { allCache = await Sync.allBoxes(); allAt = Date.now(); renderRegister(); } catch (e){ toast(t('syncErr', { s: e.message })); allAt = Date.now(); }
+  finally { allBusy = false; }
+}
 async function renderBoxes(list, recs){
-  const bs = Boxes.list();
-  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
+  const bs = Boxes.list(), admin = !!(window.Sync && Sync.team && Sync.team.is_admin);
   if (openBox){ const b = bs.find(x => x.id === openBox); if (b) return renderBox(list, recs, b); openBox = null; }
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
-  for (const b of bs.slice().reverse()){
-    const L = b.layout, tot = Boxes.slotsOf(L).length;
-    row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); });
+  const boxRow = (b, cnt, go) => { const L = b.layout || { rows: 0, cols: 0, merges: [] }; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go); };
+  const head = txt => { const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = txt; list.appendChild(li); };
+  if (!admin){
+    if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
+    for (const b of bs.slice().reverse()) boxRow(b, n.get(b.id) || 0, () => { openBox = b.id; renderRegister(); });
+    return;
   }
+  loadAll();
+  const teams = (allCache ? allCache.teams : Sync.teams).filter(x => !x.is_admin || x.id === Sync.team.id);
+  const order = [Sync.team.id, ...teams.map(x => x.id).filter(id => id !== Sync.team.id)];
+  for (const id of order){
+    const tm = teams.find(x => x.id === id) || { id, name: Sync.team.name };
+    const mine = id === Sync.team.id, list2 = mine ? bs.slice().reverse() : (allCache ? allCache.boxes.filter(b => b.team_id === id) : []);
+    if (!mine && !list2.length && allCache) continue;
+    head(tm.name + (mine ? ' · ' + t('tmCurrent') : ''));
+    if (mine && !list2.length){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('noBoxes'); list.appendChild(li); }
+    for (const b of list2) boxRow(b, mine ? n.get(b.id) || 0 : b.n, mine ? () => { openBox = b.id; renderRegister(); }
+      : async () => { await Sync.switchTeam(id); allAt = 0; tab = 'boxes'; openBox = b.id; renderRegister(); });
+  }
+  if (!allCache){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('syncBusy'); list.appendChild(li); }
 }
 // point d'état en bas à droite de chaque case : rouge = lecture ratée (scan partiel ou rien lu), vert = vérifiée par
 // la personne ou confirmée par Antibody Registry, orange = vérification manuelle nécessaire ; rien sinon (pas encore lu
@@ -94,7 +119,7 @@ async function renderBox(list, recs, b){
         options: Sync.teams.filter(x => !x.is_admin && x.id !== Sync.team.id).map(x => ({ label: x.name, value: x.id })) });
       if (!to) return;
       tb.disabled = true;
-      try { if (await Sync.moveBox(b.id, to)){ toast(t('boxMoved', { s: (Sync.teams.find(x => x.id === to) || {}).name })); openBox = null; renderRegister(); } }
+      try { if (await Sync.moveBox(b.id, to)){ toast(t('boxMoved', { s: (Sync.teams.find(x => x.id === to) || {}).name })); openBox = null; allAt = 0; renderRegister(); } }
       catch (e){ toast(t('syncErr', { s: e.message })); } finally { tb.disabled = false; }
     };
   }

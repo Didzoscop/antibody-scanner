@@ -266,6 +266,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   personnels) tirée du journal (`teamPeople`) : dernière et première activité, nombre d'actions. Lecture des logs
   réservée à l'admin (RLS logs_read) ; non testé connecté (sans session : « permission denied for table logs », normal).
 
+- **v0.60** : admin, onglet Boxes : toutes les boîtes de toutes les équipes, rangées par équipe (`Sync.allBoxes` : boîtes
+  et nombre de fioles rangées, lus dans la base, relus toutes les 20 s au plus). L'équipe pour laquelle il travaille en
+  premier (copie locale) ; ouvrir une boîte d'une autre équipe = `switchTeam` puis la boîte s'ouvre. Après « Team: X »
+  (déplacer une boîte), la boîte apparaît sous sa nouvelle équipe.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -460,6 +460,15 @@ function renderWho(ul, people){
     ul.appendChild(x);
   }
 }
+// admin : les boîtes de toutes les équipes, avec le nombre de fioles rangées (en stock) dans chacune
+async function allBoxes(){
+  await lib(); await loadTeams();
+  const page = async (q) => { const out = []; for (let p = 0; p < 100; p++){ const { data, error } = await q().range(p * 1000, p * 1000 + 999); if (error) throw error; out.push(...data); if (data.length < 1000) break; } return out; };
+  const boxes = await page(() => sb.from('items').select('team_id, id, data').eq('kind', 'box').eq('deleted', false));
+  const vials = await page(() => sb.from('items').select('box:data->>box, pos:data->>pos, status:data->>status').eq('kind', 'vial').eq('deleted', false));
+  const n = new Map(); for (const v of vials) if (v.box && v.pos && v.status !== 'consumed') n.set(v.box, (n.get(v.box) || 0) + 1);
+  return { teams: teams.slice(), boxes: boxes.map(r => ({ ...r.data, id: r.id, team_id: r.team_id, n: n.get(r.id) || 0 })).sort((a, b) => (b.created || 0) - (a.created || 0)) };
+}
 // nombre de boîtes et de fioles (en stock ou consommées) d'une équipe
 async function teamCounts(id){
   const n = async kind => { const { count, error } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('team_id', id).eq('kind', kind).eq('deleted', false); if (error) throw error; return count || 0; };
@@ -503,7 +512,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();
