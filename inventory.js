@@ -353,6 +353,9 @@ $('remClose').onclick = () => $('remPage').classList.remove('open');
 
 window.Inventory = {
   renderTab, keyOf, inStock, consume, startMove, dotOf,
+  // pour la recherche (index.html) : une ligne de boîte, et ouvrir une boîte
+  boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go); },
+  openBoxView(id){ tab = 'boxes'; openBox = id; document.querySelectorAll('.rp-tabs .btn').forEach(x => x.classList.toggle('primary', x.dataset.tab === 'boxes')); renderRegister(); },
   home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; document.querySelectorAll('.rp-tabs .btn').forEach(b => b.classList.toggle('primary', b.dataset.tab === 'boxes')); }, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),

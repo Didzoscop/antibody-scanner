@@ -700,7 +700,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.67';
+const VERSION = 'v0.68';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -767,7 +767,7 @@ const I18N = {
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
-    tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
+    tabScans: 'All scanned', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
     consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
@@ -791,7 +791,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the inventory? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_list: 'in checklist', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -844,7 +844,7 @@ const I18N = {
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Inventaire indisponible sur ce navigateur.',
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
-    tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
+    tabScans: 'Tous les scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
     consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxTeam: 'Équipe', boxTeamPick: 'Choisir une équipe…', boxTeamNeed: 'Choisissez l’équipe de cette boîte', actAs: 'Travaille pour : {s}', actAsTitle: 'Travailler pour quelle équipe ?', actAsText: 'L’inventaire montre alors les boîtes et les fioles de cette équipe.', actAsDone: 'Vous travaillez pour {s}', boxTeamBtn: 'Équipe : {s}', boxMoveTitle: 'Déplacer cette boîte vers quelle équipe ?', boxMoveText: 'La boîte et ses {n} fioles passent à cette équipe ; elle disparaît de {s}.', boxMoved: 'Boîte déplacée vers {s}', 'act_admin-switch': "L'admin travaille pour une équipe", 'act_box-team': 'Boîte passée à une autre équipe', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
@@ -868,7 +868,7 @@ const I18N = {
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
     bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps de l’inventaire ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
     'act_box-delete': 'Boîte supprimée',
-    st_conf: 'confirmé', st_list: 'dans la checklist', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfBusy: 'Recherche dans Antibody Registry…', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
+    st_conf: 'confirmé', st_list: 'dans la checklist', st_used: 'consommé', searchNone: 'Rien ne correspond à « {s} ».', srAb: 'Anticorps ({n})', srBox: 'Boîtes ({n})', srRoom: 'Pièces ({n})', srRoomN: '{n} boîtes', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfBusy: 'Recherche dans Antibody Registry…', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
     vf_notFound: 'n° de catalogue introuvable dans Antibody Registry.', vf_fluor: 'fluorochrome différent (registre : {s}).', vf_marker: 'marqueur différent (registre : {s}).',
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
@@ -1012,29 +1012,58 @@ async function renderRegister(){
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const list = $('regList'); list.innerHTML = '';
-  if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes et Consumed
-  if (!stock.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
   const q = regSearch.trim().toLowerCase();
-  for (const r of stock.reverse()){
-    const f = r.fields || {};
-    if (q && !Object.values(f).join(' ').toLowerCase().includes(q)) continue;
-    const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button'; b.className = 'rrow';
-    b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">✎</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
-    if (u) b.querySelector('img').src = u;
-    b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
-    b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
-    const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
-    if (!isChecked(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
-    const vs = window.Verify ? Verify.state(r) : '';
-    // dans la checklist : violet, quel que soit le statut de lecture
-    const sk = r.todo && r.status !== 'consumed' ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
-    const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list' }[sk] || 'todo');
-    st.textContent = t(sk); l3.appendChild(st);
-    if (r.manual && !r.blob){ const m = document.createElement('i'); m.className = 'badge'; m.textContent = t('manual'); l3.appendChild(m); }
-    b.onclick = () => openScan(r, u);
-    li.appendChild(b); list.appendChild(li);
+  if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
+  if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes, Consumed, Checklist
+  if (!stock.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
+  for (const r of stock.reverse()) scanRow(list, r);
+}
+// une fiole dans une liste (tous les scans, recherche)
+function scanRow(list, r){
+  const f = r.fields || {};
+  const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
+  const li = document.createElement('li'), b = document.createElement('button');
+  b.type = 'button'; b.className = 'rrow';
+  b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">✎</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
+  if (u) b.querySelector('img').src = u;
+  b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
+  b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
+  const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
+  if (!settled(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
+  const vs = window.Verify ? Verify.state(r) : '';
+  // dans la checklist : violet, quel que soit le statut de lecture ; consommée : gris
+  const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
+  const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list', st_used: '' }[sk] ?? 'todo');
+  st.textContent = t(sk); l3.appendChild(st);
+  if (r.manual && !r.blob){ const m = document.createElement('i'); m.className = 'badge'; m.textContent = t('manual'); l3.appendChild(m); }
+  b.onclick = () => openScan(r, u);
+  li.appendChild(b); list.appendChild(li);
+}
+// Recherche dans tout l'inventaire : d'abord les anticorps (champs, boîte, case), puis les boîtes (nom ou pièce), puis
+// les pièces ; un appui sur une boîte l'ouvre, sur une pièce montre ses boîtes
+function renderSearch(list, recs, q){
+  const head = txt => { const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = txt; list.appendChild(li); };
+  const bs = Boxes.list(), room = id => (bs.find(b => b.id === id) || {}).room || '';
+  const hay = r => [...Object.values(r.fields || {}), r.boxName, r.pos, r.pos && room(r.box)].join(' ').toLowerCase();
+  const ab = recs.filter(r => hay(r).includes(q)).sort((a, b) => (a.status === 'consumed') - (b.status === 'consumed') || b.date - a.date);
+  const bx = bs.filter(b => `${b.name} ${b.room || ''}`.toLowerCase().includes(q));
+  const rooms = Boxes.rooms().filter(x => x.toLowerCase().includes(q));
+  if (!ab.length && !bx.length && !rooms.length){ list.innerHTML = `<li class="empty">${t('searchNone', { s: regSearch.trim() })}</li>`; return; }
+  if (ab.length){ head(t('srAb', { n: ab.length })); for (const r of ab) scanRow(list, r); }
+  if (bx.length){
+    head(t('srBox', { n: bx.length }));
+    const n = new Map(); for (const r of recs) if (r.status !== 'consumed' && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
+    for (const b of bx) Inventory.boxRow(list, b, n.get(b.id) || 0, () => { regSearch = ''; $('regSearch').value = ''; Inventory.openBoxView(b.id); });
+  }
+  if (rooms.length){
+    head(t('srRoom', { n: rooms.length }));
+    for (const x of rooms){
+      const k = bs.filter(b => b.room === x).length, li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'rrow'; b.innerHTML = '<i class="noimg" aria-hidden="true">⌂</i><div><b></b><span class="l2"></span></div>';
+      b.querySelector('b').textContent = x; b.querySelector('.l2').textContent = t('srRoomN', { n: k });
+      b.onclick = () => { regSearch = x; $('regSearch').value = x; renderRegister(); };
+      li.appendChild(b); list.appendChild(li);
+    }
   }
 }
 $('regSearch').oninput = e => { regSearch = e.target.value; renderRegister(); };
@@ -1084,8 +1113,10 @@ function blobCanvas(blob){
 }
 // orange : lu sans certitude ; pointillés : champ clé vide. Plus rien une fois le scan vérifié.
 const KEY = ['marker', 'fluor', 'cat', 'lot'];
+// vérifiée par la personne ou confirmée par Antibody Registry : plus de « ? » (champs incertains) nulle part
+const settled = r => isChecked(r) || !!(window.Verify && Verify.state(r) === 'confirmed');
 function markConf(form, r){
-  const c = r.conf || {}, done = isChecked(r);
+  const c = r.conf || {}, done = settled(r);
   for (const k of FIELDS){
     const el = form.elements[k], q = !done && c[k] === 'unsure';
     el.classList.toggle('unsure', q); el.closest('label').classList.toggle('q', q);
