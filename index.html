@@ -700,7 +700,15 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.66';
+const VERSION = 'v0.67';
+// Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
+// le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
+// s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
+const verNewer = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+const appStale = () => { try { return verNewer(localStorage.getItem('abs-live') || '', VERSION); } catch (e){ return false; } };
+try { if (!appStale()) localStorage.setItem('abs-live', VERSION); } catch (e){}
+window.addEventListener('storage', e => { if (e.key === 'abs-live' && appStale()) location.reload(); });
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -944,7 +952,12 @@ $('autoNext').checked = prefs.autoNext;
 $('autoNext').onchange = e => { prefs.autoNext = e.target.checked; savePrefs(); };
 
 /* ---------- Panneaux ---------- */
-function openSheet(id){ $(id).classList.add('open'); if (id === 'sheetRegister') renderRegister(); else $('scrim').classList.add('open'); }
+function openSheet(id){
+  $(id).classList.add('open');
+  // inventaire : toujours rouvert sur la liste des boîtes (pas sur la dernière boîte ouverte), données rafraîchies
+  if (id === 'sheetRegister'){ if (window.Inventory) Inventory.home(); renderRegister(); if (window.Sync) Sync.syncNow(); }
+  else $('scrim').classList.add('open');
+}
 function closeSheets(){ document.querySelectorAll('.sheet,.regpage').forEach(s => s.classList.remove('open')); $('scrim').classList.remove('open'); }
 $('scrim').onclick = closeSheets;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);

@@ -311,6 +311,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   réparation unique `repull66` (pullTs effacé une fois → tout est redemandé, rien n'est effacé). Base vérifiée par
   l'utilisateur : KH 2 boîtes · 98 fioles, ML 1 boîte · 14 fioles.
 
+- **v0.67** : incident : chez l'admin, les fioles disparaissaient toutes les ~30 s (il ne restait que celle de l'équipe
+  Admin). Cause probable : une ancienne version encore ouverte dans un autre onglet / la fenêtre de l'app installée
+  (même copie locale) ; sa synchronisation relisait les lignes « supprimé » laissées dans l'équipe Admin par les
+  changements d'équipe et effaçait les fioles de même uid sans regarder l'équipe. Parades : la version la plus récente
+  s'annonce (`localStorage['abs-live']`), une plus ancienne se recharge (événement storage, et avant chaque
+  synchronisation `appStale()`) ; une suppression venue de la base n'efface jamais une fiole d'une autre équipe
+  (`tidOf(l) === row.team_id`, pour tout le monde). Inventaire : rouvert sur la liste des boîtes (`Inventory.home`) et
+  synchronisé à l'ouverture.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

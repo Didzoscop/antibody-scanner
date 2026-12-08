@@ -134,6 +134,7 @@ function later(){ if (!team) return; clearTimeout(soon); soon = setTimeout(syncN
 const strip = r => { const { blob, id, syncedAt, imgUp, needImg, moveFrom, team: _t, ...d } = r; return { ...d, hasImg: !!(r.blob || r.needImg) }; };
 async function syncNow(){
   if (!team) return;
+  if (typeof appStale === 'function' && appStale()){ location.reload(); return; }   // une version plus récente est ouverte
   if (syncing){ again = true; return; }
   if (!navigator.onLine){ setSyncNote('offline'); return; }
   syncing = true; setSyncNote('busy');
@@ -233,7 +234,7 @@ async function pull(){
         const l0 = local.get(row.id), l = l0 ? await DB.get(l0.id) : null;
         // admin : une suppression ne concerne que la fiole de cette équipe (après un changement d'équipe, l'ancienne
         // équipe garde une ligne « supprimée » de même identifiant)
-        if (row.deleted){ if (l && (!ALL() || tidOf(l) === tid)) await DB.delRaw(l.id); continue; }
+        if (row.deleted){ if (l && tidOf(l) === tid) await DB.delRaw(l.id); continue; }
         if (!l){ const rec = { ...row.data, uid: row.id, team: tid, updatedAt: at, syncedAt: at, imgUp: true, needImg: !!row.data.hasImg, blob: null }; delete rec.id; rec.id = await DB.addRaw(rec); local.set(row.id, rec); }
         else if (at > (l.updatedAt || 0) && !l.moveFrom) await DB.putRaw({ ...l, ...row.data, id: l.id, uid: row.id, blob: l.blob, team: tid, updatedAt: at, syncedAt: at, imgUp: l.imgUp || !!row.data.hasImg, needImg: !l.blob && !!row.data.hasImg });
       } else if (applyMeta(row, at)) metaChanged = true;
