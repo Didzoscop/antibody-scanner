@@ -211,6 +211,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   `admin@example.com`) ; `teams.login_email` de l'équipe Admin a été changé pour elle. La connexion échouait (« identifiants
   invalides ») tant que l'adresse ne correspondait pas. Mot de passe remis par `extensions.crypt(…, gen_salt('bf'))`.
   Relancer setup.sql ne touche pas à ce compte.
+- Création d'équipe : si « Confirm email » est resté activé, `signUp` tente d'envoyer un e-mail et Supabase répond
+  « email rate limit exceeded » (2 e-mails/heure avec l'envoi intégré). Le désactiver, et supprimer les comptes
+  `abscanner-team-…` restés en attente.
 - Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
 - Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.
