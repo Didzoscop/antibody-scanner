@@ -30,6 +30,21 @@ function slotsOf(L){
 const presets = () => [...BUILTIN, ...store.get('boxPresets', [])];
 const boxes = () => store.get('boxes', []);
 const saveBoxes = b => store.set('boxes', b);
+// Pièce où est rangée une boîte (« 2.21 Lung Lab ») : une pièce tapée une fois est gardée dans la liste « rooms »
+// (partagée avec l'équipe par la synchronisation) et proposée à tout le monde ensuite, même sans boîte dedans.
+const rooms = () => [...new Set([...store.get('rooms', []).map(r => r.name), ...boxes().map(b => b.room)].map(r => (r || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+function keepRoom(room){
+  room = (room || '').trim(); const list = store.get('rooms', []);
+  if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
+}
+function fillRooms(){ const dl = $('roomList'); dl.innerHTML = ''; for (const r of rooms()){ const o = document.createElement('option'); o.value = r; dl.appendChild(o); } }
+function setRoom(id, room){
+  const bs = boxes(), b = bs.find(x => x.id === id); if (!b) return;
+  room = room.trim(); if ((b.room || '') === room) return;
+  b.room = room; saveBoxes(bs); keepRoom(room); if (current && current.id === id) current.room = room;
+  if (window.Sync) Sync.log('boxroom', b.name, { room });
+  fillRooms();
+}
 
 /* ---------- Grille (aperçu, édition, placement) ----------
    La plus grande possible dans son conteneur ; numéros de colonnes en haut, lettres de lignes à gauche. */
@@ -71,6 +86,7 @@ async function openBoxSetup(){
   editing = false; selMode = false; sel.clear();
   usePreset(presets()[0]);
   $('bsName').value = t('boxDefault', { n: boxes().length + 1 });
+  fillRooms(); $('bsRoom').value = store.get('lastRoom', '');
   // boîtes commencées
   const list = $('bsBoxes'), n = await counts(); list.innerHTML = '';
   const bs = boxes().slice().reverse();
@@ -165,7 +181,7 @@ async function placeScan(id, done){
   placeId = id; onPlaced = done;
   const occ = await occupancy(), free = slotsOf(current.layout).find(s => !occ.has(s.label));
   placeSel = free ? free.label : null;
-  $('boxPlace').classList.remove('hidden'); $('bpBox').textContent = current.name;
+  $('boxPlace').classList.remove('hidden'); $('bpBox').textContent = current.name + (current.room ? ' · ' + current.room : '');
   await drawPlace(); showWhat();
   clearInterval(whatTimer); whatTimer = setInterval(showWhat, 1000);   // la lecture de l'étiquette arrive après le scan
 }
@@ -219,7 +235,8 @@ $('bsSave').onclick = () => {
 };
 $('bsStart').onclick = () => {
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
-  const b = { id: 'b' + Date.now(), name, layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
+  const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);
+  const b = { id: 'b' + Date.now(), name, room, layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
   saveBoxes([...boxes(), b]); closeBoxSetup(); startBox(b);
 };
 $('bpOk').onclick = confirmPlace;
@@ -231,7 +248,7 @@ window.addEventListener('resize', () => {
 });
 
 window.Boxes = {
-  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes,
+  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

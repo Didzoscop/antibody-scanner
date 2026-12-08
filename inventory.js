@@ -53,7 +53,7 @@ async function renderBoxes(list, recs){
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
   for (const b of bs.slice().reverse()){
     const L = b.layout, tot = Boxes.slotsOf(L).length;
-    row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: tot }), `${L.preset || L.rows + ' × ' + L.cols}`, () => { openBox = b.id; renderRegister(); });
+    row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); });
   }
 }
 // point d'état en bas à droite de chaque case : rouge = lecture ratée (scan partiel ou rien lu), vert = vérifiée par
@@ -68,7 +68,11 @@ function dotOf(r){
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
-  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><label class="bv-room"><span></span><input list="roomList" autocomplete="off"></label><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+  // pièce de la boîte : modifiable ici, choisie parmi les pièces existantes ou nouvelle
+  const ri = li.querySelector('.bv-room input'); li.querySelector('.bv-room span').textContent = t('boxRoom');
+  ri.value = b.room || ''; ri.placeholder = t('roomPh'); Boxes.fillRooms();
+  ri.onchange = () => { Boxes.setRoom(b.id, ri.value); toast(t('roomSaved', { s: ri.value.trim() || t('roomNone') })); };
   li.querySelector('.btn').textContent = t('backBoxes'); li.querySelector('.btn').onclick = () => { openBox = null; renderRegister(); };
   li.querySelector('.bv-del').textContent = t('boxDelete'); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
   li.querySelector('b').textContent = b.name;

@@ -190,6 +190,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   le clone du registre remplace la lecture, même très différente (« 83103 » → CXCR3-173, « 4512 » → 4B12, 30-F1 →
   30-F11). Choix validé par l'utilisateur. Fabricant contredit ou fluorochrome inconnu : pas de correction.
 
+- **Pièce des boîtes (v0.46)** : `box.room` (« 2.21 Lung Lab »). Choisie à la création de la boîte (champ Room,
+  `<datalist id="roomList">` : pièces existantes ou nouvelle ; la dernière utilisée est proposée, `lastRoom`) et
+  modifiable dans la boîte consultée (en-tête). Liste des pièces = `store 'rooms'` ([{name}], synchronisée : kind
+  'room' dans META de sync.js) ∪ pièces des boîtes ; une pièce tapée une fois reste proposée. Liste des boîtes : pièce en
+  3e ligne. CSV : colonne room (avant box). Journal : boxroom.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
