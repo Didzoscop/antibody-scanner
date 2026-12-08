@@ -1,0 +1,120 @@
+/* Contrôle de cohérence : chaque fiole lue est comparée à Antibody Registry (antibodyregistry.org), en arrière-plan.
+   - Recherche par n° de catalogue, par la fonction ab_lookup de la base partagée (supabase/abcheck.sql) : le registre
+     refuse les requêtes d'une page web. Seul le catalogue est envoyé.
+   - On compare la fiche du registre à ce qui a été lu : fluorochrome (noms normalisés : « A647 » = « Alexa Fluor 647 »),
+     marqueur, clone, fabricant. Confirmé si le catalogue existe, que rien ne le contredit, et que le fluorochrome ou
+     le marqueur concorde. Sinon « vérification manuelle », avec les raisons. Si le catalogue est introuvable, on essaie
+     les confusions de lecture (6/8, 3/8…) : une variante qui concorde est proposée, jamais appliquée seule.
+   - Le lot n'est dans aucune base publique : il n'est pas vérifié ici.
+   - Une fiole à la fois, jamais pendant le traitement d'une image : le scan n'attend rien. Le résultat (rec.verify)
+     est partagé avec l'équipe par la synchronisation ; une fiole est revérifiée si son catalogue, son marqueur, son
+     fluorochrome, son clone ou son fabricant change. */
+(function(){
+'use strict';
+const N = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const sig = f => [f.cat, f.marker, f.fluor, f.clone, f.maker].map(N).join('|');
+const tokens = s => String(s || '').split(/[^A-Za-z0-9-]+/).map(N).filter(Boolean);
+const MARKER_SKIP = new Set(['AND', 'ANTI', 'MOUSE', 'HUMAN', 'RAT', 'THE']);
+
+// compare une fiche du registre à ce qui a été lu : true / false / null (on ne peut pas dire)
+function compare(f, it){
+  const ourF = LabelReader.fluorOf(f.fluor), regF = LabelReader.fluorOf(`${it.conj || ''} ${it.name || ''}`);
+  const fluor = ourF && regF ? ourF === regF : null;
+  const mk = tokens(f.marker).filter(x => x.length >= 2 && !MARKER_SKIP.has(x)), regM = N(it.target) + ' ' + N(it.name);
+  const marker = mk.length && (it.target || it.name) ? mk.some(x => regM.includes(x)) : null;
+  const regC = N(String(it.clone || '').replace(/^\s*clone\s*/i, ''));
+  const clone = f.clone && regC ? N(f.clone) === regC : null;
+  const w = N(String(f.maker || '').split(/\s+/)[0]);
+  const vendor = w && it.vendor ? N(it.vendor).includes(w) : null;
+  return { fluor, marker, clone, vendor, regF, it };
+}
+// verdict pour une fiole, d'après les fiches trouvées pour son catalogue
+function judge(f, items){
+  const cat = N(f.cat), raw = items.filter(it => tokens(it.cat).includes(cat));
+  if (!raw.length) return { state: 'check', reasons: ['notFound'] };
+  // un même anticorps (RRID) a souvent une fiche complète et une presque vide : on les fusionne avant de comparer
+  // (sinon la fiche vide « confirmait » un clone mal lu, 30-F1 au lieu de 30-F11)
+  const byId = new Map();
+  for (const it of raw){ const m = byId.get(it.rrid) || {}; for (const k in it) if (m[k] == null || m[k] === '') m[k] = it[k]; byId.set(it.rrid, m); }
+  const hits = [...byId.values()];
+  // la fiche dont le catalogue principal est celui lu passe avant celle qui le cite en second (« 108420 (also 108418) »)
+  const score = c => [c.fluor, c.marker, c.clone, c.vendor].reduce((s, v) => s + (v === true ? 2 : v === false ? -3 : 0), 0) + (tokens(c.it.cat)[0] === cat ? 1 : 0);
+  const best = hits.map(it => compare(f, it)).sort((a, b) => score(b) - score(a))[0];
+  const reasons = [];
+  if (best.vendor === false) reasons.push('vendor');
+  if (best.fluor === false) reasons.push('fluor');
+  if (best.marker === false) reasons.push('marker');
+  if (best.clone === false) reasons.push('clone');
+  const it = best.it, ref = { rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
+  if (!reasons.length && (best.fluor === true || best.marker === true)) return { state: 'confirmed', ref };
+  if (!reasons.length) reasons.push('tooLittle');
+  return { state: 'check', reasons, ref };
+}
+// variantes d'un catalogue par confusion de lecture d'un seul chiffre (6/8 d'abord)
+function variants(cat){
+  const swaps = { 6: '8', 8: '63', 3: '8', 0: '9', 9: '0', 5: '6', 1: '7' }, out = [];
+  for (let i = 0; i < cat.length && out.length < 5; i++) for (const r of swaps[cat[i]] || '') out.push(cat.slice(0, i) + r + cat.slice(i + 1));
+  return out.slice(0, 5);
+}
+
+let busy = false, broken = false, timer = null;
+async function lookup(cat){ return Sync.rpc('ab_lookup', { p_query: cat }); }
+async function checkOne(r){
+  const f = r.fields || {}, cat = N(f.cat);
+  let res = judge(f, await lookup(cat));
+  if (res.state === 'check' && res.reasons[0] === 'notFound' && /^\d{5,8}$/.test(cat)){
+    for (const v of variants(cat)){
+      const alt = judge({ ...f, cat: v }, await lookup(v));
+      if (alt.state === 'confirmed'){ res.suggest = { cat: v, ref: alt.ref }; break; }
+    }
+  }
+  return { ...res, sig: sig(f), at: Date.now() };
+}
+const needs = r => r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields));
+async function run(){
+  if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
+  busy = true;
+  try {
+    for (const r0 of (await DB.all()).filter(needs).slice(0, 10)){
+      const v = await checkOne(r0);
+      const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
+      // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
+      r.verify = v; r.updatedAt = Date.now(); await DB.putRaw(r);
+      if (typeof viewing !== 'undefined' && viewing && viewing.id === r.id) showVerify(r);
+      renderRegister();
+      await new Promise(ok => setTimeout(ok, 400));
+    }
+  } catch (e){
+    // fonction absente de la base (abcheck.sql pas encore lancé) : on s'arrête jusqu'au prochain démarrage
+    if (/ab_lookup|PGRST202|function/i.test(String(e.message || e.code || ''))) broken = true;
+  } finally { busy = false; }
+}
+function soon(){ clearTimeout(timer); timer = setTimeout(run, 1500); }
+
+// ligne de vérification dans la fiche et la relecture
+function verifyText(r){
+  const v = r.verify; if (!v) return '';
+  if (v.state === 'confirmed'){ const x = v.ref || {}; return t('vfOk', { s: [x.vendor, x.name, x.clone && 'clone ' + x.clone].filter(Boolean).join(' · '), r: x.rrid || '' }); }
+  const why = (v.reasons || []).map(k => t('vf_' + k, { s: k === 'fluor' ? (v.ref || {}).fluor : k === 'marker' ? (v.ref || {}).target : k === 'clone' ? (v.ref || {}).clone : (v.ref || {}).vendor })).join(' ');
+  return t('vfCheck', { s: why });
+}
+function showVerify(r){
+  for (const [el, btn] of [[$('verifyNote'), $('btnSuggest')], [$('rvVerify'), null]]){
+    if (!el) continue;
+    const v = r.verify; el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : '');
+    if (btn){
+      btn.classList.toggle('hidden', !(v && v.suggest));
+      if (v && v.suggest){
+        btn.textContent = t('vfUse', { s: v.suggest.cat });
+        btn.onclick = async () => { const f = $('fields').elements; f.cat.value = v.suggest.cat; f.cat.dispatchEvent(new Event('input', { bubbles: true })); btn.classList.add('hidden'); };
+      }
+    }
+  }
+}
+const state = r => r.verify ? r.verify.state : '';
+
+window.Verify = { run, soon, showVerify, state, judge };
+setInterval(run, 20000);
+window.addEventListener('online', soon);
+setTimeout(run, 5000);
+})();

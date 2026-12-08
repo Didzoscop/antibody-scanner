@@ -27,6 +27,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 - `index.html` : l'interface (accueil, écran de scan, paramètres, registre). Publiée par GitHub Pages
   sur https://didzoscop.github.io/antibody-scanner/, mise à jour à chaque push sur `main`.
 - `sync.js` : base partagée Supabase (connexion par équipe, synchronisation, gestion des équipes) ; `supabase/setup.sql`.
+- `verify.js` : contrôle de cohérence en arrière-plan avec Antibody Registry ; `supabase/abcheck.sql`.
 - `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
@@ -231,6 +232,30 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.
 - Pas testé connecté par Claude (pas de connexion avec les mots de passe de production) ; vérifié : la clé et l'URL
   répondent, écran de connexion, mode sans compte. Tests connectés faits par l'utilisateur.
+
+## Contrôle de cohérence (verify.js, supabase/abcheck.sql, v0.37)
+
+- Demande de l'utilisateur : catalogue confirmé par une base d'anticorps → statut « confirmed » ; sinon « manual check
+  required ». **Jamais pendant le scan** : tout se fait en arrière-plan, une fiole à la fois (toutes les 20 s, 1,5 s après
+  une lecture ou une modification, au retour du réseau), 10 fioles par tour au plus.
+- Source : Antibody Registry (RRID), `https://www.antibodyregistry.org/api/fts-antibodies?q=<cat>`. Le navigateur ne
+  peut pas l'interroger (CORS) : fonction SQL `public.ab_lookup(p_query)` (extension `http`, security definer, connecté
+  seulement), réponse réduite à {vendor, cat, name, target, conj, clone, rrid} et gardée 30 jours dans `ab_cache`.
+  Il faut donc être connecté à une équipe et avoir lancé `supabase/abcheck.sql`. Si la fonction manque, la
+  vérification s'arrête jusqu'au prochain démarrage (`broken`).
+- `judge()` : fiches dont un jeton du catalogue égale celui lu (« 108420 (also 108418) » compte), fusionnées par RRID
+  (une fiche complète + une presque vide pour le même anticorps). Comparaison fluorochrome (`LabelReader.fluorOf`
+  normalise : A647 = Alexa Fluor 647, Cyanine 7 = Cy7), marqueur (jetons), clone, fabricant. Confirmé si aucune
+  contradiction et fluorochrome ou marqueur concorde ; sinon raisons notFound / vendor / fluor / marker / clone / tooLittle.
+- Catalogue introuvable : variantes d'un chiffre (6↔8, 3→8, 0↔9, 5→6, 1→7, 5 au plus) ; une variante confirmée est
+  proposée (bouton « Use Cat X » dans la fiche), jamais appliquée seule.
+- Résultat dans `rec.verify` {state, reasons, ref, suggest, sig, at}, écrit par `DB.putRaw` avec `updatedAt` avancé
+  (partagé avec l'équipe, « modifié par » inchangé). Revérifié si catalogue, marqueur, fluorochrome, clone ou fabricant change.
+- Registre : badges « confirmed » / « manual check required » ; `needsReview` ignore les fioles confirmées (sauf lot
+  douteux). CSV : colonnes verification, rrid. Le lot n'est dans aucune base publique : pas vérifié.
+- Testé (navigateur, Sync simulé, fiches réelles du registre) : 126528 CD183 BV510, 557659 CD45 APC-Cy7, 108418 Ly-6G
+  A647 → confirmed ; mauvais fluorochrome, clone 30-F1, marqueur CD44 → check ; 128528 → suggestion 126528.
+  Pas testé avec la vraie fonction Supabase (connexion de production).
 
 ## Détection du socle (index.html, `detect` + `gainFit`)
 

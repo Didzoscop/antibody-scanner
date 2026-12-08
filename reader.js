@@ -276,5 +276,8 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
   return { fields, conf, code, text, errors };
 }
 
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare };
+// Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
+// « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
+const fluorOf = txt => fixNumber(firstMatch(String(txt || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf };
 })();

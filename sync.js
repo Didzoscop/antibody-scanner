@@ -332,7 +332,9 @@ $('tmAdd').onclick = async () => {
 $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 
 /* ---------- Démarrage ---------- */
-window.Sync = { syncNow, log, get team(){ return team; }, get user(){ return user; } };
+// appel d'une fonction de la base (verify.js : ab_lookup)
+async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
+window.Sync = { syncNow, log, rpc, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();

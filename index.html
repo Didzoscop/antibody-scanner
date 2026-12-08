@@ -214,6 +214,8 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .fields label{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.8rem;font-size:.85rem}
 .fields input{min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}   /* 16 px : sinon Safari sur iPhone zoome sur le champ */
 .fields input.code{border-color:var(--ok)}
+.vnote{margin:0;font-size:.8rem;line-height:1.4}.vnote:empty{display:none}
+.vnote.confirmed{color:var(--ok)}.vnote.check{color:var(--err)}
 .fields input.unsure{border-color:#E8812F;background:#FFF1E2}
 .fields input.missing{border-style:dashed;border-color:var(--muted)}
 .fields label.q span::after{content:' ?';color:#E8812F;font-weight:700}
@@ -442,6 +444,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <!-- champs lus sur l'étiquette (reader.js), modifiables -->
       <form class="fields" id="fields" autocomplete="off">
         <p class="small" id="fieldsNote"></p>
+        <p class="vnote" id="verifyNote"></p>
+        <button class="btn sm hidden" type="button" id="btnSuggest"></button>
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
         <label><span data-i18n="f_maker"></span><input name="maker"></label>
@@ -465,6 +469,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="rv-body">
     <div class="rv-img"><img id="rvImg" alt=""><i class="noimg hidden" id="rvNoImg">✎</i></div>
     <form class="fields rv-fields" id="rvFields" autocomplete="off">
+      <p class="vnote" id="rvVerify"></p>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
       <label><span data-i18n="f_cat"></span><input name="cat" inputmode="text"></label>
@@ -594,7 +599,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.36';
+const VERSION = 'v0.37';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -660,6 +665,9 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the register? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
+    st_conf: 'confirmed', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfCheck: '⚠ Manual check required: {s}',
+    vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
+    vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
@@ -732,6 +740,9 @@ const I18N = {
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
     bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps du registre ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
     'act_box-delete': 'Boîte supprimée',
+    st_conf: 'confirmé', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
+    vf_notFound: 'n° de catalogue introuvable dans Antibody Registry.', vf_fluor: 'fluorochrome différent (registre : {s}).', vf_marker: 'marqueur différent (registre : {s}).',
+    vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
@@ -872,8 +883,10 @@ async function renderRegister(){
     b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
     const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
     if (!isChecked(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
-    const st = document.createElement('i'); st.className = 'badge ' + (r.partial ? 'bad' : isChecked(r) ? 'ok' : 'todo');
-    st.textContent = t(r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : 'st_todo'); l3.appendChild(st);
+    const vs = window.Verify ? Verify.state(r) : '';
+    const sk = r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
+    const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad' }[sk] || 'todo');
+    st.textContent = t(sk); l3.appendChild(st);
     if (r.manual && !r.blob){ const m = document.createElement('i'); m.className = 'badge'; m.textContent = t('manual'); l3.appendChild(m); }
     b.onclick = () => openScan(r, u);
     li.appendChild(b); list.appendChild(li);
@@ -903,6 +916,7 @@ async function readInto(id, canvas, codes = []){
     // confiance de chaque champ, et ce que l'app avait lu : comparé à la version vérifiée, ça mesure sa fiabilité
     rec.conf = res.conf; rec.auto = { ...res.fields };
     if (scanLog.has(id)){ logAct(scanLog.get(id), rec); scanLog.delete(id); }
+    if (window.Verify) Verify.soon();   // contrôle de cohérence, en arrière-plan
     await DB.put(rec);
     if (viewing && viewing.id === id){ viewing = rec; }
     const sum = [res.fields.marker, res.fields.fluor, res.fields.lot && 'Lot ' + res.fields.lot].filter(Boolean).join(' · ');
@@ -935,7 +949,8 @@ function markConf(form, r){
 }
 // scan dont tous les champs clés présents sont sûrs (ou lus dans le code) : la relecture peut les valider d'un coup
 const allSure = r => r.conf && KEY.every(k => r.conf[k] === 'sure' || r.conf[k] === 'code') ;
-const needsReview = r => !isChecked(r) && !r.partial && (r.read || r.manual) && r.status !== 'consumed';
+const needsReview = r => !isChecked(r) && !r.partial && (r.read || r.manual) && r.status !== 'consumed'
+  && !(r.verify && r.verify.state === 'confirmed' && !(r.conf && r.conf.lot === 'unsure'));
 /* Fiabilité mesurée sur les scans vérifiés : un champ dont la valeur lue n'a pas été corrigée était juste. Séparément
    pour les champs que l'app jugeait sûrs et ceux qu'elle jugeait incertains. */
 function readingStats(recs){
@@ -977,7 +992,7 @@ async function saveFields(checked){
   for (const k of FIELDS) rec.fields[k] = $('fields').elements[k].value.trim();
   rec.boxName = $('fields').elements.boxName.value.trim(); rec.pos = $('fields').elements.pos.value.trim().toUpperCase();
   if (checked) rec.checked = true;
-  await DB.put(rec); viewing = rec; renderRegister();
+  await DB.put(rec); viewing = rec; renderRegister(); if (window.Verify) Verify.soon();
 }
 $('fields').oninput = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => saveFields(false), 400); };
 $('fields').onsubmit = async e => { e.preventDefault(); clearTimeout(saveTimer); await saveFields(true); logAct('check', viewing); toast(t('fieldsSaved')); await closeFiche(); };
@@ -1001,6 +1016,7 @@ function openScan(r, u){
     await closeFiche(); back ? await Inventory.restore(id) : await Inventory.consume(id);
   };
   $('btnRemind').onclick = () => Inventory.setReminder(r);
+  if (window.Verify) Verify.showVerify(r);
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
@@ -1083,7 +1099,7 @@ async function showReview(){
   $('rvImg').src = u; $('rvImg').classList.toggle('hidden', !u); $('rvNoImg').classList.toggle('hidden', !!u);
   const form = $('rvFields'), f = rvRec.fields || {};
   for (const k of FIELDS) form.elements[k].value = f[k] || '';
-  markConf(form, rvRec);
+  markConf(form, rvRec); if (window.Verify) Verify.showVerify(rvRec);
   $('rvPrev').disabled = rvIdx === 0;
   document.querySelector('.rv-body').scrollTop = 0;
 }
@@ -1139,12 +1155,13 @@ $('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
 $('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by'];
+  const cols = ['id', 'date', 'box', 'position', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
     return [r.id, iso(r.date), r.pos ? r.boxName || '' : '', r.pos || '', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
-      r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || ''].map(q).join(','); });
+      r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
+      r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
@@ -1680,5 +1697,6 @@ function stepFile(ts){
 <script src="boxes.js"></script>
 <script src="inventory.js"></script>
 <script src="sync.js"></script>
+<script src="verify.js"></script>
 </body>
 </html>
