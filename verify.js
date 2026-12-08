@@ -60,6 +60,9 @@ function judge(f, items){
   // Jamais le catalogue (c'est lui l'ancre), ni le lot ni la date (absents du registre).
   const orig = { clone: best.clone, marker: best.marker }, fix = {}, regClone = String(best.it.clone || '').replace(/^\s*clone\s*/i, '').trim();
   if (best.clone === false && best.marker === true && lookalike(f.clone, regClone)){ fix.clone = regClone; best.clone = true; }
+  // catalogue + marqueur + fluorochrome concordent, fabricant pas contredit : l'anticorps est identifié, le clone du
+  // registre l'emporte même très différent de la lecture (« 83103 » → CXCR3-173, « 4512 » → 4B12 ; v0.45)
+  else if (best.clone === false && best.marker === true && best.fluor === true && best.vendor !== false && regClone){ fix.clone = regClone; best.clone = true; }
   if (f.marker){
     const words = `${best.it.target || ''} ${best.it.name || ''}`.split(/[^A-Za-z0-9\-]+/).filter(Boolean);
     let m = f.marker;

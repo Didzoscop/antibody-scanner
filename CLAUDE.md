@@ -186,6 +186,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     même longueur, ≤ 2 caractères. Il faut un autre champ qui concorde de lui-même ; le clone exige le marqueur. Jamais
     catalogue, lot, date. Ancienne valeur dans `rec.autofix`, journal « autofix », info-bulle « corrected… (read: X) ».
 
+- **Clone du registre (v0.45)** : catalogue + marqueur + fluorochrome concordent et le fabricant ne contredit pas →
+  le clone du registre remplace la lecture, même très différente (« 83103 » → CXCR3-173, « 4512 » → 4B12, 30-F1 →
+  30-F11). Choix validé par l'utilisateur. Fabricant contredit ou fluorochrome inconnu : pas de correction.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
