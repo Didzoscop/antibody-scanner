@@ -196,6 +196,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   'room' dans META de sync.js) ∪ pièces des boîtes ; une pièce tapée une fois reste proposée. Liste des boîtes : pièce en
   3e ligne. CSV : colonne room (avant box). Journal : boxroom.
 
+- **v0.47** : sur ordinateur (`hover:hover`, `pointer:fine`, largeur ≥ 1000 px) boutons plus grands ; téléphone
+  inchangé. Admin : bouton « ↻ Read all again » dans une boîte consultée (`rereadBox`) : relit une à une les fioles
+  non vérifiées et non saisies à la main (les autres restent telles quelles) ; image téléchargée d'abord si l'ordinateur
+  ne l'a pas encore (`Sync.fetchImage`). Puis vérification relancée.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

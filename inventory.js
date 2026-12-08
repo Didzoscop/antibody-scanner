@@ -68,7 +68,12 @@ function dotOf(r){
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
-  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><label class="bv-room"><span></span><input list="roomList" autocomplete="off"></label><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+  li.innerHTML = '<div class="bv-head"><button class="btn sm" type="button"></button><b></b><label class="bv-room"><span></span><input list="roomList" autocomplete="off"></label><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+  // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
+  // corrigées à la main sont laissées telles quelles
+  const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
+  rr.classList.toggle('hidden', !(window.Sync && Sync.team && Sync.team.is_admin));
+  rr.onclick = () => rereadBox(b);
   // pièce de la boîte : modifiable ici, choisie parmi les pièces existantes ou nouvelle
   const ri = li.querySelector('.bv-room input'); li.querySelector('.bv-room span').textContent = t('boxRoom');
   ri.value = b.room || ''; ri.placeholder = t('roomPh'); Boxes.fillRooms();
@@ -123,6 +128,24 @@ async function moveTo(b, label, byPos){
     moveSel.pos = label;
   } finally { moving = false; }
   renderRegister();
+}
+let rereading = false;
+async function rereadBox(b){
+  if (rereading) return;
+  const all = (await DB.all()).filter(r => inStock(r) && r.box === b.id && r.pos);
+  const todo = all.filter(r => !isChecked(r) && !r.manual && (r.blob || r.needImg));
+  if (!todo.length){ toast(t('rereadNone')); return; }
+  if (!confirm(t('rereadAsk', { n: todo.length, k: all.length - todo.length }))) return;
+  rereading = true;
+  try {
+    let i = 0;
+    for (const r of todo){
+      toast(t('rereadProg', { i: ++i, n: todo.length }));
+      if (window.Sync && !(await Sync.fetchImage(r.id))) continue;
+      await readInto(r.id);
+    }
+    toast(t('rereadDone', { n: todo.length })); if (window.Verify) Verify.soon();
+  } finally { rereading = false; }
 }
 /* Supprimer une boîte : n'importe quel membre de l'équipe (le mot de passe d'équipe suffit). Si elle contient des
    anticorps : les supprimer, les marquer consommés (ils gardent leur ancienne place) ou les garder sans emplacement. */

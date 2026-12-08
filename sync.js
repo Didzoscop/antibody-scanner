@@ -226,6 +226,14 @@ function applyMeta(row, at){
   const sent = store.get('metaSent', {}); sent[key] = at; rawSet('metaSent', sent); rawSet('metaTs', ts);
   return true;
 }
+// image d'une fiole tout de suite (relire une boîte sur un ordinateur qui n'a pas encore reçu les images)
+async function fetchImage(id){
+  const r = await DB.get(id); if (!r) return false; if (r.blob) return true;
+  if (!team || !r.needImg || !navigator.onLine) return false;
+  await lib(); const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
+  if (error) return false;
+  await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; }); return true;
+}
 async function pullImages(){
   for (const r of (await DB.all()).filter(x => x.team === team.id && x.needImg && !x.blob).slice(0, 20)){
     const { data, error } = await sb.storage.from('labels').download(`${team.id}/${r.uid}.png`);
@@ -354,7 +362,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();
