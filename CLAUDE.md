@@ -271,6 +271,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   premier (copie locale) ; ouvrir une boîte d'une autre équipe = `switchTeam` puis la boîte s'ouvre. Après « Team: X »
   (déplacer une boîte), la boîte apparaît sous sa nouvelle équipe.
 
+- **v0.61** : Manage teams : liste des personnes affichée d'office sous chaque équipe (« People » la masque) ; règle
+  `.remrow.tmrow` (flex) : avec `.tmrow` seul, la grille de `.remrow` l'emportait et la liste passait à droite.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
