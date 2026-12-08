@@ -300,12 +300,15 @@ function renderAccount(){
   $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin));
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
+  $('workFor').classList.toggle('hidden', !(team && team.is_admin));
+  if (team && team.is_admin) $('workForTxt').textContent = t('actAs', { s: team.name });
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
 $('accIn').onclick = () => { closeSheets(); showLogin(); };
 $('accOut').onclick = signOut;
 $('accSync').onclick = syncNow;
 $('accTeams').onclick = () => { closeSheets(); openTeams(); };
+$('workForBtn').onclick = () => $('accActAs').onclick();
 $('accActAs').onclick = async () => {
   if (!team || !team.is_admin) return;
   try { await loadTeams(); } catch (e){ toast(t('lgOffline')); return; }

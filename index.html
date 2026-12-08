@@ -290,6 +290,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .btn.cand b{font-size:1.1rem}.btn.cand span{font-size:.8rem;font-weight:400}
 #conSearch{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
 .remlist{grid-template-columns:1fr;gap:.75rem}
+.workfor{display:flex;align-items:center;gap:.5rem;justify-content:space-between;background:#FFF1E2;border:var(--b) solid #E8812F;padding:.35rem .5rem;font-weight:700}
+.workfor.hidden{display:none}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
 .remrow.tmrow{display:flex;flex-wrap:wrap}.tmrow>div:first-child{flex:1 1 12rem}
@@ -492,6 +494,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm" type="button" data-close data-i18n="close"></button></div>
     <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button><button class="btn sm" type="button" data-tab="todo" data-i18n="tabTodo"></button></div>
+    <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
+    <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
@@ -695,7 +699,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.61';
+const VERSION = 'v0.62';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -768,7 +772,7 @@ const I18N = {
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
-    tmRename: 'Rename', tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
+    tmRename: 'Rename', change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
@@ -845,7 +849,7 @@ const I18N = {
     lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: "Mot de passe incorrect, ou pas de compte pour cette équipe (Supabase : Authentication > Users).", lgUnconfirmed: "Ce compte n'est pas confirmé dans Supabase (Authentication > Users : le confirmer, ou le recréer avec Auto Confirm User).", lgErr: 'Connexion impossible : {s}', lgOffline: 'Pas de connexion à la base partagée.',
     lgHello: 'Connecté : {s}', lgOutAsk: "Se déconnecter ? L'inventaire reste dans la base partagée ; la copie de ce téléphone est effacée.",
     tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
-    tmRename: 'Renommer', tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
+    tmRename: 'Renommer', change: 'Changer', switchTitle: 'Passer sur l’équipe {s} ?', switchText: 'L’inventaire montrera l’équipe {s} au lieu de {c}, jusqu’à ce que vous changiez de nouveau (Réglages → Working for).', switchGo: 'Changer et ouvrir {b}', switchCreate: 'Créer la boîte dans {s}',  tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',

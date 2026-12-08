@@ -274,6 +274,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.61** : Manage teams : liste des personnes affichée d'office sous chaque équipe (« People » la masque) ; règle
   `.remrow.tmrow` (flex) : avec `.tmrow` seul, la grille de `.remrow` l'emportait et la liste passait à droite.
 
+- **v0.62** : incident (décembre 2026) : l'admin a cru son inventaire effacé ; il regardait une autre équipe, après avoir
+  touché la boîte d'une autre équipe (bascule silencieuse de « Working for »). Désormais : bandeau orange « Working
+  for: X · Change » en haut de l'inventaire (admin), et confirmation avant toute bascule (ouvrir une boîte d'une autre
+  équipe, créer une boîte pour une autre équipe).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

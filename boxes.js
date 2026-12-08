@@ -271,7 +271,11 @@ $('bsSave').onclick = () => {
 $('bsStart').onclick = async () => {
   if (window.Sync && Sync.team && Sync.team.is_admin && !createCb){
     const to = $('bsTeam').value; if (!to){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; }
-    if (to !== Sync.team.id){ $('bsStart').disabled = true; try { await Sync.switchTeam(to); } finally { $('bsStart').disabled = false; } }
+    if (to !== Sync.team.id){
+      const name = (Sync.teams.find(x => x.id === to) || {}).name || '';
+      if (!(await choose({ title: t('switchTitle', { s: name }), text: t('switchText', { s: name, c: Sync.team.name }), options: [{ label: t('switchCreate', { s: name }), value: 1, primary: true }] }))) return;
+      $('bsStart').disabled = true; try { await Sync.switchTeam(to); } finally { $('bsStart').disabled = false; }
+    }
   }
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
   const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);

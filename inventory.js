@@ -80,7 +80,11 @@ async function renderBoxes(list, recs){
     head(tm.name + (mine ? ' · ' + t('tmCurrent') : ''));
     if (mine && !list2.length){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('noBoxes'); list.appendChild(li); }
     for (const b of list2) boxRow(b, mine ? n.get(b.id) || 0 : b.n, mine ? () => { openBox = b.id; renderRegister(); }
-      : async () => { await Sync.switchTeam(id); allAt = 0; tab = 'boxes'; openBox = b.id; renderRegister(); });
+      : async () => {   // boîte d'une autre équipe : on demande avant de changer d'équipe
+        const ok = await choose({ title: t('switchTitle', { s: tm.name }), text: t('switchText', { s: tm.name, c: Sync.team.name }), options: [{ label: t('switchGo', { b: b.name }), value: 1, primary: true }] });
+        if (!ok) return;
+        await Sync.switchTeam(id); allAt = 0; tab = 'boxes'; openBox = b.id; renderRegister();
+      });
   }
   if (!allCache){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('syncBusy'); list.appendChild(li); }
 }
