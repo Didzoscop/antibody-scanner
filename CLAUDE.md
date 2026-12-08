@@ -227,6 +227,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **Bug corrigé (v0.33)** : après l'envoi, la synchronisation réécrivait sa copie de la fiole prise avant l'envoi ; la
   lecture de l'étiquette, finie entre-temps, était effacée (« Not read yet »). Toute écriture de synchronisation passe
   maintenant par `touch(id, fn)`, qui relit la fiole et ne change que les champs de synchronisation.
+- **Images (v0.38)** : supprimer une fiole efface aussi son image du stockage (`pushDeletes`) ; les fioles consommées
+  gardent la leur (choix de l'utilisateur : consultables, ~400 Ko par image, 1 Go gratuit). `cleanOrphans()` efface une
+  fois par équipe (`imgClean`) les images des fioles marquées supprimées avant la v0.38 — jamais une image sans fiche
+  (elle peut être en cours d'envoi). Pas de détection de doublons : plusieurs fioles identiques sont normales.
 - Changer le mot de passe d'une équipe = nouveau compte relié à la même équipe (pas de clé de service côté app).
 - Se déconnecter efface la copie locale (après une dernière synchronisation) ; se connecter à une autre équipe aussi.
   « Utiliser sans compte » garde l'ancien fonctionnement ; à la connexion, le stock local est envoyé à l'équipe.

@@ -125,7 +125,7 @@ async function syncNow(){
     await lib();
     const { data: { session } } = await sb.auth.getSession();
     if (!session){ team = null; store.set('team', null); renderAccount(); showLogin(); return; }
-    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages();
+    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages(); await cleanOrphans();
     store.set('lastSync', Date.now()); setSyncNote('ok');
   } catch (e){ setSyncNote('err', e.message || String(e)); }
   finally { syncing = false; if (again){ again = false; setTimeout(syncNow, 500); } }
@@ -140,6 +140,25 @@ async function pushDeletes(){
   const p = store.get('pendingDel', []); if (!p.length) return;
   await upsert(p.map(d => ({ team_id: team.id, kind: d.kind, id: d.id, data: {}, deleted: true, updated_at: iso(d.at), updated_by: d.by || '' })));
   rawSet('pendingDel', []);
+  // fiole supprimée : son image ne sert plus à rien (les consommées gardent la leur, elles restent consultables)
+  const imgs = p.filter(d => d.kind === 'vial').map(d => `${team.id}/${d.id}.png`);
+  for (let i = 0; i < imgs.length; i += 100) await sb.storage.from('labels').remove(imgs.slice(i, i + 100));
+}
+// une fois par équipe : efface les images des fioles supprimées avant la v0.38 (elles restaient dans le stockage).
+// Seulement celles dont la fiole est marquée supprimée dans la base, jamais une image sans fiche connue (envoi en cours).
+async function cleanOrphans(){
+  const done = store.get('imgClean', {}); if (done[team.id]) return;
+  const ids = [];
+  for (let page = 0; page < 50; page++){
+    const { data, error } = await sb.from('items').select('id').eq('team_id', team.id).eq('kind', 'vial').eq('deleted', true).range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    ids.push(...data.map(x => x.id)); if (data.length < 1000) break;
+  }
+  for (let i = 0; i < ids.length; i += 100){
+    const { error } = await sb.storage.from('labels').remove(ids.slice(i, i + 100).map(id => `${team.id}/${id}.png`));
+    if (error) throw error;
+  }
+  done[team.id] = Date.now(); rawSet('imgClean', done);
 }
 async function pushVials(){
   const recs = (await DB.all()).filter(r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
