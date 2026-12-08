@@ -601,7 +601,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.40';
+const VERSION = 'v0.41';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -687,7 +687,7 @@ const I18N = {
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
     reading: 'Reading the label…', readFail: 'Could not read the label: ', reread: 'Read again', saveFields: 'Save fields', fieldsSaved: 'Fields saved',
-    readDone: 'Read: {s}', fromCode: 'read from a barcode', checkFields: 'Automatic reading: check before relying on it.',
+    readDone: 'Read: {s}', fromCode: 'read from a barcode', fromReg: 'filled in from Antibody Registry', checkFields: 'Automatic reading: check before relying on it.',
     viewTitle: 'Scan of {d}', save: 'Save', del: 'Delete', delAsk: 'Delete this scan?', alt: 'Unrolled label', file: 'label',
     run: 'Run scan', stop: 'Stop', starting: 'Starting…', camFail: 'Camera unavailable', https: ' (the page must be opened over https)',
     zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
@@ -762,7 +762,7 @@ const I18N = {
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
     csvNone: 'Aucun scan à exporter.', backupDone: 'Sauvegarde prête', restored: '{n} scans restaurés ({d} déjà présents)', restoreFail: 'Restauration impossible : ',
     reading: "Lecture de l'étiquette…", readFail: "Lecture de l'étiquette impossible : ", reread: 'Relire', saveFields: 'Enregistrer les champs', fieldsSaved: 'Champs enregistrés',
-    readDone: 'Lu : {s}', fromCode: 'lu dans un code-barres', checkFields: 'Lecture automatique : à vérifier avant de s’y fier.',
+    readDone: 'Lu : {s}', fromCode: 'lu dans un code-barres', fromReg: 'complété par Antibody Registry', checkFields: 'Lecture automatique : à vérifier avant de s’y fier.',
     viewTitle: 'Scan du {d}', save: 'Enregistrer', del: 'Supprimer', delAsk: 'Supprimer ce scan ?', alt: 'Étiquette déroulée', file: 'etiquette',
     run: 'Lancer le scan', stop: 'Stop', starting: 'Démarrage…', camFail: 'Caméra inaccessible', https: ' (la page doit être ouverte en https)',
     zone: ['Zone de scan', "Socle vide : placez le cadre sur la fenêtre du socle (glisser, coins, pincer), puis lancez le scan. Il peut déborder de la fiole : l'app mesure la fiole et choisit elle-même la bande à utiliser."],
@@ -976,9 +976,10 @@ function statText(recs){
 function fillFields(r){
   const f = r.fields || {}, form = $('fields'), busy = readingIds.has(r.id), fromCode = new Set();
   // champs confirmés par le code 2D (bord vert)
-  if (r.conf) for (const k of FIELDS){ if (r.conf[k] === 'code') fromCode.add(k); }
+  const fromReg = new Set(r.conf ? FIELDS.filter(k => r.conf[k] === 'registry') : []);
+  if (r.conf) for (const k of FIELDS){ if (r.conf[k] === 'code' || r.conf[k] === 'registry') fromCode.add(k); }
   else for (const c of r.code || []){ const g = LabelReader.parseCode(c); if (g.lot) fromCode.add('lot'); if (g.exp) fromCode.add('exp'); if (g.ref && /^\d{5,8}$/.test(g.ref)) fromCode.add('cat'); }
-  for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = fromCode.has(k) ? t('fromCode') : ''; }
+  for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = fromReg.has(k) ? t('fromReg') : fromCode.has(k) ? t('fromCode') : ''; }
   markConf(form, r);
   form.elements.boxName.value = r.boxName || ''; form.elements.pos.value = r.pos || '';
   form.elements.type.value = r.type === 'else' ? 'else' : 'antibody';

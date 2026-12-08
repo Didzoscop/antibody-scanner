@@ -275,6 +275,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   proposée (bouton « Use Cat X » dans la fiche), jamais appliquée seule.
 - Résultat dans `rec.verify` {state, reasons, ref, suggest, sig, at}, écrit par `DB.putRaw` avec `updatedAt` avancé
   (partagé avec l'équipe, « modifié par » inchangé). Revérifié si catalogue, marqueur, fluorochrome, clone ou fabricant change.
+- **Champs complétés (v0.41)** : une fiole confirmée voit ses champs VIDES remplis par la fiche du registre (fabricant,
+  clone, fluorochrome, marqueur ; jamais lot ni péremption, jamais un champ déjà rempli). `conf[k] = 'registry'`, bord
+  vert, info-bulle « filled in from Antibody Registry ». `verify.sig` recalculé après remplissage (pas de nouvelle
+  recherche) ; les fioles confirmées avant la v0.41 sont complétées au tour suivant, sans requête. Fiche ouverte : seuls
+  les champs ajoutés changent, et `viewSnap` aussi (pas noté comme modification de la personne dans le journal).
 - Registre : badges « confirmed » / « manual check required » ; `needsReview` ignore les fioles confirmées (sauf lot
   douteux). CSV : colonnes verification, rrid. Le lot n'est dans aucune base publique : pas vérifié.
 - Testé (navigateur, Sync simulé, fiches réelles du registre) : 126528 CD183 BV510, 557659 CD45 APC-Cy7, 108418 Ly-6G

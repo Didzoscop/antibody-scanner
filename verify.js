@@ -76,6 +76,17 @@ async function checkOne(r){
   }
   return { ...res, sig: sig(f), at: Date.now() };
 }
+// Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
+// la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
+const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target' };
+const fillable = r => r.type !== 'else' && r.fields && r.verify && r.verify.state === 'confirmed' && r.verify.ref
+  && Object.entries(FILL).some(([k, x]) => !r.fields[k] && r.verify.ref[x]);
+function fill(r){
+  const done = [];
+  for (const [k, x] of Object.entries(FILL)) if (!r.fields[k] && r.verify.ref[x]){ r.fields[k] = r.verify.ref[x]; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
+  r.verify.sig = sig(r.fields);   // les champs ajoutés viennent du registre : pas besoin de revérifier
+  return done;
+}
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
@@ -85,15 +96,27 @@ async function run(){
       const v = await checkOne(r0);
       const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
       // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
-      r.verify = v; r.updatedAt = Date.now(); await DB.putRaw(r);
-      if (typeof viewing !== 'undefined' && viewing && viewing.id === r.id) showVerify(r);
-      renderRegister();
+      r.verify = v; const done = fillable(r) ? fill(r) : [];
+      r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done);
       await new Promise(ok => setTimeout(ok, 400));
     }
+    // fioles confirmées avant la v0.41 : complétées sans nouvelle recherche
+    for (const r of (await DB.all()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
   } catch (e){
     // fonction absente de la base (abcheck.sql pas encore lancé) : on s'arrête jusqu'au prochain démarrage
     if (/ab_lookup|PGRST202|function/i.test(String(e.message || e.code || ''))) broken = true;
   } finally { busy = false; }
+}
+// fiche ouverte : seuls les champs ajoutés changent à l'écran (ce que l'utilisateur tape ailleurs n'est pas touché)
+function shown(r, done){
+  if (typeof viewing !== 'undefined' && viewing && viewing.id === r.id){
+    showVerify(r); const form = $('fields');
+    for (const k of done){ const el = form.elements[k]; if (el && !el.value){ el.value = r.fields[k]; el.classList.add('code'); el.classList.remove('missing', 'unsure'); el.title = t('fromReg'); } }
+    viewing.fields = r.fields; viewing.conf = r.conf; viewing.verify = r.verify;
+    // pas compté comme une modification de la personne dans le journal
+    if (typeof viewSnap !== 'undefined' && viewSnap && viewSnap.fields) for (const k of done) viewSnap.fields[k] = r.fields[k];
+  }
+  renderRegister();
 }
 function soon(){ clearTimeout(timer); timer = setTimeout(run, 1500); }
 
