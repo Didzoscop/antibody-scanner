@@ -227,6 +227,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   « find it in ». Les fioles de la checklist ne sont plus proposées en relecture. Boîte consultée : « Review this box
   (n) » → `openReview(false, boxId)`, relecture limitée à la boîte.
 
+- **v0.55** : réglage « Display » (Auto / Computer / Phone) dans les Réglages, propre à l'appareil (`prefs.device`) ;
+  aussi par l'adresse `?device=computer` ou `?device=phone`. Pose la classe `desk` sur <html> (styles ordinateur :
+  `html.desk …`). Auto = souris détectée ; l'utilisateur trouvait la détection seule peu fiable.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

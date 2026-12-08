@@ -198,11 +198,11 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rp-title h2{margin:0 auto 0 0;font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em}
 /* ordinateur (souris, grand écran) : boutons plus grands ; le téléphone garde ses tailles */
 /* pas de condition de largeur : un portable affiché à 150 % fait moins de 1000 px CSS ; un téléphone n'a jamais de souris */
-@media (hover:hover) and (pointer:fine){
-  .btn{min-height:52px;padding:.45rem 1.1rem;font-size:1.05em}
-  .btn.sm{min-height:42px!important;padding:.3rem .8rem!important;font-size:.95rem!important}
-  .flag{min-width:52px;min-height:52px}
-}
+/* mode ordinateur : classe « desk » sur <html>, choisie dans les Réglages (Auto / Computer / Phone) ; en Auto, posée
+   quand l'appareil a une souris. La détection seule ne suffisait pas (v0.55). */
+html.desk .btn{min-height:52px;padding:.45rem 1.1rem;font-size:1.05em}
+html.desk .btn.sm{min-height:42px!important;padding:.3rem .8rem!important;font-size:.95rem!important}
+html.desk .flag{min-width:52px;min-height:52px}
 .btn.sm{min-height:30px;padding:.1rem .45rem;font-size:.72rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
 .rp-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .rp-actions .primary{grid-column:1/-1}
@@ -435,6 +435,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="note" id="syncNote"></p>
     <div class="row"><button class="btn" id="accSync" type="button" data-i18n="syncNow"></button><button class="btn" id="accIn" type="button" data-i18n="signIn"></button><button class="btn" id="accOut" type="button" data-i18n="signOut"></button></div>
     <div class="row"><button class="btn" id="accLogs" type="button" data-i18n="logs"></button><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
+    <h3 class="group-title" data-i18n="display"></h3>
+    <div class="row" id="devRow"><button class="btn sm" type="button" data-dev="auto" data-i18n="devAuto"></button><button class="btn sm" type="button" data-dev="desk" data-i18n="devDesk"></button><button class="btn sm" type="button" data-dev="phone" data-i18n="devPhone"></button></div>
+    <p class="note" data-i18n="devNote"></p>
     <h3 class="group-title" data-i18n="camera"></h3>
     <p class="note" id="camNote" data-i18n="camLater"></p>
     <div id="camCtl"></div>
@@ -651,7 +654,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.54';
+const VERSION = 'v0.55';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -688,7 +691,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Register', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Register unavailable in this browser.',
@@ -765,7 +768,7 @@ const I18N = {
     tag: "Scan des étiquettes de fioles d'anticorps", start: 'Scanner', settings: 'Paramètres', register: 'Registre', close: 'Fermer',
     rotate: "Tournez le téléphone : l'app fonctionne uniquement en paysage.", back: "Retour à l'accueil", lens: 'Objectif',
     camera: 'Caméra', camLater: 'Les réglages de la caméra apparaissent pendant un scan.', camFile: 'Vidéo de test : pas de réglages caméra.',
-    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles',
+    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.',
     zoneTitle: 'Zone de scan', resetZone: 'Réinitialiser la zone', zoneReset: 'Zone réinitialisée',
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Registre indisponible sur ce navigateur.',
@@ -864,6 +867,16 @@ $('btnInstall').onclick = async () => { if (!installEvt) return; installEvt.prom
 function fillRange(r){ r.style.setProperty('--p', (r.value - r.min) / (r.max - r.min) * 100 + '%'); }
 $('sens').value = prefs.sens; $('sensVal').textContent = prefs.sens + ' %'; fillRange($('sens'));
 $('sens').oninput = e => { prefs.sens = +e.target.value; $('sensVal').textContent = prefs.sens + ' %'; fillRange(e.target); savePrefs(); };
+// affichage ordinateur / téléphone : réglage propre à l'appareil (prefs, localStorage) ; aussi par l'adresse,
+// ?device=computer ou ?device=phone (pratique en favori)
+{ const q = params.get('device'); if (q === 'computer' || q === 'desk'){ prefs.device = 'desk'; savePrefs(); } else if (q === 'phone'){ prefs.device = 'phone'; savePrefs(); } }
+function applyDevice(){
+  const d = prefs.device || 'auto', desk = d === 'desk' || (d === 'auto' && matchMedia('(hover:hover) and (pointer:fine)').matches);
+  document.documentElement.classList.toggle('desk', desk);
+  document.querySelectorAll('#devRow [data-dev]').forEach(b => b.classList.toggle('primary', b.dataset.dev === d));
+}
+document.querySelectorAll('#devRow [data-dev]').forEach(b => b.onclick = () => { prefs.device = b.dataset.dev; savePrefs(); applyDevice(); });
+applyDevice();
 $('autoNext').checked = prefs.autoNext;
 $('autoNext').onchange = e => { prefs.autoNext = e.target.checked; savePrefs(); };
 
