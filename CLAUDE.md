@@ -279,6 +279,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   for: X · Change » en haut de l'inventaire (admin), et confirmation avant toute bascule (ouvrir une boîte d'une autre
   équipe, créer une boîte pour une autre équipe).
 
+- **v0.63** : admin : « ⬇ Backup all teams » (inventaire) → .zip (JSZip 3.10.1, cdnjs) : data.json (teams,
+  team_accounts, items y compris supprimés, logs) + labels/<équipe>/<fiole>.png (toutes les images, listées dans
+  Storage). Restore accepte ce .zip (admin) : choisir l'équipe sauvegardée, puis l'équipe cible si elle n'existe plus ;
+  éléments non supprimés réécrits (upsert, la sauvegarde l'emporte), images renvoyées. Pas testé connecté (zip testé).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

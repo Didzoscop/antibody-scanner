@@ -301,6 +301,7 @@ function renderAccount(){
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin));
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
+  $('btnBackupAll').classList.toggle('hidden', !(team && team.is_admin));
   if (team && team.is_admin) $('workForTxt').textContent = t('actAs', { s: team.name });
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
@@ -474,6 +475,87 @@ async function allBoxes(){
   const n = new Map(); for (const v of vials) if (v.box && v.pos && v.status !== 'consumed') n.set(v.box, (n.get(v.box) || 0) + 1);
   return { teams: teams.slice(), boxes: boxes.map(r => ({ ...r.data, id: r.id, team_id: r.team_id, n: n.get(r.id) || 0 })).sort((a, b) => (b.created || 0) - (a.created || 0)) };
 }
+/* ---------- Admin : sauvegarde complète ----------
+   Un fichier .zip avec tout ce que contient la base : data.json (équipes, comptes d'équipe, tous les éléments — fioles,
+   boîtes, pièces, formats, rappels, y compris les lignes marquées supprimées —, tout le journal) et toutes les images
+   des étiquettes, telles quelles (labels/<équipe>/<fiole>.png). Les mots de passe ne sont nulle part dans la base. */
+const JSZIP = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+function loadZip(){
+  return window.JSZip ? Promise.resolve() : new Promise((ok, ko) => { const x = document.createElement('script'); x.src = JSZIP; x.onload = ok; x.onerror = () => ko(new Error('JSZip')); document.head.appendChild(x); });
+}
+async function allRows(table, order){
+  const out = [];
+  for (let p = 0; p < 1000; p++){
+    let q = sb.from(table).select('*'); if (order) q = q.order(order);
+    const { data, error } = await q.range(p * 1000, p * 1000 + 999); if (error) throw error;
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out;
+}
+async function listImages(folder){
+  const out = [];
+  for (let off = 0; ; off += 1000){
+    const { data, error } = await sb.storage.from('labels').list(folder, { limit: 1000, offset: off }); if (error) throw error;
+    out.push(...data.filter(f => f.name && /\.png$/i.test(f.name)).map(f => `${folder}/${f.name}`)); if (data.length < 1000) break;
+  }
+  return out;
+}
+let backingUp = false;
+async function backupAll(){
+  if (!team || !team.is_admin || backingUp) return;
+  backingUp = true; const btn = $('btnBackupAll'); btn.disabled = true;
+  try {
+    await lib(); await loadZip(); await flush();
+    toast(t('bkStep', { s: 'data' }));
+    const data = { app: 'antibody-scanner', kind: 'all-teams', version: VERSION, date: Date.now(), by: user,
+      teams: await allRows('teams', 'name'), team_accounts: await allRows('team_accounts'), items: await allRows('items', 'updated_at'), logs: await allRows('logs', 'id') };
+    const zip = new window.JSZip(); zip.file('data.json', JSON.stringify(data));
+    const paths = []; for (const tm of data.teams) paths.push(...await listImages(tm.id));
+    let done = 0, miss = 0;
+    const next = async () => { while (paths.length){ const path = paths.shift();
+      const { data: b, error } = await sb.storage.from('labels').download(path);
+      if (error || !b) miss++; else zip.file('labels/' + path, b);
+      if (++done % 10 === 0) toast(t('bkImgs', { i: done, n: done + paths.length })); } };
+    await Promise.all([next(), next(), next(), next()]);   // 4 téléchargements à la fois
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' }, m => { if (Math.round(m.percent) % 20 === 0) toast(t('bkZip', { p: Math.round(m.percent) })); });
+    await giveFile(blob, `antibody-scanner_all-teams_${stamp()}.zip`);
+    toast(t('bkDone', { t: data.teams.length, v: data.items.length, l: data.logs.length, i: done - miss, m: miss }));
+    log('backup-all', '', { teams: data.teams.length, items: data.items.length, images: done - miss });
+  } catch (e){ toast(t('bkFail', { s: e.message })); }
+  finally { backingUp = false; btn.disabled = false; }
+}
+$('btnBackupAll').onclick = backupAll;
+// Restaurer une équipe depuis la sauvegarde complète : ses éléments non supprimés et ses images, dans l'équipe choisie
+// (la même si elle existe encore). Upsert : un élément de même identifiant prend la version sauvegardée.
+async function restoreAll(file){
+  if (!team || !team.is_admin){ toast(t('raOnlyAdmin')); return; }
+  try {
+    await lib(); await loadZip(); await loadTeams();
+    const zip = await window.JSZip.loadAsync(file), data = JSON.parse(await zip.file('data.json').async('string'));
+    if (data.app !== 'antibody-scanner' || data.kind !== 'all-teams') throw new Error('format');
+    const src = await choose({ title: t('raTitle'), text: t('raText', { d: new Date(data.date).toLocaleString() }),
+      options: data.teams.filter(x => !x.is_admin || data.items.some(i => i.team_id === x.id)).map(x => ({ label: `${x.name} (${data.items.filter(i => i.team_id === x.id && !i.deleted).length})`, value: x.id })) });
+    if (!src) return;
+    const srcName = (data.teams.find(x => x.id === src) || {}).name;
+    let to = teams.some(x => x.id === src) ? src : null;
+    if (!to) to = await choose({ title: t('raInto', { s: srcName }), options: teams.filter(x => !x.is_admin).map(x => ({ label: x.name, value: x.id })) });
+    if (!to) return;
+    const rows = data.items.filter(i => i.team_id === src && !i.deleted), imgs = Object.keys(zip.files).filter(k => k.startsWith(`labels/${src}/`) && !zip.files[k].dir);
+    const toName = (teams.find(x => x.id === to) || {}).name;
+    if (!confirm(t('raSure', { n: rows.length, i: imgs.length, s: srcName, t: toName }))) return;
+    const at = iso(Date.now());
+    await upsert(rows.map(r => ({ team_id: to, kind: r.kind, id: r.id, data: r.data, deleted: false, updated_at: at, updated_by: user })));
+    let n = 0;
+    for (const k of imgs){
+      const b = await zip.file(k).async('blob'), name = k.split('/').pop();
+      const { error } = await sb.storage.from('labels').upload(`${to}/${name}`, b, { upsert: true, contentType: 'image/png' });
+      if (!error) n++; if (n % 10 === 0) toast(t('bkImgs', { i: n, n: imgs.length }));
+    }
+    log('restore-all', toName, { from: srcName, items: rows.length, images: n });
+    toast(t('raDone', { n: rows.length, i: n, t: toName }));
+    if (team.id === to){ const pt = store.get('pullTs', {}); delete pt[team.id]; rawSet('pullTs', pt); await syncNow(); renderRegister(); }
+  } catch (e){ toast(t('restoreFail') + e.message); }
+}
 // nombre de boîtes et de fioles (en stock ou consommées) d'une équipe
 async function teamCounts(id){
   const n = async kind => { const { count, error } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('team_id', id).eq('kind', kind).eq('deleted', false); if (error) throw error; return count || 0; };
@@ -517,7 +599,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();
