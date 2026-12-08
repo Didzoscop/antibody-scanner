@@ -226,7 +226,7 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .rrow span{display:block;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow > div{min-width:0}
 .badge{display:inline-block;font-size:.72rem;padding:0 .4rem;border:2px solid currentColor;margin-left:.5rem}
-.badge.ok{color:var(--ok)}.badge.todo{color:var(--wait)}.badge.bad{color:var(--err)}
+.badge.list{color:#7A3FC4}.badge.ok{color:var(--ok)}.badge.todo{color:var(--wait)}.badge.bad{color:var(--err)}
 .panel .last{border:2px solid var(--ink);background:var(--bg);text-align:left;padding:.3rem .45rem;font-size:.85rem;line-height:1.25}
 .fields label{display:grid;grid-template-columns:7.5rem 1fr;align-items:center;gap:.8rem;font-size:.85rem}
 .fields select{min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0;font-family:inherit;color:inherit}
@@ -324,7 +324,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
 .bgrid .slot{position:relative}
 .bgrid .slot .dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
-.bgrid .slot .dot.ok{background:#2E9E5B}.bgrid .slot .dot.warn{background:#E8812F}.bgrid .slot .dot.bad{background:#D64545}
+.bgrid .slot .dot.list{background:#7A3FC4}.bgrid .slot .dot.ok{background:#2E9E5B}.bgrid .slot .dot.warn{background:#E8812F}.bgrid .slot .dot.bad{background:#D64545}
 .bgrid .slot.merged{background:#E6EEF6}
 .bgrid .slot.occ{background:#CFE3D6;color:var(--ink)}
 .bgrid .slot.sel{background:var(--ink);color:var(--paper);outline:3px solid #E8812F;outline-offset:-3px}
@@ -650,7 +650,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.52';
+const VERSION = 'v0.53';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -716,7 +716,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the register? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_list: 'in checklist', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -793,7 +793,7 @@ const I18N = {
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
     bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps du registre ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
     'act_box-delete': 'Boîte supprimée',
-    st_conf: 'confirmé', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
+    st_conf: 'confirmé', st_list: 'dans la checklist', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
     vf_notFound: 'n° de catalogue introuvable dans Antibody Registry.', vf_fluor: 'fluorochrome différent (registre : {s}).', vf_marker: 'marqueur différent (registre : {s}).',
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
@@ -939,8 +939,9 @@ async function renderRegister(){
     const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
     if (!isChecked(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
     const vs = window.Verify ? Verify.state(r) : '';
-    const sk = r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
-    const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad' }[sk] || 'todo');
+    // dans la checklist : violet, quel que soit le statut de lecture
+    const sk = r.todo && r.status !== 'consumed' ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
+    const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list' }[sk] || 'todo');
     st.textContent = t(sk); l3.appendChild(st);
     if (r.manual && !r.blob){ const m = document.createElement('i'); m.className = 'badge'; m.textContent = t('manual'); l3.appendChild(m); }
     b.onclick = () => openScan(r, u);

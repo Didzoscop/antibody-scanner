@@ -219,6 +219,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     « find it in: pièce · boîte · case » (`whereOf`). Rescan garde la même fiche (même boîte, même case). « Checked »
     (fiche ou relecture) retire la fiole de la checklist. CSV : colonne checklist. Journal : todo, todo-off.
 
+- **v0.53** : fiole dans la checklist : pastille violette « in checklist » dans le registre et point violet dans la
+  boîte, à la place du statut de lecture (quel qu'il soit). Retrait de la checklist (Checked) vérifié en local : la
+  fiche et le registre repassent à l'état normal. Entre deux appareils : délai de synchronisation (≤ 30 s).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -64,6 +64,7 @@ async function renderBoxes(list, recs){
 // ou vérifié, type « else »)
 function dotOf(r){
   const f = r.fields || {};
+  if (r.todo) return 'list';   // dans la checklist : violet, quel que soit le reste
   if (r.partial || (r.read && !r.manual && !['marker', 'cat', 'lot', 'fluor'].some(k => f[k]))) return 'bad';
   if (isChecked(r) || (window.Verify && Verify.state(r) === 'confirmed')) return 'ok';
   if (window.Verify && Verify.state(r) === 'check') return 'warn';
