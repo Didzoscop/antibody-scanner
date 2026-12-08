@@ -18,6 +18,16 @@ const MARKER_SKIP = new Set(['AND', 'ANTI', 'MOUSE', 'HUMAN', 'RAT', 'THE']);
 // marqueurs : grec écrit en latin (FcεRIα = FceRIa), et l / 1 / I, 0 / O confondus à la lecture, des deux côtés
 const greek = s => String(s || '').replace(/ε|epsilon/gi, 'e').replace(/α|alpha/gi, 'a').replace(/β|beta/gi, 'b').replace(/γ|gamma/gi, 'g');
 const MK = s => N(greek(s)).replace(/[L1]/g, 'I').replace(/0/g, 'O');
+// Correction automatique (v0.45) : seulement des confusions de lecture connues, caractère par caractère, au plus 2,
+// même longueur (CD1iC → CD11c, RB8-8C5 → RB6-8C5, BMS → BM8).
+const LK = s => N(greek(s)).replace(/[L1]/g, 'I').replace(/[0Q]/g, 'O').replace(/5/g, 'S').replace(/2/g, 'Z').replace(/[86]/g, 'B');
+// digits : accepte 6 ↔ 8 (chiffre contre chiffre). Pour un clone oui (le marqueur confirme déjà l'anticorps) ; pour un
+// marqueur non : CD8 / CD6 sont deux anticorps, et le fluorochrome ou le fabricant ne suffisent pas à trancher.
+function lookalike(a, b, digits = true){
+  const x = N(a), y = N(b); if (!x || x === y || x.length !== y.length || x.length < 3 || LK(x) !== LK(y)) return false;
+  let d = 0; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]){ d++; if (!digits && /\d/.test(x[i]) && /\d/.test(y[i])) return false; }
+  return d <= 2;
+}
 // fabricants : une marque et sa maison mère comptent pour un (eBioscience, Caltag… sont aujourd'hui Thermo Fisher)
 const VENDORS = [/INVITROGEN|EBIOSCIENCE|THERMO|LIFETECH|CALTAG|MOLECULARPROBES|AFFYMETRIX|APPLIEDBIO/, /^BD|BECTON|PHARMINGEN/, /R&?DSYSTEMS|^RD|BIOTECHNE|NOVUS/, /BIOLEGEND/];
 const vgroup = s => { const n = String(s || '').toUpperCase().replace(/[^A-Z&]/g, ''); const i = VENDORS.findIndex(re => re.test(n)); return i < 0 ? n.replace(/&/g, '') : 'G' + i; };
@@ -46,13 +56,29 @@ function judge(f, items){
   // la fiche dont le catalogue principal est celui lu passe avant celle qui le cite en second (« 108420 (also 108418) »)
   const score = c => [c.fluor, c.marker, c.clone, c.vendor].reduce((s, v) => s + (v === true ? 2 : v === false ? -3 : 0), 0) + (tokens(c.it.cat)[0] === cat ? 1 : 0);
   const best = hits.map(it => compare(f, it)).sort((a, b) => score(b) - score(a))[0];
+  // Le catalogue désigne l'anticorps : si la seule différence est une confusion de lecture (lookalike), on corrige.
+  // Jamais le catalogue (c'est lui l'ancre), ni le lot ni la date (absents du registre).
+  const orig = { clone: best.clone, marker: best.marker }, fix = {}, regClone = String(best.it.clone || '').replace(/^\s*clone\s*/i, '').trim();
+  if (best.clone === false && best.marker === true && lookalike(f.clone, regClone)){ fix.clone = regClone; best.clone = true; }
+  if (f.marker){
+    const words = `${best.it.target || ''} ${best.it.name || ''}`.split(/[^A-Za-z0-9\-]+/).filter(Boolean);
+    let m = f.marker;
+    for (const tok of f.marker.split(/[^A-Za-z0-9\-]+/).filter(x => x.length >= 3)){
+      const w = words.find(w => lookalike(tok, w, false) && N(w) !== N(tok)); if (w) m = m.replace(tok, w);
+    }
+    if (m !== f.marker){ fix.marker = m; best.marker = true; }
+  }
+  // il faut au moins un autre champ qui concorde de lui-même (fluorochrome, fabricant…) : sinon on ne corrige rien
+  if (Object.keys(fix).length && !['fluor', 'vendor', 'clone', 'marker'].some(k => !(k in fix) && best[k] === true)){
+    for (const k in fix){ best[k] = orig[k]; delete fix[k]; }
+  }
   const reasons = [];
   if (best.vendor === false) reasons.push('vendor');
   if (best.fluor === false) reasons.push('fluor');
   if (best.marker === false) reasons.push('marker');
   if (best.clone === false) reasons.push('clone');
   const it = best.it, ref = { rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
-  if (!reasons.length && (best.fluor === true || best.marker === true)) return { state: 'confirmed', ref };
+  if (!reasons.length && (best.fluor === true || best.marker === true)) return { state: 'confirmed', ref, ...(Object.keys(fix).length ? { fix } : {}) };
   if (!reasons.length) reasons.push('tooLittle');
   return { state: 'check', reasons, ref };
 }
@@ -96,7 +122,14 @@ async function run(){
       const v = await checkOne(r0);
       const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
       // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
-      r.verify = v; const done = fillable(r) ? fill(r) : [];
+      r.verify = v; const done = [];
+      if (v.state === 'confirmed' && v.fix){   // corrections sûres : appliquées, l'ancienne valeur est gardée et notée au journal
+        r.autofix = r.autofix || {};
+        for (const [k, val] of Object.entries(v.fix)){ r.autofix[k] = { from: r.fields[k], to: val }; r.fields[k] = val; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
+        if (typeof logAct === 'function') logAct('autofix', r, Object.fromEntries(Object.entries(v.fix).map(([k, val]) => [k, [r.autofix[k].from, val]])));
+        v.sig = sig(r.fields);
+      }
+      if (fillable(r)) done.push(...fill(r));
       r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done);
       await new Promise(ok => setTimeout(ok, 400));
     }
@@ -111,7 +144,7 @@ async function run(){
 function shown(r, done){
   if (typeof viewing !== 'undefined' && viewing && viewing.id === r.id){
     showVerify(r); const form = $('fields');
-    for (const k of done){ const el = form.elements[k]; if (el && !el.value){ el.value = r.fields[k]; el.classList.add('code'); el.classList.remove('missing', 'unsure'); el.title = t('fromReg'); } }
+    for (const k of done){ const el = form.elements[k]; if (el && (!el.value || (r.autofix && r.autofix[k] && el.value === r.autofix[k].from))){ el.value = r.fields[k]; el.classList.add('code'); el.classList.remove('missing', 'unsure'); el.title = r.autofix && r.autofix[k] ? t('fixedReg', { s: r.autofix[k].from }) : t('fromReg'); } }
     viewing.fields = r.fields; viewing.conf = r.conf; viewing.verify = r.verify;
     // pas compté comme une modification de la personne dans le journal
     if (typeof viewSnap !== 'undefined' && viewSnap && viewSnap.fields) for (const k of done) viewSnap.fields[k] = r.fields[k];

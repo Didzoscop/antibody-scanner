@@ -49,6 +49,7 @@ a.btn{color:inherit;text-decoration:none}
 .btn.danger{color:var(--err);border-color:var(--err);box-shadow:var(--b) var(--b) 0 var(--err)}
 .btn[disabled]{opacity:.4;cursor:default}
 .count{background:var(--ink);color:var(--paper);padding:0 .4rem;font-size:.85rem;min-width:1.6rem;text-align:center}
+#btnRestart{font-size:1.7rem;line-height:1;font-weight:700}
 .flag{padding:4px;min-width:44px;min-height:44px;border:var(--b) solid var(--ink);background:var(--paper);box-shadow:var(--b) var(--b) 0 var(--ink);line-height:0;display:grid;place-items:center}
 .flag:active{transform:translate(var(--b),var(--b));box-shadow:none}
 .flag svg{width:22px;height:22px;display:block;shape-rendering:crispEdges}
@@ -183,6 +184,15 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 .regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(210px,25vw,290px) 1fr;
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
+.movepad{position:fixed;left:calc(1rem + var(--sl));bottom:1rem;z-index:35;background:var(--paper);border:var(--b) solid var(--ink);
+  box-shadow:var(--b) var(--b) 0 var(--ink);padding:.5rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;width:13.4rem}
+/* portrait : la grille est sous la colonne de gauche, la croix va en bas à droite, par-dessus la liste */
+@media (orientation:portrait){.movepad{left:auto;right:calc(.6rem + var(--sr))}}
+.movepad.hidden{display:none}
+.mpwhat{margin:0;font-weight:700;font-size:.85rem;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpgrid{display:grid;grid-template-columns:repeat(3,4rem);grid-template-rows:repeat(3,4rem);gap:.3rem;justify-content:center}
+.mpgrid .btn{min-width:0;padding:0;font-size:1.6rem;display:grid;place-items:center}
+.mpgrid #mpInfo{font-size:.75rem}
 .rp-side{display:flex;flex-direction:column;gap:.85rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
 .rp-title{display:flex;align-items:center;gap:.5rem}
 .rp-title h2{margin:0 auto 0 0;font-size:1.1rem;text-transform:uppercase;letter-spacing:.06em}
@@ -270,9 +280,11 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .panel .modes{flex-wrap:wrap}.panel .modes .btn{flex:1 1 40%}
 /* modes de scan et boîtes */
 .panel .modes{gap:.5rem}.panel .modes .btn{font-size:1rem;letter-spacing:.04em}
-.minibox{display:flex;justify-content:center}.minibox.hidden{display:none}
+.panel{position:relative}
+.minibox{position:absolute;top:.6rem;right:.6rem;display:flex}.minibox.hidden{display:none}
+.panel:has(.minibox:not(.hidden)) .txt{padding-right:5.2rem}
 .mgrid{display:grid;gap:0}
-.mgrid i{display:block;margin:1.5px;border:1.5px solid var(--ink);border-radius:50%;opacity:.35}
+.mgrid i{display:block;margin:1px;border:1px solid var(--ink);border-radius:50%;opacity:.35}
 .mgrid i.m{border-radius:4px}
 .mgrid i.on{background:var(--ink);opacity:1}
 .mgrid i.next{opacity:1;border-color:#E8812F;background:#FFD9B0}
@@ -379,6 +391,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="spin hidden" id="spin"></div>
     <div class="topl">
       <button class="flag" id="btnBack" type="button" data-i18n-aria="back"><svg viewBox="0 0 11 11" fill="currentColor"><path d="M4 1h2v2H4zM2 3h2v2H2zM0 5h11v1H0zM2 6h2v2H2zM4 8h2v2H4z"/><path d="M1 4h2v3H1z"/></svg></button>
+      <button class="flag hidden" id="btnRestart" type="button" data-i18n-aria="restart">↺</button>
       <button class="flag" id="btnGear" type="button" data-i18n-aria="settings"><svg viewBox="0 0 11 11" fill="currentColor"><path d="M4 0h3v2H4zM4 9h3v2H4zM0 4h2v3H0zM9 4h2v3H9zM1 1h2v2H1zM8 1h2v2H8zM1 8h2v2H1zM8 8h2v2H8zM3 2h5v1H3zM3 8h5v1H3zM2 3h1v5H2zM8 3h1v5H8z"/></svg></button>
     </div>
     <div class="topr">
@@ -427,6 +440,16 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <!-- Registre : page entière. Commandes dans une colonne étroite (paysage) ou en haut (portrait), liste sur toute la
      hauteur restante, en plusieurs colonnes si la place le permet. -->
 <section class="regpage" id="sheetRegister" data-i18n-aria="register">
+  <!-- déplacer une fiole dans une boîte consultée : flèches assez grandes pour le doigt -->
+  <div class="movepad hidden" id="movePad">
+    <p class="mpwhat" id="mpWhat"></p>
+    <div class="mpgrid">
+      <i></i><button class="btn" type="button" id="mpUp" aria-label="up">▲</button><i></i>
+      <button class="btn" type="button" id="mpLeft" aria-label="left">◀</button><button class="btn sm" type="button" id="mpInfo" data-i18n="mpInfo"></button><button class="btn" type="button" id="mpRight" aria-label="right">▶</button>
+      <i></i><button class="btn" type="button" id="mpDown" aria-label="down">▼</button><i></i>
+    </div>
+    <button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button>
+  </div>
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm" type="button" data-close data-i18n="close"></button></div>
     <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button></div>
@@ -611,7 +634,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.43';
+const VERSION = 'v0.44';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -671,7 +694,7 @@ const I18N = {
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
-    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot',
+    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Details', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
     'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
@@ -697,7 +720,7 @@ const I18N = {
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
     reading: 'Reading the label…', readFail: 'Could not read the label: ', reread: 'Read again', saveFields: 'Save fields', fieldsSaved: 'Fields saved',
-    readDone: 'Read: {s}', fromCode: 'read from a barcode', fromReg: 'filled in from Antibody Registry', checkFields: 'Automatic reading: check before relying on it.',
+    readDone: 'Read: {s}', fromCode: 'read from a barcode', fromReg: 'filled in from Antibody Registry', fixedReg: 'corrected by Antibody Registry (read: {s})', checkFields: 'Automatic reading: check before relying on it.',
     viewTitle: 'Scan of {d}', save: 'Save', del: 'Delete', delAsk: 'Delete this scan?', alt: 'Unrolled label', file: 'label',
     run: 'Run scan', stop: 'Stop', starting: 'Starting…', camFail: 'Camera unavailable', https: ' (the page must be opened over https)',
     zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
@@ -711,6 +734,8 @@ const I18N = {
     settle: ['Vial detected', 'Let go of the vial for a moment: the scan starts once it is still.'],
     blurry: ['Keep turning, more slowly', 'Some parts of the label were only seen blurred. The bar fills up as they are seen sharp.'],
     removed: 'Vial removed before the scan finished. Put it back to start again.',
+    restart: 'Start again', restarted: 'Waiting for a vial: the empty holder has been measured again.',
+    badStitch: ['Turn the vial again', 'The label did not join up properly: scanning it once more.'],
     saved: 'Scan saved to the register', savedNoJ: 'Scan saved (label start not found)', saveFail: 'Could not save the scan: ',
     again: 'Scan saved. Run again whenever you like.', videoEnd: 'End of video: full turn not detected.',
     res: 'Resolution {w}×{h}', fps: ' at {f} fps', noCtl: ' This browser cannot set exposure or focus (Safari on iPhone, for example).',
@@ -746,7 +771,7 @@ const I18N = {
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',
-    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case',
+    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Détails', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
     'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
@@ -772,7 +797,7 @@ const I18N = {
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
     csvNone: 'Aucun scan à exporter.', backupDone: 'Sauvegarde prête', restored: '{n} scans restaurés ({d} déjà présents)', restoreFail: 'Restauration impossible : ',
     reading: "Lecture de l'étiquette…", readFail: "Lecture de l'étiquette impossible : ", reread: 'Relire', saveFields: 'Enregistrer les champs', fieldsSaved: 'Champs enregistrés',
-    readDone: 'Lu : {s}', fromCode: 'lu dans un code-barres', fromReg: 'complété par Antibody Registry', checkFields: 'Lecture automatique : à vérifier avant de s’y fier.',
+    readDone: 'Lu : {s}', fromCode: 'lu dans un code-barres', fromReg: 'complété par Antibody Registry', fixedReg: 'corrigé par Antibody Registry (lu : {s})', checkFields: 'Lecture automatique : à vérifier avant de s’y fier.',
     viewTitle: 'Scan du {d}', save: 'Enregistrer', del: 'Supprimer', delAsk: 'Supprimer ce scan ?', alt: 'Étiquette déroulée', file: 'etiquette',
     run: 'Lancer le scan', stop: 'Stop', starting: 'Démarrage…', camFail: 'Caméra inaccessible', https: ' (la page doit être ouverte en https)',
     zone: ['Zone de scan', "Socle vide : placez le cadre sur la fenêtre du socle (glisser, coins, pincer), puis lancez le scan. Il peut déborder de la fiole : l'app mesure la fiole et choisit elle-même la bande à utiliser."],
@@ -786,6 +811,8 @@ const I18N = {
     settle: ['Fiole détectée', "Lâchez la fiole un instant : le scan démarre dès qu'elle ne bouge plus."],
     blurry: ['Continuez, plus lentement', "Certaines zones de l'étiquette n'ont été vues que floues. La barre se remplit à mesure qu'elles sont vues nettes."],
     removed: 'Fiole retirée avant la fin du scan. Reposez-la pour recommencer.',
+    restart: 'Recommencer', restarted: 'En attente d’une fiole : le socle vide a été mesuré à nouveau.',
+    badStitch: ['Tournez encore la fiole', "L'étiquette s'est mal recollée : on la scanne une fois de plus."],
     saved: 'Scan enregistré dans le registre', savedNoJ: "Scan enregistré (début de l'étiquette non trouvé)", saveFail: "Impossible d'enregistrer le scan : ",
     again: 'Scan enregistré. Relancez quand vous voulez.', videoEnd: 'Fin de la vidéo : tour complet non détecté.',
     res: 'Résolution {w}×{h}', fps: ' à {f} i/s', noCtl: " Ce navigateur ne permet pas de régler l'exposition ni la mise au point (c'est le cas de Safari sur iPhone).",
@@ -989,7 +1016,7 @@ function fillFields(r){
   const fromReg = new Set(r.conf ? FIELDS.filter(k => r.conf[k] === 'registry') : []);
   if (r.conf) for (const k of FIELDS){ if (r.conf[k] === 'code' || r.conf[k] === 'registry') fromCode.add(k); }
   else for (const c of r.code || []){ const g = LabelReader.parseCode(c); if (g.lot) fromCode.add('lot'); if (g.exp) fromCode.add('exp'); if (g.ref && /^\d{5,8}$/.test(g.ref)) fromCode.add('cat'); }
-  for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = fromReg.has(k) ? t('fromReg') : fromCode.has(k) ? t('fromCode') : ''; }
+  for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = r.autofix && r.autofix[k] && r.autofix[k].to === el.value ? t('fixedReg', { s: r.autofix[k].from }) : fromReg.has(k) ? t('fromReg') : fromCode.has(k) ? t('fromCode') : ''; }
   markConf(form, r);
   form.elements.boxName.value = r.boxName || ''; form.elements.pos.value = r.pos || '';
   form.elements.type.value = r.type === 'else' ? 'else' : 'antibody';
@@ -1383,6 +1410,7 @@ function setState(s, small){
   roiEl.classList.toggle('locked', !zone);
   roiEl.dataset.tone = s === 'scan' ? 'busy' : s === 'wait' || s === 'next' ? 'wait' : s === 'done' ? 'ok' : '';
   $('spin').classList.toggle('hidden', s !== 'scan');
+  $('btnRestart').classList.toggle('hidden', s !== 'scan' && s !== 'done');
   $('swapCard').classList.toggle('hidden', !(s === 'done' || s === 'next'));
   if (!(s === 'scan' || s === 'done')) setGauge(0);
   if (s !== 'scan') $('fps').textContent = '';
@@ -1434,6 +1462,14 @@ function startRun(){
   }
   det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait');
 }
+// ↺ : l'app croit parfois qu'une fiole est encore là alors qu'on l'a retirée (le fond a changé). On abandonne ce scan
+// et on remesure le socle vide tout de suite, au lieu d'attendre que le fond se recale tout seul.
+$('btnRestart').onclick = () => {
+  if (state !== 'scan' && state !== 'done') return;
+  engine = null; probe = null; band = null; drawBand();
+  if (source.kind === 'file'){ startEngine(); stepFile(+params.get('start') || 0); return; }
+  det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait', t('restarted'));
+};
 $('btnRun').onclick = () => {
   if (state === 'scan' && engine) stopScan();
   else if (state !== 'zone'){ engine = null; Boxes.stop(); setState('zone'); }
@@ -1456,7 +1492,7 @@ function setupCrop(){
   crop = { x: Math.round(roi.x * vw + (rw - cw) / 2), y: Math.round(roi.y * vh), w: Math.max(8, Math.round(cw)), h: Math.round(rh) };
   // hauteur de travail plafonnée à 480 px : deux fois moins de calcul qu'à 720, donc assez d'images par seconde
   // sur téléphone pour suivre une rotation à la main (à 15 images/s, les à-coups dépassent ce qui est mesurable)
-  const k = Math.min(1, 480 / crop.h);
+  const k = Math.min(1, 480 / crop.h); recentW = [];   // autre cadre : les tours des scans précédents ne comparent plus
   W = Math.max(16, Math.round(crop.w * k) & ~1); H = Math.max(16, Math.round(crop.h * k) & ~1);
   wc = document.createElement('canvas'); wc.width = W; wc.height = H; wctx = wc.getContext('2d');
 }
@@ -1617,8 +1653,21 @@ function drawProgress(r){
 }
 const fpsHist = [];
 function setGauge(pct){ $('gauge').style.setProperty('--p', pct + '%'); $('gauge').setAttribute('aria-valuenow', pct); $('pct').textContent = pct + ' %'; }
-async function finish(){
+// Panorama raté : sur la boîte de décembre 2026, les 2 panoramas ratés sur 48 étaient deux fois plus étroits que les
+// autres (182 et 258 px de tour pour ~380–450) : le tour trouvé était faux. On compare donc au tour des derniers scans
+// de la série (même cadre) ; nettement plus court ou plus long : on refait le tour, une fois (une fiole d'une autre
+// taille est ensuite acceptée).
+let recentW = [], stitchRetry = false;
+async function finish(fromStop){
   const { canvas, junction } = engine.result(); engine = null;
+  if (scanMode !== 'consume' && !fromStop && source.kind !== 'file' && recentW.length >= 3){
+    const med = [...recentW].sort((a, b) => a - b)[recentW.length >> 1], k = canvas.width / med;
+    if ((k < .7 || k > 1.5) && !stitchRetry){
+      stitchRetry = true; navigator.vibrate && navigator.vibrate([200, 100, 200]);
+      startEngine(); setStatus(...t('badStitch'), 'err'); return;
+    }
+  }
+  stitchRetry = false; if (scanMode !== 'consume'){ recentW.push(canvas.width); if (recentW.length > 8) recentW.shift(); }
   setGauge(100);
   navigator.vibrate && navigator.vibrate([60, 60, 120]);
   // mode Consumed : la fiole n'entre pas dans le stock ; on choisit laquelle des fioles connues vient d'être finie
@@ -1655,7 +1704,7 @@ async function stopScan(){
   // tour pas encore vérifié : on compare toutes les circonférences possibles ; à défaut, le tour repéré en direct
   const pg = e.umax - e.umin > 2.5 * e.W && !e.verified ? e.periodogram() : null;
   const P = e.verified ? e.period : pg && pg.c >= .7 ? pg.P : e.period || (e.umax - e.umin > 2.5 * e.W ? e.periodFromPanorama() : 0);
-  if (P){ e.period = P; engine = e; finish(); return; }
+  if (P){ e.period = P; engine = e; finish(true); return; }
   setState('zone'); savePartial(e);
 }
 async function savePartial(e){

@@ -34,6 +34,7 @@ document.querySelectorAll('.rp-tabs .btn').forEach(b => b.onclick = () => setTab
 
 // rendu des onglets Boxes et Consumed dans la liste du registre ; renvoie false pour l'onglet Scans (rendu par index.html)
 async function renderTab(list, recs){
+  if (!(tab === 'boxes' && openBox)){ moveSel = null; $('movePad').classList.add('hidden'); }
   if (tab === 'boxes') return renderBoxes(list, recs), true;
   if (tab === 'consumed') return renderConsumed(list, recs), true;
   return false;
@@ -76,7 +77,48 @@ async function renderBox(list, recs, b){
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
   const g = li.querySelector('.bv-grid');
   g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
-  Boxes.drawGrid(g, b.layout, { occupied: occ, onTap: s => { const r = byPos.get(s.label); if (r) slotActions(r, s.label, b.name); else toast(t('emptySlot', { p: s.label })); } });
+  // Déplacer : un appui sur une fiole la sélectionne et ouvre la croix de flèches ; chaque flèche la pousse d'une case
+  // (échange si la case est prise) ; un appui sur une case vide l'y envoie directement.
+  if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;
+  Boxes.drawGrid(g, b.layout, { occupied: occ, selected: s => !!moveSel && s.label === moveSel.pos, onTap: s => {
+    const r = byPos.get(s.label);
+    if (r){ moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0(); }
+    else if (moveSel) moveTo(b, s.label, byPos);
+    else toast(t('emptySlot', { p: s.label }));
+  } });
+  showPad(moveSel ? b : null, byPos);
+}
+const renderBox0 = () => renderRegister();
+let moveSel = null;
+function showPad(b, byPos){
+  const pad = $('movePad'); pad.classList.toggle('hidden', !b || !moveSel);
+  if (!b || !moveSel) return;
+  const r = byPos.get(moveSel.pos);
+  $('mpWhat').textContent = `${moveSel.pos} · ${r ? nameOf(r) : ''}`;
+  for (const [id, dr, dc] of [['mpUp', -1, 0], ['mpDown', 1, 0], ['mpLeft', 0, -1], ['mpRight', 0, 1]]) $(id).onclick = () => step(b, byPos, dr, dc);
+  $('mpInfo').onclick = () => { const x = byPos.get(moveSel.pos); if (x) slotActions(x, moveSel.pos, b.name); };
+  $('mpDone').onclick = () => { moveSel = null; pad.classList.add('hidden'); renderRegister(); };
+}
+// case voisine dans la direction (dr, dc), en tenant compte des cases fusionnées
+function step(b, byPos, dr, dc){
+  if (!moveSel) return;
+  const slots = Boxes.slotsOf(b.layout), cur = slots.find(x => x.label === moveSel.pos); if (!cur) return;
+  const r = dr < 0 ? cur.r0 - 1 : dr > 0 ? cur.r1 + 1 : cur.r0, c = dc < 0 ? cur.c0 - 1 : dc > 0 ? cur.c1 + 1 : cur.c0;
+  const to = slots.find(x => r >= x.r0 && r <= x.r1 && c >= x.c0 && c <= x.c1);
+  if (to) moveTo(b, to.label, byPos);
+}
+let moving = false;
+async function moveTo(b, label, byPos){
+  if (!moveSel || moving || label === moveSel.pos) return;
+  moving = true;
+  try {
+    const from = moveSel.pos, r = await DB.get(moveSel.id); if (!r) return;
+    const o = byPos.get(label), other = o ? await DB.get(o.id) : null;
+    r.pos = label; await DB.put(r); logAct('move', r, { box: b.name, from, to: label });
+    if (other){ other.pos = from; await DB.put(other); logAct('move', other, { box: b.name, from: label, to: from }); }   // échange
+    moveSel.pos = label;
+  } finally { moving = false; }
+  renderRegister();
 }
 /* Supprimer une boîte : n'importe quel membre de l'équipe (le mot de passe d'équipe suffit). Si elle contient des
    anticorps : les supprimer, les marquer consommés (ils gardent leur ancienne place) ou les garder sans emplacement. */

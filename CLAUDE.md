@@ -171,6 +171,21 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   fluorochrome), vert = vérifiée par la personne ou confirmée par Antibody Registry, orange = vérification manuelle
   nécessaire ; pas de point sinon (pas encore vérifiée, type « else »).
 
+- **v0.44** :
+  - Plan de boîte du scan déplacé en petit en haut à droite du panneau (cases de 5 à 8 px).
+  - Déplacer une fiole : dans une boîte consultée, un appui sélectionne la fiole et ouvre une croix de flèches
+    (`#movePad`, colonne de gauche ; en portrait en bas à droite). Chaque flèche la pousse d'une case (échange si la case
+    est prise) ; un appui sur une case vide l'y envoie ; « Details » ouvre l'ancien menu (ouvrir, consommer). Journal : move.
+  - Bouton ↺ (`#btnRestart`, en haut à gauche, pendant scan/done) : abandonne le scan et remesure le socle vide
+    (det.bg remis à zéro). À n'utiliser que fiole retirée (sinon le fond appris contient la fiole).
+  - Panorama raté : tour (largeur) comparé à la médiane des derniers scans de la série (même cadre, `recentW`) ; hors
+    0,7–1,5 × : on refait le tour une fois, automatiquement. Pas sur Stop, pas sur vidéo. Base : 2 ratés sur 48 dans la
+    boîte de décembre 2026, deux fois plus étroits que les autres. Pas testé sur un vrai panorama raté.
+  - Correction automatique (verify.js, `fix`) : fiole confirmée par son catalogue ; clone ou mot du marqueur qui ne
+    diffère du registre que par des confusions de lecture (1/I/l, 0/O, 5/S, 2/Z, 8/B, et 6/8 pour le clone seulement),
+    même longueur, ≤ 2 caractères. Il faut un autre champ qui concorde de lui-même ; le clone exige le marqueur. Jamais
+    catalogue, lot, date. Ancienne valeur dans `rec.autofix`, journal « autofix », info-bulle « corrected… (read: X) ».
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

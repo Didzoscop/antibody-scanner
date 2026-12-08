@@ -140,7 +140,7 @@ async function updateInfo(){
 async function drawMini(){
   const el = $('miniBox'); if (!current){ el.innerHTML = ''; return; }
   const L = current.layout, occ = await occupancy(), slots = slotsOf(L), next = slots.find(x => !occ.has(x.label));
-  const w = el.clientWidth || 160, cell = Math.max(6, Math.min(16, Math.floor(w / L.cols)));
+  const cell = Math.max(5, Math.min(8, Math.floor(72 / Math.max(L.cols, L.rows))));   // petit, en haut à droite du panneau
   const g = document.createElement('div'); g.className = 'mgrid';
   g.style.gridTemplateColumns = `repeat(${L.cols}, ${cell}px)`; g.style.gridTemplateRows = `repeat(${L.rows}, ${cell}px)`;
   for (const x of slots){
