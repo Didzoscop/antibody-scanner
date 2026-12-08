@@ -262,6 +262,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     qui a un inventaire : le déplacer vers une autre équipe (`moveTeam`, images comprises) ou tout effacer (images
     effacées aussi) — avant, la base effaçait l'inventaire en silence (cascade). Pas testé connecté.
 
+- **v0.59** : Manage teams : bouton « People » par équipe → liste des ID (déclarés à la connexion, pas de comptes
+  personnels) tirée du journal (`teamPeople`) : dernière et première activité, nombre d'actions. Lecture des logs
+  réservée à l'admin (RLS logs_read) ; non testé connecté (sans session : « permission denied for table logs », normal).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

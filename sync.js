@@ -375,11 +375,18 @@ async function openTeams(){
   await lib(); await loadTeams();
   const list = $('tmList'); list.innerHTML = '';
   for (const tm of teams){
-    const li = document.createElement('li'); li.className = 'remrow';
-    li.innerHTML = '<div><b></b><span></span></div><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button>';
+    const li = document.createElement('li'); li.className = 'remrow tmrow';
+    li.innerHTML = '<div><b></b><span></span></div><button class="btn sm tm-who" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button><ul class="tmwho hidden"></ul>';
+    // qui utilise cette équipe : les ID déclarés à la connexion (pas de comptes personnels), d'après le journal
+    const bWho = li.querySelector('.tm-who'), ul = li.querySelector('.tmwho'); bWho.textContent = t('tmWho');
+    bWho.onclick = async () => {
+      if (!ul.classList.contains('hidden')){ ul.classList.add('hidden'); return; }
+      ul.innerHTML = `<li class="note">${t('syncBusy')}</li>`; ul.classList.remove('hidden');
+      try { renderWho(ul, await teamPeople(tm.id)); } catch (e){ ul.innerHTML = ''; const x = document.createElement('li'); x.className = 'note'; x.textContent = t('tmErr', { s: e.message }); ul.appendChild(x); }
+    };
     li.querySelector('b').textContent = tm.name; li.querySelector('div span').textContent = tm.is_admin ? 'Admin' : '…';
     if (!tm.is_admin) teamCounts(tm.id).then(c => { li.querySelector('div span').textContent = t('tmCounts', c); }).catch(() => {});
-    const [bRen, bPw, bDel] = li.querySelectorAll('.btn');
+    const [, bRen, bPw, bDel] = li.querySelectorAll('.btn');
     bRen.textContent = t('tmRename'); bPw.textContent = t('tmPass'); bDel.textContent = t('remDelete');
     // renommer : boîtes, fioles et journal sont rattachés à l'identifiant de l'équipe, pas à son nom : tout suit. Les
     // téléphones de l'équipe prennent le nouveau nom à leur prochaine synchronisation (refreshTeam).
@@ -428,6 +435,30 @@ async function openTeams(){
     list.appendChild(li);
   }
   $('teamsPage').classList.add('open');
+}
+// personnes d'une équipe : chaque ID du journal, avec sa première et sa dernière action, et son nombre d'actions
+async function teamPeople(id){
+  const by = new Map();
+  for (let page = 0; page < 20; page++){
+    const { data, error } = await sb.from('logs').select('who, at, action').eq('team_id', id).order('at', { ascending: false }).range(page * 1000, page * 1000 + 999);
+    if (error) throw error;
+    for (const l of data){
+      const k = l.who || '?', p = by.get(k) || { who: k, last: toMs(l.at), first: toMs(l.at), n: 0 };
+      p.n++; p.first = Math.min(p.first, toMs(l.at)); by.set(k, p);
+    }
+    if (data.length < 1000) break;
+  }
+  return [...by.values()].sort((a, b) => b.last - a.last);
+}
+function renderWho(ul, people){
+  ul.innerHTML = '';
+  if (!people.length){ const x = document.createElement('li'); x.className = 'note'; x.textContent = t('tmWhoNone'); ul.appendChild(x); return; }
+  for (const p of people){
+    const x = document.createElement('li'); x.innerHTML = '<b></b><span class="note"></span>';
+    x.querySelector('b').textContent = p.who + (p.who === '?' ? '' : DOMAIN);
+    x.querySelector('span').textContent = t('tmWhoLine', { l: fmtDate(p.last), f: fmtDate(p.first), n: p.n });
+    ul.appendChild(x);
+  }
 }
 // nombre de boîtes et de fioles (en stock ou consommées) d'une équipe
 async function teamCounts(id){
