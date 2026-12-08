@@ -298,12 +298,62 @@ function renderAccount(){
   $('accTeam').textContent = (team ? t('accTeam', { s: team.name }) : t('accNone')) + (user ? ' · ' + user + DOMAIN : '');
   $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
   $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
+  $('accActRow').classList.toggle('hidden', !(team && team.is_admin));
+  if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
 $('accIn').onclick = () => { closeSheets(); showLogin(); };
 $('accOut').onclick = signOut;
 $('accSync').onclick = syncNow;
 $('accTeams').onclick = () => { closeSheets(); openTeams(); };
+$('accActAs').onclick = async () => {
+  if (!team || !team.is_admin) return;
+  try { await loadTeams(); } catch (e){ toast(t('lgOffline')); return; }
+  const id = await choose({ title: t('actAsTitle'), text: t('actAsText'), options: teams.map(x => ({ label: x.name, value: x.id, primary: x.id === team.id })) });
+  if (id) await switchTeam(id);
+};
+
+/* ---------- Admin : travailler pour une équipe, déplacer une boîte ----------
+   L'équipe Admin n'a pas d'inventaire à elle : l'admin choisit l'équipe dont il voit et modifie l'inventaire (les règles
+   d'accès de la base l'y autorisent). Changer d'équipe = tout envoyer, vider la copie locale, recevoir l'autre équipe. */
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+async function flush(){
+  for (let i = 0; i < 40 && syncing; i++) await wait(250);
+  await syncNow();
+  // images pas encore envoyées (15 par tour) : quelques tours de plus
+  for (let i = 0; i < 10 && (await DB.all()).some(r => r.blob && !r.imgUp); i++) await syncNow();
+}
+async function switchTeam(id){
+  if (!team || !team.is_admin || id === team.id) return;
+  if (!teams.length) await loadTeams();
+  const tm = teams.find(x => x.id === id); if (!tm) return;
+  await flush(); await wipeLocal();
+  const home = team.home || team.id;
+  team = { id: tm.id, name: tm.name, is_admin: true, home, homeName: team.homeName || team.name };
+  store.set('team', team); renderAccount(); renderRegister();
+  log('admin-switch', tm.name); toast(t('actAsDone', { s: tm.name }));
+  await syncNow(); renderRegister();
+}
+// Déplacer une boîte (et ses fioles en stock) vers une autre équipe : copie dans la nouvelle équipe, suppression notée
+// dans l'ancienne (ses téléphones la retirent à leur synchronisation), images copiées puis effacées.
+async function moveBox(boxId, toId){
+  if (!team || !team.is_admin || !toId || toId === team.id) return false;
+  await flush();
+  const box = (store.get('boxes', []) || []).find(b => b.id === boxId); if (!box) return false;
+  const vials = (await DB.all()).filter(r => r.box === boxId), at = iso(Date.now()), from = team.id;
+  for (const r of vials) if (r.blob || r.needImg) await sb.storage.from('labels').copy(`${from}/${r.uid}.png`, `${toId}/${r.uid}.png`);
+  const rows = [...vials.map(r => ({ kind: 'vial', id: r.uid, data: strip(r) })), { kind: 'box', id: boxId, data: box }];
+  if (box.room) rows.push({ kind: 'room', id: box.room, data: { name: box.room, created: Date.now() } });
+  await upsert(rows.map(x => ({ team_id: toId, ...x, deleted: false, updated_at: at, updated_by: user })));
+  await upsert(rows.filter(x => x.kind !== 'room').map(x => ({ team_id: from, kind: x.kind, id: x.id, data: {}, deleted: true, updated_at: at, updated_by: user })));
+  const imgs = vials.map(r => `${from}/${r.uid}.png`);
+  for (let i = 0; i < imgs.length; i += 100) await sb.storage.from('labels').remove(imgs.slice(i, i + 100));
+  for (const r of vials) await DB.delRaw(r.id);
+  rawSet('boxes', (store.get('boxes', []) || []).filter(b => b.id !== boxId));
+  const ts = store.get('metaTs', {}); delete ts['box:' + boxId]; rawSet('metaTs', ts);
+  log('box-team', box.name, { to: (teams.find(x => x.id === toId) || {}).name || toId, vials: vials.length });
+  return true;
+}
 
 /* ---------- Équipes (Admin) ---------- */
 // Un compte se crée avec un client à part (sans session), pour que l'admin reste connecté. Changer un mot de passe =
@@ -362,7 +412,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 else if (team) syncNow();

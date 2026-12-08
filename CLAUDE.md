@@ -231,6 +231,24 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   aussi par l'adresse `?device=computer` ou `?device=phone`. Pose la classe `desk` sur <html> (styles ordinateur :
   `html.desk …`). Auto = souris détectée ; l'utilisateur trouvait la détection seule peu fiable.
 
+- **v0.56** :
+  - Fiche : petite roue « Checking Antibody Registry… » tant qu'une fiole modifiée n'est pas revérifiée (`needs(r)`).
+  - Box scan : case proposée = celle à droite de la dernière rangée dans la boîte (`lastPos`), ligne suivante en bout
+    de ligne, première libre à partir de là (`nextFree`, aussi pour le point orange du plan).
+  - Nomenclature du registre : marqueur reconnu pour ce catalogue (et fabricant, fluorochrome, clone non contredits) →
+    marqueur (cible du registre), clone, fluorochrome, fabricant remplacés par ceux du registre ; jamais catalogue, lot,
+    date. Lettres grecques (`greekify` : Fc epsilon RI alpha → FcεRIα). Un champ remis à la main après une correction
+    n'est plus touché (`autofix[k].to` différent).
+  - Équipes : une personne ne voit que son équipe (déjà le cas). Admin : bouton « Working for: X » (Réglages) →
+    `Sync.switchTeam` (tout envoyer, vider la copie locale, recevoir l'autre équipe ; `team.home` garde l'équipe Admin).
+    Création de boîte par l'admin : champ Team obligatoire (bascule sur cette équipe). Boîte consultée : « Team: X »
+    → `Sync.moveBox` (lignes copiées dans la nouvelle équipe, supprimées dans l'ancienne, images copiées puis
+    effacées). Pas testé connecté.
+  - CSV : un seul bouton « ⬇ CSV » → Everything / session / One box… (`choose()`, fenêtre de choix générique).
+  - « ⇄ Swap box » (registre) : page à deux boîtes (`openSwap`) From… / To… (existante ou nouvelle : fenêtre de création
+    en mode `onCreate`, sans scan) ; appui sur une fiole = sélection, sur une case vide = rangement, dans les deux sens.
+  - `choose()` : n'écoute « close » que si la fenêtre est vraiment fermée (deux choix enchaînés se fermaient).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

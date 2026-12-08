@@ -76,18 +76,32 @@ async function renderBox(list, recs, b){
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
     + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
-    + '<button class="btn sm bv-review" type="button"></button><button class="btn sm bv-csv" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+    + '<button class="btn sm bv-team hidden" type="button"></button><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
   const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
   rr.classList.toggle('hidden', !(window.Sync && Sync.team && Sync.team.is_admin));
   rr.onclick = () => rereadBox(b);
-  li.querySelector('.bv-csv').textContent = t('boxCsv');
+  // admin : changer l'équipe de la boîte (elle part avec ses fioles)
+  const tb = li.querySelector('.bv-team'), admin = !!(window.Sync && Sync.team && Sync.team.is_admin);
+  tb.classList.toggle('hidden', !admin);
+  if (admin){
+    tb.textContent = t('boxTeamBtn', { s: Sync.team.name });
+    tb.onclick = async () => {
+      try { await Sync.loadTeams(); } catch (e){ toast(t('lgOffline')); return; }
+      const n = recs.filter(r => r.box === b.id).length;
+      const to = await choose({ title: t('boxMoveTitle'), text: t('boxMoveText', { n, s: Sync.team.name }),
+        options: Sync.teams.filter(x => !x.is_admin && x.id !== Sync.team.id).map(x => ({ label: x.name, value: x.id })) });
+      if (!to) return;
+      tb.disabled = true;
+      try { if (await Sync.moveBox(b.id, to)){ toast(t('boxMoved', { s: (Sync.teams.find(x => x.id === to) || {}).name })); openBox = null; renderRegister(); } }
+      catch (e){ toast(t('syncErr', { s: e.message })); } finally { tb.disabled = false; }
+    };
+  }
   // relire seulement cette boîte (même page de relecture que le bouton Review)
   const nRv = recs.filter(r => r.box === b.id && r.pos && !r.todo && needsReview(r)).length;
   li.querySelector('.bv-review').textContent = t('boxReview', { n: nRv });
   li.querySelector('.bv-review').onclick = () => nRv ? openReview(false, b.id) : toast(t('boxReviewNone'));
-  li.querySelector('.bv-csv').onclick = async () => exportCsv((await DB.all()).filter(r => inStock(r) && r.box === b.id && r.pos), '_' + b.name.replace(/[^A-Za-z0-9]+/g, '-'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
   li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room ? '· ' + b.room : '· ' + t('roomNone');
@@ -331,7 +345,7 @@ $('remClose').onclick = () => $('remPage').classList.remove('open');
 
 window.Inventory = {
   renderTab, keyOf, inStock, consume, startMove, restore, consumeScan, setReminder, refreshBell,
-  get tab(){ return tab; },
+  get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }
 };

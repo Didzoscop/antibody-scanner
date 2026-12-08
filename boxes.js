@@ -97,15 +97,27 @@ async function counts(){   // fioles rangées (en stock) par boîte
   for (const r of recs) if (r.box && r.pos && r.status !== 'consumed') n.set(r.box, (n.get(r.box) || 0) + 1);
   return n;
 }
-async function openBoxSetup(){
+// onCreate : créer la boîte seulement (pas de scan), pour « Swap box » ; la boîte va à l'équipe en cours
+let createCb = null;
+async function openBoxSetup(opts = {}){
+  createCb = opts.onCreate || null;
   editing = false; selMode = false; sel.clear();
   usePreset(presets()[0]);
   $('bsName').value = t('boxDefault', { n: boxes().length + 1 });
   fillRooms(); $('bsRoom').value = store.get('lastRoom', '');
+  // équipe : celle de la personne, sans choix ; l'admin choisit (l'équipe Admin n'a pas d'inventaire)
+  const admin = !!(window.Sync && Sync.team && Sync.team.is_admin) && !createCb; $('bsTeamRow').classList.toggle('hidden', !admin);
+  if (admin){
+    try { await Sync.loadTeams(); } catch (e){}
+    const sel = $('bsTeam'); sel.innerHTML = `<option value="">${t('boxTeamPick')}</option>`;
+    for (const tm of Sync.teams.filter(x => !x.is_admin)){ const o = document.createElement('option'); o.value = tm.id; o.textContent = tm.name; sel.appendChild(o); }
+    sel.value = Sync.teams.some(x => x.id === Sync.team.id && !x.is_admin) ? Sync.team.id : '';
+  }
   // boîtes commencées
   const list = $('bsBoxes'), n = await counts(); list.innerHTML = '';
   const bs = boxes().slice().reverse();
-  $('bsContinue').classList.toggle('hidden', !bs.length);
+  $('bsContinue').classList.toggle('hidden', !bs.length || !!createCb);
+  $('bsStart').textContent = t(createCb ? 'boxCreate' : 'boxStart');
   for (const b of bs){
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn sm';
     btn.textContent = `${b.name} — ${n.get(b.id) || 0}/${slotsOf(b.layout).length}`;
@@ -170,7 +182,7 @@ async function updateInfo(){
 // (celle qui sera proposée après le scan) est entourée. Juste pour voir où on en est pendant qu'on tourne la fiole.
 async function drawMini(){
   const el = $('miniBox'); if (!current){ el.innerHTML = ''; return; }
-  const L = current.layout, occ = await occupancy(), slots = slotsOf(L), next = slots.find(x => !occ.has(x.label));
+  const L = current.layout, occ = await occupancy(), slots = slotsOf(L), next = nextFree(occ);
   const cell = Math.max(5, Math.min(8, Math.floor(72 / Math.max(L.cols, L.rows))));   // petit, en haut à droite du panneau
   const g = document.createElement('div'); g.className = 'mgrid';
   g.style.gridTemplateColumns = `repeat(${L.cols}, ${cell}px)`; g.style.gridTemplateRows = `repeat(${L.rows}, ${cell}px)`;
@@ -192,9 +204,16 @@ async function occupancy(){
   return map;
 }
 // ouvre la boîte pour la fiole qu'on vient de scanner ; done() quand elle est placée (ou passée)
+// case proposée : celle à droite de la dernière fiole rangée dans cette boîte, puis la ligne suivante depuis le début
+// (ordre de lecture) ; la première case libre à partir de là, en faisant le tour si besoin (v0.56)
+function nextFree(occ){
+  const slots = slotsOf(current.layout), last = (store.get('lastPos', {}) || {})[current.id], i0 = slots.findIndex(x => x.label === last) + 1;
+  for (let k = 0; k < slots.length; k++){ const x = slots[(i0 + k) % slots.length]; if (!occ.has(x.label)) return x; }
+  return null;
+}
 async function placeScan(id, done){
   placeId = id; onPlaced = done;
-  const occ = await occupancy(), free = slotsOf(current.layout).find(s => !occ.has(s.label));
+  const occ = await occupancy(), free = nextFree(occ);
   placeSel = free ? free.label : null;
   $('boxPlace').classList.remove('hidden'); $('bpBox').textContent = current.name + (current.room ? ' · ' + current.room : '');
   await drawPlace(); showWhat();
@@ -223,6 +242,7 @@ async function doPlace(){
   if (other && !confirm(t('boxReplace', { s: other.long, p: placeSel }))) return;
   if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); logAct('unplace', o, { box: current.name, pos: placeSel }); } }   // l'ancien anticorps n'a plus de case
   const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; await DB.put(r); logAct('place', r, { box: current.name, pos: placeSel }); }
+  store.set('lastPos', { ...(store.get('lastPos', {}) || {}), [current.id]: placeSel });
   toast(t('boxPlaced', { p: placeSel }));
   closePlace();
 }
@@ -232,7 +252,7 @@ function closePlace(){
 }
 
 /* ---------- Boutons ---------- */
-$('bsCancel').onclick = closeBoxSetup;
+$('bsCancel').onclick = () => { createCb = null; closeBoxSetup(); };
 $('bsRows').onchange = () => setSize(+$('bsRows').value, layout.cols);
 $('bsCols').onchange = () => setSize(layout.rows, +$('bsCols').value);
 $('bsSelect').onclick = () => { selMode = !selMode; sel.clear(); renderSetup(); };
@@ -248,11 +268,17 @@ $('bsSave').onclick = () => {
   list.push({ id: 'c' + Date.now(), name, rows: layout.rows, cols: layout.cols, merges: layout.merges });
   store.set('boxPresets', list); layoutName = name; editing = false; toast(t('boxPresetSaved', { s: name })); renderSetup();
 };
-$('bsStart').onclick = () => {
+$('bsStart').onclick = async () => {
+  if (window.Sync && Sync.team && Sync.team.is_admin && !createCb){
+    const to = $('bsTeam').value; if (!to){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; }
+    if (to !== Sync.team.id){ $('bsStart').disabled = true; try { await Sync.switchTeam(to); } finally { $('bsStart').disabled = false; } }
+  }
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
   const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);
   const b = { id: 'b' + Date.now(), name, room, layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
-  saveBoxes([...boxes(), b]); closeBoxSetup(); startBox(b);
+  saveBoxes([...boxes(), b]); closeBoxSetup();
+  if (createCb){ const cb = createCb; createCb = null; cb(b); return; }
+  startBox(b);
 };
 $('bpOk').onclick = confirmPlace;
 $('bpSkip').onclick = () => { if (!saving && placeId !== null) closePlace(); };
@@ -262,8 +288,59 @@ window.addEventListener('resize', () => {
   if (current) drawMini();
 });
 
+/* ---------- Changer de boîte (« Swap box ») ----------
+   Deux boîtes côte à côte : « From… » (d'où on prend) et « To… » (une boîte existante, ou une nouvelle créée avec la
+   fenêtre habituelle). Un appui sur une fiole la sélectionne (dans l'une ou l'autre boîte), un appui sur une case vide
+   l'y range ; on peut en déplacer autant qu'on veut, dans les deux sens. */
+let swFrom = null, swTo = null, swSel = null, swBusy = false;
+function openSwap(){ swFrom = swTo = null; swSel = null; $('swapPage').classList.remove('hidden'); drawSwap(); }
+function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; renderRegister(); }
+async function pickBox(which){
+  const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)), n = await counts();
+  const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0})`, value: b.id }));
+  if (which === 'to') opts.unshift({ label: t('swNew'), value: '+new', primary: true });
+  const v = await choose({ title: t(which === 'from' ? 'swFromT' : 'swToT'), options: opts }); if (!v) return;
+  if (v === '+new'){ openBoxSetup({ onCreate: b => { swTo = b.id; drawSwap(); } }); return; }
+  if (which === 'from') swFrom = v; else swTo = v;
+  swSel = null; drawSwap();
+}
+async function drawSwap(){
+  const recs = (await DB.all()).filter(r => r.status !== 'consumed' && !r.partial && r.box && r.pos), bs = boxes();
+  for (const [which, id] of [['from', swFrom], ['to', swTo]]){
+    const b = bs.find(x => x.id === id), btn = $(which === 'from' ? 'swFrom' : 'swTo'), g = $(which === 'from' ? 'swFromGrid' : 'swToGrid');
+    btn.textContent = b ? `${t(which === 'from' ? 'swFromL' : 'swToL')} ${b.name}${b.room ? ' · ' + b.room : ''}` : t(which === 'from' ? 'swFromT' : 'swToT');
+    btn.classList.toggle('primary', !b);
+    g.classList.toggle('empty', !b); g.innerHTML = '';
+    if (!b) continue;
+    const occ = new Map(), byPos = new Map();
+    for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' }); byPos.set(r.pos, r); }
+    drawGrid(g, b.layout, { occupied: occ, selected: s => !!swSel && swSel.box === b.id && swSel.pos === s.label, onTap: s => swapTap(b, s.label, byPos) });
+  }
+  const r = swSel && recs.find(x => x.id === swSel.id), f = r ? r.fields || {} : {};
+  $('swInfo').textContent = !swFrom || !swTo ? t('swHelp0') : r ? t('swHelpSel', { s: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', p: swSel.pos }) : t('swHelp1');
+}
+async function swapTap(b, label, byPos){
+  if (swBusy) return;
+  const r = byPos.get(label);
+  if (r){ swSel = { id: r.id, box: b.id, pos: label }; return drawSwap(); }
+  if (!swSel) return;
+  swBusy = true;
+  try {
+    const x = await DB.get(swSel.id); if (!x) return;
+    const from = `${x.boxName || ''} ${x.pos}`.trim();
+    x.box = b.id; x.boxName = b.name; x.pos = label; await DB.put(x);
+    logAct('move', x, { from, to: `${b.name} ${label}` });
+    swSel = { id: x.id, box: b.id, pos: label };   // reste sélectionnée : on peut la reposer ailleurs
+  } finally { swBusy = false; }
+  drawSwap();
+}
+$('swFrom').onclick = () => pickBox('from');
+$('swTo').onclick = () => pickBox('to');
+$('swClose').onclick = closeSwap;
+window.addEventListener('resize', () => { if (!$('swapPage').classList.contains('hidden')) drawSwap(); });
+
 window.Boxes = {
-  openSetup: openBoxSetup, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

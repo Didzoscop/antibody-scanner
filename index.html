@@ -100,6 +100,9 @@ html[lang="en"] .fl-fr,html[lang="fr"] .fl-en{display:none}
 .roi[data-tone="ok"]{border-color:var(--ok)}
 /* rotation trop rapide : cadre rouge qui clignote */
 .roi[data-tone="fast"]{border-color:var(--err);animation:blink .5s steps(1) infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.spin-sm{display:inline-block;width:.85em;height:.85em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:.4em;vertical-align:-.1em;animation:rot .8s linear infinite}
+.vnote.busy{color:var(--muted)}
 @keyframes blink{50%{border-color:var(--paper)}}
 /* le scan tourne : pointillés qui défilent autour du cadre */
 .roi[data-tone="busy"]{border-color:transparent;
@@ -311,7 +314,17 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bp-size label{display:flex;align-items:center;gap:.3rem;font-size:.8rem}
 .bp-size input,.bp-name input{width:4rem;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}
 .bp-size input:not([type=number]){flex:1;width:auto;min-width:0}
-.bp-name{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem}.bp-name input{width:100%}
+.swappage{position:fixed;inset:0;z-index:44;background:var(--bg);display:flex;flex-direction:column;gap:.8rem;
+  padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl))}
+.swappage.hidden{display:none}
+.sw-head{display:flex;align-items:center;gap:1rem}.sw-head .note{flex:1}
+.sw-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;min-height:0}
+.sw-col{display:flex;flex-direction:column;gap:.6rem;min-height:0}
+.sw-pick{min-height:56px;font-size:1rem}
+.sw-grid{flex:1;min-height:0}.sw-grid.empty{border:3px dashed var(--muted)}
+@media (orientation:portrait){.sw-body{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
+.bp-name{display:flex;flex-direction:column;gap:.2rem;font-size:.8rem}.bp-name input,.bp-name select{width:100%}
+.bp-name select{border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0;font-family:inherit;color:inherit}
 .bp-actions{display:flex;gap:.5rem;margin-top:auto}.bp-actions .btn{flex:1}
 .bp-box{margin:0;font-weight:700;font-size:1rem}
 .bp-what{margin:0;border:2px solid var(--ink);background:var(--paper);padding:.35rem .5rem}
@@ -435,6 +448,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="note" id="syncNote"></p>
     <div class="row"><button class="btn" id="accSync" type="button" data-i18n="syncNow"></button><button class="btn" id="accIn" type="button" data-i18n="signIn"></button><button class="btn" id="accOut" type="button" data-i18n="signOut"></button></div>
     <div class="row"><button class="btn" id="accLogs" type="button" data-i18n="logs"></button><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
+    <!-- admin : l'équipe dont on voit et modifie l'inventaire -->
+    <div class="row hidden" id="accActRow"><button class="btn" id="accActAs" type="button"></button></div>
     <h3 class="group-title" data-i18n="display"></h3>
     <div class="row" id="devRow"><button class="btn sm" type="button" data-dev="auto" data-i18n="devAuto"></button><button class="btn sm" type="button" data-dev="desk" data-i18n="devDesk"></button><button class="btn sm" type="button" data-dev="phone" data-i18n="devPhone"></button></div>
     <p class="note" data-i18n="devNote"></p>
@@ -473,8 +488,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="rp-actions">
       <button class="btn sm primary" id="btnReview" type="button"></button>
       <button class="btn sm" id="btnAdd" type="button" data-i18n="addManual"></button>
-      <button class="btn sm" id="btnCsvLast" type="button"></button>
       <button class="btn sm" id="btnCsv" type="button" data-i18n="exportCsv"></button>
+      <button class="btn sm" id="btnSwap" type="button" data-i18n="swapBox"></button>
       <button class="btn sm" id="btnBackup" type="button" data-i18n="backup"></button>
       <button class="btn sm" id="btnRestore" type="button" data-i18n="restore"></button>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
@@ -547,6 +562,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <div class="bp-size"><input id="bsPresetName" data-i18n-ph="boxPresetName"><button class="btn sm" id="bsSave" type="button" data-i18n="boxSavePreset"></button></div>
     </div>
     <label class="bp-name"><span data-i18n="boxName"></span><input id="bsName" autocomplete="off"></label>
+    <label class="bp-name hidden" id="bsTeamRow"><span data-i18n="boxTeam"></span><select id="bsTeam"></select></label>
     <label class="bp-name"><span data-i18n="boxRoom"></span><input id="bsRoom" list="roomList" autocomplete="off" data-i18n-ph="roomPh"></label>
     <!-- pièces déjà utilisées par les boîtes de l'équipe : on en choisit une ou on en tape une nouvelle -->
     <datalist id="roomList"></datalist>
@@ -571,6 +587,20 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="col"><button class="btn" id="slOpen" type="button" data-i18n="slOpen"></button><button class="btn danger" id="slConsume" type="button" data-i18n="markConsumed"></button><button class="btn" id="slCancel" type="button" data-i18n="cancel"></button></div>
 </dialog>
 <!-- petite fenêtre de saisie de l'app (remplace la fenêtre du système : rappels, noms, mots de passe) -->
+<!-- Changer de boîte : deux boîtes côte à côte (boxes.js, openSwap) -->
+<section class="swappage hidden" id="swapPage">
+  <div class="sw-head"><b data-i18n="swapBox"></b><span class="note" id="swInfo"></span><button class="btn" id="swClose" type="button" data-i18n="close"></button></div>
+  <div class="sw-body">
+    <div class="sw-col"><button class="btn sw-pick" id="swFrom" type="button"></button><div class="sw-grid" id="swFromGrid"></div></div>
+    <div class="sw-col"><button class="btn sw-pick" id="swTo" type="button"></button><div class="sw-grid" id="swToGrid"></div></div>
+  </div>
+</section>
+<!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
+<dialog class="pix choose" id="chooseDlg">
+  <h2 id="chTitle"></h2>
+  <p class="slwhat"><span id="chText"></span></p>
+  <div class="col" id="chList"></div>
+</dialog>
 <dialog class="pix choose" id="askDlg">
   <h2 id="askTitle"></h2>
   <form id="askForm" class="askform">
@@ -654,7 +684,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.55';
+const VERSION = 'v0.56';
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -683,6 +713,23 @@ function ask({ title = '', text = '', value = '', type = 'text', min = 0 } = {})
     d.showModal(); if (!num) setTimeout(() => inp.focus(), 50);
   });
 }
+// options : [{ label, value, disabled?, primary? }] ; renvoie la valeur choisie, ou null (Annuler, Échap)
+function choose({ title = '', text = '', options = [] } = {}){
+  return new Promise(done => {
+    const d = $('chooseDlg'), list = $('chList'); $('chTitle').textContent = title; $('chText').textContent = text; list.innerHTML = '';
+    // la fermeture du choix précédent arrive parfois après l'ouverture de celui-ci (deux choix enchaînés) : on n'écoute
+    // « close » que si la fenêtre est vraiment fermée
+    let finished = false;
+    const onClose = () => { if (!d.open) end(null); };
+    const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); done(v); };
+    for (const o of [...options, { label: t('cancel'), value: null }]){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (o.primary ? ' primary' : '');
+      b.textContent = o.label; b.disabled = !!o.disabled; b.onclick = () => end(o.value); list.appendChild(b);
+    }
+    d.addEventListener('close', onClose);
+    d.showModal();
+  });
+}
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -698,7 +745,7 @@ const I18N = {
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
     tabScans: 'Scans', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
-    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The register then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
@@ -720,7 +767,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the register? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_list: 'in checklist', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_list: 'in checklist', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -734,7 +781,7 @@ const I18N = {
     lastReading: 'Reading…',
     addManual: '+ Add', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
-    search: 'Search (marker, lot, cat…)', exportCsv: 'CSV · all', backup: 'Backup', restore: 'Restore',
+    search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
     markChecked: 'Checked ✓', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
@@ -775,7 +822,7 @@ const I18N = {
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
     tabScans: 'Scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
-    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
+    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxTeam: 'Équipe', boxTeamPick: 'Choisir une équipe…', boxTeamNeed: 'Choisissez l’équipe de cette boîte', actAs: 'Travaille pour : {s}', actAsTitle: 'Travailler pour quelle équipe ?', actAsText: 'Le registre montre alors les boîtes et les fioles de cette équipe.', actAsDone: 'Vous travaillez pour {s}', boxTeamBtn: 'Équipe : {s}', boxMoveTitle: 'Déplacer cette boîte vers quelle équipe ?', boxMoveText: 'La boîte et ses {n} fioles passent à cette équipe ; elle disparaît de {s}.', boxMoved: 'Boîte déplacée vers {s}', 'act_admin-switch': "L'admin travaille pour une équipe", 'act_box-team': 'Boîte passée à une autre équipe', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
     conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
     noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
@@ -797,7 +844,7 @@ const I18N = {
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
     bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps du registre ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
     'act_box-delete': 'Boîte supprimée',
-    st_conf: 'confirmé', st_list: 'dans la checklist', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
+    st_conf: 'confirmé', st_list: 'dans la checklist', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfBusy: 'Recherche dans Antibody Registry…', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
     vf_notFound: 'n° de catalogue introuvable dans Antibody Registry.', vf_fluor: 'fluorochrome différent (registre : {s}).', vf_marker: 'marqueur différent (registre : {s}).',
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
@@ -811,7 +858,7 @@ const I18N = {
     lastReading: 'Lecture…',
     addManual: '+ Ajouter', manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
-    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'CSV · tout', backup: 'Sauvegarde', restore: 'Restaurer',
+    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
     markChecked: 'Vérifié ✓', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
@@ -934,7 +981,6 @@ async function renderRegister(){
   $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
   $('statNote').textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
-  $('btnCsvLast').textContent = t('csvLast', { n: lastSession(recs).length });
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const list = $('regList'); list.innerHTML = '';
   if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes et Consumed
@@ -1262,8 +1308,20 @@ function lastSession(recs){
   let i = s.length - 1; while (i > 0 && s[i].date - s[i - 1].date < SESSION_GAP) i--;
   return s.slice(i);
 }
-$('btnCsv').onclick = async () => exportCsv(await DB.all(), '');
-$('btnCsvLast').onclick = async () => exportCsv(lastSession(await DB.all()), '_session');
+// un seul bouton CSV : tout, dernière session, ou une boîte (celle ouverte proposée en premier)
+$('btnSwap').onclick = () => Boxes.openSwap();
+$('btnCsv').onclick = async () => {
+  const all = await DB.all(), sess = lastSession(all), inBox = id => all.filter(r => Inventory.inStock(r) && r.box === id && r.pos);
+  const k = await choose({ title: t('csvTitle'), options: [
+    { label: t('csvAllN', { n: all.length }), value: 'all' }, { label: t('csvLast', { n: sess.length }), value: 'sess', disabled: !sess.length },
+    { label: t('csvBoxes'), value: 'box', disabled: !Boxes.list().length }] });
+  if (k === 'all') return exportCsv(all, '');
+  if (k === 'sess') return exportCsv(sess, '_session');
+  if (k !== 'box') return;
+  const open = Inventory.openBoxId, bs = Boxes.list().slice().sort((a, b) => (b.id === open) - (a.id === open) || a.name.localeCompare(b.name));
+  const id = await choose({ title: t('csvBoxes'), options: bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${inBox(b.id).length})`, value: b.id, primary: b.id === open })) });
+  const b = bs.find(x => x.id === id); if (b) exportCsv(inBox(b.id), '_' + b.name.replace(/[^A-Za-z0-9]+/g, '-'));
+};
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
   const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];

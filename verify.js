@@ -17,6 +17,17 @@ const tokens = s => String(s || '').split(/[^A-Za-z0-9-]+/).map(N).filter(Boolea
 const MARKER_SKIP = new Set(['AND', 'ANTI', 'MOUSE', 'HUMAN', 'RAT', 'THE']);
 // marqueurs : grec écrit en latin (FcεRIα = FceRIa), et l / 1 / I, 0 / O confondus à la lecture, des deux côtés
 const greek = s => String(s || '').replace(/ε|epsilon/gi, 'e').replace(/α|alpha/gi, 'a').replace(/β|beta/gi, 'b').replace(/γ|gamma/gi, 'g');
+// noms du registre écrits avec les lettres grecques (« Fc epsilon RI alpha » → FcεRIα, « TNF alpha » → TNFα ; v0.56)
+const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', kappa: 'κ', lambda: 'λ' };
+// Collée au mot d'avant s'il est court (Fc, TNF, IFN, FcεRI) et au suivant s'il est court (RI, 4) : FcεRIα, TNFα,
+// IFNγ receptor, Integrin α4.
+const greekify = s => {
+  let out = String(s || '');
+  for (const [w, g] of Object.entries(GREEK)) out = out.replace(new RegExp(`(\\S*)\\s*\\b${w}\\b\\s*(\\S*)`, 'gi'), (m, prev, next) =>
+    prev + (prev && prev.length > 5 ? ' ' : '') + g + (next && next.length > 3 ? ' ' : '') + next);
+  return out;
+};
+const regName = it => greekify(String(it.target || '').replace(/\s*antibody\s*$/i, '').trim());
 const MK = s => N(greek(s)).replace(/[L1]/g, 'I').replace(/0/g, 'O');
 // Correction automatique (v0.45) : seulement des confusions de lecture connues, caractère par caractère, au plus 2,
 // même longueur (CD1iC → CD11c, RB8-8C5 → RB6-8C5, BMS → BM8).
@@ -75,6 +86,13 @@ function judge(f, items){
   if (Object.keys(fix).length && !['fluor', 'vendor', 'clone', 'marker'].some(k => !(k in fix) && best[k] === true)){
     for (const k in fix){ best[k] = orig[k]; delete fix[k]; }
   }
+  // Marqueur reconnu (en tout ou en partie) pour ce catalogue : l'anticorps est identifié, ses champs prennent les noms
+  // du registre (marqueur, clone, fluorochrome, fabricant) pour que l'inventaire parle d'une seule voix. Jamais le
+  // catalogue, le lot ni la date. Rien si le fabricant, le fluorochrome ou le clone contredisent (v0.56).
+  if (best.marker === true && best.vendor !== false && best.fluor !== false && best.clone !== false){
+    const want = { marker: regName(best.it), clone: regClone, fluor: best.regF || '', maker: best.it.vendor || '' };
+    for (const [k, v] of Object.entries(want)) if (v && v !== f[k] && !(k in fix)) fix[k] = v;
+  }
   const reasons = [];
   if (best.vendor === false) reasons.push('vendor');
   if (best.fluor === false) reasons.push('fluor');
@@ -112,7 +130,7 @@ const fillable = r => r.type !== 'else' && r.fields && r.verify && r.verify.stat
   && Object.entries(FILL).some(([k, x]) => !r.fields[k] && r.verify.ref[x]);
 function fill(r){
   const done = [];
-  for (const [k, x] of Object.entries(FILL)) if (!r.fields[k] && r.verify.ref[x]){ r.fields[k] = r.verify.ref[x]; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
+  for (const [k, x] of Object.entries(FILL)) if (!r.fields[k] && r.verify.ref[x]){ r.fields[k] = k === 'marker' ? greekify(r.verify.ref[x]) : r.verify.ref[x]; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
   r.verify.sig = sig(r.fields);   // les champs ajoutés viennent du registre : pas besoin de revérifier
   return done;
 }
@@ -128,8 +146,10 @@ async function run(){
       r.verify = v; const done = [];
       if (v.state === 'confirmed' && v.fix){   // corrections sûres : appliquées, l'ancienne valeur est gardée et notée au journal
         r.autofix = r.autofix || {};
+        // un champ remis à la main après une correction n'est plus touché (la personne a le dernier mot)
+        for (const k of Object.keys(v.fix)) if (r.autofix[k] && r.fields[k] !== r.autofix[k].to) delete v.fix[k];
         for (const [k, val] of Object.entries(v.fix)){ r.autofix[k] = { from: r.fields[k], to: val }; r.fields[k] = val; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
-        if (typeof logAct === 'function') logAct('autofix', r, Object.fromEntries(Object.entries(v.fix).map(([k, val]) => [k, [r.autofix[k].from, val]])));
+        if (done.length && typeof logAct === 'function') logAct('autofix', r, Object.fromEntries(done.map(k => [k, [r.autofix[k].from, r.fields[k]]])));
         v.sig = sig(r.fields);
       }
       if (fillable(r)) done.push(...fill(r));
@@ -166,7 +186,10 @@ function verifyText(r){
 function showVerify(r){
   for (const [el, btn] of [[$('verifyNote'), $('btnSuggest')], [$('rvVerify'), null]]){
     if (!el) continue;
-    const v = r.type === 'else' ? null : r.verify; el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : '');
+    const v = r.type === 'else' ? null : r.verify;
+    // modifiée et pas encore revérifiée : petite roue le temps de la recherche dans le registre
+    if (needs(r) && !broken && window.Sync && Sync.team && navigator.onLine){ el.innerHTML = '<i class="spin-sm"></i>'; el.append(t('vfBusy')); el.className = 'vnote busy'; }
+    else { el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : ''); }
     if (btn){
       btn.classList.toggle('hidden', !(v && v.suggest));
       if (v && v.suggest){
@@ -178,7 +201,7 @@ function showVerify(r){
 }
 const state = r => r.verify && r.type !== 'else' ? r.verify.state : '';
 
-window.Verify = { run, soon, showVerify, state, judge };
+window.Verify = { run, soon, showVerify, state, judge, greekify };
 setInterval(run, 20000);
 window.addEventListener('online', soon);
 setTimeout(run, 5000);
