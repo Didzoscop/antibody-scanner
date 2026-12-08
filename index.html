@@ -188,17 +188,23 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 /* la barre d'actions reste visible : seul le contenu défile */
 .fiche[open]{display:flex;flex-direction:column;max-height:94vh}.fiche .view{flex:1;min-height:0;overflow:auto}
 html.desk .fiche .view img{max-height:calc(94vh - 17rem)}
+html.desk .fiche .view .col{flex:1;max-width:none}.fiche .locard b{font-size:3rem}
+.locard{display:flex;align-items:center;gap:.9rem;border:var(--b) solid var(--ink);background:var(--paper);padding:.5rem .8rem;margin-bottom:.6rem}
+.locard b{font-size:1.9rem;line-height:1}.locard div{display:flex;flex-direction:column;font-size:.95rem}.locard small{color:var(--muted)}.locard .btn{margin-left:auto}
+.locard.none b{font-size:1rem;color:var(--muted)}
+.fiche .fields{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .9rem}
+.fiche .fields > :not(label){grid-column:1/-1}
+.fiche .fields label{grid-template-columns:1fr;gap:.2rem;font-size:1em}
+.fiche .fsec{display:none}
 html:not(.desk) .desk-only{display:none!important}html.desk .phone-only{display:none!important}
 /* téléphone (maquette B) : étiquette en haut, champs sur deux colonnes (nom au-dessus), Checked sur toute la largeur */
 html:not(.desk) .fiche .view{flex-direction:column;align-items:stretch;gap:.6rem}
 html:not(.desk) .fiche .view img{max-width:100%;max-height:30vh;margin:0 auto}
 html:not(.desk) .fiche .imgbtns{display:none}
 html:not(.desk) .fiche .view .col{max-width:none}
-html:not(.desk) .fiche .fields{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .7rem}
-html:not(.desk) .fiche .fields > :not(label){grid-column:1/-1}
-html:not(.desk) .fiche .fields label{grid-template-columns:1fr;gap:.15rem;font-size:.9em}
+html:not(.desk) .fiche .fields label{font-size:.9em}
 html:not(.desk) .fiche .fwhere{margin-left:0;flex-basis:100%}
-html:not(.desk) .fiche #btnChecked{flex-basis:100%;min-height:52px}
+html:not(.desk) .fiche #btnChecked{flex-basis:100%;min-height:52px;order:-1}
 html:not(.desk) .fiche .fbar{gap:.35rem;margin-top:.5rem;padding-top:.5rem}
 html:not(.desk) .fiche .fbar .btn:not(#btnChecked){min-height:40px;padding:.2rem .55rem;font-size:.75rem;flex:1 1 auto}
 html:not(.desk) .fiche .fbar .fsp{display:none}
@@ -546,6 +552,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="imgcol"><img id="viewImg" alt="">
       <div class="row spread imgbtns"><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button></div></div>
     <div class="col">
+      <!-- emplacement : affiché, pas modifiable ici (risque d'erreur) ; on le change avec Move (v0.71) -->
+      <div class="locard" id="locCard"><b id="locPos"></b><div><span id="locBox"></span><small id="locRoom"></small></div><button class="btn" type="button" id="btnMove" data-i18n="moveShort"></button></div>
       <!-- champs lus sur l'étiquette (reader.js), modifiables -->
       <form class="fields" id="fields" autocomplete="off">
         <p class="small" id="fieldsNote"></p>
@@ -562,16 +570,11 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_cat"></span><input name="cat"></label>
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
-        <p class="fsec" data-i18n="secLoc"></p>
-        <label><span data-i18n="f_box"></span><input name="boxName"></label>
-        <label><span data-i18n="f_pos"></span><input name="pos"></label>
       </form>
     </div>
   </div>
   <div class="fbar">
-    <button class="btn done" type="submit" form="fields" id="btnChecked" data-i18n="markChecked"></button>
     <button class="btn phone-only" type="button" id="btnRescanP" data-i18n="rescan"></button>
-    <button class="btn hidden" type="button" id="btnMove" data-i18n="moveBtn"></button>
     <button class="btn desk-only" type="button" id="btnConsumed"></button>
     <button class="btn desk-only" type="button" id="btnRemind" data-i18n="remSetBtn"></button>
     <button class="btn" type="button" id="btnTodo"></button>
@@ -580,6 +583,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <button class="btn danger desk-only" id="viewDel" type="button" data-i18n="del"></button>
     <button class="btn phone-only" type="button" id="btnMoreF" aria-label="More">⋯</button>
     <button class="btn" id="viewClose" type="button" data-i18n="close"></button>
+    <button class="btn done" type="submit" form="fields" id="btnChecked" data-i18n="markChecked"></button>
   </div>
 </dialog>
 <!-- Relecture : les scans à vérifier défilent un par un, les champs incertains en orange. Utilisable en portrait
@@ -738,7 +742,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.70';
+const VERSION = 'v0.71';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -845,7 +849,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
-    markChecked: 'Checked', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
+    markChecked: 'Checked', moveShort: '✥ Move', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
     reading: 'Reading the label…', readFail: 'Could not read the label: ', reread: 'Read again', saveFields: 'Save fields', fieldsSaved: 'Fields saved',
@@ -922,7 +926,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
     search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
-    markChecked: 'Vérifié', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
+    markChecked: 'Vérifié', moveShort: '✥ Déplacer', notInBox2: 'Pas dans une boîte', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
     csvNone: 'Aucun scan à exporter.', backupDone: 'Sauvegarde prête', restored: '{n} scans restaurés ({d} déjà présents)', restoreFail: 'Restauration impossible : ',
     reading: "Lecture de l'étiquette…", readFail: "Lecture de l'étiquette impossible : ", reread: 'Relire', saveFields: 'Enregistrer les champs', fieldsSaved: 'Champs enregistrés',
@@ -1193,7 +1197,7 @@ function fillFields(r){
   else for (const c of r.code || []){ const g = LabelReader.parseCode(c); if (g.lot) fromCode.add('lot'); if (g.exp) fromCode.add('exp'); if (g.ref && /^\d{5,8}$/.test(g.ref)) fromCode.add('cat'); }
   for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = r.autofix && r.autofix[k] && r.autofix[k].to === el.value ? t('fixedReg', { s: r.autofix[k].from }) : fromReg.has(k) ? t('fromReg') : fromCode.has(k) ? t('fromCode') : ''; }
   markConf(form, r);
-  form.elements.boxName.value = r.boxName || ''; form.elements.pos.value = r.pos || '';
+  showLoc(r);
   form.elements.type.value = r.type === 'else' ? 'else' : 'antibody';
   $('fieldsNote').textContent = busy ? t('reading') : r.fields && !isChecked(r) && !(r.manual && !r.blob) ? t('checkFields') : '';
   $('btnReread').disabled = busy;
@@ -1211,7 +1215,6 @@ async function saveFields(checked){
   for (const k of FIELDS) rec.fields[k] = $('fields').elements[k].value.trim();
   // type « else » (anticorps fait maison, autre réactif) : aucune base ne le connaît, il n'est pas vérifié
   rec.type = $('fields').elements.type.value === 'else' ? 'else' : 'antibody'; if (window.Verify) Verify.showVerify(rec);
-  rec.boxName = $('fields').elements.boxName.value.trim(); rec.pos = $('fields').elements.pos.value.trim().toUpperCase();
   if (checked) rec.checked = true;
   if (checked && rec.todo){ rec.todo = false; toast(t('todoDone')); }   // vérifiée : elle quitte la checklist
   await DB.put(rec); viewing = rec; renderRegister(); if (window.Verify) Verify.soon();
@@ -1228,6 +1231,14 @@ $('btnRescan').onclick = async () => {
   if (state === 'idle') await enterScan();
   toast(t('rescanOn', { s: name }));
 };
+// carte d'emplacement : case en grand, boîte, pièce ; Move ouvre la boîte avec la croix de flèches
+function showLoc(r){
+  const inBox = !!(r.box && r.pos && r.status !== 'consumed'), b = inBox ? Boxes.list().find(x => x.id === r.box) || {} : {};
+  $('locCard').classList.toggle('none', !inBox);
+  $('locPos').textContent = inBox ? r.pos : t('notInBox2');
+  $('locBox').textContent = inBox ? r.boxName || b.name || '' : ''; $('locRoom').textContent = inBox ? b.room || '' : '';
+  $('btnMove').classList.toggle('hidden', !inBox);
+}
 // en-tête de la fiche : nom de l'anticorps, pastille d'état (comme dans la liste), emplacement et date du scan
 function ficheHead(r){
   $('viewTitle').textContent = label(r) || (r.manual && !r.blob ? t('newEntry') : t('viewTitle', { d: fmtDate(r.date) }));
@@ -1264,7 +1275,6 @@ function openScan(r, u){
     toast(t(x.todo ? 'todoAdded' : 'todoRemoved')); showTodo(x); renderRegister();
   };
   // fiole rangée : la déplacer dans sa boîte (croix de flèches)
-  $('btnMove').classList.toggle('hidden', !(r.box && r.pos && r.status !== 'consumed'));
   $('btnMove').onclick = async () => { const x = await DB.get(r.id); await closeFiche(); if (x) Inventory.startMove(x); };
   if (window.Verify) Verify.showVerify(r);
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »

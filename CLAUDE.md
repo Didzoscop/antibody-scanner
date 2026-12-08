@@ -336,6 +336,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Reminder, Save, Delete) / Close. Classes `desk-only` / `phone-only`. Checked est hors du formulaire
   (`form="fields"`).
 
+- **v0.71 — fiche, variante 3** : carte d'emplacement en haut de la colonne des champs (`#locCard`, `showLoc` : case
+  en grand, boîte, pièce, bouton Move) ; boîte et case ne sont PLUS des champs modifiables dans la fiche (risque
+  d'erreur, demande de l'utilisateur) : on les change avec Move / Swap box. Champs en grille de deux colonnes, nom
+  au-dessus (ordinateur et téléphone). Barre : Checked en dernier, à droite (ordinateur) ; en haut, pleine largeur
+  (téléphone, `order:-1`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
