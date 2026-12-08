@@ -208,6 +208,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   « ✥ Move in box » de la fiche (`Inventory.startMove`) → boîte ouverte, fiole sélectionnée, croix de flèches ; pendant
   le déplacement, un appui sur une autre fiole la sélectionne, « Open » au centre de la croix ouvre la fiche.
 
+- **v0.51** : boîte consultée : appui / clic simple = fiche, toujours (même pendant un déplacement) ; appui long
+  (500 ms, téléphone) ou clic droit (ordinateur) = sélection pour déplacer (`opt.onHold` de `drawGrid`, le clic qui suit
+  un appui long est ignoré). Le bouton « Move » de la fiche reste.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

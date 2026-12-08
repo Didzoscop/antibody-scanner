@@ -100,17 +100,21 @@ async function renderBox(list, recs, b){
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
   const g = li.querySelector('.bv-grid');
   g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
-  // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : bouton « Move » de la fiche, qui
-  // ouvre la croix de flèches ; chaque flèche pousse la fiole d'une case (échange si la case est prise), un appui sur une
-  // case vide l'y envoie, un appui sur une autre fiole la sélectionne à son tour.
+  // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
+  // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
+  // la case est prise), un appui sur une case vide l'y envoie.
   if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;
-  Boxes.drawGrid(g, b.layout, { occupied: occ, selected: s => !!moveSel && s.label === moveSel.pos, onTap: s => {
-    const r = byPos.get(s.label);
-    if (r && moveSel){ moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0(); }
-    else if (r) openRec(r.id);
-    else if (moveSel) moveTo(b, s.label, byPos);
-    else toast(t('emptySlot', { p: s.label }));
-  } });
+  Boxes.drawGrid(g, b.layout, { occupied: occ, selected: s => !!moveSel && s.label === moveSel.pos,
+    onTap: s => {   // appui simple : la fiche (étiquette + champs) ; case vide pendant un déplacement : la fiole y va
+      const r = byPos.get(s.label);
+      if (r) openRec(r.id);
+      else if (moveSel) moveTo(b, s.label, byPos);
+      else toast(t('emptySlot', { p: s.label }));
+    },
+    onHold: s => {  // appui long / clic droit : sélectionner pour déplacer (croix de flèches)
+      const r = byPos.get(s.label); if (!r) return;
+      moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0();
+    } });
   showPad(moveSel ? b : null, byPos);
 }
 const renderBox0 = () => renderRegister();

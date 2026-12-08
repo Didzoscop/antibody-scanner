@@ -76,7 +76,15 @@ function drawGrid(el, L, opt = {}){
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
     if (opt.selected && opt.selected(s)) b.classList.add('sel');
     b.title = s.label + (occ ? ' · ' + occ.long : '');
-    if (opt.onTap) b.onclick = () => opt.onTap(s);
+    // appui long (téléphone) ou clic droit (ordinateur) : opt.onHold ; l'appui simple qui suit un appui long est ignoré
+    let held = false, timer = null;
+    if (opt.onTap) b.onclick = () => { if (held){ held = false; return; } opt.onTap(s); };
+    if (opt.onHold){
+      b.oncontextmenu = e => { e.preventDefault(); if (!held) opt.onHold(s); };
+      b.onpointerdown = e => { if (e.pointerType === 'mouse') return; held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; navigator.vibrate && navigator.vibrate(30); opt.onHold(s); }, 500); };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(timer);
+      b.style.webkitTouchCallout = 'none'; b.style.userSelect = 'none';
+    }
     g.appendChild(b);
   }
   el.appendChild(g);
