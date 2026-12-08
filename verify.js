@@ -76,7 +76,7 @@ async function checkOne(r){
   }
   return { ...res, sig: sig(f), at: Date.now() };
 }
-const needs = r => r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields));
+const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;
@@ -99,7 +99,7 @@ function soon(){ clearTimeout(timer); timer = setTimeout(run, 1500); }
 
 // ligne de vérification dans la fiche et la relecture
 function verifyText(r){
-  const v = r.verify; if (!v) return '';
+  const v = r.verify; if (!v || r.type === 'else') return '';
   if (v.state === 'confirmed'){ const x = v.ref || {}; return t('vfOk', { s: [x.vendor, x.name, x.clone && 'clone ' + x.clone].filter(Boolean).join(' · '), r: x.rrid || '' }); }
   const why = (v.reasons || []).map(k => t('vf_' + k, { s: k === 'fluor' ? (v.ref || {}).fluor : k === 'marker' ? (v.ref || {}).target : k === 'clone' ? (v.ref || {}).clone : (v.ref || {}).vendor })).join(' ');
   return t('vfCheck', { s: why });
@@ -107,7 +107,7 @@ function verifyText(r){
 function showVerify(r){
   for (const [el, btn] of [[$('verifyNote'), $('btnSuggest')], [$('rvVerify'), null]]){
     if (!el) continue;
-    const v = r.verify; el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : '');
+    const v = r.type === 'else' ? null : r.verify; el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : '');
     if (btn){
       btn.classList.toggle('hidden', !(v && v.suggest));
       if (v && v.suggest){
@@ -117,7 +117,7 @@ function showVerify(r){
     }
   }
 }
-const state = r => r.verify ? r.verify.state : '';
+const state = r => r.verify && r.type !== 'else' ? r.verify.state : '';
 
 window.Verify = { run, soon, showVerify, state, judge };
 setInterval(run, 20000);

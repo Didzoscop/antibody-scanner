@@ -251,6 +251,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Vérification : fabricants regroupés (Invitrogen / eBioscience / Thermo / Caltag / Life Technologies…, BD /
   Pharmingen, R&D / Bio-Techne) ; marqueurs comparés après grec→latin et l/1/I, 0/O ; fluorochrome sans casse ;
   variantes de catalogue 3↔5 et catalogues R&D (IC259A).
+- **Type (v0.40)** : champ « Type » dans la fiche, `rec.type` = 'antibody' (défaut) ou 'else' (anticorps fait maison,
+  tétramère, autre réactif). Choix de l'utilisateur : on ne scanne pas ces fioles, on les ajoute à la main (« + Add »)
+  et on met Type = Else. Pas vérifiées (verify.js les ignore, statut masqué) ; CSV : colonne type, verification
+  « not applicable ».
 - Excel : ouvrir le CSV directement dans Excel transforme MAR-1 en date (46082) et les péremptions en nombres.
 
 ## Contrôle de cohérence (verify.js, supabase/abcheck.sql, v0.37)
