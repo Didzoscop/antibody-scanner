@@ -58,7 +58,14 @@ async function renderBoxes(list, recs){
   const bs = Boxes.list(), admin = !!(window.Sync && Sync.all);
   if (openBox){ const b = bs.find(x => x.id === openBox); if (b) return renderBox(list, recs, b); openBox = null; }
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
-  const boxRow = b => { const L = b.layout; row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box'); };
+  const boxRow = b => {
+    const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
+    const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
+    // barre de remplissage sous les lignes de la boîte (v0.89) ; orange à 90 %, rouge pleine
+    const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
+    bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';
+    el.querySelector('div').appendChild(bar);
+  };
   if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
   if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); return; }
@@ -419,6 +426,15 @@ window.Inventory = {
   // pour la recherche (index.html) : une ligne de boîte, et ouvrir une boîte
   boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go, '', 'box'); },
   openBoxView(id){ tab = 'boxes'; openBox = id; markTab('boxes'); renderRegister(); },
+  // la case reste entourée de rouge ~5 s puis s'efface (la grille est dessinée après le rendu : on l'attend)
+  async showInBox(id, pos){
+    tab = 'boxes'; openBox = id; moveSel = null; markTab('boxes'); await renderRegister();
+    for (let i = 0; i < 60; i++){
+      const el = document.querySelector(`.bv-grid .slot[data-pos="${CSS.escape(pos)}"]`);
+      if (el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); setTimeout(() => el.classList.remove('flash'), 7000); return; }
+      await new Promise(r => setTimeout(r, 50));
+    }
+  },
   home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),

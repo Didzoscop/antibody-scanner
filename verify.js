@@ -71,8 +71,9 @@ function judge(f, items){
   // Jamais le catalogue (c'est lui l'ancre), ni le lot ni la date (absents du registre).
   // fluorochrome lu à moitié (« PE » pour PE-Cy5, « APC » pour APC-Cy7 : le tandem écrit « PE/Cyanine5 ») : le marqueur
   // concorde → c'est le registre qui a raison (v0.78)
-  if (best.fluor === false && best.marker === true && best.vendor !== false && best.regF && LabelReader.fluorOf(f.fluor)
-    && best.regF.toUpperCase().startsWith(LabelReader.fluorOf(f.fluor).toUpperCase() + '-')) best.fluor = 'tandem';
+  // (aussi l'autre moitié : « eFluor 780 » pour APC-eFluor 780, v0.89)
+  const half = String(LabelReader.fluorOf(f.fluor) || '').toUpperCase(), whole = String(best.regF || '').toUpperCase();
+  if (best.fluor === false && best.marker === true && best.vendor !== false && half && (whole.startsWith(half + '-') || whole.endsWith('-' + half))) best.fluor = 'tandem';
   const orig = { clone: best.clone, marker: best.marker }, fix = {}, regClone = String(best.it.clone || '').replace(/^\s*clone\s*/i, '').trim();
   if (best.clone === false && best.marker === true && lookalike(f.clone, regClone)){ fix.clone = regClone; best.clone = true; }
   // catalogue + marqueur + fluorochrome concordent, fabricant pas contredit : l'anticorps est identifié, le clone du
@@ -124,6 +125,8 @@ const only68 = (a, b) => a.length === b.length && a !== b && [...a].every((c, i)
 let busy = false, broken = false, timer = null;
 async function lookup(cat){ return Sync.rpc('ab_lookup', { p_query: cat }); }
 async function checkOne(r){
+  // la table des fluorochromes d'abord : sans elle, V450, Qdot… ne sont pas reconnus (et donc pas complétés)
+  if (!LabelReader.tableSize && typeof loadFluoros === 'function') await loadFluoros().catch(() => 0);
   const f = r.fields || {}, cat = N(f.cat);
   let res = judge(f, await lookup(cat));
   if (res.state === 'check' && res.reasons[0] === 'notFound' && /^[A-Z]{0,3}\d{4,8}[A-Z]?$/.test(cat)){   // R&D : IC259A lu IC253A
@@ -139,7 +142,7 @@ async function checkOne(r){
       }
     }
   }
-  return { ...res, sig: sig(f), at: Date.now(), ver: 2 };
+  return { ...res, sig: sig(f), at: Date.now(), ver: 3 };
 }
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
@@ -154,8 +157,10 @@ function fill(r){
   r.verify.sig = sig(r.fields);   // les champs ajoutés viennent du registre : pas besoin de revérifier
   return done;
 }
-// ver : les fioles en « vérification manuelle » d'avant la v0.78 sont revérifiées une fois (tandems lus à moitié)
-const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields) || (r.verify.state === 'check' && (r.verify.ver || 0) < 2));
+// ver : les fioles en « vérification manuelle » d'avant la v0.78 sont revérifiées une fois (tandems lus à moitié) ;
+// v0.89 : aussi, une fois, celles restées en vérification manuelle ou sans fluorochrome (V450, Qdot… pas reconnus avant)
+const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
+  || ((r.verify.ver || 0) < 3 && (r.verify.state === 'check' || !r.fields.fluor)));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;

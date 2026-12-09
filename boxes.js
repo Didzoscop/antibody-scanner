@@ -71,7 +71,7 @@ function drawGrid(el, L, opt = {}){
   for (let c = 0; c < L.cols; c++){ const h = document.createElement('b'); h.textContent = c + 1; g.appendChild(h); }
   for (let r = 0; r < L.rows; r++){ const h = document.createElement('b'); h.textContent = rowName(r); h.style.gridRow = r + 2; h.style.gridColumn = 1; g.appendChild(h); }
   for (const s of slotsOf(L)){
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.dataset.pos = s.label;
     b.style.gridRow = `${s.r0 + 2} / ${s.r1 + 3}`; b.style.gridColumn = `${s.c0 + 2} / ${s.c1 + 3}`;
     const occ = opt.occupied && opt.occupied.get(s.label);
     b.innerHTML = '<span></span>'; b.querySelector('span').textContent = occ ? occ.short : (cell >= 34 ? s.label : '');

@@ -201,13 +201,22 @@ const FLUOR = [
   [/PE[\s\/-]*Cy\s?7/i, () => 'PE-Cy7'], [/PE[\s\/-]*Cy\s?5\.5/i, () => 'PE-Cy5.5'], [/PE[\s\/-]*Cy\s?5/i, () => 'PE-Cy5'], [/PE[\s\/-]*CF\s?594/i, () => 'PE-CF594'],
   [/PE[\s\/-]*Dazzle\s*(\d{3})/i, m => 'PE-Dazzle ' + m[1]], [/PE[\s\/-]*Fire\s*(\d{3})/i, m => 'PE-Fire ' + m[1]], [/PE[\s\/-]*Texas\s*Red/i, () => 'PE-Texas Red'],
   [/Pacific\s*(Blue|Orange)/i, m => 'Pacific ' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()], [/\bFITC\b/i, () => 'FITC'], [/\bAPC\b/i, () => 'APC'], [/\bPE\b/, () => 'PE'],
+  [/\b(APC|PE|PerCP)[\s\/-]*e\s?Fluor\W{0,3}\s*(\d{3})/i, m => m[1].replace(/^perCP$/i, 'PerCP').toUpperCase().replace('PERCP', 'PerCP') + '-eFluor ' + m[2]],
+  [/\b(APC|PE)[\s\/-]*Alexa\s*Fluor\W{0,3}\s*(\d{3})/i, m => m[1].toUpperCase() + '-Alexa Fluor ' + m[2]],
+  [/\b(APC|PE|PerCP)[\s\/-]*Vio\s?(\d{3})/i, m => m[1].toUpperCase().replace('PERCP', 'PerCP') + '-Vio' + m[2]],
+  [/\bV\s?(450|500)\b/, m => 'V' + m[1]], [/\b(R718|RB\s?(545|613|670|705|744|780|824)|RY\s?(586|610|703|775))\b/, m => m[1].replace(/\s/g, '')],
+  [/\bQdot\s?(\d{3})/i, m => 'Qdot ' + m[1]], [/\bDyLight\s?(\d{3})/i, m => 'DyLight ' + m[1]],
+  [/\bStar\s?Bright\s*(UltraViolet|Violet|Blue|Yellow|Red)\s*(\d{3})/i, m => 'StarBright ' + m[1][0].toUpperCase() + m[1].slice(1) + ' ' + m[2]],
+  [/\bNova\s?Fluor\s*(Blue|Yellow|Red)\s*(\d{3})/i, m => 'NovaFluor ' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + ' ' + m[2]],
+  [/\bcFluor\s?(BYG|UV|YG|B|V|R)\s?(\d{3})/i, m => 'cFluor ' + m[1].toUpperCase() + m[2]],
+  [/\bVio\s?(Blue|Green)\b/i, m => 'Vio' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()], [/\bKrome\s*Orange/i, () => 'Krome Orange'],
   [/\bBiotin/i, () => 'Biotin'], [/Purified/i, () => 'Purified (unconjugated)'], [/\bDAPI\b/i, () => 'DAPI'], [/7-?AAD/i, () => '7-AAD']
 ];
 
 // numéros qui existent vraiment : un numéro inconnu est ramené au plus proche en tenant compte des confusions de
 // lecture (6/8, 0/9, 3/8…). BUV305 lu au lieu de BUV395 sur la vidéo du socle.
 const KNOWN = {
-  BUV: [395, 496, 563, 615, 661, 737, 805], BV: [421, 480, 510, 570, 605, 650, 711, 750, 786], BB: [515, 630, 660, 700, 755, 790],
+  BUV: [395, 496, 563, 615, 661, 737, 805], BV: [421, 480, 510, 570, 605, 650, 711, 750, 785, 786], BB: [515, 630, 660, 700, 755, 790],
   'Alexa Fluor ': [350, 405, 430, 488, 500, 514, 532, 546, 555, 568, 594, 610, 633, 647, 660, 680, 700, 750, 790],
   'eFluor ': [450, 506, 660, 710, 780], 'Super Bright ': [436, 600, 645, 702, 780]
 };
@@ -223,6 +232,33 @@ function fixNumber(name){
   return name;
 }
 function firstMatch(text, list){ for (const [re, f] of list){ const m = text.match(re); if (m) return typeof f === 'function' ? f(m) : f; } return ''; }
+// Fluorochrome (v0.89) : la plus LONGUE correspondance, parmi les règles (FLUOR) et les noms de la table Aurora 5L
+// (« Antibody conjugate » seulement : pas de protéine fluorescente ni de colorant de viabilité, un « anti-GFP » n'est pas
+// un fluorochrome GFP). Avant, la première règle trouvée gagnait : APC-eFluor 780 → eFluor 780, PE-Vio770 → PE, et les
+// noms inconnus (V450, V500, Qdot…) ne donnaient rien, donc rien n'était complété depuis le registre. À égalité, la règle
+// (nom normalisé, nombre corrigé) l'emporte.
+const canonF = s => String(s || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/Cyanine\s?/gi, 'Cy').replace(/\bAF\s?(\d{3})\b/g, 'Alexa Fluor $1')
+  .replace(/\bAlexa\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/\beF\s?(\d{3})\b/g, 'eFluor $1').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1');
+let TABLE = [];
+function setFluors(names){
+  const seen = new Set(), esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  TABLE = [];
+  for (const n0 of names){
+    const n = canonF(n0).replace(/\s+/g, ' ').trim();
+    // pas les noms de canaux (UV7, UV7V7) ni les sigles de deux lettres (PE et PI sont dans les règles)
+    if (n.length < 3 || /^[A-Z]{1,2}\d{1,2}([A-Z]\d{1,2})?$/.test(n) || seen.has(n.toLowerCase())) continue;
+    seen.add(n.toLowerCase());
+    TABLE.push([new RegExp('\\b' + n.split(/[\s\/-]+/).map(esc).join('[\\s\\/-]*') + '(?![A-Za-z0-9])', 'i'), n]);
+  }
+}
+function fluorMatch(text){
+  let best = '', len = 0;
+  for (const [list, isRule] of [[FLUOR, true], [TABLE, false]]) for (const [re, f] of list){
+    const m = text.match(re); if (!m || m[0].length <= len) continue;
+    len = m[0].length; best = isRule ? fixNumber(typeof f === 'function' ? f(m) : f) : f;
+  }
+  return best;
+}
 const clean = s => s.replace(/[|_{}\[\]]/g, '').replace(/\s+/g, ' ').trim();
 
 // Espèce visée par l'anticorps, d'après « anti-mouse », « Anti-Mouse/Rat », « anti-h/m », « Anti-Hu/Mo » (v0.80)
@@ -246,7 +282,7 @@ function parseText(raw){
   if ((m = one.match(/\b(?:Exp(?:iry)?|EXP|Use\s*by)\.?\s*[:#.]?\s*(\d{4}[-\/.]\d{2}(?:[-\/.]\d{2})?|\d{2}[-\/.]\d{4}|\d{2}\s\d{4})/i))) f.exp = m[1].replace(/[\/.]/g, '-');
   f.maker = firstMatch(one, MAKERS);
   // « PE/Cyanine5 », « APC/Cyanine7 » (BioLegend) : Cyanine écrit en entier, lu comme « PE » seul avant (v0.78)
-  f.fluor = fixNumber(firstMatch(one.replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
+  f.fluor = fluorMatch(canonF(one));
   // Marqueur : ce qui suit « Anti-Mouse / Human / Rat… », sur la même ligne ou, si elle s'arrête là (« Alexa Fluor 647
   // anti-mouse » puis « Ly-6G/Ly-6C (Gr-1) »), sur la suivante. Une colonne de droite (lot, date) est séparée par
   // de grands blancs : on coupe là. Un nom de marqueur a une majuscule et un chiffre, ou deux majuscules (« oJ », bruit,
@@ -346,6 +382,6 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
 
 // Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
 // « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
-const fluorOf = txt => fixNumber(firstMatch(String(txt || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, reactivityOf };
+const fluorOf = txt => fluorMatch(canonF(txt));
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, reactivityOf, setFluors, get tableSize(){ return TABLE.length; } };
 })();

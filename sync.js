@@ -42,9 +42,9 @@ function lib(){
    l'appareil (store « fluoros ») : [[nom, canal, laser, longueur d'onde], …]. */
 async function loadFluors(){
   await lib();
-  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser, laser_nm').order('name');
+  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser, laser_nm, category').order('name');
   if (error) throw error;
-  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '', x.laser_nm || '']);
+  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '', x.laser_nm || '', x.category || '']);
   store.set('fluoros', { at: Date.now(), rows });
   return rows;
 }

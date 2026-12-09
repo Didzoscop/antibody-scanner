@@ -458,6 +458,22 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   et lasers présents (`legend`, inventory.js) : un appui n'affiche que les fioles de ce laser (`laserOn`). Cases d'au
   moins ~26 px : sur un téléphone couché, la boîte défile (avant : cases de 14 px illisibles).
 
+- **v0.89** :
+  - Fluorochrome pas complété depuis le registre (signalé : souvent les « V », V450…) : `fluorOf` ne connaissait qu'une
+    liste de règles ; 259 noms sur 376 de la table Aurora 5L donnaient « rien » (V450, V500, Qdot, StarBright,
+    NovaFluor, cFluor, Vio…), donc `regF` vide et rien à remplir. Et la 1re règle trouvée gagnait : APC-eFluor 780 →
+    eFluor 780, PE-Vio770 → PE. Maintenant (`fluorMatch`, reader.js) : la correspondance la plus LONGUE parmi les règles
+    (familles ajoutées) et les noms « Antibody conjugate » de la table (`LabelReader.setFluors`, appelé par
+    `loadFluoros` ; pas les protéines fluorescentes ni les colorants : « anti-GFP » n'est pas un fluorochrome) ;
+    AF647 / eF450 / Alexa 350 normalisés (`canonF`). 286/288 conjugués reconnus, aucun canal faux. La lecture des
+    étiquettes en profite (V450 lu sur une étiquette BD). Cache `fluoros` : 5e colonne `category`. Vérification : la
+    table est chargée avant (`checkOne`) ; tandem lu à moitié par la fin (eFluor 780 → APC-eFluor 780) ; fioles en
+    vérification manuelle ou sans fluorochrome revérifiées une fois (`verify.ver` 3).
+  - Cartes d'anticorps (All scanned, recherche) : bouton « Box » en haut à droite (`.gobox`, à côté de la carte : un
+    bouton ne peut pas en contenir un autre) → `Inventory.showInBox(box, pos)` : boîte ouverte, case entourée de rouge
+    (`.slot.flash`, `data-pos` posé par `drawGrid`), ~5 s puis fondu.
+  - Liste des boîtes : barre de remplissage sous chaque boîte (`.fillbar`, orange à 90 %, rouge pleine).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
