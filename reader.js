@@ -228,6 +228,9 @@ const clean = s => s.replace(/[|_{}\[\]]/g, '').replace(/\s+/g, ' ').trim();
 // Espèce visée par l'anticorps, d'après « anti-mouse », « Anti-Mouse/Rat », « anti-h/m », « Anti-Hu/Mo » (v0.80)
 const SPECIES = [[/^(mouse|ms|mo|m)$/i, 'Mouse'], [/^(human|hu|h)$/i, 'Human'], [/^(rat|r)$/i, 'Rat'], [/^hamster$/i, 'Hamster'], [/^rabbit$/i, 'Rabbit'], [/^goat$/i, 'Goat']];
 function speciesOf(text){
+  // BD dans le registre : « Ms CD193 (CCR3) BV510 », « Hu CD4 » (Ms = anti-souris, Hu = anti-humain)
+  const bd = String(text || '').match(/(?:^|[\s(])(Ms|Hu|Rt)\s+(?=[A-Z0-9])/);
+  if (bd && !/\banti/i.test(text)) return { Ms: 'Mouse', Hu: 'Human', Rt: 'Rat' }[bd[1]];
   const m = String(text || '').match(/\banti[\s\-]*((?:(?:mouse|human|rat|hamster|rabbit|goat|hu|ms|mo|h|m|r)(?![a-z])[\s\/&,-]*)+)/i); if (!m) return '';
   const out = [];
   for (const tok of m[1].split(/[\s\/&,-]+/).filter(Boolean)){ const sp = (SPECIES.find(([re]) => re.test(tok)) || [])[1]; if (sp && !out.includes(sp)) out.push(sp); }

@@ -389,6 +389,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.81** : fioles confirmées avant la v0.80 : l'espèce est tirée du nom de leur fiche registre déjà enregistrée
   (`refOf`), sans nouvelle recherche ; complétée au tour de vérification suivant (≤ 20 s).
 
+- **v0.82** : espèce des fioles déjà lues : une fois par fiole (`speciesTried`), tirée du texte OCR déjà enregistré
+  (`rec.ocr`, « Anti-Mouse »), sinon du nom de la fiche registre ; noms BD du registre « Ms CD193 », « Hu CD4 »
+  reconnus (Ms → Mouse, Hu → Human, Rt → Rat). Les noms Thermo/eBioscience du registre n'ont pas d'espèce.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

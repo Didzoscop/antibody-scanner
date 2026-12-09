@@ -179,6 +179,14 @@ async function run(){
     }
     // fioles confirmées avant la v0.41 : complétées sans nouvelle recherche
     for (const r of (await DB.all()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
+    // espèce manquante (fioles lues avant la v0.80) : tirée du texte déjà lu sur l'étiquette (« Anti-Mouse »), sinon du
+    // nom de la fiche registre ; sans nouvelle lecture ni recherche. Une seule tentative par fiole (speciesTried).
+    for (const r of (await DB.all()).filter(r => r.fields && !r.fields.species && !r.speciesTried && r.type !== 'else' && (r.ocr || (r.verify && r.verify.ref)))){
+      const sp = (r.ocr && LabelReader.parseText(r.ocr).species) || (r.verify && r.verify.ref && LabelReader.speciesOf(r.verify.ref.name)) || '';
+      r.speciesTried = true; if (sp){ r.fields.species = sp; (r.conf = r.conf || {}).species = r.ocr && LabelReader.parseText(r.ocr).species ? 'unsure' : 'registry'; r.updatedAt = Date.now(); }
+      if (r.verify) r.verify.sig = sig(r.fields);
+      await DB.putRaw(r); if (sp) shown(r, ['species']);
+    }
   } catch (e){
     // fonction absente de la base (abcheck.sql pas encore lancé) : on s'arrête jusqu'au prochain démarrage
     if (/ab_lookup|PGRST202|function/i.test(String(e.message || e.code || ''))) broken = true;
