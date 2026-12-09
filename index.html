@@ -322,9 +322,10 @@ li.hasgo{position:relative}
 li.hasgo > .gobox{position:absolute;right:2rem;top:.4rem;display:flex;align-items:center;gap:.3rem;padding:.15rem .45rem;font-size:.72rem;box-shadow:2px 2px 0 var(--ink)}
 li.hasgo > .rrow > div > b{padding-right:4.6rem}
 li.hasgo > .gobox svg{width:13px;height:13px}
-/* barre de remplissage sous une boîte de la liste */
-.rrow .fillbar{display:block;height:9px;border:2px solid var(--ink);background:var(--bg);margin-top:.45rem;position:relative;max-width:220px}
-.rrow .fillbar b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+/* jauge de remplissage d'une boîte : verticale, le long du bord droit de la carte, remplie depuis le bas (v0.90) */
+.rrow.hasfill{padding-right:2.4rem}
+.rrow .fillbar{position:absolute;right:.7rem;top:.6rem;bottom:.6rem;width:14px;border:2px solid var(--ink);background:var(--bg)}
+.rrow .fillbar b{position:absolute;inset:auto 0 0 0;background:var(--ink)}
 .rrow .fillbar.high b{background:#E8812F}.rrow .fillbar.full b{background:#D64545}
 /* case montrée depuis une carte : cadre rouge ~5 s, puis fondu */
 .bgrid .slot.flash::after{content:'';position:absolute;inset:0;border:4px solid #D64545;pointer-events:none;animation:slotFlash 6.5s linear forwards}
@@ -863,7 +864,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.89';
+const VERSION = 'v0.90';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.

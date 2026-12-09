@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes : carte d'anticorps</title>
+<style>
+@font-face{font-family:ByteBounce;src:url(../fonts/ByteBounce.ttf)}
+:root{--ink:#1A1A1A;--bg:#CFE4F2;--paper:#F1F7FB;--muted:#5D6B78;--b:3px;--or:#E8812F;--ok:#2E9E5B;--list:#7A3FC4;
+  --v:#3D5BD9;--yg:#7E9A0E;--r:#D64545}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ByteBounce,'Pixelify Sans',monospace;padding:1.4rem 1.6rem 2rem}
+.mock > h2,.mock > p{font-family:system-ui,'Segoe UI',sans-serif}
+.mock{margin:0 0 2.4rem}
+.mock > h2{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 .2rem}
+.mock > h2 span{display:inline-block;background:var(--ink);color:var(--paper);padding:.1rem .5rem;margin-right:.5rem}
+.mock > p{margin:0 0 .9rem;font-size:.82rem;color:var(--muted);max-width:56rem;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,420px));gap:14px}
+.card{position:relative;border:var(--b) solid var(--ink);background:var(--paper);box-shadow:5px 5px 0 var(--ink);display:grid;grid-template-columns:64px 1fr;gap:.8rem;padding:.65rem .8rem;align-items:center;min-height:112px}
+.thumb{width:64px;height:84px;border:2px solid var(--ink);background:#fff url(../docs/etiquette_bord_a_bord.png) center/cover}
+.thumb.none{background:var(--paper);border-style:dashed;display:grid;place-items:center;color:#9AA4AE;font-size:1.4rem}
+.t{font-weight:700;font-size:1rem;margin:0 0 .3rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.l2{font-size:.78rem;color:var(--muted);margin:.25rem 0}
+.l3{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.badge{font-style:normal;font-size:.68rem;font-weight:700;border:2px solid currentColor;padding:.05rem .4rem}
+.badge.ok{color:var(--ok)}.badge.or{color:var(--or)}.badge.list{color:var(--list)}
+.box{display:inline-block;width:13px;height:13px;vertical-align:-2px;background:
+  radial-gradient(circle,currentColor 1.6px,transparent 1.9px) 0 0/4.33px 4.33px;border:1.5px solid currentColor}
+.laser{display:inline-flex;align-items:center;gap:.25rem;font-size:.7rem;color:#fff;background:var(--lc);padding:.05rem .35rem;border:1.5px solid var(--ink)}
+/* A : la pastille de l'emplacement devient le bouton */
+.A .loc{display:inline-flex;align-items:center;gap:.4rem;background:var(--ink);color:var(--paper);padding:.2rem .35rem .2rem .45rem;box-shadow:2px 2px 0 var(--or);font-size:.8rem;cursor:pointer;margin:.05rem 0 .2rem}
+.A .loc b{font-size:1rem}.A .loc .go{margin-left:.2rem;background:var(--or);color:var(--ink);padding:0 .35rem;font-weight:700}
+.A .noloc{display:inline-block;font-size:.72rem;color:var(--muted);border:2px dashed #9FB3C4;padding:.1rem .45rem;margin:.05rem 0 .2rem}
+/* B : colonne d'emplacement à droite */
+.B .card{grid-template-columns:64px 1fr 78px;padding-right:0;padding-top:0;padding-bottom:0}
+.B .card > .thumb{margin:.65rem 0}
+.B .side{align-self:stretch;border-left:var(--b) solid var(--ink);background:var(--ink);color:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;cursor:pointer;text-align:center;padding:.3rem}
+.B .side b{font-size:1.6rem;line-height:1}.B .side small{font-size:.62rem;opacity:.85;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.B .side .go{font-size:.58rem;background:var(--or);color:var(--ink);padding:.05rem .3rem;font-weight:700;margin-top:.15rem}
+.B .side.none{background:var(--paper);color:#9FB3C4;border-left-style:dashed}
+/* C : couleur du laser à gauche, pied de carte avec l'emplacement */
+.C .card{grid-template-columns:calc(64px + 1.6rem) 1fr;padding:0;gap:0;border-left-width:10px;border-left-color:var(--lc)}
+.C .top{display:contents}
+.C .card > .thumb{margin:.65rem .8rem}
+.C .card > .body{padding:.65rem .8rem .5rem 0}
+.C .foot{grid-column:1 / -1;display:flex;align-items:center;gap:.5rem;border-top:2px solid var(--ink);padding:.35rem .6rem;background:#fff;font-size:.78rem}
+.C .foot .where{display:flex;align-items:center;gap:.35rem;margin-left:auto;font-weight:700;cursor:pointer;border:2px solid var(--ink);padding:.1rem .45rem;box-shadow:2px 2px 0 var(--ink);background:var(--paper)}
+.C .foot .where b{font-size:.95rem}
+.C .foot .where.none{border-style:dashed;box-shadow:none;color:var(--muted);font-weight:400;cursor:default}
+.note{font-family:system-ui,sans-serif;font-size:.72rem;color:var(--muted);margin-top:.5rem}
+</style>
+</head>
+<body>
+<section class="mock A">
+  <h2><span>A</span>La pastille est le bouton</h2>
+  <p>Plus de bouton « Box » séparé : la pastille noire de l'emplacement devient le bouton (avec « › » orange). Un appui sur la carte ouvre la fiche, un appui sur la pastille ouvre la boîte. Le changement le plus léger.</p>
+  <div class="grid" id="gA"></div>
+</section>
+<section class="mock B">
+  <h2><span>B</span>Colonne d'emplacement</h2>
+  <p>L'emplacement sort du texte et devient une colonne à droite de la carte : la case en grand (H3), la boîte dessous, « open › ». C'est la zone pour ouvrir la boîte ; le reste de la carte ouvre la fiche. On retrouve la case d'un coup d'œil en parcourant la liste.</p>
+  <div class="grid" id="gB"></div>
+</section>
+<section class="mock C">
+  <h2><span>C</span>Laser + pied de carte</h2>
+  <p>Le bord gauche prend la couleur du laser du fluorochrome (comme les cases des boîtes), avec le canal (YG1). Le statut et l'emplacement passent dans un pied de carte ; l'emplacement est le bouton qui ouvre la boîte.</p>
+  <div class="grid" id="gC"></div>
+</section>
+<script>
+const cards = [
+  { name: 'CD8a · PE', lc: 'yg', peak: 'YG1', cat: 'Cat 553033 · Lot 36770 · BD Biosciences', date: '09/12/2026, 14:06', st: ['ok', 'confirmed'], pos: 'H3', box: 'Box1', img: true },
+  { name: 'CD4 · V450', lc: 'v', peak: 'V3', cat: 'Cat 560468 · Lot 1234567 · BD Biosciences', date: '10/12/2026, 09:41', st: ['list', 'in checklist'], pos: 'A1', box: 'Violet Laser', img: true },
+  { name: 'Siglec-F · Alexa Fluor 647', lc: 'r', peak: 'R2', cat: 'Cat 562680 · Lot 6089689 · BD', date: '10/12/2026, 10:02', st: ['or', 'manual check'], pos: 'C12', box: 'Freezer box 4 · long name', img: true },
+  { name: 'CD45 · BV786', lc: 'v', peak: 'V15', cat: 'Cat 564225', date: '10/12/2026, 10:15', st: ['ok', 'checked'], pos: '', box: '', img: false },
+];
+const thumb = c => `<div class="thumb${c.img ? '' : ' none'}">${c.img ? '' : '✎'}</div>`;
+const st = c => `<i class="badge ${c.st[0]}">${c.st[1]}</i>`;
+const A = c => `<div class="card">${thumb(c)}<div><div class="t">${c.name}</div>
+  ${c.pos ? `<div class="loc"><span class="box"></span><b>${c.pos}</b>${c.box}<span class="go">›</span></div>` : '<div class="noloc">no location</div>'}
+  <div class="l2">${c.cat}</div><div class="l3">${c.date} ${st(c)}</div></div></div>`;
+const B = c => `<div class="card">${thumb(c)}<div><div class="t">${c.name}</div><div class="l2">${c.cat}</div><div class="l3">${c.date} ${st(c)}</div></div>
+  ${c.pos ? `<div class="side"><span class="box"></span><b>${c.pos}</b><small>${c.box}</small><span class="go">open ›</span></div>` : '<div class="side none"><small>no<br>location</small></div>'}</div>`;
+const C = c => `<div class="card" style="--lc:var(--${c.lc})">${thumb(c)}<div class="body"><div class="t">${c.name.split(' · ')[0]} <span class="laser">${c.name.split(' · ')[1]} · ${c.peak}</span></div><div class="l2">${c.cat}</div><div class="l3">${c.date}</div></div>
+  <div class="foot">${st(c)}${c.pos ? `<span class="where"><span class="box"></span><b>${c.pos}</b>${c.box} ›</span>` : '<span class="where none">no location</span>'}</div></div>`;
+for (const [id, f] of [['gA', A], ['gB', B], ['gC', C]]) document.getElementById(id).innerHTML = cards.map(f).join('');
+const only = new URLSearchParams(location.search).get('only');
+if (only) document.querySelectorAll('.mock').forEach(m => { if (!m.classList.contains(only)) m.remove(); });
+</script>
+</body>
+</html>
