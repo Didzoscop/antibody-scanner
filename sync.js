@@ -83,10 +83,11 @@ async function signIn(){
       $('lgMsg').textContent = m.includes('not confirmed') ? t('lgUnconfirmed') : m.includes('invalid login') ? t('lgWrong') : t('lgErr', { s: error.message });
       return;
     }
-    const prev = team;
+    const prevId = (team && team.id) || store.get('lastTeam', '');
     team = { id: tm.id, name: tm.name, is_admin: tm.is_admin };
-    // autre équipe que la dernière sur ce téléphone : on repart d'une copie vide (l'ancienne équipe est déjà dans la base)
-    if (prev && prev.id !== team.id) await wipeLocal();
+    // autre équipe que la dernière sur ce téléphone : on repart d'une copie vide (l'ancienne équipe est déjà dans la
+    // base). v1.02 : comparé à la dernière équipe connectée (avant, jamais vidé : l'ancienne équipe restait visible)
+    if (prevId && prevId !== team.id){ await wipeLocal(); for (const k of ['logQueue', 'metaSent', 'imgClean']) rawSet(k, null); }
     store.set('team', team); store.set('lastTeam', team.id); store.set('offline', false);
     hideLogin(); $('lgPass').value = '';
     toast(t('lgHello', { s: team.name })); renderAccount(); log('sign-in', team.name); syncNow();
@@ -95,7 +96,7 @@ async function signIn(){
 }
 async function signOut(){
   if (!confirm(t('lgOutAsk'))) return;
-  await syncNow();
+  if (!(await readyToWipe())) return;
   try { await lib(); await sb.auth.signOut(); } catch (e){}
   await wipeLocal(); team = null; store.set('team', null); renderAccount(); renderRegister(); showLogin();
 }
@@ -363,7 +364,8 @@ $('workForBtn').onclick = () => $('accActAs').onclick();
 async function reloadAll(){
   if (!ALL() || !confirm(t('reloadAsk'))) return;
   try {
-    await flush(); await wipeLocal(); renderRegister();
+    if (!(await readyToWipe())) return;
+    await wipeLocal(); renderRegister();
     const { count } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('kind', 'vial').eq('deleted', false);
     await syncNow();
     toast(t('reloadDone', { n: count || 0, l: (await DB.all()).length })); renderRegister();
@@ -387,11 +389,25 @@ async function flush(){
   // images pas encore envoyées (15 par tour) : quelques tours de plus
   for (let i = 0; i < 10 && (await DB.all()).some(r => r.blob && !r.imgUp); i++) await syncNow();
 }
+// Ce qui n'est pas encore parti vers la base : fioles modifiées, images, suppressions, boîtes / pièces / rappels, journal
+async function pendingCount(){
+  const vials = (await DB.all()).filter(r => r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.moveFrom || (r.blob && !r.imgUp))).length;
+  const ts = store.get('metaTs', {}) || {}, sent = store.get('metaSent', {}) || {}, meta = Object.keys(ts).filter(k => (sent[k] || 0) < ts[k]).length;
+  return vials + (store.get('pendingDel', []) || []).length + meta + (store.get('logQueue', []) || []).length;
+}
+// Avant de vider la copie locale (déconnexion, Reload everything) : tout envoyer, et ne rien vider s'il reste des envois,
+// sauf accord explicite (v1.02 ; avant, ce qui n'était pas parti était perdu)
+async function readyToWipe(){
+  if (navigator.onLine) await flush();
+  const n = await pendingCount();
+  return n === 0 || confirm(t('wipePending', { n }));
+}
 async function switchTeam(id){
   if (!team || !team.is_admin || id === team.id) return;
   if (!teams.length) await loadTeams();
   const tm = teams.find(x => x.id === id); if (!tm) return;
-  await flush(); await wipeLocal();
+  if (!(await readyToWipe())) return;
+  await wipeLocal();
   const home = team.home || team.id;
   team = { id: tm.id, name: tm.name, is_admin: true, home, homeName: team.homeName || team.name };
   store.set('team', team); renderAccount(); renderRegister();

@@ -535,6 +535,24 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     caméras virtuelles (`VIRTUAL_CAM`). Pas testé sur un vrai iPhone.
   - Boîte ouverte sur téléphone couché : la grille débordait sur les colonnes → tout empilé (en-tête, actions en icônes,
     grille).
+- **v1.02** (suite de l'audit v1.01, points critiques) :
+  - Fiche et relecture : rien n'est écrit si rien n'a changé (`saveFields`, `rvSave`) ; un champ tapé à la main est
+    noté dans `rec.userSet[k]` (et `rec.userEdit`), jamais `edited` (qui vaut « Checked », `isChecked`).
+  - Rescan : refusé pendant une série (`rescanBusy`), annulé en quittant le scan, au Stop et en mode Consumed
+    (`cancelRescan`) ; bandeau « Rescan : le prochain scan remplace … » (`#rescanTag`). Un rescan efface `userSet` et
+    `autofix` (sauf saisie manuelle).
+  - Bouton marteau (`#btnForce`, états zone et scan) : `forceSave` enregistre ce qui est là (assemblage si la fiole a
+    tourné, sinon la vue actuelle de la caméra, `frameCanvas`), `forced: true`, puis la suite. `finish` → `saveScan`.
+  - sync.js : avant tout vidage local (déconnexion, Reload everything, changement d'équipe) `readyToWipe` envoie tout
+    puis compte ce qui reste (`pendingCount`) et demande confirmation (`wipePending`). Connexion avec une autre équipe
+    que `lastTeam` : copie locale vidée (avant, `prev` était toujours vide).
+  - verify.js, règle de l'utilisateur : 4 critères (marqueur, catalogue, fluorochrome, fabricant), ≥ 3 concordent et pas
+    de contradiction franche sur le 4e (sauf tandem lu à moitié) → confirmé ; sinon vérification manuelle avec
+    `verify.cands` (≤ 5, le plus probable d'abord, cherchés par catalogue, variantes 6/8… et clone), en boutons dans la
+    fiche et la relecture (`#vfCands`, `#rvCands`) : un toucher recopie les valeurs. Marqueur comparé mot entier
+    (`markerMatch`, CD4 ≠ CD44, CD45.1 ≠ CD45.2). Catalogue 6 ↔ 8 appliqué seul seulement si marqueur ET fluorochrome
+    concordent ; ces fioles restent à relire (`needsReview`). Jamais de correction d'un champ `userSet` ni d'une fiole
+    Checked (`keepOf`). `ver: 4` : tout revérifié une fois ; `updatedAt` avancé seulement si le verdict change.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
