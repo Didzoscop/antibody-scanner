@@ -489,6 +489,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   fluorochrome plus grand (1,12 rem, 2 lignes au plus puis « … »), Cat / Lot / fabricant sur 2 lignes au plus ; statut
   AVANT la date (`.when` en dernier) : si la place manque, c'est la date qui disparaît, jamais le statut. Vérifié à
   375 px (colonne de texte de 140 px, deux pastilles sur deux rangées).
+- **v0.94** : marqueur · fluorochrome en haut à gauche, sur toute la largeur de la carte (`b.ttl`, 1er enfant du
+  bouton), puis l'image et Cat/Lot/fabricant (1 ligne) + statut/date, calés en haut : 122 px au lieu de 166 (le vide en
+  haut et en bas gênait). Titre sur 2 lignes : l'image rétrécit (`max-height:64px`, 51 px), la date peut disparaître.
 
 ## Inventaire (inventory.js, v0.25)
 
