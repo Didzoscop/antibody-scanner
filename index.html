@@ -335,7 +335,8 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 /* v0.94 : titre en haut à gauche sur toute la largeur, puis image + Cat/Lot/fabricant (1 ligne) et statut/date, le tout
    calé en haut ; hauteur fixe plus basse (122 px) */
 .rrow.ab{height:122px;overflow:hidden;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;row-gap:.4rem;column-gap:.8rem;padding:.5rem .8rem}
-.rrow.ab > b.ttl{grid-column:1 / -1;font-size:1.12rem;line-height:1.2;margin:0;padding-right:1.4rem;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* nom sur une ligne, « … » s'il est trop long (comme Cat et Lot ; v0.97) ; le nom complet reste dans l'info-bulle */
+.rrow.ab > b.ttl{grid-column:1 / -1;font-size:1.12rem;line-height:1.2;margin:0;padding-right:1.4rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rrow.ab img,.rrow.ab .noimg{width:64px;height:100%;max-height:64px}
 .rrow.ab > div{display:flex;flex-direction:column;gap:.25rem;min-height:0;max-height:100%;overflow:hidden;padding-right:0}
 .rrow.ab .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;flex:none}
@@ -903,7 +904,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.96';
+const VERSION = 'v0.97';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1260,7 +1261,7 @@ function scanRow(list, r){
   // titre (marqueur · fluorochrome) en haut à gauche, sur toute la largeur ; dessous l'image et le reste (v0.94)
   b.innerHTML = '<b class="ttl"></b>' + (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><span class="l2"></span><span class="l3"></span></div><i class="vialic" aria-hidden="true">' + ICON.vial + '</i>';
   if (u) b.querySelector('img').src = u;
-  b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
+  b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread')); b.querySelector('b').title = b.querySelector('b').textContent;   // nom complet au survol
   b.querySelector('.l2').textContent = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
   const l3 = b.querySelector('.l3'), when = document.createElement('i'); when.className = 'when'; when.textContent = fmtDate(r.date);
   if (!settled(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';

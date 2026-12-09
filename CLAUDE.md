@@ -503,6 +503,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   droite `.bv-right` (Review, Read all again, Backup, CSV, Delete box en bas). « + » carré collé à droite de la grille
   (`.bv-add` → `addInBox(b)` : grille de cette boîte pour choisir la case). Barre + / Backup / CSV de l'inventaire
   masquée tant qu'une boîte est ouverte (`.rp-main.boxopen`). Écran ≤ 760 px : colonnes au-dessus / en dessous.
+- **v0.97** : cartes d'anticorps : nom (marqueur · fluorochrome) sur une ligne avec « … » s'il est trop long, comme Cat
+  et Lot ; nom complet en info-bulle (`title`).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
