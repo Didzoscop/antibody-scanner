@@ -103,7 +103,7 @@ function judge(f, items){
   if (best.fluor === false) reasons.push('fluor');
   if (best.marker === false) reasons.push('marker');
   if (best.clone === false) reasons.push('clone');
-  const it = best.it, ref = { rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
+  const it = best.it, ref = { species: LabelReader.speciesOf(it.name) || LabelReader.speciesOf('anti-' + (it.targetSpecies || '')), rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
   if (!reasons.length && (best.fluor === true || best.marker === true)) return { state: 'confirmed', ref, ...(Object.keys(fix).length ? { fix } : {}) };
   if (!reasons.length) reasons.push('tooLittle');
   return { state: 'check', reasons, ref };
@@ -111,9 +111,15 @@ function judge(f, items){
 // variantes d'un catalogue par confusion de lecture d'un seul chiffre (6/8 d'abord)
 function variants(cat){
   const swaps = { 6: '8', 8: '63', 3: '85', 0: '9', 9: '0', 5: '36', 1: '7' }, out = [];
+  // d'abord les confusions 6 ↔ 8 (les plus fréquentes), une ou deux à la fois (v0.80)
+  const pos = [...cat].map((c, i) => c === '6' || c === '8' ? i : -1).filter(i => i >= 0), sw = (s, i) => s.slice(0, i) + (s[i] === '6' ? '8' : '6') + s.slice(i + 1);
+  for (const i of pos) out.push(sw(cat, i));
+  for (let a = 0; a < pos.length; a++) for (let b = a + 1; b < pos.length; b++) out.push(sw(sw(cat, pos[a]), pos[b]));
   for (let i = 0; i < cat.length; i++) for (const r of swaps[cat[i]] || '') out.push(cat.slice(0, i) + r + cat.slice(i + 1));
-  return out.slice(0, 8);
+  return [...new Set(out)].filter(v => v !== cat).slice(0, 12);
 }
+// ne diffère que par des 6 ↔ 8 : la confusion de lecture la plus courante
+const only68 = (a, b) => a.length === b.length && a !== b && [...a].every((c, i) => c === b[i] || ('68'.includes(c) && '68'.includes(b[i])));
 
 let busy = false, broken = false, timer = null;
 async function lookup(cat){ return Sync.rpc('ab_lookup', { p_query: cat }); }
@@ -121,16 +127,23 @@ async function checkOne(r){
   const f = r.fields || {}, cat = N(f.cat);
   let res = judge(f, await lookup(cat));
   if (res.state === 'check' && res.reasons[0] === 'notFound' && /^[A-Z]{0,3}\d{4,8}[A-Z]?$/.test(cat)){   // R&D : IC259A lu IC253A
-    for (const v of variants(cat)){
-      const alt = judge({ ...f, cat: v }, await lookup(v));
-      if (alt.state === 'confirmed'){ res.suggest = { cat: v, ref: alt.ref }; break; }
+    // la variante garde la forme du catalogue lu (tirets de « 12-5453-82 »)
+    const shape = v => { let i = 0; return String(f.cat).replace(/[A-Za-z0-9]/g, () => v[i++] || ''); };
+    for (const v0 of variants(cat)){
+      const v = shape(v0), alt = judge({ ...f, cat: v }, await lookup(v));
+      if (alt.state === 'confirmed'){
+        // 6 ↔ 8 seulement et tout le reste concorde : on corrige le catalogue et on confirme ; sinon, simple proposition
+        if (only68(cat, v0)){ res = { ...alt, fix: { ...(alt.fix || {}), cat: v } }; }
+        else res.suggest = { cat: v, ref: alt.ref };
+        break;
+      }
     }
   }
   return { ...res, sig: sig(f), at: Date.now(), ver: 2 };
 }
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
-const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target' };
+const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target', species: 'species' };
 const fillable = r => r.type !== 'else' && r.fields && r.verify && r.verify.state === 'confirmed' && r.verify.ref
   && Object.entries(FILL).some(([k, x]) => !r.fields[k] && r.verify.ref[x]);
 function fill(r){

@@ -188,6 +188,7 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 /* la barre d'actions reste visible : seul le contenu défile */
 .fiche[open]{display:flex;flex-direction:column;max-height:94vh}.fiche .view{flex:1;min-height:0;overflow:auto}
 html.desk .fiche .view img{max-height:calc(94vh - 17rem)}
+html.desk .fiche[open]{width:min(96vw,1100px);height:min(94vh,820px)}   /* taille constante, quel que soit le message */
 html.desk .fiche .view .col{flex:1;max-width:none}.fiche .locard b{font-size:3rem}
 .locard{display:flex;align-items:center;gap:.9rem;border:var(--b) solid var(--ink);background:var(--paper);padding:.5rem .8rem;margin-bottom:.6rem}
 .locard b{font-size:1.9rem;line-height:1}.locard div{display:flex;flex-direction:column;font-size:.95rem}.locard small{color:var(--muted)}.locard .btn{margin-left:auto}
@@ -262,6 +263,10 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 /* pas de condition de largeur : un portable affiché à 150 % fait moins de 1000 px CSS ; un téléphone n'a jamais de souris */
 /* mode ordinateur : classe « desk » sur <html>, choisie dans les Réglages (Auto / Computer / Phone) ; en Auto, posée
    quand l'appareil a une souris. La détection seule ne suffisait pas (v0.55). */
+/* téléphone couché dans le support imprimé : bandes vides à gauche et à droite (prefs.holder, en mm ; v0.80) */
+@media (orientation:landscape) and (pointer:coarse){
+  html:not(.desk){--sl:max(env(safe-area-inset-left,0px),var(--holder,0px));--sr:max(env(safe-area-inset-right,0px),var(--holder,0px))}
+}
 html.desk .btn{min-height:52px;padding:.45rem 1.1rem;font-size:1.05em}
 html.desk .btn.sm{min-height:42px!important;padding:.3rem .8rem!important;font-size:.95rem!important}
 html.desk .flag{min-width:52px;min-height:52px}
@@ -523,6 +528,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <h3 class="group-title" data-i18n="display"></h3>
     <div class="row" id="devRow"><button class="btn sm" type="button" data-dev="auto" data-i18n="devAuto"></button><button class="btn sm" type="button" data-dev="desk" data-i18n="devDesk"></button><button class="btn sm" type="button" data-dev="phone" data-i18n="devPhone"></button></div>
     <p class="note" data-i18n="devNote"></p>
+    <div class="field"><label for="holder"><span data-i18n="holder2"></span> <span id="holderVal"></span></label>
+      <input type="range" id="holder" min="0" max="15" step="1"></div>
     <h3 class="group-title" data-i18n="camera"></h3>
     <p class="note" id="camNote" data-i18n="camLater"></p>
     <div id="camCtl"></div>
@@ -592,6 +599,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <button class="btn sm hidden" type="button" id="btnSuggest"></button>
         <p class="fsec" data-i18n="secAb"></p>
         <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
+        <label><span data-i18n="f_species"></span><input name="species"></label>
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
@@ -625,6 +633,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <p class="vnote todo hidden" id="rvTodoNote"></p>
       <p class="vnote" id="rvVerify"></p>
       <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
+      <label><span data-i18n="f_species"></span><input name="species"></label>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
       <label><span data-i18n="f_clone"></span><input name="clone"></label>
@@ -772,7 +781,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.79';
+const VERSION = 'v0.80';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -834,7 +843,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', holder2: 'Side margins in landscape (phone holder)',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
@@ -869,7 +878,7 @@ const I18N = {
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
-    boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
+    boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', f_species: 'Species', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
     rvPos: '{i} / {n} to check', rvDone: 'All scans are checked.', confirmSure: 'Confirm the {n} scans read with confidence?',
@@ -879,7 +888,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
-    markChecked: 'Checked', moveShort: '✥ Move', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', last: 'Last: {s}',
+    markChecked: 'Checked', moveShort: '✥ Move', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', rescanBig: 'Rescan', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
     reading: 'Reading the label…', readFail: 'Could not read the label: ', reread: 'Read again', saveFields: 'Save fields', fieldsSaved: 'Fields saved',
@@ -911,7 +920,7 @@ const I18N = {
     tag: "Scan des étiquettes de fioles d'anticorps", start: 'Scanner', settings: 'Paramètres', register: 'Inventaire', close: 'Fermer',
     rotate: "Tournez le téléphone : l'app fonctionne uniquement en paysage.", back: "Retour à l'accueil", lens: 'Objectif',
     camera: 'Caméra', camLater: 'Les réglages de la caméra apparaissent pendant un scan.', camFile: 'Vidéo de test : pas de réglages caméra.',
-    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.',
+    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.', holder2: 'Marges latérales en paysage (support du téléphone)',
     zoneTitle: 'Zone de scan', resetZone: 'Réinitialiser la zone', zoneReset: 'Zone réinitialisée',
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Inventaire indisponible sur ce navigateur.',
@@ -946,7 +955,7 @@ const I18N = {
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', roomSaved: 'Pièce : {s}', boxEdit: 'Modifier le nom et la pièce', moveBtn: '✥ Déplacer', boxEdited: 'Boîte modifiée', act_boxrename: 'Boîte renommée', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
-    boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
+    boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', f_species: 'Espèce', ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
     reviewWhat: 'Que relire ?', rvAllN: 'Tout ce qui est à vérifier ({n})', rvSessionN: 'Dernière session seulement ({n})', cancel: 'Annuler',
     review: 'Relecture ({n})', reviewNone: 'Rien à relire', csvLast: 'CSV · session ({n})', prev: '◀ Retour', skip: 'Passer', okNext: 'Juste ✓ suivant',
     rvPos: '{i} / {n} à vérifier', rvDone: 'Tous les scans sont vérifiés.', confirmSure: 'Valider les {n} scans lus avec certitude ?',
@@ -956,7 +965,7 @@ const I18N = {
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
     search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
-    markChecked: 'Vérifié', moveShort: '✥ Déplacer', mgMerge: '⊞ Fusionner', mgUnmerge: '⊟ Séparer', mgHint: 'Touchez les cases à fusionner ({n} choisies), puis Fusionner.', mgOk: 'Fusionner', unmgHint: 'Touchez une case fusionnée pour la séparer.', mgDone: 'Fusionnées : {s}', unmgDone: '{s} séparée', unmgAsk: 'Séparer {s} en cases simples ? Sa fiole va dans la case en haut à gauche.', unmgNot: 'Cette case n’est pas fusionnée', mgTwo: 'Choisissez au moins 2 cases', mgRect: 'Les cases doivent former un rectangle plein', mgOverlap: 'Cela couperait une autre case fusionnée', mgVials: '{n} fioles sont dans ces cases : déplacez-les d’abord (une au plus)', mgNone: 'Boîte introuvable', 'act_box-merge': 'Cases fusionnées', 'act_box-unmerge': 'Case séparée', notInBox2: 'Pas dans une boîte', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', last: 'Dernier : {s}',
+    markChecked: 'Vérifié', moveShort: '✥ Déplacer', mgMerge: '⊞ Fusionner', mgUnmerge: '⊟ Séparer', mgHint: 'Touchez les cases à fusionner ({n} choisies), puis Fusionner.', mgOk: 'Fusionner', unmgHint: 'Touchez une case fusionnée pour la séparer.', mgDone: 'Fusionnées : {s}', unmgDone: '{s} séparée', unmgAsk: 'Séparer {s} en cases simples ? Sa fiole va dans la case en haut à gauche.', unmgNot: 'Cette case n’est pas fusionnée', mgTwo: 'Choisissez au moins 2 cases', mgRect: 'Les cases doivent former un rectangle plein', mgOverlap: 'Cela couperait une autre case fusionnée', mgVials: '{n} fioles sont dans ces cases : déplacez-les d’abord (une au plus)', mgNone: 'Boîte introuvable', 'act_box-merge': 'Cases fusionnées', 'act_box-unmerge': 'Case séparée', notInBox2: 'Pas dans une boîte', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', rescanBig: 'Rescan', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
     csvNone: 'Aucun scan à exporter.', backupDone: 'Sauvegarde prête', restored: '{n} scans restaurés ({d} déjà présents)', restoreFail: 'Restauration impossible : ',
     reading: "Lecture de l'étiquette…", readFail: "Lecture de l'étiquette impossible : ", reread: 'Relire', saveFields: 'Enregistrer les champs', fieldsSaved: 'Champs enregistrés',
@@ -1020,6 +1029,10 @@ function applyDevice(){
 }
 document.querySelectorAll('#devRow [data-dev]').forEach(b => b.onclick = () => { prefs.device = b.dataset.dev; savePrefs(); applyDevice(); });
 applyDevice();
+// marges du support : en mm (≈ 5,7 px CSS par mm sur un téléphone courant), 7 mm par défaut
+function applyHolder(){ const mm = prefs.holder ?? 7; document.documentElement.style.setProperty('--holder', Math.round(mm * 5.7) + 'px'); $('holder').value = mm; $('holderVal').textContent = mm + ' mm'; }
+$('holder').oninput = e => { prefs.holder = +e.target.value; savePrefs(); applyHolder(); };
+applyHolder();
 $('autoNext').checked = prefs.autoNext;
 $('autoNext').onchange = e => { prefs.autoNext = e.target.checked; savePrefs(); };
 
@@ -1143,7 +1156,7 @@ $('regSearch').oninput = e => { regSearch = e.target.value; renderRegister(); };
 /* Lecture de l'étiquette (reader.js) : lancée à la fin de chaque scan, en arrière-plan ; le scan suivant peut commencer.
    Les champs sont enregistrés avec le scan et restent modifiables dans sa fiche. */
 // ordre des champs, le même partout (fiche, relecture, CSV ; v0.76) : type, marqueur, fluorochrome, clone, catalogue, lot, fabricant, péremption
-const FIELDS = ['marker', 'fluor', 'clone', 'cat', 'lot', 'maker', 'exp'];
+const FIELDS = ['species', 'marker', 'fluor', 'clone', 'cat', 'lot', 'maker', 'exp'];   // espèce cible (anti-mouse → Mouse ; v0.80)
 let viewing = null, readingIds = new Set();
 async function readInto(id, canvas, codes = []){
   if (!window.LabelReader || readingIds.has(id)) return;
@@ -1260,8 +1273,12 @@ $('btnRescan').onclick = async () => {
   rescanId = viewing.id; const name = (label(viewing) || fmtDate(viewing.date)) + (viewing.todo ? ' — ' + whereOf(viewing) : '');
   await closeFiche(); closeSheets();
   if (state === 'idle') await enterScan();
+  // on scanne tout de suite cette fiole (pas de choix Batch / Box) ; elle garde sa boîte et sa case (v0.80)
+  Boxes.stop(); scanMode = 'batch'; if (state === 'zone') startRun();
+  rescanWhat = name; setStatus(t('rescanBig'), name);
   toast(t('rescanOn', { s: name }));
 };
+let rescanWhat = '', rescanned = null;
 // carte d'emplacement : case en grand, boîte, pièce ; Move ouvre la boîte avec la croix de flèches
 function showLoc(r){
   const inBox = !!(r.box && r.pos && r.status !== 'consumed'), b = inBox ? Boxes.list().find(x => x.id === r.box) || {} : {};
@@ -1483,11 +1500,11 @@ $('btnCsv').onclick = async () => {
 };
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species', 'marker', 'fluorochrome', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.marker, f.fluor, f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.species, f.marker, f.fluor, f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
@@ -1968,8 +1985,9 @@ async function finish(fromStop){
     if (rescanId !== null){   // rescanner : on remplace l'image du scan choisi, puis on relit
       const old = await DB.get(rescanId);
       // une saisie manuelle garde ses champs (la lecture ne remplira que les vides) ; un scan rescanné repart de zéro
-      if (old){ id = old.id; await DB.put({ ...old, date: Date.now(), blob, w: canvas.width, h: canvas.height, junction, partial: false, fields: old.manual ? old.fields : null, code: [], read: false, checked: old.manual ? old.checked : false, edited: false }); toast(t('rescanDone')); }
-      rescanId = null;
+      // imgUp : false, sinon la nouvelle image n'était jamais envoyée à la base (corrigé v0.80)
+      if (old){ id = old.id; await DB.put({ ...old, date: Date.now(), blob, imgUp: false, w: canvas.width, h: canvas.height, junction, partial: false, fields: old.manual ? old.fields : null, code: [], read: false, checked: old.manual ? old.checked : false, edited: false }); toast(t('rescanDone')); }
+      rescanId = null; rescanned = id;
     }
     if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction }); toast(junction ? t('saved') : t('savedNoJ')); scanLog.set(id, 'scan'); }
     else scanLog.set(id, 'rescan');
@@ -1978,6 +1996,12 @@ async function finish(fromStop){
     if (scanMode === 'box' && Boxes.current){ placing = true; Boxes.place(id, () => { placing = false; }); }
   }
   catch (e){ toast(t('saveFail') + e.message); }
+  // rescan fini : retour à l'inventaire, sur la fiche de la fiole (la lecture s'y affiche quand elle arrive)
+  if (rescanned !== null){
+    const rid = rescanned; rescanned = null; rescanWhat = ''; leaveScan(); openSheet('sheetRegister');
+    const rec = await DB.get(rid); if (rec) openScan(rec, rec.blob ? URL.createObjectURL(rec.blob) : '');
+    return;
+  }
   if ((source.kind === 'file' && !FILE_DETECT) || !prefs.autoNext){ setState('zone', t('again')); return; }
   setState('done');
 }

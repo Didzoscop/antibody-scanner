@@ -373,6 +373,19 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.79** : cases de boîte (inventaire, placement, Swap box) : fluorochrome en gris sous le marqueur (`occ.sub`,
   si la case fait ≥ 30 px). Version de l'accueil plus grande (1 rem, gras).
 
+- **v0.80** :
+  - Fiche : taille constante sur ordinateur (min(96vw, 1100px) × min(94vh, 820px)).
+  - Rescan : lance tout de suite un scan (batch, sans choix de mode) de CETTE fiole ; après le scan, retour à
+    l'inventaire sur sa fiche ; boîte et case gardées. Bug corrigé : l'image d'un rescan n'était jamais envoyée
+    (`imgUp` restait vrai).
+  - Espèce (`fields.species`, CSV « species ») : lue dans « anti-mouse », « Anti-Mouse/Rat », « anti-h/m »
+    (`LabelReader.speciesOf`) ; complétée par le nom du registre si vide. Ordre : Type, Species, Marker…
+  - Catalogue introuvable : variantes 6 ↔ 8 (une ou deux à la fois) en premier ; une variante qui ne diffère que par
+    des 6/8 et qui confirme tout le reste est appliquée et confirmée toute seule (`only68`) ; les autres restent des
+    propositions. Les variantes gardent la forme du catalogue lu (tirets).
+  - Paysage sur téléphone : bandes vides à gauche et à droite (`--holder`, réglage « Side margins », 7 mm par défaut,
+    ≈ 5,7 px/mm) pour le support imprimé.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -225,6 +225,14 @@ function fixNumber(name){
 function firstMatch(text, list){ for (const [re, f] of list){ const m = text.match(re); if (m) return typeof f === 'function' ? f(m) : f; } return ''; }
 const clean = s => s.replace(/[|_{}\[\]]/g, '').replace(/\s+/g, ' ').trim();
 
+// Espèce visée par l'anticorps, d'après « anti-mouse », « Anti-Mouse/Rat », « anti-h/m », « Anti-Hu/Mo » (v0.80)
+const SPECIES = [[/^(mouse|ms|mo|m)$/i, 'Mouse'], [/^(human|hu|h)$/i, 'Human'], [/^(rat|r)$/i, 'Rat'], [/^hamster$/i, 'Hamster'], [/^rabbit$/i, 'Rabbit'], [/^goat$/i, 'Goat']];
+function speciesOf(text){
+  const m = String(text || '').match(/\banti[\s\-]*((?:(?:mouse|human|rat|hamster|rabbit|goat|hu|ms|mo|h|m|r)(?![a-z])[\s\/&,-]*)+)/i); if (!m) return '';
+  const out = [];
+  for (const tok of m[1].split(/[\s\/&,-]+/).filter(Boolean)){ const sp = (SPECIES.find(([re]) => re.test(tok)) || [])[1]; if (sp && !out.includes(sp)) out.push(sp); }
+  return out.join('/');
+}
 function parseText(raw){
   // ™ ® © ° glissés dans les noms (« APC-Cy™7 » lu au lieu de APC-Cy7)
   const text = raw.replace(/\r/g, '').replace(/[™®©°]/g, ''), one = text.replace(/\n/g, ' '), f = {};
@@ -247,13 +255,14 @@ function parseText(raw){
     return (/[A-Z].*\d|\d.*[A-Z]|[A-Z].*[A-Z]/.test(v) && v.length >= 2) ? v : '';
   };
   // R&D Systems : espèces en minuscules collées au marqueur (« anti-hHB-EGF », « anti-h/mArginase 1 », « anti-m/rCCR10 »)
-  for (const l of lines) if (!f.marker && (m = l.match(/\banti-(?:[hmr]\/)*[hmr](?=[A-Z])(.*)$/))) f.marker = marker(m[1]);
+  for (const l of lines) if (!f.marker && (m = l.match(/\banti-((?:[hmr]\/)*[hmr])(?=[A-Z])(.*)$/))){ f.marker = marker(m[2]); f.species = speciesOf('anti-' + m[1] + ' '); }
   for (let i = 0; i < lines.length && !f.marker; i++){
-    m = lines[i].match(/\banti[\s\-]*(?:(?:mouse|human|rat|hamster|rabbit|goat|(?:hu|ms|mo|h|m)(?=[^a-z]|mouse|rat|human))[\s\/&,-]*)*\s*(.*)$/i);   // espèce facultative : « Mouse Anti-GATA3 »
+    m = lines[i].match(/\banti[\s\-]*((?:(?:mouse|human|rat|hamster|rabbit|goat|(?:hu|ms|mo|h|m)(?=[^a-z]|mouse|rat|human))[\s\/&,-]*)*)\s*(.*)$/i);   // espèce facultative : « Mouse Anti-GATA3 »
     if (!m) continue;
-    let v = marker(m[1]);
+    if (m[1].trim()) f.species = speciesOf('anti-' + m[1]);   // espèce visée : « Anti-Mouse » → Mouse (v0.80)
+    let v = marker(m[2]);
     if (!v && lines[i + 1]) v = marker(lines[i + 1]);
-    else if (v && /\b(and|&)$|[\/,]$/.test(clean(m[1])) && lines[i + 1]) v = clean(m[1]).replace(/[\s,]+$/, '') + ' ' + marker(lines[i + 1]);   // « Ly-6G and » + « Ly-6C »
+    else if (v && /\b(and|&)$|[\/,]$/.test(clean(m[2])) && lines[i + 1]) v = clean(m[2]).replace(/[\s,]+$/, '') + ' ' + marker(lines[i + 1]);   // « Ly-6G and » + « Ly-6C »
     f.marker = v.trim();
   }
   // « Isotype: Armenian Hamster IgG » décrit l'isotype de l'anticorps, ce n'est pas un contrôle isotypique
@@ -265,7 +274,7 @@ function parseText(raw){
 // Lit l'étiquette. onStep(texte) : avancement, pour l'interface. Renvoie { fields, code, text, errors }.
 // extra : codes déjà lus sur les images brutes pendant le scan (prioritaires)
 async function readLabel(canvas, extra = [], onStep = () => {}){
-  const errors = [], fields = { marker: '', fluor: '', maker: '', cat: '', lot: '', clone: '', exp: '' };
+  const errors = [], fields = { species: '', marker: '', fluor: '', maker: '', cat: '', lot: '', clone: '', exp: '' };
   let code = [...extra], passes = [];
   try { onStep('code'); for (const c of await readCode(canvas)) if (!code.some(o => o.text === c.text)) code.push(c); } catch (e){ errors.push(e.message); }
   try { onStep('text'); passes = await ocr(canvas); } catch (e){ errors.push(e.message); }
@@ -335,5 +344,5 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
 // Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
 // « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
 const fluorOf = txt => fixNumber(firstMatch(String(txt || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf };
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, speciesOf };
 })();
