@@ -370,6 +370,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   marqueur concordant et fabricant non contredit → fluorochrome du registre ; les fioles en « check » d'avant sont
   revérifiées une fois (`verify.ver` 2). Boîtes triées par ordre alphabétique (inventaire, admin par équipe, Swap box).
 
+- **v0.79** : cases de boîte (inventaire, placement, Swap box) : fluorochrome en gris sous le marqueur (`occ.sub`,
+  si la case fait ≥ 30 px). Version de l'accueil plus grande (1 rem, gras).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

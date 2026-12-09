@@ -71,7 +71,7 @@ html[lang="en"] .fl-fr,html[lang="fr"] .fl-en{display:none}
   background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:1.3rem 1.6rem}
 .home-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.9rem}
 .brand h1{font-size:clamp(1rem,3.4vw,1.5rem);margin:0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;overflow-wrap:anywhere}
-.ver{font-size:.75rem;color:var(--muted)}
+.ver{font-size:1rem;color:var(--muted);font-weight:700}
 .home .mascot{--s:6px}
 .home .tag{margin:-.6rem 0 0;color:var(--muted)}
 .btn.start{width:100%;min-height:72px;font-size:1.7rem;letter-spacing:.08em;text-transform:uppercase;box-shadow:6px 6px 0 var(--muted)}
@@ -402,6 +402,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid{display:grid;gap:2px}
 .bgrid > b{display:grid;place-items:center;font-weight:700;color:var(--muted)}
 .bgrid .slot{border:2px solid var(--ink);background:var(--paper);padding:0;overflow:hidden;display:grid;place-items:center;line-height:1}
+.bgrid .slot{flex-direction:column}.bgrid .slot.occ{display:flex;align-items:center;justify-content:center;gap:.1em}
+.bgrid .slot small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.85em;padding:0 1px}
 .bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
 .bgrid .slot{position:relative}
 .bgrid .slot .dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
@@ -770,7 +772,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.78';
+const VERSION = 'v0.79';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.

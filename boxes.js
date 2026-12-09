@@ -71,6 +71,8 @@ function drawGrid(el, L, opt = {}){
     b.style.gridRow = `${s.r0 + 2} / ${s.r1 + 3}`; b.style.gridColumn = `${s.c0 + 2} / ${s.c1 + 3}`;
     const occ = opt.occupied && opt.occupied.get(s.label);
     b.innerHTML = '<span></span>'; b.querySelector('span').textContent = occ ? occ.short : (cell >= 34 ? s.label : '');
+    // fluorochrome en gris sous le marqueur (v0.79), si la case est assez grande
+    if (occ && occ.sub && cell >= 30){ const x = document.createElement('small'); x.textContent = occ.sub; b.appendChild(x); }
     if (occ) b.classList.add('occ');
     if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); }
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
@@ -199,7 +201,7 @@ async function occupancy(){
   const map = new Map();
   for (const r of await DB.all()) if (r.box === current.id && r.pos && r.id !== placeId && r.status !== 'consumed'){
     const f = r.fields || {};
-    map.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' });
+    map.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' });
   }
   return map;
 }
@@ -313,7 +315,7 @@ async function drawSwap(){
     g.classList.toggle('empty', !b); g.innerHTML = '';
     if (!b) continue;
     const occ = new Map(), byPos = new Map();
-    for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', dot: Inventory.dotOf(r) }); byPos.set(r.pos, r); }
+    for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', dot: Inventory.dotOf(r) }); byPos.set(r.pos, r); }
     drawGrid(g, b.layout, { occupied: occ, selected: s => !!swSel && swSel.box === b.id && swSel.pos === s.label, onTap: s => swapTap(b, s.label, byPos) });
   }
   const r = swSel && recs.find(x => x.id === swSel.id), f = r ? r.fields || {} : {};
