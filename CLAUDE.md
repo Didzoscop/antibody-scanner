@@ -492,6 +492,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v0.94** : marqueur · fluorochrome en haut à gauche, sur toute la largeur de la carte (`b.ttl`, 1er enfant du
   bouton), puis l'image et Cat/Lot/fabricant (1 ligne) + statut/date, calés en haut : 122 px au lieu de 166 (le vide en
   haut et en bas gênait). Titre sur 2 lignes : l'image rétrécit (`max-height:64px`, 51 px), la date peut disparaître.
+- **v0.95** : écran de scan : le bouton Stop (`#runRow`) n'apparaît que pendant un scan (wait, scan, done, next) ;
+  avant, tant que la caméra n'avait pas démarré (état « idle »), il restait affiché noir et vide sous « Scan consumed
+  vials ». Carte du dernier scan du panneau : étiquette « Previous scan » (`.lastlbl`), pour ne pas la prendre pour le
+  résultat du scan en cours.
 
 ## Inventaire (inventory.js, v0.25)
 
