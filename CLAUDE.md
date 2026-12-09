@@ -475,7 +475,14 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Liste des boîtes : jauge de remplissage (`.fillbar`, orange à 90 %, rouge pleine) ; v0.90 : verticale, le long du
     bord droit de la carte, remplie depuis le bas (horizontale à mi-largeur, l'utilisateur la trouvait bizarre).
   - Maquettes de la carte d'anticorps (`mockups/carte.html`) : A pastille-bouton, B colonne d'emplacement, C laser +
-    pied de carte ; choix de l'utilisateur attendu.
+    pied de carte ; B choisie.
+
+- **v0.91 — carte d'anticorps, maquette B** (All scanned, recherche ; `scanRow`) : colonne d'emplacement à droite
+  (`.locol`, `li.withloc`) : case en grand, boîte, « open › » ; un appui ouvre la boîte avec la case en rouge
+  (`Inventory.showInBox`), le reste de la carte ouvre la fiche. Remplace la pastille encre (`.rloc`) et le bouton Box
+  de la v0.89 (redondants). Boîte supprimée : colonne sans « open » ; en stock sans case : colonne en pointillés « no
+  location » ; consommée : pas de colonne. Titre, Cat/Lot et statut passent à la ligne (avant, le statut pouvait être
+  coupé ou sortir du cadre) ; carte étirée à la hauteur de la rangée (`display:flex`) pour que la colonne ne dépasse pas.
 
 ## Inventaire (inventory.js, v0.25)
 
