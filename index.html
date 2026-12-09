@@ -255,6 +255,9 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .mpwhat{margin:0;font-weight:700;font-size:.85rem;text-align:center;white-space:normal}
 .movepad .row{display:flex;gap:.4rem}.movepad .row .btn{flex:1}
 .bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
+.ctxmenu{position:fixed;z-index:200;min-width:150px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
+.ctxmenu button{font:inherit;font-size:.85rem;text-align:left;background:none;border:0;padding:.45rem .9rem;color:var(--ink);cursor:default}
+.ctxmenu button:hover,.ctxmenu button:focus{background:#DCE9F7;outline:none}
 .mpgrid{display:grid;grid-template-columns:repeat(3,4rem);grid-template-rows:repeat(3,4rem);gap:.3rem;justify-content:center}
 .mpgrid .btn{min-width:0;padding:0;font-size:1.6rem;display:grid;place-items:center}
 .mpgrid #mpInfo{font-size:.75rem}
@@ -898,12 +901,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js"></script>
-<script src="engine.js"></script>
-<script src="reader.js"></script>
+<script src="mascot.js?v=0.99"></script>
+<script src="engine.js?v=0.99"></script>
+<script src="reader.js?v=0.99"></script>
 <script>
 'use strict';
-const VERSION = 'v0.98';
+const VERSION = 'v0.99';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -971,6 +974,27 @@ const ICON = {
   vial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>'
 };
 try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.plus; $('btnCsv').innerHTML = ICON.download; } catch (e){}
+// Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
+// clic, fermée par un clic ailleurs, Échap ou un défilement. items : [{ label, value }] ; renvoie la valeur ou null.
+function ctxMenu(at, items){
+  return new Promise(done => {
+    document.querySelectorAll('.ctxmenu').forEach(x => x.remove());
+    const m = document.createElement('div'); m.className = 'ctxmenu'; m.setAttribute('role', 'menu');
+    let finished = false;
+    const end = v => { if (finished) return; finished = true; m.remove(); off(); done(v); };
+    for (const it of items){ const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = it.label; b.onclick = e => { e.stopPropagation(); end(it.value); }; m.appendChild(b); }
+    document.body.appendChild(m);
+    const x = Math.min((at && at.x) || innerWidth / 2, innerWidth - m.offsetWidth - 6), y = Math.min((at && at.y) || innerHeight / 2, innerHeight - m.offsetHeight - 6);
+    m.style.left = Math.max(6, x) + 'px'; m.style.top = Math.max(6, y) + 'px';
+    const out = e => { if (!m.contains(e.target)) end(null); }, key = e => { if (e.key === 'Escape') end(null); };
+    const off = () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key); window.removeEventListener('scroll', out2, true); document.removeEventListener('contextmenu', out, true); };
+    const out2 = () => end(null);
+    setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('contextmenu', out, true); document.addEventListener('keydown', key); window.addEventListener('scroll', out2, true); }, 0);
+    m.querySelector('button').focus();
+  });
+}
+// Échap pendant un déplacement : comme Cancel
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('movePad').classList.contains('hidden') && !document.querySelector('.ctxmenu')) $('mpCancel').click(); });
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -2393,9 +2417,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js"></script>
-<script src="inventory.js"></script>
-<script src="sync.js"></script>
-<script src="verify.js"></script>
+<script src="boxes.js?v=0.99"></script>
+<script src="inventory.js?v=0.99"></script>
+<script src="sync.js?v=0.99"></script>
+<script src="verify.js?v=0.99"></script>
 </body>
 </html>

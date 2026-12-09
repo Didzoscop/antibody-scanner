@@ -207,9 +207,9 @@ async function renderBox(list, recs, b){
       if (r) openRec(r.id);
       else toast(t('emptySlot', { p: s.label }));
     },
-    onHold: async s => {  // clic droit (ordinateur) / appui long (téléphone) : menu Open / Move
+    onHold: async (s, at) => {  // clic droit (ordinateur) / appui long (téléphone) : menu contextuel Open / Move, à l'endroit du clic
       const r = byPos.get(s.label); if (!r || (moveSel && !moveSel.done)) return;
-      const k = await choose({ title: `${s.label} · ${nameOf(r)}`, options: [{ label: t('mvOpen'), value: 'open' }, { label: t('mvMove'), value: 'move', primary: true }] });
+      const k = await ctxMenu(at, [{ label: t('mvOpen'), value: 'open' }, { label: t('mvMove'), value: 'move' }]);
       if (k === 'open') openRec(r.id);
       else if (k === 'move'){ startMoveSel(r); renderBox0(); }
     } });

@@ -512,6 +512,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   Cancel (remet la fiole à sa place d'origine si elle a bougé), Done. « Change box… » → page à deux boîtes en mode
   déplacement (`openSwap(from, mv)`, `.swappage.moving` : From = origine fixe, To à choisir, Cancel / Done, plus d'↶ ↷).
   Bouton « ⇄ Swap box » de l'inventaire supprimé. Bouton Move de la fiche → même mode.
+- **v0.99** : menu contextuel classique (`ctxMenu(at, items)` : petite liste à l'endroit du clic / du doigt, fermée par
+  un clic ailleurs, Échap, un défilement ; `drawGrid` passe la position à `onHold(s, at)`) à la place de la fenêtre de
+  choix. Échap pendant un déplacement = Cancel. Problème signalé (« Cancel ne marche pas, cases pas grisées, Change box
+  ne fait rien ») non reproduit ici : sans doute une page neuve avec un ancien inventory.js (cache de GitHub Pages).
+  Parade : scripts chargés avec la version (`inventory.js?v=0.99`…) — **à changer à chaque publication**, avec VERSION
+  et CACHE.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

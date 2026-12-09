@@ -91,8 +91,9 @@ function drawGrid(el, L, opt = {}){
     let held = false, timer = null;
     if (opt.onTap) b.onclick = () => { if (held){ held = false; return; } opt.onTap(s); };
     if (opt.onHold){
-      b.oncontextmenu = e => { e.preventDefault(); if (!held) opt.onHold(s); };
-      b.onpointerdown = e => { if (e.pointerType === 'mouse') return; held = false; clearTimeout(timer); timer = setTimeout(() => { held = true; navigator.vibrate && navigator.vibrate(30); opt.onHold(s); }, 500); };
+      // la position du clic ou du doigt est transmise : le menu s'ouvre là (v0.99)
+      b.oncontextmenu = e => { e.preventDefault(); if (!held) opt.onHold(s, { x: e.clientX, y: e.clientY }); };
+      b.onpointerdown = e => { if (e.pointerType === 'mouse') return; held = false; clearTimeout(timer); const at = { x: e.clientX, y: e.clientY }; timer = setTimeout(() => { held = true; navigator.vibrate && navigator.vibrate(30); opt.onHold(s, at); }, 500); };
       b.onpointerup = b.onpointerleave = b.onpointercancel = () => clearTimeout(timer);
       b.style.webkitTouchCallout = 'none'; b.style.userSelect = 'none';
     }
