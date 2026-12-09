@@ -448,6 +448,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     et pour l'admin « All teams (.zip) » (`Sync.backupAll`) et « Restore a backup (admin)… ». Images manquantes
     téléchargées d'abord (`withImages`). Télécharger : tout le monde ; réimporter : admin seulement (`isAdmin`, vérifié
     aussi dans `restoreFile.onchange`). Menu admin pas testé connecté.
+  - Table `fluorochromes` créée par l'utilisateur dans Supabase (376 lignes), lisible avec la clé publique.
+
+- **v0.88 — cases de boîte en étiquettes** (maquette C choisie parmi 3, `mockups/boite.html`) : `drawGrid` (boxes.js,
+  donc boîte consultée, placement après scan, Swap box, page « + ») : case vide estompée ; fiole = étiquette blanche,
+  marqueur en grand, bande du bas à la couleur du laser (`laserKey` : préfixe du canal du pic, UV / V / B / YG / R,
+  gris sans laser) avec « fluorochrome · canal » si la case (fusion comprise) est assez grande ; point d'état en haut à
+  gauche ; fiole à vérifier / ratée / checklist entourée de sa couleur (`st-…`). Boîte consultée : jauge de remplissage
+  et lasers présents (`legend`, inventory.js) : un appui n'affiche que les fioles de ce laser (`laserOn`). Cases d'au
+  moins ~26 px : sur un téléphone couché, la boîte défile (avant : cases de 14 px illisibles).
 
 ## Inventaire (inventory.js, v0.25)
 

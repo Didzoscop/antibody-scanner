@@ -91,7 +91,8 @@ async function renderBox(list, recs, b){
     + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
-    + '<button class="btn sm bv-team hidden" type="button"></button><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
+    + '<button class="btn sm bv-team hidden" type="button"></button><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div>'
+    + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div><div class="bv-grid"></div>';
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
   const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
@@ -156,7 +157,9 @@ async function renderBox(list, recs, b){
   const occ = new Map(), byPos = new Map();
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
   const g = li.querySelector('.bv-grid');
-  g.style.height = Math.max(160, list.clientHeight - 56) + 'px';
+  // hauteur restante sous l'en-tête et la légende (qui peuvent passer sur deux lignes)
+  // (au moins ~26 px par case : sur un téléphone couché, la liste défile plutôt que des cases illisibles)
+  g.style.height = Math.max(26 * (b.layout.rows + .6) + 4 * b.layout.rows, list.clientHeight - (g.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop) - 22) + 'px';
   // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.
@@ -183,6 +186,31 @@ async function renderBox(list, recs, b){
       moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0();
     } });
   showPad(moveSel ? b : null, byPos);
+  legend(li, g, b, occ.size);
+}
+// Au-dessus de la grille (v0.88) : jauge de remplissage, puis les lasers présents dans la boîte ; un appui sur un laser
+// n'affiche que ses fioles (les autres s'estompent), un 2e appui remet tout. Le filtre reste d'une boîte à l'autre.
+const LASERS = [['UV', 'UV 355'], ['V', 'Violet 405'], ['B', 'Blue 488'], ['YG', 'YG 561'], ['R', 'Red 640'], ['', 'noLaser']];
+let laserOn = null;
+function legend(li, g, b, n){
+  const total = Boxes.slotsOf(b.layout).length;
+  li.querySelector('.bv-gauge b').style.width = Math.round(100 * n / Math.max(1, total)) + '%';
+  li.querySelector('.bv-gauge em').textContent = n + '/' + total;
+  const have = new Set([...g.querySelectorAll('.slot.occ')].map(x => x.dataset.l || ''));
+  if (laserOn !== null && !have.has(laserOn)) laserOn = null;
+  const box = li.querySelector('.bv-lasers'); box.innerHTML = '';
+  const apply = () => {
+    g.querySelector('.bgrid').classList.toggle('dim', laserOn !== null);
+    g.querySelectorAll('.slot.occ').forEach(x => x.classList.toggle('hit', laserOn !== null && (x.dataset.l || '') === laserOn));
+    box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.l === laserOn));
+  };
+  for (const [k, name] of LASERS) if (have.has(k)){
+    const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'lz l-' + (k || 'none'); bt.dataset.l = k;
+    bt.innerHTML = '<i></i><span></span>'; bt.lastChild.textContent = k ? name : t(name); bt.title = bt.lastChild.textContent;
+    bt.onclick = () => { laserOn = laserOn === k ? null : k; apply(); };
+    box.appendChild(bt);
+  }
+  apply();
 }
 const renderBox0 = () => renderRegister();
 let moveSel = null;

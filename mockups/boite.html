@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquettes : affichage d'une boîte</title>
+<style>
+@font-face{font-family:ByteBounce;src:url(../fonts/ByteBounce.ttf)}
+:root{--ink:#1A1A1A;--bg:#CFE4F2;--paper:#F1F7FB;--muted:#5D6B78;--b:3px;
+  /* lasers de l'Aurora 5L */
+  --uv:#6B4FB8;--uv2:#E6DEF7;--v:#3D5BD9;--v2:#DCE3FB;--bl:#1F9BC8;--bl2:#D5EEF7;--yg:#8DAA12;--yg2:#EDF4CC;--r:#D64545;--r2:#F9DEDE;--no:#9AA4AE;--no2:#E9EDF0;
+  --ok:#2E9E5B;--warn:#E8812F;--bad:#D64545;--wait:#B9BEC4;--list:#7A3FC4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ByteBounce,'Pixelify Sans',monospace;padding:1.5rem 2rem 4rem}
+h1{font-size:1.3rem;text-transform:uppercase;letter-spacing:.08em;margin:0 0 .3rem}
+/* textes d'explication en français : la police pixel n'a pas les accents */
+h1,.lead,.mock > h2,.mock > p{font-family:system-ui,'Segoe UI',sans-serif}
+.lead{margin:0 0 1.5rem;color:var(--muted);font-size:.85rem;max-width:60rem;line-height:1.5}
+.mock{background:transparent;margin:0 0 3.5rem}
+.mock > h2{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;margin:0 0 .2rem}
+.mock > h2 span{display:inline-block;background:var(--ink);color:var(--paper);padding:.1rem .5rem;margin-right:.5rem}
+.mock > p{margin:0 0 1rem;font-size:.8rem;color:var(--muted);max-width:62rem;line-height:1.5}
+/* en-tête commun : nom, pièce, remplissage, légende des lasers (filtre) */
+.bhead{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;margin-bottom:.9rem}
+.bname{font-size:1.25rem;font-weight:700}.broom{color:var(--muted);font-size:.85rem}
+.gauge{display:flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700}
+.gauge i{display:block;width:120px;height:12px;border:2px solid var(--ink);background:var(--paper);position:relative}
+.gauge i b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.legend{display:flex;gap:.4rem;flex-wrap:wrap;margin-left:auto}
+.legend button{font:inherit;font-size:.72rem;font-weight:700;border:2px solid var(--ink);background:var(--paper);padding:.2rem .5rem;cursor:pointer;display:flex;align-items:center;gap:.35rem;box-shadow:2px 2px 0 var(--ink)}
+.legend button i{width:11px;height:11px;display:block;border:1px solid var(--ink)}
+.legend button.on{background:var(--ink);color:var(--paper)}
+.wrapgrid{display:grid;grid-template-columns:28px repeat(9,72px);grid-template-rows:24px repeat(9,72px);gap:6px}
+.hdr{display:grid;place-items:center;font-weight:700;color:var(--muted);font-size:.8rem}
+.slot{position:relative;min-width:0}
+.dim .slot.occ:not(.hit){opacity:.18}
+/* ---------- A : bouchons vus d'en haut ---------- */
+.A .rack{display:inline-block;background:#E3EDF5;border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:14px 18px 18px 10px}
+.A .slot{display:grid;place-items:center}
+.A .cap{width:66px;height:66px;border-radius:50%;border:var(--b) solid var(--ink);background:var(--c2);display:grid;place-items:center;text-align:center;position:relative;
+  box-shadow:inset 0 0 0 5px var(--c),3px 3px 0 var(--ink);padding:0 6px}
+.A .cap b{display:block;font-size:.72rem;line-height:1.05;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.A .cap small{display:block;font-size:.55rem;color:var(--ink);opacity:.75;max-width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.A .merged .cap{width:calc(100% - 6px);height:calc(100% - 6px);border-radius:40px}
+.A .merged .cap b{max-width:none;font-size:.9rem}.A .merged .cap small{max-width:none;font-size:.7rem}
+.A .empty .cap{background:transparent;box-shadow:none;border:2px dashed #9FB3C4;width:52px;height:52px;color:#9FB3C4;font-size:.6rem}
+.A .st{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--s)}
+/* ---------- B : bande de couleur du laser ---------- */
+.B .rack{display:inline-block;background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:12px 16px 16px 8px}
+.B .slot.occ{background:#fff;border:2px solid var(--ink);display:flex;flex-direction:column;justify-content:center;padding:0 6px 0 14px;overflow:hidden}
+.B .slot.occ::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
+.B .slot.occ b{font-size:.78rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.B .slot.occ small{font-size:.6rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.B .slot.occ em{font-style:normal;font-size:.58rem;font-weight:700;color:var(--c);margin-top:2px}
+.B .slot.merged b{font-size:1rem}.B .slot.merged small{font-size:.75rem}.B .slot.merged em{font-size:.7rem}
+.B .slot.empty{border:2px dotted #A9BCCB;display:grid;place-items:center;color:#A9BCCB;font-size:.62rem}
+.B .st{position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 14px 14px 0;border-color:transparent var(--s) transparent transparent}
+/* ---------- C : étiquettes ---------- */
+.C .rack{display:inline-block;background:var(--paper);border:var(--b) solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:12px 16px 16px 8px}
+.C .slot.occ{background:#fff;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden}
+.C .slot.occ .mk{flex:1;display:grid;place-items:center;text-align:center;padding:0 4px;font-size:.82rem;font-weight:700;line-height:1.05}
+.C .slot.occ .mk span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.C .slot.occ .fl{background:var(--c);color:#fff;font-size:.56rem;font-weight:700;padding:3px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:2px solid var(--ink)}
+.C .slot.merged .mk{font-size:1.1rem}.C .slot.merged .fl{font-size:.75rem;padding:5px}
+.C .slot.empty{background:rgba(255,255,255,.35);border:2px solid #C5D4E0;display:grid;place-items:center;color:#AFC1CF;font-size:.62rem}
+.C .slot.empty:hover{border-color:var(--ink);color:var(--ink);cursor:pointer}
+.C .slot.empty:hover::after{content:'+';position:absolute;font-size:1.4rem}
+.C .slot.empty:hover span{visibility:hidden}
+.C .st{position:absolute;top:4px;left:4px;width:9px;height:9px;border-radius:50%;background:var(--s);border:1px solid var(--ink)}
+.C .slot.occ.st-warn,.C .slot.occ.st-bad,.C .slot.occ.st-list{outline:3px solid var(--s);outline-offset:1px}
+.foot{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1rem;font-size:.7rem;color:var(--muted)}
+.foot span{display:flex;align-items:center;gap:.35rem}.foot i{width:10px;height:10px;border-radius:50%;border:1px solid var(--ink);display:block}
+</style>
+</head>
+<body>
+<h1>Maquettes : affichage d'une boîte</h1>
+<p class="lead">Même boîte, mêmes fioles que ta capture. Dans les trois maquettes, la couleur vient du <b>laser</b> du fluorochrome (table Aurora 5L), les cases
+vides s'effacent pour que les fioles ressortent, et la légende en haut à droite sert de <b>filtre</b> : clique sur un laser pour ne voir que ses fioles.
+Le petit point (ou coin) garde le statut : vert vérifiée, orange à vérifier, rouge lecture ratée, violet checklist, gris en attente.</p>
+
+<section class="mock A" id="mA">
+  <h2><span>A</span>Bouchons</h2>
+  <p>Chaque fiole est vue d'en haut, comme dans la vraie boîte : un bouchon rond cerclé de la couleur de son laser. Les cases fusionnées deviennent une gélule. Le plus « physique » : on retrouve sa fiole comme on la cherche dans le congélateur.</p>
+</section>
+<section class="mock B" id="mB">
+  <h2><span>B</span>Bande laser</h2>
+  <p>Proche de l'affichage actuel, mais allégé : fond blanc, bande de couleur du laser à gauche, canal du pic en couleur (YG1, R2…), statut dans un petit coin. Les cases vides ne sont plus que des pointillés. Le changement le plus doux.</p>
+</section>
+<section class="mock C" id="mC">
+  <h2><span>C</span>Étiquettes</h2>
+  <p>Chaque fiole est une petite étiquette : le marqueur en grand, le fluorochrome et son canal dans une bande colorée en bas. Les fioles qui demandent une action (à vérifier, ratée, checklist) sont entourées de leur couleur ; les vérifiées restent sobres. Une case vide montre « + » au survol (pour l'ajout à la main dans cette case).</p>
+</section>
+
+<script>
+// boîte de la capture (Box1 · 2.21 Lung Lab, 9 × 9, A6-B7 et A8-B9 fusionnées)
+const PEAK = { FITC: 'B2', PE: 'YG1', APC: 'R1', 'PE-Cy7': 'YG9', 'PerCP-Cy5.5': 'B9', 'PE-Cy5': 'YG5', 'Alexa Fluor 488': 'B2', BUV395: 'UV2', BV711: 'V13',
+  BV786: 'V15', BUV737: 'UV14', 'APC-H7': 'R7', PerCP: 'B8', 'Alexa Fluor 750': 'R7', 'APC-Cy7': 'R7', 'eFluor 506': 'V7', BV510: 'V7', BV605: 'V10', BV750: 'V14', BV650: 'V11' };
+const LASER = { UV: ['uv', 'UV 355'], V: ['v', 'Violet 405'], B: ['bl', 'Blue 488'], YG: ['yg', 'YG 561'], R: ['r', 'Red 640'] };
+const laserOf = f => { const p = PEAK[f]; return p ? p.match(/^[A-Z]+?(?=\d)/)[0] : ''; };
+const rows = 'ABCDEFGHI';
+const data = {
+  A1: ['CD1d', 'FITC'], A2: ['CD1d', 'PE'], A3: ['mCD1d', 'PE'], 'A6-B7': ['CD2', 'PE'], 'A8-B9': ['CD2', 'PE-Cy7'],
+  B1: ['CD2', 'Biotin'], B2: ['CD2', 'FITC'], B3: ['CD2', 'APC'],
+  C1: ['CD3epsilon', 'PE-Cy5'], C2: ['CD3e', 'Biotin'], C3: ['CD3', 'Biotin'], C4: ['2c11', 'FITC', 'wait'], C5: ['CD3e', 'PE'], C6: ['CD3e', 'PE-Cy7'], C7: ['CD3e', 'PerCP-Cy5.5'],
+  D1: ['CD3', 'Alexa Fluor 488'], D2: ['CD3e', 'Alexa Fluor 488'], D3: ['CD3e', 'BUV395'], D4: ['CD3e', 'BV711'], D5: ['CD3e', 'BV786'],
+  E1: ['1.5', 'FITC', 'warn'], E2: ['CD4', 'PE'], E3: ['CD4', 'BUV737'], E4: ['CD4', 'APC-H7'], E5: ['CD4', 'APC'], E6: ['CD4', 'PerCP'],
+  F1: ['CD4', 'Alexa Fluor 750'], F2: ['Mouse CD4', 'PE'], F3: ['CD4', 'APC-Cy7'], F4: ['CD4', 'BUV395'], F5: ['Mouse CD4 (RM4-5)', 'eFluor 506', 'list'], F6: ['CD4', 'FITC'],
+  G1: ['Mouse CD4', 'BV510'], G2: ['Mouse CD4', 'BV605'], G3: ['CD4', 'PerCP-Cy5.5'], G4: ['CD4', 'BV750'], G5: ['CD5', 'BV786'], G6: ['CD8', 'Biotin'],
+  H1: ['2.43', 'FITC', 'warn'], H2: ['CD8a', 'FITC'], H3: ['CD8a', 'PE'], H5: ['CD8a', 'PE-Cy7'], H6: ['CD8a', 'APC-H7'], H7: ['CD8a', '', 'bad'],
+  I1: ['CD8a', 'BV786'], I2: ['CD8alpha', 'Alexa Fluor 488'], I4: ['CD8a', 'PE-Cy7'], I5: ['CD9', 'BV650'], I6: ['CD9', 'PE'], I7: ['CD11a', 'PE-Cy7']
+};
+const merges = { 'A6-B7': [0, 5, 1, 6], 'A8-B9': [0, 7, 1, 8] };
+const covered = new Set(); for (const [r0, c0, r1, c1] of Object.values(merges)) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) covered.add(r + ',' + c);
+const slots = [];
+for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++){
+  const m = Object.entries(merges).find(([, v]) => v[0] === r && v[1] === c);
+  if (m) slots.push({ label: m[0], r0: r, c0: c, r1: m[1][2], c1: m[1][3] });
+  else if (!covered.has(r + ',' + c)) slots.push({ label: rows[r] + (c + 1), r0: r, c0: c, r1: r, c1: c });
+}
+const n = Object.keys(data).length, total = slots.length;
+const esc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[ch]);
+
+function build(sec, kind){
+  const head = document.createElement('div'); head.className = 'bhead';
+  head.innerHTML = `<div><div class="bname">Box1</div><div class="broom">2.21 Lung Lab · 9 × 9</div></div>
+    <div class="gauge"><i><b style="width:${Math.round(n / total * 100)}%"></b></i>${n}/${total}</div>
+    <div class="legend">${Object.entries(LASER).map(([k, [v, name]]) => `<button type="button" data-l="${k}"><i style="background:var(--${v})"></i>${name}</button>`).join('')}<button type="button" data-l="">No laser</button></div>`;
+  sec.appendChild(head);
+  const rack = document.createElement('div'); rack.className = 'rack';
+  const g = document.createElement('div'); g.className = 'wrapgrid';
+  g.appendChild(document.createElement('i'));
+  for (let c = 1; c <= 9; c++){ const h = document.createElement('div'); h.className = 'hdr'; h.textContent = c; g.appendChild(h); }
+  for (let r = 0; r < 9; r++){ const h = document.createElement('div'); h.className = 'hdr'; h.textContent = rows[r]; h.style.gridRow = r + 2; h.style.gridColumn = 1; g.appendChild(h); }
+  for (const s of slots){
+    const d = data[s.label], el = document.createElement('div');
+    el.style.gridRow = `${s.r0 + 2} / ${s.r1 + 3}`; el.style.gridColumn = `${s.c0 + 2} / ${s.c1 + 3}`;
+    el.className = 'slot ' + (d ? 'occ' : 'empty') + (s.r1 > s.r0 || s.c1 > s.c0 ? ' merged' : '');
+    el.title = s.label + (d ? ` · ${d[0]} ${d[1]}` : ' · free');
+    if (!d){
+      el.innerHTML = kind === 'A' ? `<div class="cap">${s.label}</div>` : `<span>${s.label}</span>`;
+    } else {
+      const L = laserOf(d[1]), v = L ? LASER[L][0] : 'no', st = d[2] || 'ok', peak = PEAK[d[1]] || '';
+      el.dataset.l = L; el.classList.add('st-' + st);
+      el.style.setProperty('--c', `var(--${v})`); el.style.setProperty('--c2', `var(--${v}2)`); el.style.setProperty('--s', `var(--${st})`);
+      if (kind === 'A') el.innerHTML = `<div class="cap"><div><b>${esc(d[0])}</b><small>${esc(d[1] || '—')}</small></div><i class="st"></i></div>`;
+      if (kind === 'B') el.innerHTML = `<b>${esc(d[0])}</b><small>${esc(d[1] || '—')}</small>${peak ? `<em>${peak}</em>` : ''}<i class="st"></i>`;
+      if (kind === 'C') el.innerHTML = `<div class="mk"><span>${esc(d[0])}</span></div><div class="fl">${esc(d[1] || 'no fluorochrome')}${peak ? ' · ' + peak : ''}</div><i class="st"></i>`;
+    }
+    g.appendChild(el);
+  }
+  rack.appendChild(g); sec.appendChild(rack);
+  const foot = document.createElement('div'); foot.className = 'foot';
+  foot.innerHTML = [['ok', 'verified'], ['warn', 'to check'], ['bad', 'reading failed'], ['list', 'in checklist'], ['wait', 'waiting']].map(([k, t]) => `<span><i style="background:var(--${k})"></i>${t}</span>`).join('');
+  sec.appendChild(foot);
+  // filtre par laser
+  head.querySelectorAll('.legend button').forEach(b => b.onclick = () => {
+    const on = !b.classList.contains('on'); head.querySelectorAll('.legend button').forEach(x => x.classList.remove('on'));
+    g.classList.toggle('dim', on); g.querySelectorAll('.slot.occ').forEach(x => x.classList.toggle('hit', on && x.dataset.l === b.dataset.l));
+    if (on) b.classList.add('on');
+  });
+}
+build(document.getElementById('mA'), 'A'); build(document.getElementById('mB'), 'B'); build(document.getElementById('mC'), 'C');
+// ?only=A : une seule maquette (pour en faire une image)
+const only = new URLSearchParams(location.search).get('only');
+if (only){ document.querySelectorAll('h1,.lead').forEach(e => e.remove()); document.querySelectorAll('.mock').forEach(m => { if (!m.classList.contains(only)) m.remove(); }); }
+</script>
+</body>
+</html>

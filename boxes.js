@@ -55,14 +55,18 @@ function setRoom(id, room){
 
 /* ---------- Grille (aperçu, édition, placement) ----------
    La plus grande possible dans son conteneur ; numéros de colonnes en haut, lettres de lignes à gauche. */
+// Fiole = petite étiquette (v0.88, maquette C) : marqueur en grand, bande du bas à la couleur du laser de son fluorochrome
+// (fluorochrome · canal du pic, table Aurora 5L), point d'état en haut à gauche ; fiole à traiter (à vérifier, ratée,
+// checklist) entourée de sa couleur. data-l = laser (filtre de la légende).
+const laserKey = fl => { const p = fl && typeof fluoInfo === 'function' ? fluoInfo(fl) : null; return p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; };
 function drawGrid(el, L, opt = {}){
-  const box = el.getBoundingClientRect(), hdr = .6;
-  const cell = Math.max(14, Math.floor(Math.min(box.width / (L.cols + hdr), box.height / (L.rows + hdr))));
+  const box = el.getBoundingClientRect(), hdr = .6, gap = 4;
+  const cell = Math.max(14, Math.floor(Math.min((box.width - gap * L.cols) / (L.cols + hdr), (box.height - gap * L.rows) / (L.rows + hdr))));
   el.innerHTML = '';
   const g = document.createElement('div'); g.className = 'bgrid';
   g.style.gridTemplateColumns = `${Math.round(cell * hdr)}px repeat(${L.cols}, ${cell}px)`;
   g.style.gridTemplateRows = `${Math.round(cell * hdr)}px repeat(${L.rows}, ${cell}px)`;
-  g.style.fontSize = Math.max(9, Math.min(15, cell * .28)) + 'px';
+  g.style.fontSize = Math.max(9, Math.min(15, cell * .28)) + 'px'; g.style.gap = gap + 'px';
   g.appendChild(document.createElement('i'));
   for (let c = 0; c < L.cols; c++){ const h = document.createElement('b'); h.textContent = c + 1; g.appendChild(h); }
   for (let r = 0; r < L.rows; r++){ const h = document.createElement('b'); h.textContent = rowName(r); h.style.gridRow = r + 2; h.style.gridColumn = 1; g.appendChild(h); }
@@ -71,10 +75,14 @@ function drawGrid(el, L, opt = {}){
     b.style.gridRow = `${s.r0 + 2} / ${s.r1 + 3}`; b.style.gridColumn = `${s.c0 + 2} / ${s.c1 + 3}`;
     const occ = opt.occupied && opt.occupied.get(s.label);
     b.innerHTML = '<span></span>'; b.querySelector('span').textContent = occ ? occ.short : (cell >= 34 ? s.label : '');
-    // fluorochrome en gris sous le marqueur (v0.79), si la case est assez grande
-    if (occ && occ.sub && cell >= 30){ const x = document.createElement('small'); x.textContent = occ.sub; b.appendChild(x); }
-    if (occ) b.classList.add('occ');
-    if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); }
+    if (occ){
+      const lk = laserKey(occ.sub); b.classList.add('occ', 'l-' + (lk || 'none')); b.dataset.l = lk;
+      const x = document.createElement('small'); x.className = 'fl';   // bande du laser (une simple couleur si la case est petite)
+      const w = cell * (s.c1 - s.c0 + 1), h = cell * (s.r1 - s.r0 + 1);   // taille réelle (case fusionnée)
+      if (w >= 30 && h >= 30){ const pk = typeof peakOf === 'function' ? peakOf(occ.sub) : ''; x.textContent = occ.sub ? occ.sub + (pk && w >= 56 ? ' · ' + pk : '') : '—'; }
+      b.appendChild(x);
+    }
+    if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); b.classList.add('st-' + occ.dot); }
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
     if (opt.selected && opt.selected(s)) b.classList.add('sel');
     b.title = s.label + (occ ? ' · ' + occ.long : '');
