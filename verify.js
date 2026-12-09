@@ -144,8 +144,10 @@ async function checkOne(r){
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
 const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target', species: 'species' };
+// fiches du registre enregistrées avant la v0.80 : pas d'espèce, on la tire de leur nom (« APC anti-mouse CD19 »)
+const refOf = r => { const ref = r.verify.ref; if (ref && !ref.species && ref.name) ref.species = LabelReader.speciesOf(ref.name); return ref; };
 const fillable = r => r.type !== 'else' && r.fields && r.verify && r.verify.state === 'confirmed' && r.verify.ref
-  && Object.entries(FILL).some(([k, x]) => !r.fields[k] && r.verify.ref[x]);
+  && Object.entries(FILL).some(([k, x]) => !r.fields[k] && refOf(r)[x]);
 function fill(r){
   const done = [];
   for (const [k, x] of Object.entries(FILL)) if (!r.fields[k] && r.verify.ref[x]){ r.fields[k] = k === 'marker' ? greekify(r.verify.ref[x]) : r.verify.ref[x]; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
