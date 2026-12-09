@@ -292,7 +292,8 @@ window.addEventListener('resize', () => {
    fenêtre habituelle). Un appui sur une fiole la sélectionne (dans l'une ou l'autre boîte), un appui sur une case vide
    l'y range ; on peut en déplacer autant qu'on veut, dans les deux sens. */
 let swFrom = null, swTo = null, swSel = null, swBusy = false, swHist = [], swAt = 0;   // swHist : déplacements, pour ↶ ↷
-function openSwap(){ swFrom = swTo = null; swSel = null; swHist = []; swAt = 0; $('swapPage').classList.remove('hidden'); drawSwap(); }
+// from : boîte déjà choisie en « From… » (celle ouverte dans l'inventaire), modifiable comme les autres
+function openSwap(from){ swFrom = from && boxes().some(b => b.id === from) ? from : null; swTo = null; swSel = null; swHist = []; swAt = 0; $('swapPage').classList.remove('hidden'); drawSwap(); }
 function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; renderRegister(); }
 async function pickBox(which){
   const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)), n = await counts();

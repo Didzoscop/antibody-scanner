@@ -742,7 +742,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.71';
+const VERSION = 'v0.72';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1435,7 +1435,7 @@ function lastSession(recs){
   return s.slice(i);
 }
 // un seul bouton CSV : tout, dernière session, ou une boîte (celle ouverte proposée en premier)
-$('btnSwap').onclick = () => Boxes.openSwap();
+$('btnSwap').onclick = () => Boxes.openSwap(Inventory.openBoxId);   // boîte ouverte → déjà en « From… »
 $('btnCsv').onclick = async () => {
   const all = await DB.all(), sess = lastSession(all), inBox = id => all.filter(r => Inventory.inStock(r) && r.box === id && r.pos);
   const k = await choose({ title: t('csvTitle'), options: [

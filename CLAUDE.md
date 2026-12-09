@@ -342,6 +342,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   au-dessus (ordinateur et téléphone). Barre : Checked en dernier, à droite (ordinateur) ; en haut, pleine largeur
   (téléphone, `order:-1`).
 
+- **v0.72** : Swap box ouvert depuis une boîte consultée → cette boîte déjà en « From… » (`openSwap(Inventory.openBoxId)`),
+  modifiable.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
