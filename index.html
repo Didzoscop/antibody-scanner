@@ -312,6 +312,10 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
 .rrow > div{min-width:0}
 .rrow{position:relative}.rrow .vialic{position:absolute;top:.4rem;right:.45rem;width:16px;height:16px;color:var(--ink)}.rrow .vialic svg{width:100%;height:100%;display:block}
 .rrow.ab > div{padding-right:1.1rem}
+/* emplacement d'une fiole (All scanned, recherche ; v0.86) : pastille encre « ▦ A1 Box1 » */
+.rrow .rloc{display:inline-flex;align-items:center;gap:.35rem;max-width:100%;background:var(--ink);color:var(--paper);font-style:normal;font-size:.78rem;padding:.12rem .45rem .12rem .35rem;margin:.05rem 0 .3rem;box-shadow:2px 2px 0 #E8812F}
+.rrow .rloc svg{width:13px;height:13px;flex:none}.rrow .rloc b{display:inline;font-size:.95rem;margin:0;line-height:1.1}
+.rrow .rloc i{font-style:normal;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{display:inline-block;font-size:.72rem;padding:0 .4rem;border:2px solid currentColor;margin-left:.5rem}
 .badge.list{color:#7A3FC4}.badge.ok{color:var(--ok)}.badge.todo{color:var(--wait)}.badge.bad{color:var(--err)}
 .panel .last{border:2px solid var(--ink);background:var(--bg);text-align:left;padding:.3rem .45rem;font-size:.85rem;line-height:1.25}
@@ -319,6 +323,10 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
 .fields select{min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0;font-family:inherit;color:inherit}
 .fields input{min-width:0;border:2px solid var(--ink);background:var(--paper);padding:.15rem .35rem;font-size:16px;border-radius:0}   /* 16 px : sinon Safari sur iPhone zoome sur le champ */
 .fields input.code{border-color:var(--ok)}
+/* laser du fluorochrome (table Aurora 5L), en gris dans la case, pas modifiable (v0.86) */
+.fwrap{position:relative;display:block;min-width:0}.fwrap input{width:100%;box-sizing:border-box}
+.fhint{position:absolute;right:.45rem;top:50%;transform:translateY(-50%);font-style:normal;font-size:.72em;font-weight:400;color:var(--muted);pointer-events:none;white-space:nowrap}
+.fhint:empty{display:none}
 .vnote{margin:0;font-size:.8rem;line-height:1.4}.vnote:empty{display:none}
 .vnote.confirmed{color:var(--ok)}.vnote.check{color:var(--err)}
 .fields input.unsure{border-color:#E8812F;background:#FFF1E2}
@@ -332,7 +340,12 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
 .rv-img{display:flex;justify-content:center;background:var(--viewer);border:var(--b) solid var(--ink)}
 .rv-img img{display:block;max-width:100%;max-height:38vh;object-fit:contain}
 .rv-img .noimg{display:grid;place-items:center;height:20vh;color:var(--muted);font-size:2rem}.rv-img .noimg svg{width:56px;height:56px}
-.rv-fields label{grid-template-columns:6.5rem 1fr}
+/* relecture (v0.86) : une seule grille pour tout le formulaire ; la colonne des titres prend la largeur du plus long
+   (« Species reactivity »), sur une ligne ; les cases prennent le reste */
+.rv-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.6rem .8rem;align-items:center;align-content:start}
+.rv-fields > *{grid-column:1/-1}
+.rv-fields > label{display:contents}
+.rv-fields > label > span:first-child{white-space:nowrap;font-size:1.2em;font-weight:600}
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
 body.reviewing .rotate,body.loggingin .rotate{display:none!important}
@@ -435,6 +448,12 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid .slot.merged{background:#E6EEF6}
 .bgrid .slot.occ{background:#CFE3D6;color:var(--ink)}
 .bgrid .slot.sel{background:var(--ink);color:var(--paper);outline:3px solid #E8812F;outline-offset:-3px}
+.pkrow{display:flex;gap:.5rem;margin-top:.4rem}
+.pklist{display:flex;flex-direction:column;gap:.35rem;max-height:52vh;overflow:auto;margin:.7rem 0;padding:0 var(--b) var(--b) 0;min-width:17rem}
+.pklist label{display:flex;align-items:center;gap:.6rem;border:2px solid var(--ink);background:var(--paper);padding:.45rem .6rem;cursor:pointer;font-weight:600}
+.pklist label small{margin-left:auto;color:var(--muted);font-weight:400;white-space:nowrap}
+.pklist input{width:20px;height:20px;margin:0;accent-color:var(--ink);flex:none}
+.pklist .pkteam{font-weight:700;border-bottom:2px solid var(--ink);padding-top:.4rem}
 dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--b) var(--b) 0;min-width:15rem}
 .panel .last{display:grid;grid-template-columns:44px 1fr;gap:.5rem;align-items:center}
 .panel .last img{width:44px;height:44px;object-fit:cover;background:#000;display:block}
@@ -597,7 +616,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
   <div class="rp-main">
     <div class="rp-tabs" role="tablist"><button type="button" role="tab" data-tab="scans" class="on" data-i18n="tabScans"></button><button type="button" role="tab" data-tab="boxes" data-i18n="tabBoxes"></button><button type="button" role="tab" data-tab="consumed" data-i18n="tabConsumed"></button><button type="button" role="tab" data-tab="todo" data-i18n="tabTodo"></button></div>
-    <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><span class="fsp"></span><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
+    <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><span class="fsp"></span><button class="btn hidden" id="btnBoxBackup" type="button" data-i18n="boxBackup"></button><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
     <ul class="reglist" id="regList"></ul>
   </div>
 </section>
@@ -623,7 +642,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
         <label><span data-i18n="f_reactivity"></span><input name="reactivity"></label>
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
-        <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
+        <label><span data-i18n="f_fluor"></span><span class="fwrap"><input name="fluor"><i class="fhint" aria-live="polite"></i></span></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
         <label><span data-i18n="f_cat"></span><input name="cat"></label>
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
@@ -657,7 +676,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
       <label><span data-i18n="f_reactivity"></span><input name="reactivity"></label>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
-      <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
+      <label><span data-i18n="f_fluor"></span><span class="fwrap"><input name="fluor"><i class="fhint" aria-live="polite"></i></span></label>
       <label><span data-i18n="f_clone"></span><input name="clone"></label>
       <label><span data-i18n="f_cat"></span><input name="cat" inputmode="text"></label>
       <label><span data-i18n="f_lot"></span><input name="lot"></label>
@@ -726,6 +745,13 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="sw-col"><button class="btn sw-pick" id="swTo" type="button"></button><div class="sw-grid" id="swToGrid"></div></div>
   </div>
 </section>
+<!-- CSV de plusieurs boîtes : on coche celles à exporter (v0.86) ; seules les boîtes visibles par la personne -->
+<dialog class="pix choose" id="pickDlg">
+  <h2 data-i18n="pkTitle"></h2>
+  <div class="pkrow"><button class="btn sm" id="pkAll" type="button" data-i18n="pkAll"></button><button class="btn sm" id="pkNone" type="button" data-i18n="pkNone"></button></div>
+  <div class="pklist" id="pkList"></div>
+  <div class="col"><button class="btn primary" id="pkOk" type="button"></button><button class="btn" id="pkCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
 <!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
 <dialog class="pix choose" id="chooseDlg">
   <h2 id="chTitle"></h2>
@@ -815,7 +841,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.85';
+const VERSION = 'v0.86';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -934,7 +960,7 @@ const I18N = {
     lastReading: 'Reading…',
     addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
-    search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
+    search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', boxBackup: 'Backup box', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
     markChecked: 'Checked', moveShort: '✥ Move', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', rescanBig: 'Rescan', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
@@ -1011,7 +1037,7 @@ const I18N = {
     lastReading: 'Lecture…',
     addManual: 'Ajouter un anticorps', home: 'Accueil', fluoNone: 'Table des fluorochromes indisponible : la colonne Aurora 5L peak channel sera vide', adWhere: 'Où est rangé cet anticorps ?', adNoLoc: 'Sans emplacement (pas de boîte)', adTitle: 'Nouvel anticorps : choisir sa case', adBoxL: 'Boîte : {s}', adHelp: 'Touchez une case libre. Les cases remplies ne sont pas acceptées.', adTaken: '{p} est déjà prise ({s})', adPick: "Choisissez d'abord une case libre", manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
-    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'Télécharger le CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
+    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'Télécharger le CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Choisir des boîtes…', pkTitle: 'Boîtes à exporter', pkAll: 'Toutes', pkNone: 'Aucune', pkOk: 'Exporter {n} boîte(s)', boxBackup: 'Sauvegarder la boîte', boxBackupDone: 'Boîte sauvegardée ({n} anticorps). Restaurer la recharge.', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
     markChecked: 'Vérifié', moveShort: '✥ Déplacer', mgMerge: '⊞ Fusionner', mgUnmerge: '⊟ Séparer', mgHint: 'Touchez les cases à fusionner ({n} choisies), puis Fusionner.', mgOk: 'Fusionner', unmgHint: 'Touchez une case fusionnée pour la séparer.', mgDone: 'Fusionnées : {s}', unmgDone: '{s} séparée', unmgAsk: 'Séparer {s} en cases simples ? Sa fiole va dans la case en haut à gauche.', unmgNot: 'Cette case n’est pas fusionnée', mgTwo: 'Choisissez au moins 2 cases', mgRect: 'Les cases doivent former un rectangle plein', mgOverlap: 'Cela couperait une autre case fusionnée', mgVials: '{n} fioles sont dans ces cases : déplacez-les d’abord (une au plus)', mgNone: 'Boîte introuvable', 'act_box-merge': 'Cases fusionnées', 'act_box-unmerge': 'Case séparée', notInBox2: 'Pas dans une boîte', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', rescanBig: 'Rescan', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
@@ -1156,6 +1182,7 @@ async function renderRegister(){
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
   const list = $('regList'); list.innerHTML = '';
   const q = regSearch.trim().toLowerCase();
+  $('btnBoxBackup').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.openBoxId) || !!q);
   if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
   if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes, Consumed, Checklist
   if (!stock.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
@@ -1171,7 +1198,8 @@ function scanRow(list, r){
   b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div><i class="vialic" aria-hidden="true">' + ICON.vial + '</i>';
   if (u) b.querySelector('img').src = u;
   b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
-  b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
+  b.querySelector('.l2').textContent = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
+  if (r.pos){ const loc = document.createElement('em'); loc.className = 'rloc'; loc.innerHTML = ICON.box + '<b></b><i></i>'; loc.querySelector('b').textContent = r.pos; loc.querySelector('i').textContent = r.boxName || ''; b.querySelector('div').insertBefore(loc, b.querySelector('.l2')); }
   const l3 = b.querySelector('.l3'); l3.textContent = fmtDate(r.date);
   if (!settled(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
   const vs = window.Verify ? Verify.state(r) : '';
@@ -1301,7 +1329,7 @@ function fillFields(r){
   if (r.conf) for (const k of FIELDS){ if (r.conf[k] === 'code' || r.conf[k] === 'registry') fromCode.add(k); }
   else for (const c of r.code || []){ const g = LabelReader.parseCode(c); if (g.lot) fromCode.add('lot'); if (g.exp) fromCode.add('exp'); if (g.ref && /^\d{5,8}$/.test(g.ref)) fromCode.add('cat'); }
   for (const k of FIELDS){ const el = form.elements[k]; el.value = f[k] || ''; el.classList.toggle('code', fromCode.has(k)); el.title = r.autofix && r.autofix[k] && r.autofix[k].to === el.value ? t('fixedReg', { s: r.autofix[k].from }) : fromReg.has(k) ? t('fromReg') : fromCode.has(k) ? t('fromCode') : ''; }
-  markConf(form, r);
+  markConf(form, r); showLaser(form);
   showLoc(r);
   form.elements.type.value = r.type === 'else' ? 'else' : 'antibody';
   $('fieldsNote').textContent = busy ? t('reading') : r.fields && !isChecked(r) && !(r.manual && !r.blob) ? t('checkFields') : '';
@@ -1479,7 +1507,7 @@ async function showReview(){
   const form = $('rvFields'), f = rvRec.fields || {};
   for (const k of FIELDS) form.elements[k].value = f[k] || '';
   form.elements.type.value = rvRec.type === 'else' ? 'else' : 'antibody';
-  markConf(form, rvRec); if (window.Verify) Verify.showVerify(rvRec);
+  markConf(form, rvRec); showLaser(form); if (window.Verify) Verify.showVerify(rvRec);
   showRvTodo(rvRec);
   $('rvPrev').disabled = rvIdx === 0;
   document.querySelector('.rv-body').scrollTop = 0;
@@ -1609,10 +1637,41 @@ $('btnCsv').onclick = async () => {
   if (k === 'all') return exportCsv(all, '');
   if (k === 'sess') return exportCsv(sess, '_session');
   if (k !== 'box') return;
-  const open = Inventory.openBoxId, bs = Boxes.list().slice().sort((a, b) => (b.id === open) - (a.id === open) || a.name.localeCompare(b.name));
-  const id = await choose({ title: t('csvBoxes'), options: bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${inBox(b.id).length})`, value: b.id, primary: b.id === open })) });
-  const b = bs.find(x => x.id === id); if (b) exportCsv(inBox(b.id), '_' + b.name.replace(/[^A-Za-z0-9]+/g, '-'));
+  const ids = await pickBoxes(id => inBox(id).length); if (!ids || !ids.size) return;
+  const bs = Boxes.list().filter(b => ids.has(b.id)), recs = all.filter(r => Inventory.inStock(r) && r.pos && ids.has(r.box));
+  exportCsv(recs, bs.length === 1 ? '_' + bs[0].name.replace(/[^A-Za-z0-9]+/g, '-') : '_' + bs.length + '-boxes');
 };
+// Cases à cocher : les boîtes que la personne voit (son équipe ; l'admin : toutes, rangées par équipe). La boîte ouverte
+// est cochée d'office. count(id) : nombre de fioles affiché à droite. Renvoie l'ensemble des boîtes cochées, ou null.
+function pickBoxes(count){
+  return new Promise(done => {
+    const d = $('pickDlg'), list = $('pkList'), open = Inventory.openBoxId, admin = !!(window.Sync && Sync.all);
+    const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+    const tname = id => ((window.Sync && Sync.teams.find(x => x.id === id)) || {}).name || '…';
+    list.innerHTML = '';
+    const groups = new Map();
+    for (const b of Boxes.list().slice().sort(byName)){ const k = admin ? Sync.tidOf(b) : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+    for (const k of [...groups.keys()].sort((a, b) => tname(a).localeCompare(tname(b)))){
+      if (admin){ const h = document.createElement('div'); h.className = 'pkteam'; h.textContent = tname(k); list.appendChild(h); }
+      for (const b of groups.get(k)){
+        const l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span'), n = document.createElement('small');
+        c.type = 'checkbox'; c.value = b.id; c.checked = b.id === open; s.textContent = b.name + (b.room ? ' · ' + b.room : ''); n.textContent = count(b.id);
+        l.append(c, s, n); list.appendChild(l);
+      }
+    }
+    const boxes = () => [...list.querySelectorAll('input')], upd = () => { const n = boxes().filter(c => c.checked).length; $('pkOk').textContent = t('pkOk', { n }); $('pkOk').disabled = !n; };
+    list.onchange = upd; upd();
+    $('pkAll').onclick = () => { boxes().forEach(c => c.checked = true); upd(); };
+    $('pkNone').onclick = () => { boxes().forEach(c => c.checked = false); upd(); };
+    let finished = false;
+    const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); done(v); };
+    const onClose = () => { if (!d.open) end(null); };
+    $('pkOk').onclick = () => end(new Set(boxes().filter(c => c.checked).map(c => c.value)));
+    $('pkCancel').onclick = () => end(null);
+    d.addEventListener('close', onClose);
+    d.showModal();
+  });
+}
 // Canal du pic sur un Cytek Aurora 5L (colonne « aurora_5l_peak_channel », v0.85), d'après la table « fluorochromes » de
 // Supabase (supabase/fluorochromes.sql), relue au plus une fois par jour et gardée sur l'appareil. Noms comparés sans
 // ponctuation ni casse, avec les abréviations courantes : « Alexa Fluor 647 » = « AF647 », « eFluor 450 » = « eF450 »,
@@ -1623,11 +1682,23 @@ const fluoKey = s => String(s || '').toLowerCase().replace(/[™®©]|\((r|tm)\)
 let fluoMap = null;
 async function loadFluoros(){
   let c = store.get('fluoros', null);
-  if ((!c || Date.now() - c.at > 864e5) && window.Sync){ try { await Sync.loadFluors(); c = store.get('fluoros', null); } catch (e){} }
-  fluoMap = new Map(); for (const [name, peak] of (c && c.rows) || []){ const k = fluoKey(name); if (k && peak && !fluoMap.has(k)) fluoMap.set(k, peak); }
+  // relue une fois par jour ; aussi si le cache date d'avant la longueur d'onde (v0.86)
+  if ((!c || Date.now() - c.at > 864e5 || (c.rows[0] && c.rows[0].length < 4)) && window.Sync){ try { await Sync.loadFluors(); c = store.get('fluoros', null); } catch (e){} }
+  fluoMap = new Map(); for (const [name, peak, laser, nm] of (c && c.rows) || []){ const k = fluoKey(name); if (k && peak && !fluoMap.has(k)) fluoMap.set(k, { peak, laser: laser || '', nm: nm || '' }); }
   return fluoMap.size;
 }
-const peakOf = txt => { if (!txt || !fluoMap) return ''; for (const s of [LabelReader.fluorOf(txt), txt]){ const p = fluoMap.get(fluoKey(s)); if (p) return p; } return ''; };
+const fluoInfo = txt => { if (!txt || !fluoMap) return null; for (const s of [LabelReader.fluorOf(txt), txt]){ const p = fluoMap.get(fluoKey(s)); if (p) return p; } return null; };
+const peakOf = txt => (fluoInfo(txt) || {}).peak || '';
+// texte gris de la case fluorochrome : « Violet 405 nm · V1 »
+function showLaser(form){
+  const el = form && form.elements.fluor; if (!el) return;
+  const p = fluoInfo(el.value.trim()), h = el.parentNode.querySelector('.fhint');
+  h.textContent = p ? [[p.laser, p.nm && p.nm + ' nm'].filter(Boolean).join(' '), p.peak].filter(Boolean).join(' · ') : '';
+  el.style.paddingRight = p ? (h.textContent.length * .5 + 1.2) + 'em' : '';
+}
+for (const id of ['fields', 'rvFields']) $(id).elements.fluor.addEventListener('input', () => showLaser($(id)));
+// au démarrage (après sync.js) : table relue si besoin, puis les cases déjà affichées
+window.addEventListener('load', () => loadFluoros().then(() => { showLaser($('fields')); showLaser($('rvFields')); }));
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
   if (!(await loadFluoros())) toast(t('fluoNone'));
@@ -1643,15 +1714,33 @@ async function exportCsv(recs, tag){
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
 }
 // Sauvegarde complète : champs + images (JPEG, ~10× plus léger que le PNG), dans un seul fichier .json à restaurer
-$('btnBackup').onclick = async () => {
-  const recs = await DB.all(); if (!recs.length){ toast(t('csvNone')); return; }
+// Sauvegarde : fioles (images en JPEG, ~10× plus léger que le PNG) + données utiles, dans un seul .json que « Restaurer »
+// recharge (fioles absentes ajoutées, même instant de scan = déjà là ; boîtes absentes ajoutées).
+async function backupFile(recs, extra, name){
   const out = [];
   for (const r of recs){
     const img = r.blob ? (await blobCanvas(r.blob)).toDataURL('image/jpeg', .85) : null;
     const { blob, ...rest } = r; out.push({ ...rest, image: img });
   }
-  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out, ...Boxes.exportData(), ...Inventory.exportData() })], { type: 'application/json' });
-  await giveFile(blob, `antibody-scanner_backup_${stamp()}.json`); toast(t('backupDone'));
+  const blob = new Blob([JSON.stringify({ app: 'antibody-scanner', version: VERSION, date: Date.now(), scans: out, ...extra })], { type: 'application/json' });
+  await giveFile(blob, name);
+}
+$('btnBackup').onclick = async () => {
+  const recs = await DB.all(); if (!recs.length){ toast(t('csvNone')); return; }
+  await backupFile(recs, { ...Boxes.exportData(), ...Inventory.exportData() }, `antibody-scanner_backup_${stamp()}.json`); toast(t('backupDone'));
+};
+// Boîte ouverte (v0.86) : la boîte (format, cases fusionnées, pièce) et ses fioles rangées, images comprises (téléchargées
+// d'abord si l'appareil ne les a pas encore)
+$('btnBoxBackup').onclick = async () => {
+  const id = Inventory.openBoxId, b = Boxes.list().find(x => x.id === id); if (!b) return;
+  const btn = $('btnBoxBackup'); btn.disabled = true;
+  try {
+    let recs = (await DB.all()).filter(r => r.box === id && r.pos && Inventory.inStock(r));
+    if (window.Sync) for (const r of recs) if (!r.blob && r.needImg) await Sync.fetchImage(r.id).catch(() => false);
+    recs = (await DB.all()).filter(r => r.box === id && r.pos && Inventory.inStock(r));
+    await backupFile(recs, { boxes: [b], boxPresets: [] }, `antibody-scanner_box_${b.name.replace(/[^A-Za-z0-9]+/g, '-')}_${stamp()}.json`);
+    toast(t('boxBackupDone', { n: recs.length }));
+  } finally { btn.disabled = false; }
 };
 $('btnRestore').onclick = () => $('restoreFile').click();
 $('restoreFile').onchange = async e => {

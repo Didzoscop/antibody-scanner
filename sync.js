@@ -39,12 +39,12 @@ function lib(){
 
 /* ---------- Fluorochromes (table de référence, v0.85) ----------
    Laser principal et canal du pic sur un Cytek Aurora 5L (supabase/fluorochromes.sql). Lisible sans compte ; gardée sur
-   l'appareil (store « fluoros ») : [[nom, canal, laser], …]. */
+   l'appareil (store « fluoros ») : [[nom, canal, laser, longueur d'onde], …]. */
 async function loadFluors(){
   await lib();
-  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser').order('name');
+  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser, laser_nm').order('name');
   if (error) throw error;
-  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '']);
+  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '', x.laser_nm || '']);
   store.set('fluoros', { at: Date.now(), rows });
   return rows;
 }
