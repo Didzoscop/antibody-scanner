@@ -592,10 +592,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
-        <label><span data-i18n="f_maker"></span><input name="maker"></label>
-        <p class="fsec" data-i18n="secRef"></p>
         <label><span data-i18n="f_cat"></span><input name="cat"></label>
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
+        <label><span data-i18n="f_maker"></span><input name="maker"></label>
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
       </form>
     </div>
@@ -769,7 +768,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.74';
+const VERSION = 'v0.75';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
