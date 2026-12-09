@@ -103,7 +103,7 @@ function judge(f, items){
   if (best.fluor === false) reasons.push('fluor');
   if (best.marker === false) reasons.push('marker');
   if (best.clone === false) reasons.push('clone');
-  const it = best.it, ref = { species: LabelReader.speciesOf(it.name) || LabelReader.speciesOf('anti-' + (it.targetSpecies || '')), rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
+  const it = best.it, ref = { reactivity: LabelReader.reactivityOf(it.name) || LabelReader.reactivityOf('anti-' + (it.targetSpecies || '')), rrid: it.rrid, vendor: it.vendor || '', name: it.name || '', fluor: best.regF || '', clone: String(it.clone || '').replace(/^\s*clone\s*/i, ''), target: it.target || '' };
   if (!reasons.length && (best.fluor === true || best.marker === true)) return { state: 'confirmed', ref, ...(Object.keys(fix).length ? { fix } : {}) };
   if (!reasons.length) reasons.push('tooLittle');
   return { state: 'check', reasons, ref };
@@ -143,9 +143,9 @@ async function checkOne(r){
 }
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
-const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target', species: 'species' };
+const FILL = { maker: 'vendor', clone: 'clone', fluor: 'fluor', marker: 'target', reactivity: 'reactivity' };
 // fiches du registre enregistrées avant la v0.80 : pas d'espèce, on la tire de leur nom (« APC anti-mouse CD19 »)
-const refOf = r => { const ref = r.verify.ref; if (ref && !ref.species && ref.name) ref.species = LabelReader.speciesOf(ref.name); return ref; };
+const refOf = r => { const ref = r.verify.ref; if (ref && !ref.reactivity && ref.name) ref.reactivity = LabelReader.reactivityOf(ref.name); return ref; };
 const fillable = r => r.type !== 'else' && r.fields && r.verify && r.verify.state === 'confirmed' && r.verify.ref
   && Object.entries(FILL).some(([k, x]) => !r.fields[k] && refOf(r)[x]);
 function fill(r){
@@ -180,12 +180,12 @@ async function run(){
     // fioles confirmées avant la v0.41 : complétées sans nouvelle recherche
     for (const r of (await DB.all()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
     // espèce manquante (fioles lues avant la v0.80) : tirée du texte déjà lu sur l'étiquette (« Anti-Mouse »), sinon du
-    // nom de la fiche registre ; sans nouvelle lecture ni recherche. Une seule tentative par fiole (speciesTried).
-    for (const r of (await DB.all()).filter(r => r.fields && !r.fields.species && !r.speciesTried && r.type !== 'else' && (r.ocr || (r.verify && r.verify.ref)))){
-      const sp = (r.ocr && LabelReader.parseText(r.ocr).species) || (r.verify && r.verify.ref && LabelReader.speciesOf(r.verify.ref.name)) || '';
-      r.speciesTried = true; if (sp){ r.fields.species = sp; (r.conf = r.conf || {}).species = r.ocr && LabelReader.parseText(r.ocr).species ? 'unsure' : 'registry'; r.updatedAt = Date.now(); }
+    // nom de la fiche registre ; sans nouvelle lecture ni recherche. Une seule tentative par fiole (reactivityTried).
+    for (const r of (await DB.all()).filter(r => r.fields && !r.fields.reactivity && !r.reactivityTried && r.type !== 'else' && (r.ocr || (r.verify && r.verify.ref)))){
+      const sp = (r.ocr && LabelReader.parseText(r.ocr).reactivity) || (r.verify && r.verify.ref && LabelReader.reactivityOf(r.verify.ref.name)) || '';
+      r.reactivityTried = true; if (sp){ r.fields.reactivity = sp; (r.conf = r.conf || {}).reactivity = r.ocr && LabelReader.parseText(r.ocr).reactivity ? 'unsure' : 'registry'; r.updatedAt = Date.now(); }
       if (r.verify) r.verify.sig = sig(r.fields);
-      await DB.putRaw(r); if (sp) shown(r, ['species']);
+      await DB.putRaw(r); if (sp) shown(r, ['reactivity']);
     }
   } catch (e){
     // fonction absente de la base (abcheck.sql pas encore lancé) : on s'arrête jusqu'au prochain démarrage

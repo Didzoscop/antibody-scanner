@@ -29,8 +29,10 @@ async function restore(id){
 
 /* ---------- Registre : onglets ---------- */
 let tab = 'scans', openBox = null;
-function setTab(v){ tab = v; openBox = null; document.querySelectorAll('.rp-tabs .btn').forEach(b => b.classList.toggle('primary', b.dataset.tab === v)); renderRegister(); }
-document.querySelectorAll('.rp-tabs .btn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+function setTab(v){ tab = v; openBox = null; markTab(v); renderRegister(); }
+// onglet actif (v0.84 : onglets en haut de la liste, classe « on »)
+function markTab(v){ document.querySelectorAll('.rp-tabs [data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === v); b.setAttribute('aria-selected', b.dataset.tab === v); }); }
+document.querySelectorAll('.rp-tabs [data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
 // rendu des onglets Boxes et Consumed dans la liste du registre ; renvoie false pour l'onglet Scans (rendu par index.html)
 async function renderTab(list, recs){
@@ -388,8 +390,8 @@ window.Inventory = {
   renderTab, keyOf, inStock, consume, startMove, dotOf,
   // pour la recherche (index.html) : une ligne de boîte, et ouvrir une boîte
   boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go, '', 'box'); },
-  openBoxView(id){ tab = 'boxes'; openBox = id; document.querySelectorAll('.rp-tabs .btn').forEach(x => x.classList.toggle('primary', x.dataset.tab === 'boxes')); renderRegister(); },
-  home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; document.querySelectorAll('.rp-tabs .btn').forEach(b => b.classList.toggle('primary', b.dataset.tab === 'boxes')); }, restore, consumeScan, setReminder, refreshBell,
+  openBoxView(id){ tab = 'boxes'; openBox = id; markTab('boxes'); renderRegister(); },
+  home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

@@ -276,7 +276,22 @@ html.desk .flag{min-width:52px;min-height:52px}
 .regstat{margin:0;font-weight:600;font-size:.8rem}
 .regpage input[type=search]{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
 .regpage .note{margin:0;font-size:.72rem;color:var(--muted);line-height:1.3}
-.reglist{list-style:none;margin:0;padding:0 var(--b) var(--b) 0;min-height:0;overflow:auto;display:grid;
+/* v0.84 : partie droite = onglets, barre d'outils (+ à gauche, téléchargement à droite), liste */
+.rp-main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.rp-tabs{display:flex;gap:0;border-bottom:var(--b) solid var(--ink);overflow-x:auto;flex:none}
+.rp-tabs button{font:inherit;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);cursor:pointer;
+  background:transparent;border:var(--b) solid transparent;border-bottom:0;padding:.55rem 1.1rem;margin-bottom:calc(-1 * var(--b));white-space:nowrap}
+.rp-tabs button:hover{background:var(--paper)}
+.rp-tabs button.on{background:var(--paper);border-color:var(--ink);border-bottom:var(--b) solid var(--paper)}
+/* écran étroit (téléphone en portrait) : les quatre onglets tiennent sur la largeur */
+@media (max-width:600px){.rp-tabs button{flex:1 1 auto;padding:.5rem .35rem;font-size:.68rem;letter-spacing:.02em}}
+.rp-tools{display:flex;align-items:center;gap:.6rem;padding:.8rem var(--b) .8rem 0;flex:none}
+.rp-tools .fsp{flex:1}
+.btn.iconbtn{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:.3rem}
+.btn.iconbtn svg{width:22px;height:22px;display:block}
+.rp-title .iconbtn{min-width:36px;min-height:36px}.rp-title .iconbtn svg{width:20px;height:20px}
+html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
+.reglist{flex:1;list-style:none;margin:0;padding:0 var(--b) var(--b) 0;min-height:0;overflow:auto;display:grid;
   grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:.9rem;align-content:start}
 /* portrait : commandes compactes en haut, liste dessous */
 @media (orientation:portrait){
@@ -293,6 +308,8 @@ html.desk .flag{min-width:52px;min-height:52px}
 .rrow b{display:block;font-size:.92rem;line-height:1.25;margin-bottom:.2rem}
 .rrow span{display:block;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow > div{min-width:0}
+.rrow{position:relative}.rrow .vialic{position:absolute;top:.4rem;right:.45rem;width:16px;height:16px;color:var(--ink)}.rrow .vialic svg{width:100%;height:100%;display:block}
+.rrow.ab > div{padding-right:1.1rem}
 .badge{display:inline-block;font-size:.72rem;padding:0 .4rem;border:2px solid currentColor;margin-left:.5rem}
 .badge.list{color:#7A3FC4}.badge.ok{color:var(--ok)}.badge.todo{color:var(--wait)}.badge.bad{color:var(--err)}
 .panel .last{border:2px solid var(--ink);background:var(--bg);text-align:left;padding:.3rem .45rem;font-size:.85rem;line-height:1.25}
@@ -334,7 +351,6 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bell .dot{position:absolute;top:-8px;right:-8px;background:var(--err);color:#fff;font-style:normal;font-weight:700;width:20px;height:20px;display:grid;place-items:center;border:2px solid var(--ink);font-size:.8rem}
 .bellmsg{border:var(--b) solid var(--err);background:#FBE3DF;color:var(--ink);text-align:left;padding:.3rem .55rem;font-weight:600;font-size:.85rem}
 .vnote.todo{background:#FFF1E2;border:2px solid #E8812F;padding:.3rem .45rem;font-weight:600}
-.rp-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:.3rem;padding:0 var(--b) var(--b) 0}
 .boxview{grid-column:1/-1;display:flex;flex-direction:column;gap:.4rem}
 .askform{display:flex;flex-direction:column;gap:.8rem;min-width:15rem}
 .askrow{display:flex;gap:.5rem;align-items:center}
@@ -559,16 +575,14 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button>
   </div>
   <div class="rp-side">
-    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm" type="button" data-close data-i18n="close"></button></div>
-    <div class="rp-tabs"><button class="btn sm primary" type="button" data-tab="scans" data-i18n="tabScans"></button><button class="btn sm" type="button" data-tab="boxes" data-i18n="tabBoxes"></button><button class="btn sm" type="button" data-tab="consumed" data-i18n="tabConsumed"></button><button class="btn sm" type="button" data-tab="todo" data-i18n="tabTodo"></button></div>
+    <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
+    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
     <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
     <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
       <button class="btn sm primary" id="btnReview" type="button"></button>
-      <button class="btn sm" id="btnAdd" type="button" data-i18n="addManual"></button>
-      <button class="btn sm" id="btnCsv" type="button" data-i18n="exportCsv"></button>
       <button class="btn sm" id="btnSwap" type="button" data-i18n="swapBox"></button>
       <button class="btn sm" id="btnBackup" type="button" data-i18n="backup"></button>
       <button class="btn sm" id="btnRestore" type="button" data-i18n="restore"></button>
@@ -578,7 +592,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="note" id="statNote"></p>
     <p class="note" id="storeNote"></p>
   </div>
-  <ul class="reglist" id="regList"></ul>
+  <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
+  <div class="rp-main">
+    <div class="rp-tabs" role="tablist"><button type="button" role="tab" data-tab="scans" class="on" data-i18n="tabScans"></button><button type="button" role="tab" data-tab="boxes" data-i18n="tabBoxes"></button><button type="button" role="tab" data-tab="consumed" data-i18n="tabConsumed"></button><button type="button" role="tab" data-tab="todo" data-i18n="tabTodo"></button></div>
+    <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><span class="fsp"></span><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
+    <ul class="reglist" id="regList"></ul>
+  </div>
 </section>
 
 <!-- Fiche d'un anticorps (v0.70). Ordinateur (html.desk) : maquette A — titre + pastille, étiquette à gauche, champs
@@ -600,7 +619,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <button class="btn sm hidden" type="button" id="btnSuggest"></button>
         <p class="fsec" data-i18n="secAb"></p>
         <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
-        <label><span data-i18n="f_species"></span><input name="species"></label>
+        <label><span data-i18n="f_reactivity"></span><input name="reactivity"></label>
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
@@ -634,7 +653,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <p class="vnote todo hidden" id="rvTodoNote"></p>
       <p class="vnote" id="rvVerify"></p>
       <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
-      <label><span data-i18n="f_species"></span><input name="species"></label>
+      <label><span data-i18n="f_reactivity"></span><input name="reactivity"></label>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
       <label><span data-i18n="f_clone"></span><input name="clone"></label>
@@ -676,6 +695,18 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="bp-sel"><span data-i18n="boxSlot"></span> <b id="bpSel"></b></p>
     <button class="btn primary big" id="bpOk" type="button" data-i18n="boxConfirm"></button>
     <button class="btn big" id="bpSkip" type="button" data-i18n="boxSkip"></button>
+  </div>
+</section>
+<!-- Ajout à la main (v0.84) : boîte choisie dans une liste, puis sa grille ; seule une case libre est acceptée -->
+<section class="boxpage hidden" id="addPage">
+  <div class="bp-grid" id="adGrid"></div>
+  <div class="bp-side">
+    <p class="bp-box" data-i18n="adTitle"></p>
+    <button class="btn" id="adBox" type="button"></button>
+    <p class="note" id="adHelp"></p>
+    <p class="bp-sel"><span data-i18n="boxSlot"></span> <b id="adSel"></b></p>
+    <button class="btn primary big" id="adOk" type="button" data-i18n="boxConfirm"></button>
+    <button class="btn big" id="adCancel" type="button" data-i18n="cancel"></button>
   </div>
 </section>
 <!-- case occupée d'une boîte, dans le registre -->
@@ -782,7 +813,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.83';
+const VERSION = 'v0.84';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -842,8 +873,14 @@ const ICON = {
   box: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor"/><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1"/><circle cx="6" cy="3.5" r="1"/><circle cx="8.5" cy="3.5" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="8.5" r="1"/><circle cx="6" cy="8.5" r="1"/><circle cx="8.5" cy="8.5" r="1"/></g></svg>',
   pen: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="8" y="1" width="2" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="2"/><rect x="5" y="7" width="1" height="1"/><rect x="3" y="9" width="2" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="1" y="10" width="2" height="1"/></g></svg>',
   room: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/></g></svg>'
+,
+  // v0.84 : maison (retour à l'accueil, toit plein pour la distinguer de la pièce), plus, téléchargement, fiole
+  home: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/><rect x="8" y="1" width="1" height="2"/></g></svg>',
+  plus: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></g></svg>',
+  download: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="4" width="6" height="1"/><rect x="4" y="5" width="4" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="1" y="7" width="1" height="4"/><rect x="10" y="7" width="1" height="4"/><rect x="1" y="10" width="10" height="1"/></g></svg>',
+  vial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>'
 };
-try { $('rvNoImg').innerHTML = ICON.pen; } catch (e){}
+try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.plus; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -887,15 +924,15 @@ const I18N = {
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
     boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
-    boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', f_species: 'Species', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
+    boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', f_reactivity: 'Species reactivity', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
     rvPos: '{i} / {n} to check', rvDone: 'All scans are checked.', confirmSure: 'Confirm the {n} scans read with confidence?',
     statCode: 'From barcodes: {p} % right ({n} fields).', statSure: 'Sure text readings: {p} % right ({n} fields checked).', statUnsure: 'Uncertain: {p} % right ({n}).', statNone: 'Reliability: measured as you check scans.',
     lastReading: 'Reading…',
-    addManual: '+ Add', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
+    addManual: 'Add an antibody', home: 'Home', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
-    search: 'Search (marker, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
+    search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
     markChecked: 'Checked', moveShort: '✥ Move', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', rescanBig: 'Rescan', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
@@ -964,15 +1001,15 @@ const I18N = {
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
     boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', roomSaved: 'Pièce : {s}', boxEdit: 'Modifier le nom et la pièce', moveBtn: '✥ Déplacer', boxEdited: 'Boîte modifiée', act_boxrename: 'Boîte renommée', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
-    boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', f_species: 'Espèce', ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
+    boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', f_reactivity: "Réactivité d'espèce", ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
     reviewWhat: 'Que relire ?', rvAllN: 'Tout ce qui est à vérifier ({n})', rvSessionN: 'Dernière session seulement ({n})', cancel: 'Annuler',
     review: 'Relecture ({n})', reviewNone: 'Rien à relire', csvLast: 'CSV · session ({n})', prev: '◀ Retour', skip: 'Passer', okNext: 'Juste ✓ suivant',
     rvPos: '{i} / {n} à vérifier', rvDone: 'Tous les scans sont vérifiés.', confirmSure: 'Valider les {n} scans lus avec certitude ?',
     statCode: 'Codes-barres : {p} % justes ({n} champs).', statSure: 'Texte lu avec certitude : {p} % juste ({n} champs vérifiés).', statUnsure: 'Incertaines : {p} % justes ({n}).', statNone: 'Fiabilité : mesurée au fil de vos vérifications.',
     lastReading: 'Lecture…',
-    addManual: '+ Ajouter', manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
+    addManual: 'Ajouter un anticorps', home: 'Accueil', adWhere: 'Où est rangé cet anticorps ?', adNoLoc: 'Sans emplacement (pas de boîte)', adTitle: 'Nouvel anticorps : choisir sa case', adBoxL: 'Boîte : {s}', adHelp: 'Touchez une case libre. Les cases remplies ne sont pas acceptées.', adTaken: '{p} est déjà prise ({s})', adPick: "Choisissez d'abord une case libre", manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
-    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: '⬇ CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
+    search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'Télécharger le CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
     markChecked: 'Vérifié', moveShort: '✥ Déplacer', mgMerge: '⊞ Fusionner', mgUnmerge: '⊟ Séparer', mgHint: 'Touchez les cases à fusionner ({n} choisies), puis Fusionner.', mgOk: 'Fusionner', unmgHint: 'Touchez une case fusionnée pour la séparer.', mgDone: 'Fusionnées : {s}', unmgDone: '{s} séparée', unmgAsk: 'Séparer {s} en cases simples ? Sa fiole va dans la case en haut à gauche.', unmgNot: 'Cette case n’est pas fusionnée', mgTwo: 'Choisissez au moins 2 cases', mgRect: 'Les cases doivent former un rectangle plein', mgOverlap: 'Cela couperait une autre case fusionnée', mgVials: '{n} fioles sont dans ces cases : déplacez-les d’abord (une au plus)', mgNone: 'Boîte introuvable', 'act_box-merge': 'Cases fusionnées', 'act_box-unmerge': 'Case séparée', notInBox2: 'Pas dans une boîte', secAb: 'Anticorps', secRef: 'Référence', secLoc: 'Emplacement', moreTitle: 'Plus', rescan: 'Rescanner', rescanOn: 'Rescan : le prochain scan remplace « {s} ».', rescanDone: 'Scan remplacé', rescanBig: 'Rescan', last: 'Dernier : {s}',
     storeOk: "Les scans sont enregistrés sur ce téléphone après chaque fiole ; le navigateur ne les effacera pas.", storeRisk: "Les scans sont enregistrés sur ce téléphone après chaque fiole. Faites une Sauvegarde de temps en temps : le navigateur peut effacer ses données s'il manque de place.",
@@ -1009,7 +1046,7 @@ const t = (k, v) => { let s = I18N[prefs.lang][k] ?? I18N.en[k]; if (v) for (con
 function applyLang(){
   document.documentElement.lang = prefs.lang;
   document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); if (el.classList.contains('iconbtn')) el.title = t(el.dataset.i18nAria); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => el.placeholder = t(el.dataset.i18nPh));
   $('btnLang').setAttribute('aria-label', t('langTo'));
   $('viewImg').alt = t('alt');
@@ -1066,12 +1103,22 @@ const DB = {
     r.onupgradeneeded = () => r.result.createObjectStore('scans', { keyPath: 'id', autoIncrement: true });
     r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); })); },
   async tx(mode, fn){ const db = await this.open(); return new Promise((ok, ko) => { const t = db.transaction('scans', mode), s = t.objectStore('scans'), r = fn(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error); }); },
-  all(){ return this.tx('readonly', s => s.getAll()); },
+  // v0.84 : « species » devient « reactivity » (champs, confiance, valeurs lues, corrections, fiche registre). Les fiches
+  // d'avant (copie locale, base partagée, sauvegardes) sont converties à chaque lecture ; elles sont réécrites ainsi à la
+  // prochaine modification.
+  mig(r){
+    if (!r) return r;
+    const mv = o => { if (o && typeof o === 'object' && 'species' in o){ if (!o.reactivity) o.reactivity = o.species; delete o.species; } };
+    mv(r.fields); mv(r.conf); mv(r.auto); mv(r.autofix); if (r.verify) mv(r.verify.ref);
+    if ('speciesTried' in r){ r.reactivityTried = r.reactivityTried || r.speciesTried; delete r.speciesTried; }
+    return r;
+  },
+  async all(){ return (await this.tx('readonly', s => s.getAll())).map(r => this.mig(r)); },
   // uid : identifiant stable entre appareils ; updatedAt : pour la synchronisation avec la base partagée (à venir)
   // addedBy / updatedBy : l'ID déclaré à la connexion (« lhenry »), pour savoir qui a ajouté ou modifié une fiole
   add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.addedBy = rec.addedBy || store.get('userId', ''); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.add(rec)); },
   put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.put(rec)); },
-  get(id){ return this.tx('readonly', s => s.get(id)); },
+  async get(id){ return this.mig(await this.tx('readonly', s => s.get(id))); },
   // écritures venues de la base partagée (sync.js) : sans toucher à updatedAt ni signaler de modification
   addRaw(rec){ return this.tx('readwrite', s => s.add(rec)); },
   putRaw(rec){ return this.tx('readwrite', s => s.put(rec)); },
@@ -1117,8 +1164,9 @@ function scanRow(list, r){
   const f = r.fields || {};
   const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
   const li = document.createElement('li'), b = document.createElement('button');
-  b.type = 'button'; b.className = 'rrow';
-  b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
+  b.type = 'button'; b.className = 'rrow ab';
+  // fiole en haut à droite : carte d'un anticorps (v0.84)
+  b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div><i class="vialic" aria-hidden="true">' + ICON.vial + '</i>';
   if (u) b.querySelector('img').src = u;
   b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
   b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
@@ -1165,7 +1213,9 @@ $('regSearch').oninput = e => { regSearch = e.target.value; renderRegister(); };
 /* Lecture de l'étiquette (reader.js) : lancée à la fin de chaque scan, en arrière-plan ; le scan suivant peut commencer.
    Les champs sont enregistrés avec le scan et restent modifiables dans sa fiche. */
 // ordre des champs, le même partout (fiche, relecture, CSV ; v0.76) : type, marqueur, fluorochrome, clone, catalogue, lot, fabricant, péremption
-const FIELDS = ['species', 'marker', 'fluor', 'clone', 'cat', 'lot', 'maker', 'exp'];   // espèce cible (anti-mouse → Mouse ; v0.80)
+// reactivity : espèce visée par l'anticorps (anti-mouse → Mouse ; v0.80), « species » jusqu'à la v0.83 (renommée pour ne pas
+// la confondre avec l'espèce hôte ; les anciennes fiches sont converties à la lecture, voir DB.mig)
+const FIELDS = ['reactivity', 'marker', 'fluor', 'clone', 'cat', 'lot', 'maker', 'exp'];
 let viewing = null, readingIds = new Set();
 async function readInto(id, canvas, codes = []){
   if (!window.LabelReader || readingIds.has(id)) return;
@@ -1470,11 +1520,65 @@ $('rvClose').onclick = closeReview;
 $('btnReview').onclick = askReview;
 // Ajout à la main, sans scan : une fiche vide, enregistrée tout de suite (marquée « saisie manuelle » ; « Scanner cette
 // fiole » peut lui ajouter une image plus tard). Une fiche laissée entièrement vide est supprimée à la fermeture.
-$('btnAdd').onclick = async () => {
+// v0.84 : on choisit d'abord où la fiole est rangée (liste des boîtes, puis sa grille ; une case libre seulement), ou
+// « sans emplacement » comme avant.
+async function addManual(at){
   const rec = { date: Date.now(), manual: true, read: true, fields: Object.fromEntries(FIELDS.map(k => [k, ''])) };
-  rec.id = await DB.add(rec); renderRegister(); openScan(rec, '');
+  if (at){ rec.box = at.box.id; rec.boxName = at.box.name; rec.pos = at.pos; if (window.Sync) Sync.retag(rec, at.box.team_id); }
+  rec.id = await DB.add(rec);
+  if (at) logAct('place', rec, { box: at.box.name, pos: at.pos });
+  renderRegister(); openScan(rec, '');
   setTimeout(() => $('fields').elements.marker.focus(), 50);
+}
+let adBox = null, adSel = null, adBusy = false;
+async function adChooseBox(){
+  const n = await Boxes.counts(), byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  const bs = Boxes.list().slice().sort(byName), open = typeof Inventory !== 'undefined' ? Inventory.openBoxId : null;
+  const v = await choose({ title: t('adWhere'), options: [
+    ...bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0}/${Boxes.slotsOf(b.layout).length})`, value: b.id, primary: b.id === open })),
+    { label: t('adNoLoc'), value: '+none' }] });
+  return v;
+}
+// fioles rangées dans la boîte (en stock) : case → fiole
+async function adOcc(b){
+  const m = new Map();
+  for (const r of await DB.all()) if (r.box === b.id && r.pos && r.status !== 'consumed'){ const f = r.fields || {}; m.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', dot: Inventory.dotOf(r) }); }
+  return m;
+}
+async function adDraw(){
+  if (!adBox) return;
+  const occ = await adOcc(adBox);
+  if (adSel && occ.has(adSel)) adSel = null;   // prise entre-temps (synchronisation)
+  $('adBox').textContent = t('adBoxL', { s: adBox.name + (adBox.room ? ' · ' + adBox.room : '') });
+  $('adHelp').textContent = t('adHelp'); $('adSel').textContent = adSel || '—'; $('adOk').disabled = !adSel;
+  Boxes.drawGrid($('adGrid'), adBox.layout, { occupied: occ, selected: s => s.label === adSel, onTap: s => {
+    const o = occ.get(s.label);
+    if (o){ toast(t('adTaken', { p: s.label, s: o.long })); return; }
+    adSel = s.label; adDraw();
+  } });
+}
+async function adStart(){
+  const v = await adChooseBox(); if (!v) return false;
+  if (v === '+none'){ adClose(); await addManual(null); return true; }
+  adBox = Boxes.list().find(b => b.id === v) || null; adSel = null; if (!adBox) return false;
+  $('addPage').classList.remove('hidden'); await adDraw(); return true;
+}
+function adClose(){ $('addPage').classList.add('hidden'); adBox = null; adSel = null; }
+$('btnAdd').onclick = () => { if (!Boxes.list().length) return addManual(null); adStart(); };
+$('adBox').onclick = adStart;
+$('adCancel').onclick = adClose;
+$('adOk').onclick = async () => {
+  if (adBusy || !adBox) return;
+  if (!adSel){ toast(t('adPick')); return; }
+  adBusy = true;
+  try {
+    // dernière vérification : la case doit toujours être libre (un autre appareil a pu la prendre)
+    const o = (await adOcc(adBox)).get(adSel);
+    if (o){ toast(t('adTaken', { p: adSel, s: o.long })); adSel = null; adDraw(); return; }
+    const at = { box: adBox, pos: adSel }; adClose(); await addManual(at);
+  } finally { adBusy = false; }
 };
+window.addEventListener('resize', () => { if (!$('addPage').classList.contains('hidden')) adDraw(); });
 
 /* ---------- Export CSV et sauvegarde ---------- */
 const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
@@ -1509,11 +1613,11 @@ $('btnCsv').onclick = async () => {
 };
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species', 'marker', 'fluorochrome', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'excitation_laser', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.species, f.marker, f.fluor, f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, LabelReader.laserOf(f.fluor) || LabelReader.laserOf(((r.verify || {}).ref || {}).fluor), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)

@@ -378,7 +378,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Rescan : lance tout de suite un scan (batch, sans choix de mode) de CETTE fiole ; après le scan, retour à
     l'inventaire sur sa fiche ; boîte et case gardées. Bug corrigé : l'image d'un rescan n'était jamais envoyée
     (`imgUp` restait vrai).
-  - Espèce (`fields.species`, CSV « species ») : lue dans « anti-mouse », « Anti-Mouse/Rat », « anti-h/m »
+  - Espèce (`fields.species`, CSV « species » ; `reactivity` / « species_reactivity » depuis la v0.84) : lue dans « anti-mouse », « Anti-Mouse/Rat », « anti-h/m »
     (`LabelReader.speciesOf`) ; complétée par le nom du registre si vide. Ordre : Type, Species, Marker…
   - Catalogue introuvable : variantes 6 ↔ 8 (une ou deux à la fois) en premier ; une variante qui ne diffère que par
     des 6/8 et qui confirme tout le reste est appliquée et confirmée toute seule (`only68`) ; les autres restent des
@@ -395,6 +395,27 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v0.83** : icônes en pixels SVG (`ICON` : box = bouchons de fioles vus d'en haut, proposition 4 choisie ; pen ;
   room) à la place des caractères ▦ ✎ ⌂ qui changeaient d'aspect selon l'appareil. `row(…, img, icon)`.
+
+- **v0.84** (maquette de l'utilisateur) :
+  - Inventaire : onglets en haut de la liste (`.rp-main` > `.rp-tabs`, classe `on`, `markTab` dans inventory.js) à la place
+    des 4 boutons ; dessous, « + » à gauche (`btnAdd`) et téléchargement à droite (`btnCsv`), icônes pixel `ICON.plus`,
+    `ICON.download` ; Close remplacé par une maison (`regHome`, `ICON.home`, toit plein pour ne pas la confondre avec la
+    pièce). Boutons à icône : classe `iconbtn`, l'aide (`title`) vient de `data-i18n-aria`. Écran ≤ 600 px : onglets resserrés.
+  - Cartes d'anticorps (`scanRow` : All scanned, recherche) : petite fiole en haut à droite (`ICON.vial`, `.vialic`).
+  - « + » : choix de l'emplacement d'abord (`adChooseBox` : boîtes triées « nom · pièce (n/total) », ou « sans
+    emplacement » = ancien ajout), puis la grille de la boîte (`#addPage`, `adDraw`) : une case occupée est refusée
+    (toast « A1 is already taken »), Confirm revérifie que la case est libre puis crée la fiche manuelle rangée là
+    (`addManual(at)`, journal « place », `Sync.retag` pour une boîte d'une autre équipe). Sans boîte : ajout direct.
+    Fiche fermée vide = supprimée (comme avant), la case redevient libre. Testé hors connexion.
+  - CSV : colonne `excitation_laser` après fluorochrome (`LabelReader.laserOf` : UV 355 / Violet 405 / Blue 488 /
+    Yellow-green 561 / Red 640). Antibody Registry ne donne pas le laser : il est tiré du nom du fluorochrome (celui du
+    registre une fois la fiole confirmée, sinon le fluorochrome de `verify.ref`). Calculé à l'export : vaut aussi pour les
+    fioles déjà scannées. PE et ses tandems → 561.
+  - « Species » renommé « Species reactivity » (espèce visée, pas l'hôte) : clé `reactivity` partout (FIELDS, fiche,
+    relecture, reader.js `reactivityOf`, verify.js FILL / `ref.reactivity` / `reactivityTried`) ; CSV `species_reactivity`.
+    Anciennes fiches converties à la lecture (`DB.mig` dans `DB.all` / `DB.get` : fields, conf, auto, autofix,
+    verify.ref, speciesTried), réécrites ainsi à la prochaine modification. Pas de colonne Supabase (tout est dans
+    `items.data`) ; `supabase/reactivity.sql` (facultatif) renomme la clé dans la base sans toucher à `updated_at`.
 
 ## Inventaire (inventory.js, v0.25)
 

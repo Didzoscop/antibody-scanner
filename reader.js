@@ -227,7 +227,7 @@ const clean = s => s.replace(/[|_{}\[\]]/g, '').replace(/\s+/g, ' ').trim();
 
 // Espèce visée par l'anticorps, d'après « anti-mouse », « Anti-Mouse/Rat », « anti-h/m », « Anti-Hu/Mo » (v0.80)
 const SPECIES = [[/^(mouse|ms|mo|m)$/i, 'Mouse'], [/^(human|hu|h)$/i, 'Human'], [/^(rat|r)$/i, 'Rat'], [/^hamster$/i, 'Hamster'], [/^rabbit$/i, 'Rabbit'], [/^goat$/i, 'Goat']];
-function speciesOf(text){
+function reactivityOf(text){
   // BD dans le registre : « Ms CD193 (CCR3) BV510 », « Hu CD4 » (Ms = anti-souris, Hu = anti-humain)
   const bd = String(text || '').match(/(?:^|[\s(])(Ms|Hu|Rt)\s+(?=[A-Z0-9])/);
   if (bd && !/\banti/i.test(text)) return { Ms: 'Mouse', Hu: 'Human', Rt: 'Rat' }[bd[1]];
@@ -258,11 +258,11 @@ function parseText(raw){
     return (/[A-Z].*\d|\d.*[A-Z]|[A-Z].*[A-Z]/.test(v) && v.length >= 2) ? v : '';
   };
   // R&D Systems : espèces en minuscules collées au marqueur (« anti-hHB-EGF », « anti-h/mArginase 1 », « anti-m/rCCR10 »)
-  for (const l of lines) if (!f.marker && (m = l.match(/\banti-((?:[hmr]\/)*[hmr])(?=[A-Z])(.*)$/))){ f.marker = marker(m[2]); f.species = speciesOf('anti-' + m[1] + ' '); }
+  for (const l of lines) if (!f.marker && (m = l.match(/\banti-((?:[hmr]\/)*[hmr])(?=[A-Z])(.*)$/))){ f.marker = marker(m[2]); f.reactivity = reactivityOf('anti-' + m[1] + ' '); }
   for (let i = 0; i < lines.length && !f.marker; i++){
     m = lines[i].match(/\banti[\s\-]*((?:(?:mouse|human|rat|hamster|rabbit|goat|(?:hu|ms|mo|h|m)(?=[^a-z]|mouse|rat|human))[\s\/&,-]*)*)\s*(.*)$/i);   // espèce facultative : « Mouse Anti-GATA3 »
     if (!m) continue;
-    if (m[1].trim()) f.species = speciesOf('anti-' + m[1]);   // espèce visée : « Anti-Mouse » → Mouse (v0.80)
+    if (m[1].trim()) f.reactivity = reactivityOf('anti-' + m[1]);   // espèce visée : « Anti-Mouse » → Mouse (v0.80)
     let v = marker(m[2]);
     if (!v && lines[i + 1]) v = marker(lines[i + 1]);
     else if (v && /\b(and|&)$|[\/,]$/.test(clean(m[2])) && lines[i + 1]) v = clean(m[2]).replace(/[\s,]+$/, '') + ' ' + marker(lines[i + 1]);   // « Ly-6G and » + « Ly-6C »
@@ -277,7 +277,7 @@ function parseText(raw){
 // Lit l'étiquette. onStep(texte) : avancement, pour l'interface. Renvoie { fields, code, text, errors }.
 // extra : codes déjà lus sur les images brutes pendant le scan (prioritaires)
 async function readLabel(canvas, extra = [], onStep = () => {}){
-  const errors = [], fields = { species: '', marker: '', fluor: '', maker: '', cat: '', lot: '', clone: '', exp: '' };
+  const errors = [], fields = { reactivity: '', marker: '', fluor: '', maker: '', cat: '', lot: '', clone: '', exp: '' };
   let code = [...extra], passes = [];
   try { onStep('code'); for (const c of await readCode(canvas)) if (!code.some(o => o.text === c.text)) code.push(c); } catch (e){ errors.push(e.message); }
   try { onStep('text'); passes = await ocr(canvas); } catch (e){ errors.push(e.message); }
@@ -347,5 +347,23 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
 // Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
 // « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
 const fluorOf = txt => fixNumber(firstMatch(String(txt || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, speciesOf };
+// Laser d'excitation principal d'un fluorochrome (v0.84, colonne CSV « excitation_laser »). Antibody Registry ne donne
+// pas cette information : on la tire du nom du fluorochrome (celui du registre une fois la fiole confirmée). Lasers
+// usuels des cytomètres : UV 355, violet 405, bleu 488, jaune-vert 561, rouge 640. PE et ses tandems : 561 (aussi
+// excitables à 488 sur un appareil sans laser jaune-vert).
+const LASER = { uv: 'UV (355 nm)', violet: 'Violet (405 nm)', blue: 'Blue (488 nm)', yg: 'Yellow-green (561 nm)', red: 'Red (640 nm)' };
+function laserOf(txt){
+  const f = fluorOf(txt); if (!f) return '';
+  let m;
+  if (/^BUV/.test(f) || f === 'DAPI') return LASER.uv;
+  if (/^BV|^Super Bright|^Pacific|^eFluor (450|506)$/.test(f)) return LASER.violet;
+  if (/^BYG/.test(f)) return LASER.yg;
+  if (/^BB|^FITC$|^PerCP|^7-AAD$/.test(f)) return LASER.blue;
+  if (f === 'PE' || f.startsWith('PE-')) return LASER.yg;
+  if (/^APC|^eFluor (660|710|780)$/.test(f)) return LASER.red;
+  if ((m = f.match(/^Spark ([A-Za-z]+)/))){ const k = m[1].toLowerCase(); return k === 'uv' ? LASER.uv : k === 'violet' ? LASER.violet : k === 'blue' ? LASER.blue : k === 'yg' ? LASER.yg : /red|nir/.test(k) ? LASER.red : ''; }
+  if ((m = f.match(/^Alexa Fluor ([0-9]{3})$/))){ const n = +m[1]; return n <= 350 ? LASER.uv : n <= 430 ? LASER.violet : n <= 532 ? LASER.blue : n <= 610 ? LASER.yg : LASER.red; }
+  return '';   // Biotin, non conjugué, inconnu
+}
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, laserOf, reactivityOf };
 })();
