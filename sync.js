@@ -429,7 +429,7 @@ async function openTeams(){
   await lib(); await loadTeams();
   const list = $('tmList'); list.innerHTML = '';
   for (const tm of teams){
-    const li = document.createElement('li'); li.className = 'remrow tmrow';
+    const li = document.createElement('li'); li.className = 'remrow tmrow' + (tm.is_admin ? ' adminrow' : '');   // Admin : fond orange pastel
     li.innerHTML = '<div><b></b><span></span></div><button class="btn sm tm-who" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button><ul class="tmwho hidden"></ul>';
     // qui utilise cette équipe : les ID déclarés à la connexion (pas de comptes personnels), d'après le journal
     const bWho = li.querySelector('.tm-who'), ul = li.querySelector('.tmwho'); bWho.textContent = t('tmWho');

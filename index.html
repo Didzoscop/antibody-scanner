@@ -350,7 +350,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .workfor.hidden{display:none}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
-.remrow.tmrow{display:flex;flex-wrap:wrap}.tmrow>div:first-child{flex:1 1 12rem}
+.remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
 .tmwho{flex-basis:100%;list-style:none;margin:.3rem 0 0;padding:.5rem 0 0;border-top:2px dashed var(--muted);display:flex;flex-direction:column;gap:.35rem}
 .tmwho.hidden{display:none}.tmwho li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline}
 .remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.7rem .9rem}
@@ -621,12 +621,13 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <form class="fields rv-fields" id="rvFields" autocomplete="off">
       <p class="vnote todo hidden" id="rvTodoNote"></p>
       <p class="vnote" id="rvVerify"></p>
+      <label><span data-i18n="f_type"></span><select name="type"><option value="antibody" data-i18n="ty_antibody"></option><option value="else" data-i18n="ty_else"></option></select></label>
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><input name="fluor"></label>
+      <label><span data-i18n="f_clone"></span><input name="clone"></label>
       <label><span data-i18n="f_cat"></span><input name="cat" inputmode="text"></label>
       <label><span data-i18n="f_lot"></span><input name="lot"></label>
       <label><span data-i18n="f_maker"></span><input name="maker"></label>
-      <label><span data-i18n="f_clone"></span><input name="clone"></label>
       <label><span data-i18n="f_exp"></span><input name="exp"></label>
       <div class="row"><button class="btn" type="button" id="rvPrev" data-i18n="prev"></button><button class="btn" type="button" id="rvSkip" data-i18n="skip"></button><button class="btn" type="button" id="rvTodo"></button><button class="btn primary" type="submit" id="rvOk" data-i18n="okNext"></button></div>
     </form>
@@ -768,7 +769,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.75';
+const VERSION = 'v0.76';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1138,7 +1139,8 @@ $('regSearch').oninput = e => { regSearch = e.target.value; renderRegister(); };
 
 /* Lecture de l'étiquette (reader.js) : lancée à la fin de chaque scan, en arrière-plan ; le scan suivant peut commencer.
    Les champs sont enregistrés avec le scan et restent modifiables dans sa fiche. */
-const FIELDS = ['marker', 'fluor', 'maker', 'cat', 'lot', 'clone', 'exp'];
+// ordre des champs, le même partout (fiche, relecture, CSV ; v0.76) : type, marqueur, fluorochrome, clone, catalogue, lot, fabricant, péremption
+const FIELDS = ['marker', 'fluor', 'clone', 'cat', 'lot', 'maker', 'exp'];
 let viewing = null, readingIds = new Set();
 async function readInto(id, canvas, codes = []){
   if (!window.LabelReader || readingIds.has(id)) return;
@@ -1395,6 +1397,7 @@ async function showReview(){
   $('rvImg').src = u; $('rvImg').classList.toggle('hidden', !u); $('rvNoImg').classList.toggle('hidden', !!u);
   const form = $('rvFields'), f = rvRec.fields || {};
   for (const k of FIELDS) form.elements[k].value = f[k] || '';
+  form.elements.type.value = rvRec.type === 'else' ? 'else' : 'antibody';
   markConf(form, rvRec); if (window.Verify) Verify.showVerify(rvRec);
   showRvTodo(rvRec);
   $('rvPrev').disabled = rvIdx === 0;
@@ -1405,6 +1408,7 @@ async function rvSave(checked){
   const rec = await DB.get(rvRec.id); if (!rec) return;
   rec.fields = rec.fields || {};
   for (const k of FIELDS) rec.fields[k] = $('rvFields').elements[k].value.trim();
+  rec.type = $('rvFields').elements.type.value === 'else' ? 'else' : 'antibody';
   if (checked) rec.checked = true;
   if (checked) rec.todo = false;
   await DB.put(rec); rvRec = rec;
@@ -1476,11 +1480,11 @@ $('btnCsv').onclick = async () => {
 };
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'manufacturer', 'catalogue', 'lot', 'clone', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'marker', 'fluorochrome', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.marker, f.fluor, f.maker, f.cat, f.lot, f.clone, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.marker, f.fluor, f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
