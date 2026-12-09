@@ -427,16 +427,16 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v0.86** :
   - Fiche et relecture : laser du fluorochrome en gris à droite dans sa case, non modifiable (« Red 640 nm · R2 » :
-    laser, longueur d'onde et canal Aurora 5L de la table ,  / , mis à jour à la
-    frappe). Table chargée au démarrage ( au load) ; le cache garde maintenant .
-  - Relecture : une seule grille (, labels en ), colonne des titres à la largeur du plus
+    laser, longueur d'onde et canal Aurora 5L de la table `fluorochromes`, `showLaser` / `fluoInfo`, mis à jour à la
+    frappe). Table chargée au démarrage (`loadFluoros` au load) ; le cache garde maintenant `laser_nm`.
+  - Relecture : une seule grille (`.rv-fields`, labels en `display:contents`), colonne des titres à la largeur du plus
     long, titres sur une ligne.
-  - Boîte ouverte : bouton « Backup box » à gauche du téléchargement (, masqué sinon et pendant une
-    recherche) : .json au format de la sauvegarde (, commun avec Backup) avec la boîte et ses fioles rangées,
+  - Boîte ouverte : bouton « Backup box » à gauche du téléchargement (`btnBoxBackup`, masqué sinon et pendant une
+    recherche) : .json au format de la sauvegarde (`backupFile`, commun avec Backup) avec la boîte et ses fioles rangées,
     images comprises (téléchargées d'abord si besoin) ; « Restore » le recharge (fioles et boîte absentes ajoutées).
-  - CSV « Choose boxes… » : cases à cocher (, ), boîtes visibles par la personne (admin : toutes,
+  - CSV « Choose boxes… » : cases à cocher (`pickBoxes`, `#pickDlg`), boîtes visibles par la personne (admin : toutes,
     par équipe), boîte ouverte cochée d'office, Toutes / Aucune. Remplace le choix d'une seule boîte.
-  - All scanned / recherche : emplacement en pastille encre « ▦ A1 Box1 » () au lieu d'être mêlé à Cat / Lot.
+  - All scanned / recherche : emplacement en pastille encre « ▦ A1 Box1 » (`.rloc`) au lieu d'être mêlé à Cat / Lot.
 
 ## Inventaire (inventory.js, v0.25)
 
