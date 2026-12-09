@@ -508,6 +508,16 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bv-gwrap{display:flex;align-items:flex-start;gap:.4rem}.bv-gwrap .bv-grid{flex:none}
 .bv-add{width:56px;height:56px;min-width:56px;padding:0;flex:none}.bv-add svg{width:28px;height:28px}
 .bv-csv{gap:.4rem}.bv-csv svg{width:16px;height:16px}
+/* téléphone couché (v1.01) : la grille débordait sur les colonnes. En-tête sur une ligne (retour, nom, actions en
+   icônes), lasers et jauge sur une ligne, puis la grille en dessous */
+@media (orientation:landscape) and (max-height:560px){
+  .boxview{grid-template-columns:1fr!important;gap:.35rem;padding-top:.3rem}
+  .bv-left,.bv-right{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.35rem}
+  .bv-right{order:1}.bv-center{order:2;overflow:auto;max-width:100%}
+  .bv-right .bv-sp{display:none}.bv-right .btn span{display:none}.bv-right .btn{min-width:40px;padding:.2rem .45rem}
+  .bv-left .bv-leg{flex-direction:row;margin:0}.bv-left .bv-lasers{flex-direction:row}
+  .bv-left .bv-title b{font-size:.95rem}
+}
 /* écran étroit (téléphone debout) : les colonnes passent au-dessus et en dessous de la grille */
 @media (max-width:760px){
   .boxview{grid-template-columns:1fr}
@@ -904,12 +914,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.00"></script>
-<script src="engine.js?v=1.00"></script>
-<script src="reader.js?v=1.00"></script>
+<script src="mascot.js?v=1.01"></script>
+<script src="engine.js?v=1.01"></script>
+<script src="reader.js?v=1.01"></script>
 <script>
 'use strict';
-const VERSION = 'v1.00';
+const VERSION = 'v1.01';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1068,6 +1078,7 @@ const I18N = {
     run: 'Run scan', stop: 'Stop', starting: 'Starting…', camFail: 'Camera unavailable', https: ' (the page must be opened over https)',
     zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
     wait: ['Insert a vial', 'The scan starts as soon as a vial is detected in the holder.'],
+    focus: ['Don’t move the vial', 'Focusing… (only for the first vial of the series)'], focusOk: 'Focus locked: turn the vial',
     scan: ['Turn the vial', 'Slowly, either way, until the bar is full.'],
     done: ['Scan complete', 'Saved to the inventory. Remove the vial and insert the next one.'],
     next: ['Next vial', 'Insert the next vial in the holder.'],
@@ -1145,6 +1156,7 @@ const I18N = {
     run: 'Lancer le scan', stop: 'Stop', starting: 'Démarrage…', camFail: 'Caméra inaccessible', https: ' (la page doit être ouverte en https)',
     zone: ['Zone de scan', "Socle vide : placez le cadre sur la fenêtre du socle (glisser, coins, pincer), puis lancez le scan. Il peut déborder de la fiole : l'app mesure la fiole et choisit elle-même la bande à utiliser."],
     wait: ['Posez une fiole', "Le scan démarre dès qu'une fiole est détectée dans le socle."],
+    focus: ['Ne bougez pas la fiole', 'Mise au point… (seulement pour la première fiole de la série)'], focusOk: 'Mise au point verrouillée : tournez la fiole',
     scan: ['Tournez la fiole', "Doucement, dans un sens ou dans l'autre, jusqu'à ce que la barre soit pleine."],
     done: ['Scan terminé', 'Enregistré dans le registre. Retirez la fiole et posez la suivante.'],
     next: ['Fiole suivante', 'Posez la prochaine fiole dans le socle.'],
@@ -1983,6 +1995,35 @@ video.addEventListener('loadedmetadata', () => { if (!roi) roi = defaultRoi(); d
 /* ---------- Caméra ---------- */
 let source = params.get('video') ? { kind: 'file', url: params.get('video') } : { kind: 'camera' };
 let track = null, wakeLock = null, lenses = [];
+const VIRTUAL_CAM = /dual|triple|double|virtu/i;
+/* Mise au point verrouillée (v1.01) : au premier flacon d'une série, l'app demande de ne pas bouger, fait la mise au
+   point (continue ou « single-shot »), puis la fige (mode manuel à la distance trouvée, ou single-shot qui ne bouge
+   plus). Les flacons suivants de la série gardent ce réglage : la mise au point ne « chasse » plus pendant la rotation
+   (images floues). Pas de réglage possible (iPhone / Safari n'expose pas la mise au point) : on passe. */
+let focusLocked = false;
+function canFocus(){ const c = track && track.getCapabilities ? track.getCapabilities() : {}; return (c.focusMode || []).some(m => m === 'manual' || m === 'single-shot'); }
+async function lockFocus(){
+  const c = track.getCapabilities(), modes = c.focusMode || [];
+  try {
+    if (modes.includes('continuous')) await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+    else if (modes.includes('single-shot')) await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+  } catch (e){}
+  await new Promise(r => setTimeout(r, 1500));   // le temps que l'autofocus trouve la fiole
+  try {
+    const d = track.getSettings().focusDistance;
+    if (modes.includes('manual') && d != null) await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: d }] });
+    else if (modes.includes('single-shot')) await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+  } catch (e){}
+  focusLocked = true;
+}
+// fiole posée : mise au point la première fois de la série, puis scan
+async function beginVial(){
+  if (focusLocked || !track || !canFocus()){ startEngine(); return; }
+  setState('focus');
+  await lockFocus();
+  if (state !== 'focus') return;   // série arrêtée entre-temps
+  toast(t('focusOk')); startEngine();
+}
 async function startSource(){
   stopSource();
   if (source.kind === 'file'){
@@ -1998,8 +2039,17 @@ async function startSource(){
     catch (e){ prefs.lens = null; savePrefs(); }
   }
   if (!stream) stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...base, facingMode: { ideal: 'environment' } } });
+  // iPhone : la caméra arrière par défaut est souvent « double / triple » (virtuelle) : elle passe toute seule au
+  // grand-angle macro quand la fiole est proche, et l'image saute. On prend la caméra physique principale (v1.01).
+  if (!prefs.lens){
+    const cur = stream.getVideoTracks()[0], lbl = (cur && cur.label) || '';
+    if (VIRTUAL_CAM.test(lbl)){
+      const main = (await navigator.mediaDevices.enumerateDevices()).find(d => d.kind === 'videoinput' && d.deviceId && /back|rear|arrière/i.test(d.label) && !VIRTUAL_CAM.test(d.label) && !/ultra|tele|télé/i.test(d.label));
+      if (main){ stream.getTracks().forEach(x => x.stop()); stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { ...base, deviceId: { exact: main.deviceId } } }); }
+    }
+  }
   video.removeAttribute('src'); video.srcObject = stream; await video.play();
-  track = stream.getVideoTracks()[0]; buildCamControls();
+  track = stream.getVideoTracks()[0]; buildCamControls(); focusLocked = false;
   await listLenses();
 }
 function stopSource(){
@@ -2011,7 +2061,9 @@ async function listLenses(){
   try {
     const all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && d.deviceId);
     const back = all.filter(d => /back|rear|environment|arrière/i.test(d.label));
-    lenses = back.length ? back : all;
+    // objectifs réels seulement : les caméras « Dual / Triple » d'iPhone changent d'objectif toutes seules
+    const phys = back.filter(d => !VIRTUAL_CAM.test(d.label));
+    lenses = phys.length ? phys : back.length ? back : all;
   } catch (e){ lenses = []; }
   updateLensBtn();
 }
@@ -2078,7 +2130,7 @@ function setState(s, small){
   $('btnRun').textContent = t('stop'); $('btnRun').classList.remove('primary');
   // au repos : les modes ; pendant un scan (fiole attendue, scan, fini, suivante) : Stop. Rien d'autre (v0.95 : avant que la
   // caméra démarre, état « idle », le bouton Stop restait affiché, noir et vide, sous « Scan consumed vials »)
-  $('modeRow').classList.toggle('hidden', !zone); $('runRow').classList.toggle('hidden', !['wait', 'scan', 'done', 'next'].includes(s));
+  $('modeRow').classList.toggle('hidden', !zone); $('runRow').classList.toggle('hidden', !['wait', 'focus', 'scan', 'done', 'next'].includes(s));
 }
 
 async function enterScan(){
@@ -2122,7 +2174,7 @@ function startRun(){
     if (FILE_DETECT){ det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait'); } else startEngine();
     stepFile(+params.get('start') || 0); return;
   }
-  det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; setState('wait');
+  det.bg = null; det.bgFrames = 0; det.occ = false; det.n = 0; focusLocked = false; setState('wait');   // nouvelle série : mise au point au premier flacon
 }
 // ↺ : l'app croit parfois qu'une fiole est encore là alors qu'on l'a retirée (le fond a changé). On abandonne ce scan
 // et on remesure le socle vide tout de suite, au lieu d'attendre que le fond se recale tout seul.
@@ -2396,7 +2448,8 @@ async function tick(){
 // une image : détection du socle, puis scan
 function handleFrame(px){
   const occ = detect(grayOf(px));
-  if (state === 'wait' || state === 'next'){ if (occ) startEngine(); }
+  if (state === 'wait' || state === 'next'){ if (occ) beginVial(); }
+  else if (state === 'focus') return;   // mise au point en cours : on attend
   else if (state === 'scan'){
     if (!occ){ engine = null; setState('wait', t('removed')); return; }
     scanFrame(px);
@@ -2428,9 +2481,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.00"></script>
-<script src="inventory.js?v=1.00"></script>
-<script src="sync.js?v=1.00"></script>
-<script src="verify.js?v=1.00"></script>
+<script src="boxes.js?v=1.01"></script>
+<script src="inventory.js?v=1.01"></script>
+<script src="sync.js?v=1.01"></script>
+<script src="verify.js?v=1.01"></script>
 </body>
 </html>

@@ -525,6 +525,16 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   droite : Undo / Redo (dernier déplacement, `mvStep`), « Cancel all » (remet toutes les fioles de la session à leur place
   d'origine, `cancelAll`), Done (garde tout). Échap lâche seulement la fiole prise. Colonne de droite de la boîte :
   icônes pixel (`ICON.review`, `reread`, `backup`, `download`, `trash` ; aussi `undo`, `redo`, `swap`).
+- **v1.01** :
+  - Mise au point verrouillée : au premier flacon d'une série (`startRun` remet `focusLocked` à faux), état `focus`
+    (« Don't move the vial »), autofocus continu 1,5 s puis figé (`focusMode: manual` à la distance trouvée, sinon
+    single-shot) ; les flacons suivants gardent le réglage (`beginVial`). Sans contrôle de mise au point (Safari iOS) :
+    rien. Réglage manuel « Focus » des réglages caméra toujours là.
+  - iPhone : la caméra arrière par défaut « Dual / Triple » (virtuelle) changeait d'objectif toute seule (macro) →
+    caméra physique principale choisie au démarrage si aucun objectif n'est mémorisé ; liste des objectifs sans les
+    caméras virtuelles (`VIRTUAL_CAM`). Pas testé sur un vrai iPhone.
+  - Boîte ouverte sur téléphone couché : la grille débordait sur les colonnes → tout empilé (en-tête, actions en icônes,
+    grille).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
