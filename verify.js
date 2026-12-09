@@ -69,6 +69,10 @@ function judge(f, items){
   const best = hits.map(it => compare(f, it)).sort((a, b) => score(b) - score(a))[0];
   // Le catalogue désigne l'anticorps : si la seule différence est une confusion de lecture (lookalike), on corrige.
   // Jamais le catalogue (c'est lui l'ancre), ni le lot ni la date (absents du registre).
+  // fluorochrome lu à moitié (« PE » pour PE-Cy5, « APC » pour APC-Cy7 : le tandem écrit « PE/Cyanine5 ») : le marqueur
+  // concorde → c'est le registre qui a raison (v0.78)
+  if (best.fluor === false && best.marker === true && best.vendor !== false && best.regF && LabelReader.fluorOf(f.fluor)
+    && best.regF.toUpperCase().startsWith(LabelReader.fluorOf(f.fluor).toUpperCase() + '-')) best.fluor = 'tandem';
   const orig = { clone: best.clone, marker: best.marker }, fix = {}, regClone = String(best.it.clone || '').replace(/^\s*clone\s*/i, '').trim();
   if (best.clone === false && best.marker === true && lookalike(f.clone, regClone)){ fix.clone = regClone; best.clone = true; }
   // catalogue + marqueur + fluorochrome concordent, fabricant pas contredit : l'anticorps est identifié, le clone du
@@ -93,6 +97,7 @@ function judge(f, items){
     const want = { marker: regName(best.it), clone: regClone, fluor: best.regF || '', maker: best.it.vendor || '' };
     for (const [k, v] of Object.entries(want)) if (v && v !== f[k] && !(k in fix)) fix[k] = v;
   }
+  if (best.fluor === 'tandem'){ fix.fluor = best.regF; best.fluor = true; }
   const reasons = [];
   if (best.vendor === false) reasons.push('vendor');
   if (best.fluor === false) reasons.push('fluor');
@@ -121,7 +126,7 @@ async function checkOne(r){
       if (alt.state === 'confirmed'){ res.suggest = { cat: v, ref: alt.ref }; break; }
     }
   }
-  return { ...res, sig: sig(f), at: Date.now() };
+  return { ...res, sig: sig(f), at: Date.now(), ver: 2 };
 }
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
@@ -134,7 +139,8 @@ function fill(r){
   r.verify.sig = sig(r.fields);   // les champs ajoutés viennent du registre : pas besoin de revérifier
   return done;
 }
-const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields));
+// ver : les fioles en « vérification manuelle » d'avant la v0.78 sont revérifiées une fois (tandems lus à moitié)
+const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields) || (r.verify.state === 'check' && (r.verify.ver || 0) < 2));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;

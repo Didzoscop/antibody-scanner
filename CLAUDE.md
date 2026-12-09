@@ -364,6 +364,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   refuse ; au plus une fiole dans le rectangle, elle prend la nouvelle case. Unmerge : toucher une case fusionnée
   (`unmergeSlot`) ; sa fiole va en haut à gauche. Journal : box-merge, box-unmerge, move.
 
+- **v0.78** : pastilles : une fiole sans catalogue utilisable (ou type « else ») non vérifiée → orange (vérification
+  manuelle) ; vérification pas encore faite → gris (`wait`) ; avant : aucune pastille. Lecture : « Cyanine » écrit en
+  entier (PE/Cyanine5) reconnu (avant : « PE » seul). Vérification : fluorochrome lu à moitié (PE pour PE-Cy5),
+  marqueur concordant et fabricant non contredit → fluorochrome du registre ; les fioles en « check » d'avant sont
+  revérifiées une fois (`verify.ver` 2). Boîtes triées par ordre alphabétique (inventaire, admin par équipe, Swap box).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

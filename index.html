@@ -405,7 +405,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 1px}
 .bgrid .slot{position:relative}
 .bgrid .slot .dot{position:absolute;right:2px;bottom:2px;width:9px;height:9px;border-radius:50%;border:1px solid var(--ink)}
-.bgrid .slot .dot.list{background:#7A3FC4}.bgrid .slot .dot.ok{background:#2E9E5B}.bgrid .slot .dot.warn{background:#E8812F}.bgrid .slot .dot.bad{background:#D64545}
+.bgrid .slot .dot.wait{background:#B9BEC4}.bgrid .slot .dot.list{background:#7A3FC4}.bgrid .slot .dot.ok{background:#2E9E5B}.bgrid .slot .dot.warn{background:#E8812F}.bgrid .slot .dot.bad{background:#D64545}
 .bgrid .slot.merged{background:#E6EEF6}
 .bgrid .slot.occ{background:#CFE3D6;color:var(--ink)}
 .bgrid .slot.sel{background:var(--ink);color:var(--paper);outline:3px solid #E8812F;outline-offset:-3px}
@@ -770,7 +770,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.77';
+const VERSION = 'v0.78';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.

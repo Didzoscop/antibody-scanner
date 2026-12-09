@@ -57,9 +57,10 @@ async function renderBoxes(list, recs){
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
   const boxRow = b => { const L = b.layout; row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }); };
   if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
-  if (!admin){ for (const b of bs.slice().reverse()) boxRow(b); return; }
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); return; }
   if (!Sync.teams.length && !teamsAsked){ teamsAsked = true; Sync.loadTeams().then(renderRegister).catch(() => {}); }
-  const groups = new Map(); for (const b of bs.slice().reverse()){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+  const groups = new Map(); for (const b of bs.slice().sort(byName)){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
   for (const id of [...groups.keys()].sort((a, b) => name(a).localeCompare(name(b)))){
     const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = name(id); list.appendChild(li);
@@ -75,7 +76,10 @@ function dotOf(r){
   if (r.partial || (r.read && !r.manual && !['marker', 'cat', 'lot', 'fluor'].some(k => f[k]))) return 'bad';
   if (isChecked(r) || (window.Verify && Verify.state(r) === 'confirmed')) return 'ok';
   if (window.Verify && Verify.state(r) === 'check') return 'warn';
-  return '';
+  // pas vérifiable par le registre (pas de catalogue, type « else ») : vérification manuelle → orange (v0.78 ; avant,
+  // aucune pastille) ; vérification pas encore faite (en attente du réseau) : gris
+  if (r.type === 'else' || String(f.cat || '').replace(/[^A-Za-z0-9]/g, '').length < 4) return 'warn';
+  return 'wait';
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';

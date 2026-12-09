@@ -234,7 +234,8 @@ function parseText(raw){
   if ((m = one.match(/\bClone\s*[:#.]?\s*([A-Za-z0-9][A-Za-z0-9.\-\/]{1,})/i))) f.clone = m[1];
   if ((m = one.match(/\b(?:Exp(?:iry)?|EXP|Use\s*by)\.?\s*[:#.]?\s*(\d{4}[-\/.]\d{2}(?:[-\/.]\d{2})?|\d{2}[-\/.]\d{4}|\d{2}\s\d{4})/i))) f.exp = m[1].replace(/[\/.]/g, '-');
   f.maker = firstMatch(one, MAKERS);
-  f.fluor = fixNumber(firstMatch(one, FLUOR));
+  // « PE/Cyanine5 », « APC/Cyanine7 » (BioLegend) : Cyanine écrit en entier, lu comme « PE » seul avant (v0.78)
+  f.fluor = fixNumber(firstMatch(one.replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
   // Marqueur : ce qui suit « Anti-Mouse / Human / Rat… », sur la même ligne ou, si elle s'arrête là (« Alexa Fluor 647
   // anti-mouse » puis « Ly-6G/Ly-6C (Gr-1) »), sur la suivante. Une colonne de droite (lot, date) est séparée par
   // de grands blancs : on coupe là. Un nom de marqueur a une majuscule et un chiffre, ou deux majuscules (« oJ », bruit,

@@ -296,7 +296,7 @@ let swFrom = null, swTo = null, swSel = null, swBusy = false, swHist = [], swAt 
 function openSwap(from){ swFrom = from && boxes().some(b => b.id === from) ? from : null; swTo = null; swSel = null; swHist = []; swAt = 0; $('swapPage').classList.remove('hidden'); drawSwap(); }
 function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; renderRegister(); }
 async function pickBox(which){
-  const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)), n = await counts();
+  const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
   const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0})`, value: b.id }));
   if (which === 'to') opts.unshift({ label: t('swNew'), value: '+new', primary: true });
   const v = await choose({ title: t(which === 'from' ? 'swFromT' : 'swToT'), options: opts }); if (!v) return;
