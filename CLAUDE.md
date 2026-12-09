@@ -506,6 +506,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - Mode Consumed (3e bouton du scan) : la fiole scannée n'entre pas au stock ; l'étiquette est lue, puis toutes les
   fioles en stock de même clé sont proposées (même lot d'abord, puis rangées, puis plus anciennes) ; recherche à la
   main si besoin. La case redevient libre.
+- **v0.96 — boîte ouverte, disposition A** (maquettes montrées dans le chat, A choisie) : grille au centre sur toute la
+  hauteur (`.bv-center` > `.bv-gwrap` : la grille est d'abord dessinée à la largeur de la colonne, puis la boîte se
+  resserre sur elle) ; à gauche `.bv-left` (Boxes, nom, pièce ✎, Merge/Unmerge, Team, jauge, lasers en colonne) ; à
+  droite `.bv-right` (Review, Read all again, Backup, CSV, Delete box en bas). « + » carré collé à droite de la grille
+  (`.bv-add` → `addInBox(b)` : grille de cette boîte pour choisir la case). Barre + / Backup / CSV de l'inventaire
+  masquée tant qu'une boîte est ouverte (`.rp-main.boxopen`). Écran ≤ 760 px : colonnes au-dessus / en dessous.
 - **Supprimer une boîte (v0.36)** : onglet Boîtes du registre, boîte ouverte → « Supprimer la boîte », pour tout membre de
   l'équipe ; si elle contient des anticorps : les garder (sans emplacement), les marquer consommés (ancienne place
   gardée) ou les supprimer. Noté au journal (`box-delete`).

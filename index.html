@@ -486,6 +486,24 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid .slot.occ.sel{background:#FCE3CF;color:var(--ink)}
 /* au-dessus de la grille d'une boîte : jauge de remplissage, lasers présents (filtre) */
 .bv-leg{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.5rem 0 .2rem}
+/* boîte ouverte, disposition A (v0.96) : infos | grille + « + » | actions */
+.rp-main.boxopen .rp-tools{display:none}
+.boxview{display:grid!important;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(150px,210px);gap:1rem;align-items:start;padding-top:.6rem}
+.bv-left,.bv-right{display:flex;flex-direction:column;gap:.55rem;align-items:stretch;min-width:0}
+.bv-right{align-self:stretch}.bv-right .bv-sp{flex:1}
+.bv-left .bv-title{flex-wrap:wrap}.bv-left .bv-title b{font-size:1.15rem}
+.bv-left .bv-edit{flex-direction:column;align-items:stretch}.bv-left .bv-edit input{width:100%}
+.bv-left .bv-leg{flex-direction:column;align-items:flex-start;margin:.3rem 0 0}.bv-left .bv-lasers{margin-left:0;flex-direction:column}
+.bv-center{display:flex;align-items:center;justify-content:center;min-width:0}
+.bv-gwrap{display:flex;align-items:flex-start;gap:.4rem}.bv-gwrap .bv-grid{flex:none}
+.bv-add{width:56px;height:56px;min-width:56px;padding:0;flex:none}.bv-add svg{width:28px;height:28px}
+.bv-csv{gap:.4rem}.bv-csv svg{width:16px;height:16px}
+/* écran étroit (téléphone debout) : les colonnes passent au-dessus et en dessous de la grille */
+@media (max-width:760px){
+  .boxview{grid-template-columns:1fr}
+  .bv-left,.bv-right{flex-direction:row;flex-wrap:wrap;align-items:center}
+  .bv-left .bv-leg{flex-direction:row}.bv-left .bv-lasers{flex-direction:row}.bv-right .bv-sp{display:none}
+}
 .bv-gauge{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.8rem}.bv-gauge em{font-style:normal}
 .bv-gauge i{display:block;width:110px;height:11px;border:2px solid var(--ink);background:var(--paper);position:relative}.bv-gauge i b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
 .bv-lasers{display:flex;gap:.35rem;flex-wrap:wrap;margin-left:auto}
@@ -885,7 +903,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.95';
+const VERSION = 'v0.96';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1224,7 +1242,7 @@ async function renderRegister(){
   $('statNote').textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
-  const list = $('regList'); list.innerHTML = '';
+  const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen');
   const q = regSearch.trim().toLowerCase();
   $('btnBoxBackup').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.tab === 'boxes') || !!q);   // onglet Boxes (v0.87)
   if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
@@ -1655,6 +1673,8 @@ async function adStart(){
   adBox = Boxes.list().find(b => b.id === v) || null; adSel = null; if (!adBox) return false;
   $('addPage').classList.remove('hidden'); await adDraw(); return true;
 }
+// « + » d'une boîte ouverte : directement la grille de cette boîte (v0.96)
+async function addInBox(b){ adBox = b; adSel = null; $('addPage').classList.remove('hidden'); await adDraw(); }
 function adClose(){ $('addPage').classList.add('hidden'); adBox = null; adSel = null; }
 $('btnAdd').onclick = () => { if (!Boxes.list().length) return addManual(null); adStart(); };
 $('adBox').onclick = adStart;

@@ -93,13 +93,25 @@ function dotOf(r){
 }
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
-  li.innerHTML = '<div class="bv-head"><button class="btn sm bv-back" type="button"></button>'
+  // Disposition A (v0.96, choix de l'utilisateur) : la grille au centre, sur toute la hauteur ; à gauche ce qui décrit la
+  // boîte (retour, nom, pièce, équipe, jauge, lasers), à droite les actions, Delete box en bas ; « + » carré collé à
+  // droite de la grille. Les boutons + / Backup / CSV de la barre de l'inventaire sont masqués pendant ce temps.
+  li.innerHTML = '<div class="bv-left"><button class="btn sm bv-back" type="button"></button>'
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
     + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
-    + '<button class="btn sm bv-team hidden" type="button"></button><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div>'
-    + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div><div class="bv-grid"></div>';
+    + '<button class="btn sm bv-team hidden" type="button"></button>'
+    + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div></div>'
+    + '<div class="bv-center"><div class="bv-gwrap"><div class="bv-grid"></div><button class="btn iconbtn bv-add" type="button"></button></div></div>'
+    + '<div class="bv-right"><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button>'
+    + '<button class="btn sm bv-backup" type="button"></button><button class="btn sm bv-csv" type="button"></button><span class="bv-sp"></span>'
+    + '<button class="btn sm danger bv-del" type="button"></button></div>';
+  document.querySelector('.rp-main').classList.add('boxopen');
+  const add = li.querySelector('.bv-add'); add.innerHTML = ICON.plus; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
+  add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)
+  li.querySelector('.bv-backup').textContent = t('backup'); li.querySelector('.bv-backup').onclick = () => $('btnBoxBackup').click();
+  li.querySelector('.bv-csv').innerHTML = ICON.download + '<span>CSV</span>'; li.querySelector('.bv-csv').onclick = () => $('btnCsv').click();
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
   const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
@@ -166,7 +178,10 @@ async function renderBox(list, recs, b){
   const g = li.querySelector('.bv-grid');
   // hauteur restante sous l'en-tête et la légende (qui peuvent passer sur deux lignes)
   // (au moins ~26 px par case : sur un téléphone couché, la liste défile plutôt que des cases illisibles)
-  g.style.height = Math.max(26 * (b.layout.rows + .6) + 4 * b.layout.rows, list.clientHeight - (g.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop) - 22) + 'px';
+  // la grille prend toute la place de la colonne du milieu (moins le « + »), puis la boîte se resserre sur elle pour que
+  // le « + » lui soit collé ; le tout est centré dans la hauteur disponible
+  const ctr = li.querySelector('.bv-center'), avail = Math.max(26 * (b.layout.rows + .6) + 4 * b.layout.rows, list.clientHeight - (ctr.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop) - 22);
+  ctr.style.height = avail + 'px'; g.style.height = avail + 'px'; g.style.width = Math.max(200, ctr.clientWidth - 64) + 'px';
   // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.
@@ -193,6 +208,7 @@ async function renderBox(list, recs, b){
       moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0();
     } });
   showPad(moveSel ? b : null, byPos);
+  const bg = g.querySelector('.bgrid'); if (bg){ g.style.width = bg.offsetWidth + 'px'; g.style.height = bg.offsetHeight + 'px'; }
   legend(li, g, b, occ.size);
 }
 // Au-dessus de la grille (v0.88) : jauge de remplissage, puis les lasers présents dans la boîte ; un appui sur un laser
