@@ -1,6 +1,6 @@
 /* Service worker : rend l'app installable et utilisable hors ligne.
    Réseau d'abord (on récupère toujours la dernière version publiée), cache en secours. */
-const CACHE = 'antibody-scanner-v84';
+const CACHE = 'antibody-scanner-v85';
 const ASSETS = ['./', 'index.html', 'engine.js', 'reader.js', 'code-worker.js', 'boxes.js', 'inventory.js', 'sync.js', 'verify.js', 'mascot.js', 'fonts/ByteBounce.ttf', 'manifest.webmanifest', 'supabase/fluorochromes.csv',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 

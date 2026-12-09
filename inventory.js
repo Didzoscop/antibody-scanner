@@ -110,11 +110,12 @@ async function renderBox(list, recs, b){
   document.querySelector('.rp-main').classList.add('boxopen');
   const add = li.querySelector('.bv-add'); add.innerHTML = ICON.plus; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
   add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)
-  li.querySelector('.bv-backup').textContent = t('backup'); li.querySelector('.bv-backup').onclick = () => $('btnBoxBackup').click();
+  const ic = (sel, icon, txt) => { const x = li.querySelector(sel); x.innerHTML = ICON[icon] + '<span></span>'; x.lastChild.textContent = txt; return x; };   // icône + texte (v1.00)
+  ic('.bv-backup', 'backup', t('backup')).onclick = () => $('btnBoxBackup').click();
   li.querySelector('.bv-csv').innerHTML = ICON.download + '<span>CSV</span>'; li.querySelector('.bv-csv').onclick = () => $('btnCsv').click();
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
-  const rr = li.querySelector('.bv-reread'); rr.textContent = t('rereadAll');
+  const rr = li.querySelector('.bv-reread'); rr.innerHTML = ICON.reread + '<span></span>'; rr.lastChild.textContent = t('rereadAll').replace(/^↻\s*/, '');
   rr.classList.toggle('hidden', !(window.Sync && Sync.team && Sync.team.is_admin));
   rr.onclick = () => rereadBox(b);
   // admin : changer l'équipe de la boîte (elle part avec ses fioles)
@@ -136,7 +137,7 @@ async function renderBox(list, recs, b){
   }
   // relire seulement cette boîte (même page de relecture que le bouton Review)
   const nRv = recs.filter(r => r.box === b.id && r.pos && !r.todo && needsReview(r)).length;
-  li.querySelector('.bv-review').textContent = t('boxReview', { n: nRv });
+  ic('.bv-review', 'review', t('boxReview', { n: nRv }));
   li.querySelector('.bv-review').onclick = () => nRv ? openReview(false, b.id) : toast(t('boxReviewNone'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
@@ -171,7 +172,7 @@ async function renderBox(list, recs, b){
     toast(t('boxEdited')); editBox = null; gridMode = null; renderRegister();
   };
   li.querySelector('.bv-back').textContent = t('backBoxes'); li.querySelector('.bv-back').onclick = () => { openBox = null; renderRegister(); };
-  li.querySelector('.bv-del').textContent = t('boxDelete'); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
+  ic('.bv-del', 'trash', t('boxDelete')); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
   list.appendChild(li);
   const occ = new Map(), byPos = new Map();
   for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
@@ -185,11 +186,11 @@ async function renderBox(list, recs, b){
   // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.
-  if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;
+  if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;   // fiole prise ailleurs : lâchée (la session continue)
   const cellsOf = s => { const out = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) out.push(r + ',' + c); return out; };
   Boxes.drawGrid(g, b.layout, { occupied: occ,
     selected: s => gridMode && gridMode.mode === 'merge' ? cellsOf(s).every(k => gridMode.sel.has(k)) : !!moveSel && s.label === moveSel.pos,
-    blocked: s => !!moveSel && !moveSel.done && occ.has(s.label) && s.label !== moveSel.pos,
+    blocked: s => !!moveSel && occ.has(s.label) && s.label !== moveSel.pos,
     onTap: async s => {   // appui simple : la fiche (étiquette + champs) ; case vide pendant un déplacement : la fiole y va
       if (gridMode && gridMode.mode === 'merge'){   // choisir les cases à fusionner
         const ks = cellsOf(s), on = ks.every(k => gridMode.sel.has(k)); ks.forEach(k => on ? gridMode.sel.delete(k) : gridMode.sel.add(k)); renderRegister(); return;
@@ -200,7 +201,7 @@ async function renderBox(list, recs, b){
         await Boxes.unmergeSlot(b.id, s.label); toast(t('unmgDone', { s: s.label })); renderRegister(); return;
       }
       const r = byPos.get(s.label);
-      if (moveSel && !moveSel.done){   // en déplacement : case libre → la fiole y va ; case prise → refusé
+      if (moveSel){   // en déplacement : case libre → la fiole y va ; case prise → refusé
         if (r && r.id !== moveSel.id) toast(t('mvTaken', { p: s.label })); else if (!r) moveTo(b, s.label);
         return;
       }
@@ -208,12 +209,12 @@ async function renderBox(list, recs, b){
       else toast(t('emptySlot', { p: s.label }));
     },
     onHold: async (s, at) => {  // clic droit (ordinateur) / appui long (téléphone) : menu contextuel Open / Move, à l'endroit du clic
-      const r = byPos.get(s.label); if (!r || (moveSel && !moveSel.done)) return;
+      const r = byPos.get(s.label); if (!r || moveSel) return;
       const k = await ctxMenu(at, [{ label: t('mvOpen'), value: 'open' }, { label: t('mvMove'), value: 'move' }]);
       if (k === 'open') openRec(r.id);
       else if (k === 'move'){ startMoveSel(r); renderBox0(); }
     } });
-  showPad(moveSel ? b : null, byPos);
+  showPad(moveSess ? b : null, byPos);
   const bg = g.querySelector('.bgrid'); if (bg){ g.style.width = bg.offsetWidth + 'px'; g.style.height = bg.offsetHeight + 'px'; }
   legend(li, g, b, occ.size);
 }
@@ -242,25 +243,49 @@ function legend(li, g, b, n){
   apply();
 }
 const renderBox0 = () => renderRegister();
-// Déplacement d'une fiole (v0.98) : clic droit / appui long → menu Open / Move. En déplacement : la fiole est entourée,
-// les cases prises sont grisées, un appui sur une case libre l'y range (une seule fiole, puis on sort). Barre en bas à
-// droite : Change box… (page à deux boîtes, From = origine, To = à choisir), Cancel (remet la fiole à sa place
-// d'origine si elle a bougé), Done. moveSel = { box, id, pos, orig: { box, boxName, pos }, done }
-let moveSel = null;
-function startMoveSel(r){ moveSel = { box: r.box, id: r.id, pos: r.pos, orig: { box: r.box, boxName: r.boxName, pos: r.pos }, done: false }; }
+// Déplacement (v1.00) : une SESSION commence au premier clic droit → Move. moveSel = fiole prise (en attente de sa
+// nouvelle case, cases prises grisées) ; moveSess.hist = déplacements faits pendant la session ({ id, a, b }), at = où
+// on en est (Undo / Redo). Après un rangement, la session continue : clic droit → Move sur une autre fiole. Change box…
+// = page à deux boîtes ; la fiole rangée, l'inventaire ouvre la boîte d'arrivée. Tout annuler remet toutes les fioles
+// de la session à leur place d'origine ; Done garde tout.
+let moveSel = null, moveSess = null;
+function startMoveSel(r){ if (!moveSess) moveSess = { hist: [], at: 0 }; moveSel = { box: r.box, id: r.id, pos: r.pos }; }
+function pushMove(e){ moveSess.hist = moveSess.hist.slice(0, moveSess.at); moveSess.hist.push(e); moveSess.at = moveSess.hist.length; }
+let mvBusy = false;
+async function mvStep(dir){
+  if (!moveSess || mvBusy) return; const h = dir < 0 ? moveSess.hist[moveSess.at - 1] : moveSess.hist[moveSess.at]; if (!h) return;
+  mvBusy = true;
+  try { const to = dir < 0 ? h.a : h.b; if (await Boxes.placeAt(h.id, to)){ moveSess.at += dir; moveSel = null; openBox = to.box; } }
+  finally { mvBusy = false; }
+  renderRegister();
+}
+async function cancelAll(){
+  if (!moveSess || mvBusy) return; mvBusy = true; let n = 0;
+  try { for (let i = moveSess.at - 1; i >= 0; i--){ const h = moveSess.hist[i]; if (await Boxes.placeAt(h.id, h.a)){ n++; openBox = h.a.box; } } }
+  finally { mvBusy = false; }
+  moveSess = null; moveSel = null; if (n) toast(t('mvBack', { n })); renderRegister();
+}
 function showPad(b, byPos){
-  const pad = $('movePad'); pad.classList.toggle('hidden', !b || !moveSel);
-  if (!b || !moveSel) return;
-  const r = byPos.get(moveSel.pos), nm = r ? nameOf(r) : '';
-  $('mpWhat').textContent = moveSel.done ? t('mvDone', { s: nm, p: `${b.name} ${moveSel.pos}` }) : t('mvPick', { s: nm });
-  $('mpBox').classList.toggle('hidden', moveSel.done);
-  $('mpBox').onclick = () => { const m = moveSel; Boxes.openSwap(m.box, { id: m.id, pos: m.pos, orig: m.orig, done: false, onEnd: () => { moveSel = null; renderRegister(); } }); pad.classList.add('hidden'); };
-  $('mpCancel').onclick = async () => { const m = moveSel; moveSel = null; if (m && m.done) await Boxes.placeAt(m.id, m.orig); renderRegister(); };
-  $('mpDone').onclick = () => { moveSel = null; renderRegister(); };
+  const pad = $('movePad'), on = !!moveSess; pad.classList.toggle('hidden', !on || !b);
+  if (!on || !b) return;
+  const r = moveSel && byPos.get(moveSel.pos), nm = r ? nameOf(r) : '';
+  $('mpWhat').textContent = moveSel ? t('mvPick', { s: nm }) : t('mvSession', { n: moveSess.at });
+  $('mpBox').innerHTML = ICON.swap + '<span></span>'; $('mpBox').lastChild.textContent = t('mvBox'); $('mpBox').classList.toggle('hidden', !moveSel);
+  $('mpUndo').innerHTML = ICON.undo; $('mpRedo').innerHTML = ICON.redo;
+  $('mpUndo').disabled = moveSess.at === 0; $('mpRedo').disabled = moveSess.at >= moveSess.hist.length;
+  $('mpUndo').onclick = () => mvStep(-1); $('mpRedo').onclick = () => mvStep(1);
+  $('mpBox').onclick = () => {
+    const m = moveSel; if (!m) return; pad.classList.add('hidden');
+    Boxes.openSwap(m.box, { id: m.id, pos: m.pos, onPlaced: e => { pushMove(e); moveSel = null; openBox = e.b.box; renderRegister(); }, onEnd: () => renderRegister() });
+  };
+  $('mpCancel').onclick = cancelAll;
+  $('mpDone').onclick = () => { moveSess = null; moveSel = null; renderRegister(); };
 }
 async function moveTo(b, label){
-  if (!moveSel || moveSel.done) return;
-  if (await Boxes.placeAt(moveSel.id, { box: b.id, boxName: b.name, pos: label })){ moveSel.done = true; moveSel.pos = label; }
+  if (!moveSel || mvBusy) return;
+  const x = await DB.get(moveSel.id); if (!x) return;
+  const a = { box: x.box, boxName: x.boxName, pos: x.pos }, to = { box: b.id, boxName: b.name, pos: label };
+  if (await Boxes.placeAt(moveSel.id, to)){ pushMove({ id: moveSel.id, a, b: to }); moveSel = null; }
   renderRegister();
 }
 async function openRec(id){ const r = await DB.get(id); if (r) openScan(r, r.blob ? URL.createObjectURL(r.blob) : ''); }
@@ -447,7 +472,8 @@ window.Inventory = {
       await new Promise(r => setTimeout(r, 50));
     }
   },
-  home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
+  dropPick(){ moveSel = null; renderRegister(); },
+  home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

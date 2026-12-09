@@ -518,6 +518,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   ne fait rien ») non reproduit ici : sans doute une page neuve avec un ancien inventory.js (cache de GitHub Pages).
   Parade : scripts chargés avec la version (`inventory.js?v=0.99`…) — **à changer à chaque publication**, avec VERSION
   et CACHE.
+- **v1.00** (numérotation : v1.00 après v0.99, choix de l'utilisateur) — **sessions de déplacement** : clic droit →
+  Move ouvre une session (`moveSess` : `hist` des déplacements `{ id, a, b }`, `at`) ; `moveSel` = fiole prise. Après
+  un rangement la session continue (clic droit → Move sur une autre fiole). « Change box… » : la fiole rangée dans la
+  boîte d'arrivée, la page à deux boîtes se ferme et l'inventaire ouvre cette boîte (`mv.onPlaced`). Barre en bas à
+  droite : Undo / Redo (dernier déplacement, `mvStep`), « Cancel all » (remet toutes les fioles de la session à leur place
+  d'origine, `cancelAll`), Done (garde tout). Échap lâche seulement la fiole prise. Colonne de droite de la boîte :
+  icônes pixel (`ICON.review`, `reread`, `backup`, `download`, `trash` ; aussi `undo`, `redo`, `swap`).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

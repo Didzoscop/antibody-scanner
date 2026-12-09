@@ -315,8 +315,10 @@ function openSwap(from, mv){
   $('swapPage').classList.toggle('moving', !!mv); $('swapPage').classList.remove('hidden'); drawSwap();
 }
 function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; const end = swMove && swMove.onEnd; swMove = null; if (end) end(); else renderRegister(); }
-$('swCancel').onclick = async () => { if (swMove && swMove.done) await place(swMove.id, swMove.orig); closeSwap(); };
-$('swDone').onclick = closeSwap;
+// v1.00 : déplacement → la page se ferme dès que la fiole est rangée dans la boîte d'arrivée (mv.onPlaced), et
+// l'inventaire ouvre cette boîte ; Cancel ferme sans rien ranger
+$('swCancel').onclick = () => closeSwap();
+$('swDone').onclick = () => closeSwap();
 async function pickBox(which){
   if (swMove && which === 'from') return;   // déplacement : la boîte d'origine ne change pas
   const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
@@ -353,9 +355,13 @@ async function swapTap(b, label, byPos){
     if (swMove.done || (r && r.id === swMove.id)) return;
     if (r){ toast(t('mvTaken', { p: label })); return; }
     swBusy = true;
-    try { if (await place(swMove.id, { box: b.id, boxName: b.name, pos: label })){ swMove.done = true; swSel = { id: swMove.id, box: b.id, pos: label }; } }
-    finally { swBusy = false; }
-    return drawSwap();
+    let ok = false;
+    const x = await DB.get(swMove.id), a = x ? { box: x.box, boxName: x.boxName, pos: x.pos } : null, to = { box: b.id, boxName: b.name, pos: label };
+    try { ok = !!a && await place(swMove.id, to); } finally { swBusy = false; }
+    if (!ok) return drawSwap();
+    const mv = swMove; swMove = null; $('swapPage').classList.add('hidden'); swSel = null;
+    if (mv.onPlaced) mv.onPlaced({ id: mv.id, a, b: to });
+    return;
   }
   if (r){ swSel = { id: r.id, box: b.id, pos: label }; return drawSwap(); }
   if (!swSel) return;

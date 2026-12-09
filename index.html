@@ -254,6 +254,8 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .movepad.hidden{display:none}
 .mpwhat{margin:0;font-weight:700;font-size:.85rem;text-align:center;white-space:normal}
 .movepad .row{display:flex;gap:.4rem}.movepad .row .btn{flex:1}
+.movepad .iconbtn svg,#mpBox svg{width:18px;height:18px}#mpBox{gap:.45rem}
+.bv-right .btn{gap:.45rem}.bv-right .btn svg{width:16px;height:16px;flex:none}
 .bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
 .ctxmenu{position:fixed;z-index:200;min-width:150px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
 .ctxmenu button{font:inherit;font-size:.85rem;text-align:left;background:none;border:0;padding:.45rem .9rem;color:var(--ink);cursor:default}
@@ -661,8 +663,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <!-- déplacer une fiole dans une boîte consultée : flèches assez grandes pour le doigt -->
   <div class="movepad hidden" id="movePad">
     <p class="mpwhat" id="mpWhat"></p>
-    <button class="btn" type="button" id="mpBox" data-i18n="mvBox"></button>
-    <div class="row"><button class="btn" type="button" id="mpCancel" data-i18n="cancel"></button><button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button></div>
+    <button class="btn" type="button" id="mpBox"></button>
+    <div class="row"><button class="btn iconbtn" type="button" id="mpUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="mpRedo" data-i18n-aria="redo"></button></div>
+    <div class="row"><button class="btn" type="button" id="mpCancel" data-i18n="mvCancelAll"></button><button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button></div>
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
@@ -901,12 +904,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=0.99"></script>
-<script src="engine.js?v=0.99"></script>
-<script src="reader.js?v=0.99"></script>
+<script src="mascot.js?v=1.00"></script>
+<script src="engine.js?v=1.00"></script>
+<script src="reader.js?v=1.00"></script>
 <script>
 'use strict';
-const VERSION = 'v0.99';
+const VERSION = 'v1.00';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -971,7 +974,15 @@ const ICON = {
   home: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/><rect x="8" y="1" width="1" height="2"/></g></svg>',
   plus: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></g></svg>',
   download: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="4" width="6" height="1"/><rect x="4" y="5" width="4" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="1" y="7" width="1" height="4"/><rect x="10" y="7" width="1" height="4"/><rect x="1" y="10" width="10" height="1"/></g></svg>',
-  vial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>'
+  vial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>',
+  // v1.00 : boutons de la boîte (loupe, relire, disquette, poubelle), annuler / rétablir, changer de boîte
+  review: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="1" width="4" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="3"/><rect x="8" y="3" width="1" height="3"/><rect x="2" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="3" y="7" width="4" height="1"/><rect x="8" y="8" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/></g></svg>',
+  reread: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="1" width="4" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="4"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="7" y="3" width="3" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="5" width="1" height="2"/></g></svg>',
+  backup: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="1" width="9" height="1"/><rect x="1" y="2" width="1" height="9"/><rect x="10" y="2" width="1" height="9"/><rect x="1" y="10" width="10" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="3" y="2" width="5" height="3"/><rect x="3" y="7" width="6" height="1"/><rect x="3" y="8" width="1" height="2"/><rect x="8" y="8" width="1" height="2"/></g></svg>',
+  trash: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="1" width="4" height="1"/><rect x="1" y="2" width="10" height="1"/><rect x="2" y="3" width="1" height="8"/><rect x="9" y="3" width="1" height="8"/><rect x="3" y="10" width="6" height="1"/><rect x="4" y="4" width="1" height="5"/><rect x="7" y="4" width="1" height="5"/></g></svg>',
+  undo: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="1" height="1"/><rect x="2" y="3" width="1" height="3"/><rect x="3" y="2" width="1" height="5"/><rect x="4" y="4" width="5" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="6" width="1" height="3"/><rect x="9" y="9" width="1" height="1"/></g></svg>',
+  redo: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="10" y="4" width="1" height="1"/><rect x="9" y="3" width="1" height="3"/><rect x="8" y="2" width="1" height="5"/><rect x="3" y="4" width="5" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="3"/><rect x="2" y="9" width="1" height="1"/></g></svg>',
+  swap: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="7" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="8" y="2" width="1" height="1"/><rect x="4" y="9" width="7" height="1"/><rect x="4" y="8" width="1" height="3"/><rect x="3" y="9" width="1" height="1"/></g></svg>'
 };
 try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.plus; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 // Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
@@ -993,8 +1004,8 @@ function ctxMenu(at, items){
     m.querySelector('button').focus();
   });
 }
-// Échap pendant un déplacement : comme Cancel
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('movePad').classList.contains('hidden') && !document.querySelector('.ctxmenu')) $('mpCancel').click(); });
+// Échap pendant un déplacement : lâche la fiole en cours (sans annuler ce qui a déjà été rangé)
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('movePad').classList.contains('hidden') && !document.querySelector('.ctxmenu') && window.Inventory) Inventory.dropPick(); });
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -1026,7 +1037,7 @@ const I18N = {
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
-    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: '⇄ Change box…', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
+    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: 'Change box…', mvCancelAll: 'Cancel all', mvSession: '{n} moved. Right-click a vial → Move to continue; Undo / Redo for the last one; Cancel all puts everything back.', mvUndone: 'Undone', mvBack: '{n} vials put back', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
     'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
@@ -1103,7 +1114,7 @@ const I18N = {
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',
-    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: '⇄ Changer de boîte…', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
+    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: 'Changer de boîte…', mvCancelAll: 'Tout annuler', mvSession: '{n} déplacées. Clic droit sur une fiole → Move pour continuer ; Annuler / Rétablir pour la dernière ; Tout annuler remet tout en place.', mvUndone: 'Annulé', mvBack: '{n} fioles remises en place', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
     'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
@@ -2417,9 +2428,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=0.99"></script>
-<script src="inventory.js?v=0.99"></script>
-<script src="sync.js?v=0.99"></script>
-<script src="verify.js?v=0.99"></script>
+<script src="boxes.js?v=1.00"></script>
+<script src="inventory.js?v=1.00"></script>
+<script src="sync.js?v=1.00"></script>
+<script src="verify.js?v=1.00"></script>
 </body>
 </html>
