@@ -553,6 +553,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     (`markerMatch`, CD4 ≠ CD44, CD45.1 ≠ CD45.2). Catalogue 6 ↔ 8 appliqué seul seulement si marqueur ET fluorochrome
     concordent ; ces fioles restent à relire (`needsReview`). Jamais de correction d'un champ `userSet` ni d'une fiole
     Checked (`keepOf`). `ver: 4` : tout revérifié une fois ; `updatedAt` avancé seulement si le verdict change.
+- **v1.03** : les images des listes (All scanned, Checklist, Consumed) clignotaient à chaque `renderRegister`
+  (synchronisation, vérification) : nouvelles adresses à chaque fois. Vignettes gardées par fiole (`thumbs`,
+  `thumbUrl`, `thumbImg` : même élément `<img>` déplacé dans la nouvelle ligne), renouvelées si l'image change,
+  libérées quand la fiole disparaît (`pruneThumbs`).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

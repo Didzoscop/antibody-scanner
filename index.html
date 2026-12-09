@@ -922,12 +922,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.02"></script>
-<script src="engine.js?v=1.02"></script>
-<script src="reader.js?v=1.02"></script>
+<script src="mascot.js?v=1.03"></script>
+<script src="engine.js?v=1.03"></script>
+<script src="reader.js?v=1.03"></script>
 <script>
 'use strict';
-const VERSION = 'v1.02';
+const VERSION = 'v1.03';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1277,6 +1277,23 @@ const fileName = d => { d = new Date(d); const p = n => String(n).padStart(2, '0
    Chaque scan est écrit dans IndexedDB dès la fin de la fiole, et chaque modification d'un champ aussitôt : un plantage
    ne perd au pire que la fiole en cours. */
 let urls = [], regSearch = '';
+/* Vignettes des listes (v1.03) : une adresse et un élément <img> par fiole, gardés d'un affichage à l'autre. Avant, la
+   liste était refaite à chaque synchronisation ou vérification avec de nouvelles adresses : toutes les images
+   clignotaient. Renouvelée seulement si l'image change (rescan) ; libérée quand la fiole disparaît. */
+const thumbs = new Map();
+function thumbUrl(r){
+  if (!r || !r.blob) return '';
+  const key = r.blob.size + ':' + (r.date || 0); let x = thumbs.get(r.id);
+  if (!x || x.key !== key){
+    if (x) URL.revokeObjectURL(x.url);
+    const url = URL.createObjectURL(r.blob), img = new Image(); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.src = url;
+    x = { key, url, img }; thumbs.set(r.id, x);
+  }
+  return x.url;
+}
+// l'élément <img> déjà chargé pour cette adresse (déplacé dans la nouvelle ligne, sans rechargement)
+function thumbImg(url){ for (const x of thumbs.values()) if (x.url === url) return x.img; const i = new Image(); i.alt = ''; i.src = url; return i; }
+function pruneThumbs(recs){ const ids = new Set(recs.map(r => r.id)); for (const [id, x] of thumbs) if (!ids.has(id)){ URL.revokeObjectURL(x.url); thumbs.delete(id); } }
 const isChecked = r => !!(r.checked || r.edited);
 const label = r => r.fields && (r.fields.marker || r.fields.fluor) ? [r.fields.marker, r.fields.fluor].filter(Boolean).join(' · ') : '';
 // journal d'activité (sync.js) : « CD45 · BV510 (Cat 563891, Lot 7293934) »
@@ -1296,7 +1313,7 @@ async function renderRegister(){
   $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
   $('statNote').textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
-  urls.forEach(u => URL.revokeObjectURL(u)); urls = [];
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
   const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen');
   const q = regSearch.trim().toLowerCase();
   $('btnBoxBackup').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.tab === 'boxes') || !!q);   // onglet Boxes (v0.87)
@@ -1308,13 +1325,13 @@ async function renderRegister(){
 // une fiole dans une liste (tous les scans, recherche)
 function scanRow(list, r){
   const f = r.fields || {};
-  const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
+  const u = thumbUrl(r);
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = 'rrow ab';
   // fiole en haut à droite : carte d'un anticorps (v0.84)
   // titre (marqueur · fluorochrome) en haut à gauche, sur toute la largeur ; dessous l'image et le reste (v0.94)
   b.innerHTML = '<b class="ttl"></b>' + (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><span class="l2"></span><span class="l3"></span></div><i class="vialic" aria-hidden="true">' + ICON.vial + '</i>';
-  if (u) b.querySelector('img').src = u;
+  if (u) b.querySelector('img').replaceWith(thumbImg(u));
   b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread')); b.querySelector('b').title = b.querySelector('b').textContent;   // nom complet au survol
   b.querySelector('.l2').textContent = [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
   const l3 = b.querySelector('.l3'), when = document.createElement('i'); when.className = 'when'; when.textContent = fmtDate(r.date);
@@ -2541,9 +2558,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.02"></script>
-<script src="inventory.js?v=1.02"></script>
-<script src="sync.js?v=1.02"></script>
-<script src="verify.js?v=1.02"></script>
+<script src="boxes.js?v=1.03"></script>
+<script src="inventory.js?v=1.03"></script>
+<script src="sync.js?v=1.03"></script>
+<script src="verify.js?v=1.03"></script>
 </body>
 </html>

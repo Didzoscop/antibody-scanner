@@ -48,7 +48,7 @@ async function renderTab(list, recs){
 function row(list, title, l2, l3, onClick, img, icon = 'pen'){
   const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'rrow';
   b.innerHTML = (img ? '<img alt="" loading="lazy">' : `<i class="noimg ${icon}" aria-hidden="true">${ICON[icon]}</i>`) + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
-  if (img) b.querySelector('img').src = img;
+  if (img) b.querySelector('img').replaceWith(thumbImg(img));   // vignette gardée d'un affichage à l'autre (v1.03)
   b.querySelector('b').textContent = title; b.querySelector('.l2').textContent = l2; b.querySelector('.l3').textContent = l3;
   b.onclick = onClick; li.appendChild(b); list.appendChild(li); return b;
 }
@@ -357,7 +357,7 @@ function renderTodo(list, recs){
     .sort((a, b) => roomOf(a).localeCompare(roomOf(b)) || (a.boxName || '').localeCompare(b.boxName || '') || (a.pos || '').localeCompare(b.pos || '', undefined, { numeric: true }));
   if (!c.length){ list.innerHTML = `<li class="empty">${t('todoNone')}</li>`; return; }
   for (const r of c){
-    const f = r.fields || {}, u = r.blob ? URL.createObjectURL(r.blob) : '';
+    const f = r.fields || {}, u = thumbUrl(r);
     row(list, nameOf(r), whereOf(r), [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot].filter(Boolean).join(' · '), () => openScan(r, u), u);
   }
 }
@@ -365,7 +365,7 @@ function renderConsumed(list, recs){
   const c = recs.filter(r => r.status === 'consumed').sort((a, b) => (b.consumedAt || 0) - (a.consumedAt || 0));
   if (!c.length){ list.innerHTML = `<li class="empty">${t('noConsumed')}</li>`; return; }
   for (const r of c){
-    const f = r.fields || {}, u = r.blob ? URL.createObjectURL(r.blob) : '';
+    const f = r.fields || {}, u = thumbUrl(r);
     row(list, nameOf(r), [f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · '),
       t('consumedOn', { d: fmtDate(r.consumedAt || r.date) }) + (r.prevPos ? ' · ' + t('wasIn', { p: `${r.prevBox} ${r.prevPos}`.trim() }) : ''),
       () => openScan(r, u), u);
