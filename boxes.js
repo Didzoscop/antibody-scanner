@@ -180,6 +180,9 @@ function setSize(rows, cols){
 
 /* ---------- Placement après chaque scan ---------- */
 let current = null, placeId = null, placeSel = null, whatTimer = null, onPlaced = null;
+// pbox : boîte choisie depuis la fiche d'une fiole hors boîte (v1.05), à la place de la boîte du Box scan
+let pbox = null;
+const P = () => pbox || current;
 function startBox(b){
   current = b; window.scanMode = 'box';
   $('boxInfo').classList.remove('hidden'); $('miniBox').classList.remove('hidden'); updateInfo();
@@ -209,7 +212,7 @@ async function drawMini(){
 }
 async function occupancy(){
   const map = new Map();
-  for (const r of await DB.all()) if (r.box === current.id && r.pos && r.id !== placeId && r.status !== 'consumed'){
+  const B = P(); for (const r of await DB.all()) if (r.box === B.id && r.pos && r.id !== placeId && r.status !== 'consumed'){
     const f = r.fields || {};
     map.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?' });
   }
@@ -219,7 +222,7 @@ async function occupancy(){
 // case proposée : celle à droite de la dernière fiole rangée dans cette boîte, puis la ligne suivante depuis le début
 // (ordre de lecture) ; la première case libre à partir de là, en faisant le tour si besoin (v0.56)
 function nextFree(occ){
-  const slots = slotsOf(current.layout), last = (store.get('lastPos', {}) || {})[current.id], i0 = slots.findIndex(x => x.label === last) + 1;
+  const B = P(), slots = slotsOf(B.layout), last = (store.get('lastPos', {}) || {})[B.id], i0 = slots.findIndex(x => x.label === last) + 1;
   for (let k = 0; k < slots.length; k++){ const x = slots[(i0 + k) % slots.length]; if (!occ.has(x.label)) return x; }
   return null;
 }
@@ -227,14 +230,15 @@ async function placeScan(id, done){
   placeId = id; onPlaced = done;
   const occ = await occupancy(), free = nextFree(occ);
   placeSel = free ? free.label : null;
-  $('boxPlace').classList.remove('hidden'); $('bpBox').textContent = current.name + (current.room ? ' · ' + current.room : '');
+  $('boxPlace').classList.remove('hidden'); $('bpBox').textContent = P().name + (P().room ? ' · ' + P().room : '');
+  $('bpSkip').textContent = t(pbox ? 'cancel' : 'boxSkip');
   await drawPlace(); showWhat();
   clearInterval(whatTimer); whatTimer = setInterval(showWhat, 1000);   // la lecture de l'étiquette arrive après le scan
 }
 async function drawPlace(){
   const occ = await occupancy();
   $('bpSel').textContent = placeSel || '—'; $('bpOk').disabled = !placeSel;
-  drawGrid($('bpGrid'), current.layout, { occupied: occ, selected: s => s.label === placeSel, onTap: s => { if (!saving){ placeSel = s.label; drawPlace(); } } });
+  drawGrid($('bpGrid'), P().layout, { occupied: occ, selected: s => s.label === placeSel, onTap: s => { if (!saving){ placeSel = s.label; drawPlace(); } } });
 }
 async function showWhat(){
   const r = await DB.get(placeId); if (!r) return;
@@ -252,15 +256,17 @@ async function confirmPlace(){
 async function doPlace(){
   const occ = await occupancy(), other = occ.get(placeSel);
   if (other && !confirm(t('boxReplace', { s: other.long, p: placeSel }))) return;
-  if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); logAct('unplace', o, { box: current.name, pos: placeSel }); } }   // l'ancien anticorps n'a plus de case
-  const r = await DB.get(placeId); if (r){ r.box = current.id; r.boxName = current.name; r.pos = placeSel; if (window.Sync) Sync.retag(r, current.team_id); await DB.put(r); logAct('place', r, { box: current.name, pos: placeSel }); }
-  store.set('lastPos', { ...(store.get('lastPos', {}) || {}), [current.id]: placeSel });
+  const B = P();
+  if (other){ const o = await DB.get(other.id); if (o){ o.pos = ''; await DB.put(o); logAct('unplace', o, { box: B.name, pos: placeSel }); } }   // l'ancien anticorps n'a plus de case
+  const r = await DB.get(placeId); if (r){ r.box = B.id; r.boxName = B.name; r.pos = placeSel; if (window.Sync) Sync.retag(r, B.team_id); await DB.put(r); logAct('place', r, { box: B.name, pos: placeSel }); }
+  store.set('lastPos', { ...(store.get('lastPos', {}) || {}), [B.id]: placeSel });
   toast(t('boxPlaced', { p: placeSel }));
+  if (placedOk){ placedOk(); placedOk = null; }
   closePlace();
 }
 function closePlace(){
-  clearInterval(whatTimer); $('boxPlace').classList.add('hidden'); placeId = null; updateInfo(); renderRegister();
-  const d = onPlaced; onPlaced = null; if (d) d();
+  clearInterval(whatTimer); $('boxPlace').classList.add('hidden'); placeId = null; pbox = null; updateInfo(); renderRegister();
+  const d = onPlaced; onPlaced = null; placedOk = null; if (d) d();
 }
 
 /* ---------- Boutons ---------- */
@@ -319,6 +325,19 @@ function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; const
 // l'inventaire ouvre cette boîte ; Cancel ferme sans rien ranger
 $('swCancel').onclick = () => closeSwap();
 $('swDone').onclick = () => closeSwap();
+/* Ranger une fiole hors boîte depuis sa fiche (v1.05) : on choisit la boîte dans la liste (par pièce, avec le nombre de
+   fioles), puis la case sur sa grille, comme au Box scan (case libre suivante proposée). « + Nouvelle boîte » en crée
+   une. done(true) une fois rangée, done(false) si annulé. */
+async function placeIn(id, done){
+  const bs = boxes().sort((a, b) => (a.room || '').localeCompare(b.room || '', undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
+  const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0}/${slotsOf(b.layout).length})`, value: b.id }));
+  opts.unshift({ label: t('swNew'), value: '+new', primary: true });
+  const v = await choose({ title: t('plBoxT'), options: opts }); if (!v){ done && done(false); return; }
+  const go = b => { let ok = false; pbox = b; placedOk = () => { ok = true; }; placeScan(id, () => done && done(ok)); };
+  if (v === '+new'){ openBoxSetup({ onCreate: b => go(boxes().find(x => x.id === b.id) || b) }); return; }
+  go(bs.find(b => b.id === v));
+}
+let placedOk = null;
 async function pickBox(which){
   if (swMove && which === 'from') return;   // déplacement : la boîte d'origine ne change pas
   const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
@@ -437,7 +456,7 @@ async function unmergeSlot(id, label){
 }
 
 window.Boxes = {
-  openSetup: openBoxSetup, openSwap, placeAt: place, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

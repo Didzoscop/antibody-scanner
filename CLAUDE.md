@@ -563,6 +563,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   (`SCAN_SORT` : récents, anciens, marqueur, fluorochrome, fabricant, boîte et case, péremption). Retenus sur l'appareil
   (`store` « scanFilter »). La recherche passe avant. `renderRegister` attend tant qu'une de ces listes déroulantes a
   le focus (`renderLater`), sinon la synchronisation la refermait.
+- **v1.05** : fiole hors boîte, dans sa fiche : le bouton de la carte d'emplacement devient « Put in a box… »
+  (`placeIt`). `Boxes.placeIn(id, done)` : liste des boîtes (par pièce, remplissage n/total, « + New box »), puis la
+  grille de rangement du Box scan (`boxPlace`, case libre suivante proposée, Cancel) sur cette boîte (`pbox`, lu par
+  `P()` à la place de `current` dans `occupancy`, `nextFree`, `drawPlace`, `doPlace`). La fiche se rouvre ensuite.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
