@@ -393,6 +393,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   (`rec.ocr`, « Anti-Mouse »), sinon du nom de la fiche registre ; noms BD du registre « Ms CD193 », « Hu CD4 »
   reconnus (Ms → Mouse, Hu → Human, Rt → Rat). Les noms Thermo/eBioscience du registre n'ont pas d'espèce.
 
+- **v0.83** : icônes en pixels SVG (`ICON` : box = bouchons de fioles vus d'en haut, proposition 4 choisie ; pen ;
+  room) à la place des caractères ▦ ✎ ⌂ qui changeaient d'aspect selon l'appareil. `row(…, img, icon)`.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -288,6 +288,7 @@ html.desk .flag{min-width:52px;min-height:52px}
 .rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
 .rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
 .rrow .noimg{width:64px;height:64px;display:grid;place-items:center;border:2px dashed var(--muted);color:var(--muted);font-size:1.6rem}
+.noimg svg{width:36px;height:36px;display:block}.rrow .noimg.box{border-style:solid;color:var(--ink)}
 .view.noimg img,.view.noimg #viewDl{display:none}
 .rrow b{display:block;font-size:.92rem;line-height:1.25;margin-bottom:.2rem}
 .rrow span{display:block;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -311,7 +312,7 @@ html.desk .flag{min-width:52px;min-height:52px}
 .rv-body{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.6rem;padding:.6rem 0}
 .rv-img{display:flex;justify-content:center;background:var(--viewer);border:var(--b) solid var(--ink)}
 .rv-img img{display:block;max-width:100%;max-height:38vh;object-fit:contain}
-.rv-img .noimg{display:grid;place-items:center;height:20vh;color:var(--muted);font-size:2rem}
+.rv-img .noimg{display:grid;place-items:center;height:20vh;color:var(--muted);font-size:2rem}.rv-img .noimg svg{width:56px;height:56px}
 .rv-fields label{grid-template-columns:6.5rem 1fr}
 .rv-fields .row{display:flex;gap:.5rem;padding:0 var(--b) var(--b) 0}.rv-fields .row .btn{flex:1}
 @media (orientation:landscape){.rv-body{flex-direction:row}.rv-img{flex:1}.rv-img img{max-height:calc(100vh - 6rem)}.rv-fields{flex:1}}
@@ -628,7 +629,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <section class="review hidden" id="review">
   <div class="rv-head"><b id="rvPos"></b><span class="note" id="rvStat"></span><button class="btn" id="rvClose" type="button" data-i18n="close"></button></div>
   <div class="rv-body">
-    <div class="rv-img"><img id="rvImg" alt=""><i class="noimg hidden" id="rvNoImg">✎</i></div>
+    <div class="rv-img"><img id="rvImg" alt=""><i class="noimg hidden" id="rvNoImg"></i></div>
     <form class="fields rv-fields" id="rvFields" autocomplete="off">
       <p class="vnote todo hidden" id="rvTodoNote"></p>
       <p class="vnote" id="rvVerify"></p>
@@ -781,7 +782,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.82';
+const VERSION = 'v0.83';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -835,6 +836,14 @@ function choose({ title = '', text = '', options = [] } = {}){
     d.showModal();
   });
 }
+// Icônes en pixels (SVG) : identiques sur tous les appareils, contrairement aux caractères ▦ ✎ ⌂ que chaque système
+// dessinait à sa façon (v0.83). Boîte : bouchons de fioles vus d'en haut (proposition 4 retenue).
+const ICON = {
+  box: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor"/><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1"/><circle cx="6" cy="3.5" r="1"/><circle cx="8.5" cy="3.5" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="8.5" r="1"/><circle cx="6" cy="8.5" r="1"/><circle cx="8.5" cy="8.5" r="1"/></g></svg>',
+  pen: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="8" y="1" width="2" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="2"/><rect x="5" y="7" width="1" height="1"/><rect x="3" y="9" width="2" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="1" y="10" width="2" height="1"/></g></svg>',
+  room: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/></g></svg>'
+};
+try { $('rvNoImg').innerHTML = ICON.pen; } catch (e){}
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 /* ---------- Langue : anglais par défaut, français au choix sur l'accueil ---------- */
@@ -1109,7 +1118,7 @@ function scanRow(list, r){
   const u = r.blob ? URL.createObjectURL(r.blob) : ''; if (u) urls.push(u);
   const li = document.createElement('li'), b = document.createElement('button');
   b.type = 'button'; b.className = 'rrow';
-  b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">✎</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
+  b.innerHTML = (u ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">' + ICON.pen + '</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
   if (u) b.querySelector('img').src = u;
   b.querySelector('b').textContent = label(r) || (r.manual ? t('newEntry') : readingIds.has(r.id) ? t('reading') : t('unread'));
   b.querySelector('.l2').textContent = [r.pos && `${r.boxName} ${r.pos}`, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot, f.maker].filter(Boolean).join(' · ');
@@ -1144,7 +1153,7 @@ function renderSearch(list, recs, q){
     head(t('srRoom', { n: rooms.length }));
     for (const x of rooms){
       const k = bs.filter(b => b.room === x).length, li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.className = 'rrow'; b.innerHTML = '<i class="noimg" aria-hidden="true">⌂</i><div><b></b><span class="l2"></span></div>';
+      b.type = 'button'; b.className = 'rrow'; b.innerHTML = '<i class="noimg" aria-hidden="true">' + ICON.room + '</i><div><b></b><span class="l2"></span></div>';
       b.querySelector('b').textContent = x; b.querySelector('.l2').textContent = t('srRoomN', { n: k });
       b.onclick = () => { regSearch = x; $('regSearch').value = x; renderRegister(); };
       li.appendChild(b); list.appendChild(li);

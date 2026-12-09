@@ -42,9 +42,10 @@ async function renderTab(list, recs){
   if (tab === 'todo') return renderTodo(list, recs), true;
   return false;
 }
-function row(list, title, l2, l3, onClick, img){
+// icon : 'box' (boîtes) ou 'pen' (fiole sans image)
+function row(list, title, l2, l3, onClick, img, icon = 'pen'){
   const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'rrow';
-  b.innerHTML = (img ? '<img alt="" loading="lazy">' : '<i class="noimg" aria-hidden="true">▦</i>') + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
+  b.innerHTML = (img ? '<img alt="" loading="lazy">' : `<i class="noimg ${icon}" aria-hidden="true">${ICON[icon]}</i>`) + '<div><b></b><span class="l2"></span><span class="l3"></span></div>';
   if (img) b.querySelector('img').src = img;
   b.querySelector('b').textContent = title; b.querySelector('.l2').textContent = l2; b.querySelector('.l3').textContent = l3;
   b.onclick = onClick; li.appendChild(b); list.appendChild(li); return b;
@@ -55,7 +56,7 @@ async function renderBoxes(list, recs){
   const bs = Boxes.list(), admin = !!(window.Sync && Sync.all);
   if (openBox){ const b = bs.find(x => x.id === openBox); if (b) return renderBox(list, recs, b); openBox = null; }
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
-  const boxRow = b => { const L = b.layout; row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }); };
+  const boxRow = b => { const L = b.layout; row(list, b.name, t('boxFill', { n: n.get(b.id) || 0, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box'); };
   if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
   if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); return; }
@@ -386,7 +387,7 @@ $('remClose').onclick = () => $('remPage').classList.remove('open');
 window.Inventory = {
   renderTab, keyOf, inStock, consume, startMove, dotOf,
   // pour la recherche (index.html) : une ligne de boîte, et ouvrir une boîte
-  boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go); },
+  boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go, '', 'box'); },
   openBoxView(id){ tab = 'boxes'; openBox = id; document.querySelectorAll('.rp-tabs .btn').forEach(x => x.classList.toggle('primary', x.dataset.tab === 'boxes')); renderRegister(); },
   home(){ moveSel = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; document.querySelectorAll('.rp-tabs .btn').forEach(b => b.classList.toggle('primary', b.dataset.tab === 'boxes')); }, restore, consumeScan, setReminder, refreshBell,
   get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
