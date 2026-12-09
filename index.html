@@ -247,12 +247,14 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(210px,25vw,290px) 1fr;
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
-.movepad{position:fixed;left:calc(1rem + var(--sl));bottom:1rem;z-index:35;background:var(--paper);border:var(--b) solid var(--ink);
+.movepad{position:fixed;right:calc(1rem + var(--sr));bottom:1rem;z-index:35;background:var(--paper);border:var(--b) solid var(--ink);
   box-shadow:var(--b) var(--b) 0 var(--ink);padding:.5rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;width:13.4rem}
 /* portrait : la grille est sous la colonne de gauche, la croix va en bas à droite, par-dessus la liste */
 @media (orientation:portrait){.movepad{left:auto;right:calc(.6rem + var(--sr))}}
 .movepad.hidden{display:none}
-.mpwhat{margin:0;font-weight:700;font-size:.85rem;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mpwhat{margin:0;font-weight:700;font-size:.85rem;text-align:center;white-space:normal}
+.movepad .row{display:flex;gap:.4rem}.movepad .row .btn{flex:1}
+.bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
 .mpgrid{display:grid;grid-template-columns:repeat(3,4rem);grid-template-rows:repeat(3,4rem);gap:.3rem;justify-content:center}
 .mpgrid .btn{min-width:0;padding:0;font-size:1.6rem;display:grid;place-items:center}
 .mpgrid #mpInfo{font-size:.75rem}
@@ -459,6 +461,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .sw-body{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;min-height:0}
 .sw-col{display:flex;flex-direction:column;gap:.6rem;min-height:0}
 .sw-pick{min-height:56px;font-size:1rem}
+.swappage.moving #swUndo,.swappage.moving #swRedo,.swappage.moving #swClose{display:none}.swappage:not(.moving) #swCancel,.swappage:not(.moving) #swDone{display:none}
+.swappage.moving #swFrom{pointer-events:none}
 #swUndo,#swRedo{font-size:1.5rem;min-width:52px}
 .sw-grid{flex:1;min-height:0}.sw-grid.empty{border:3px dashed var(--muted)}
 @media (orientation:portrait){.sw-body{grid-template-columns:1fr;grid-template-rows:1fr 1fr}}
@@ -654,12 +658,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <!-- déplacer une fiole dans une boîte consultée : flèches assez grandes pour le doigt -->
   <div class="movepad hidden" id="movePad">
     <p class="mpwhat" id="mpWhat"></p>
-    <div class="mpgrid">
-      <i></i><button class="btn" type="button" id="mpUp" aria-label="up">▲</button><i></i>
-      <button class="btn" type="button" id="mpLeft" aria-label="left">◀</button><button class="btn sm" type="button" id="mpInfo" data-i18n="mpInfo"></button><button class="btn" type="button" id="mpRight" aria-label="right">▶</button>
-      <i></i><button class="btn" type="button" id="mpDown" aria-label="down">▼</button><i></i>
-    </div>
-    <button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button>
+    <button class="btn" type="button" id="mpBox" data-i18n="mvBox"></button>
+    <div class="row"><button class="btn" type="button" id="mpCancel" data-i18n="cancel"></button><button class="btn primary" type="button" id="mpDone" data-i18n="mpDone"></button></div>
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
@@ -670,7 +670,6 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
       <button class="btn sm primary" id="btnReview" type="button"></button>
-      <button class="btn sm" id="btnSwap" type="button" data-i18n="swapBox"></button>
       <input type="file" id="restoreFile" accept=".json,application/json,.zip,application/zip" hidden>
     </div>
     <p class="note" id="statNote"></p>
@@ -802,7 +801,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <!-- petite fenêtre de saisie de l'app (remplace la fenêtre du système : rappels, noms, mots de passe) -->
 <!-- Changer de boîte : deux boîtes côte à côte (boxes.js, openSwap) -->
 <section class="swappage hidden" id="swapPage">
-  <div class="sw-head"><b data-i18n="swapBox"></b><span class="note" id="swInfo"></span><button class="btn" id="swUndo" type="button" data-i18n-aria="undo">↶</button><button class="btn" id="swRedo" type="button" data-i18n-aria="redo">↷</button><button class="btn" id="swClose" type="button" data-i18n="close"></button></div>
+  <div class="sw-head"><b data-i18n="swapBox"></b><span class="note" id="swInfo"></span><button class="btn" id="swUndo" type="button" data-i18n-aria="undo">↶</button><button class="btn" id="swRedo" type="button" data-i18n-aria="redo">↷</button><button class="btn" id="swClose" type="button" data-i18n="close"></button><button class="btn" id="swCancel" type="button" data-i18n="cancel"></button><button class="btn primary" id="swDone" type="button" data-i18n="mpDone"></button></div>
   <div class="sw-body">
     <div class="sw-col"><button class="btn sw-pick" id="swFrom" type="button"></button><div class="sw-grid" id="swFromGrid"></div></div>
     <div class="sw-col"><button class="btn sw-pick" id="swTo" type="button"></button><div class="sw-grid" id="swToGrid"></div></div>
@@ -904,7 +903,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.97';
+const VERSION = 'v0.98';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1003,7 +1002,7 @@ const I18N = {
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
-    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mpDone: 'Done',
+    act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: '⇄ Change box…', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
     'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
@@ -1080,7 +1079,7 @@ const I18N = {
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',
-    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mpDone: 'Terminé',
+    act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: '⇄ Changer de boîte…', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
     'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
@@ -1711,7 +1710,6 @@ function lastSession(recs){
   return s.slice(i);
 }
 // un seul bouton CSV : tout, dernière session, ou une boîte (celle ouverte proposée en premier)
-$('btnSwap').onclick = () => Boxes.openSwap(Inventory.openBoxId);   // boîte ouverte → déjà en « From… »
 $('btnCsv').onclick = async () => {
   const all = await DB.all(), sess = lastSession(all), inBox = id => all.filter(r => Inventory.inStock(r) && r.box === id && r.pos);
   const k = await choose({ title: t('csvTitle'), options: [

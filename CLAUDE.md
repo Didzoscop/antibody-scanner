@@ -505,6 +505,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   masquée tant qu'une boîte est ouverte (`.rp-main.boxopen`). Écran ≤ 760 px : colonnes au-dessus / en dessous.
 - **v0.97** : cartes d'anticorps : nom (marqueur · fluorochrome) sur une ligne avec « … » s'il est trop long, comme Cat
   et Lot ; nom complet en info-bulle (`title`).
+- **v0.98 — nouveau déplacement** (choix de l'utilisateur, questions posées avant) : clic droit (ordinateur) / appui long
+  (téléphone) sur une fiole → menu Open / Move (seulement). En déplacement (`moveSel` avec `orig`, `done`) : cases prises
+  grisées (`opt.blocked` de `drawGrid`, `.slot.blocked`), un appui sur une case libre range la fiole tout de suite
+  (`Boxes.placeAt`), une seule fiole puis on sort. Barre en bas à droite (`#movePad`, plus de flèches) : « Change box… »,
+  Cancel (remet la fiole à sa place d'origine si elle a bougé), Done. « Change box… » → page à deux boîtes en mode
+  déplacement (`openSwap(from, mv)`, `.swappage.moving` : From = origine fixe, To à choisir, Cancel / Done, plus d'↶ ↷).
+  Bouton « ⇄ Swap box » de l'inventaire supprimé. Bouton Move de la fiche → même mode.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

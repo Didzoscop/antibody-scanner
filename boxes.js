@@ -85,6 +85,7 @@ function drawGrid(el, L, opt = {}){
     if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); b.classList.add('st-' + occ.dot); }
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
     if (opt.selected && opt.selected(s)) b.classList.add('sel');
+    if (opt.blocked && opt.blocked(s)) b.classList.add('blocked');   // déplacement : case prise, impossible d'y poser
     b.title = s.label + (occ ? ' · ' + occ.long : '');
     // appui long (téléphone) ou clic droit (ordinateur) : opt.onHold ; l'appui simple qui suit un appui long est ignoré
     let held = false, timer = null;
@@ -303,16 +304,27 @@ window.addEventListener('resize', () => {
    l'y range ; on peut en déplacer autant qu'on veut, dans les deux sens. */
 let swFrom = null, swTo = null, swSel = null, swBusy = false, swHist = [], swAt = 0;   // swHist : déplacements, pour ↶ ↷
 // from : boîte déjà choisie en « From… » (celle ouverte dans l'inventaire), modifiable comme les autres
-function openSwap(from){ swFrom = from && boxes().some(b => b.id === from) ? from : null; swTo = null; swSel = null; swHist = []; swAt = 0; $('swapPage').classList.remove('hidden'); drawSwap(); }
-function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; renderRegister(); }
+// v0.98 : la page à deux boîtes sert au déplacement d'UNE fiole vers une autre boîte (« Change box… » du mode
+// déplacement). mv = { id, pos, orig, done, onEnd } : « From… » = boîte d'origine (fixe), « To… » à choisir ; cases
+// prises grisées ; un appui sur une case libre y range la fiole ; Cancel la remet à sa place d'origine, Done ferme.
+let swMove = null;
+function openSwap(from, mv){
+  swFrom = from && boxes().some(b => b.id === from) ? from : null; swTo = null; swHist = []; swAt = 0;
+  swMove = mv || null; swSel = mv ? { id: mv.id, box: from, pos: mv.pos } : null;
+  $('swapPage').classList.toggle('moving', !!mv); $('swapPage').classList.remove('hidden'); drawSwap();
+}
+function closeSwap(){ $('swapPage').classList.add('hidden'); swSel = null; const end = swMove && swMove.onEnd; swMove = null; if (end) end(); else renderRegister(); }
+$('swCancel').onclick = async () => { if (swMove && swMove.done) await place(swMove.id, swMove.orig); closeSwap(); };
+$('swDone').onclick = closeSwap;
 async function pickBox(which){
+  if (swMove && which === 'from') return;   // déplacement : la boîte d'origine ne change pas
   const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
   const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0})`, value: b.id }));
   if (which === 'to') opts.unshift({ label: t('swNew'), value: '+new', primary: true });
   const v = await choose({ title: t(which === 'from' ? 'swFromT' : 'swToT'), options: opts }); if (!v) return;
   if (v === '+new'){ openBoxSetup({ onCreate: b => { swTo = b.id; drawSwap(); } }); return; }
   if (which === 'from') swFrom = v; else swTo = v;
-  swSel = null; drawSwap();
+  if (!swMove) swSel = null; drawSwap();
 }
 async function drawSwap(){
   const recs = (await DB.all()).filter(r => r.status !== 'consumed' && !r.partial && r.box && r.pos), bs = boxes();
@@ -324,15 +336,26 @@ async function drawSwap(){
     if (!b) continue;
     const occ = new Map(), byPos = new Map();
     for (const r of recs) if (r.box === b.id){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', dot: Inventory.dotOf(r) }); byPos.set(r.pos, r); }
-    drawGrid(g, b.layout, { occupied: occ, selected: s => !!swSel && swSel.box === b.id && swSel.pos === s.label, onTap: s => swapTap(b, s.label, byPos) });
+    drawGrid(g, b.layout, { occupied: occ, selected: s => !!swSel && swSel.box === b.id && swSel.pos === s.label, onTap: s => swapTap(b, s.label, byPos),
+      blocked: s => !!swMove && !swMove.done && occ.has(s.label) && !(swSel && swSel.box === b.id && swSel.pos === s.label) });
   }
   const r = swSel && recs.find(x => x.id === swSel.id), f = r ? r.fields || {} : {};
   $('swUndo').disabled = swAt === 0; $('swRedo').disabled = swAt >= swHist.length;
-  $('swInfo').textContent = !swFrom || !swTo ? t('swHelp0') : r ? t('swHelpSel', { s: [f.marker, f.fluor].filter(Boolean).join(' · ') || '?', p: swSel.pos }) : t('swHelp1');
+  const nm = [f.marker, f.fluor].filter(Boolean).join(' · ') || '?';
+  $('swInfo').textContent = swMove ? (swMove.done ? t('mvDone', { s: nm, p: `${(bs.find(x => x.id === swSel.box) || {}).name || ''} ${swSel.pos}` }) : !swTo ? t('mvPickTo', { s: nm }) : t('mvPick', { s: nm }))
+    : !swFrom || !swTo ? t('swHelp0') : r ? t('swHelpSel', { s: nm, p: swSel.pos }) : t('swHelp1');
 }
 async function swapTap(b, label, byPos){
   if (swBusy) return;
   const r = byPos.get(label);
+  if (swMove){   // une seule fiole : case libre → elle y va ; case prise → refusé
+    if (swMove.done || (r && r.id === swMove.id)) return;
+    if (r){ toast(t('mvTaken', { p: label })); return; }
+    swBusy = true;
+    try { if (await place(swMove.id, { box: b.id, boxName: b.name, pos: label })){ swMove.done = true; swSel = { id: swMove.id, box: b.id, pos: label }; } }
+    finally { swBusy = false; }
+    return drawSwap();
+  }
   if (r){ swSel = { id: r.id, box: b.id, pos: label }; return drawSwap(); }
   if (!swSel) return;
   swBusy = true;
@@ -407,7 +430,7 @@ async function unmergeSlot(id, label){
 }
 
 window.Boxes = {
-  openSetup: openBoxSetup, openSwap, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, placeAt: place, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

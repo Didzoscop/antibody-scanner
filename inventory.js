@@ -189,6 +189,7 @@ async function renderBox(list, recs, b){
   const cellsOf = s => { const out = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) out.push(r + ',' + c); return out; };
   Boxes.drawGrid(g, b.layout, { occupied: occ,
     selected: s => gridMode && gridMode.mode === 'merge' ? cellsOf(s).every(k => gridMode.sel.has(k)) : !!moveSel && s.label === moveSel.pos,
+    blocked: s => !!moveSel && !moveSel.done && occ.has(s.label) && s.label !== moveSel.pos,
     onTap: async s => {   // appui simple : la fiche (étiquette + champs) ; case vide pendant un déplacement : la fiole y va
       if (gridMode && gridMode.mode === 'merge'){   // choisir les cases à fusionner
         const ks = cellsOf(s), on = ks.every(k => gridMode.sel.has(k)); ks.forEach(k => on ? gridMode.sel.delete(k) : gridMode.sel.add(k)); renderRegister(); return;
@@ -199,13 +200,18 @@ async function renderBox(list, recs, b){
         await Boxes.unmergeSlot(b.id, s.label); toast(t('unmgDone', { s: s.label })); renderRegister(); return;
       }
       const r = byPos.get(s.label);
+      if (moveSel && !moveSel.done){   // en déplacement : case libre → la fiole y va ; case prise → refusé
+        if (r && r.id !== moveSel.id) toast(t('mvTaken', { p: s.label })); else if (!r) moveTo(b, s.label);
+        return;
+      }
       if (r) openRec(r.id);
-      else if (moveSel) moveTo(b, s.label, byPos);
       else toast(t('emptySlot', { p: s.label }));
     },
-    onHold: s => {  // appui long / clic droit : sélectionner pour déplacer (croix de flèches)
-      const r = byPos.get(s.label); if (!r) return;
-      moveSel = { box: b.id, id: r.id, pos: s.label }; showPad(b, byPos); renderBox0();
+    onHold: async s => {  // clic droit (ordinateur) / appui long (téléphone) : menu Open / Move
+      const r = byPos.get(s.label); if (!r || (moveSel && !moveSel.done)) return;
+      const k = await choose({ title: `${s.label} · ${nameOf(r)}`, options: [{ label: t('mvOpen'), value: 'open' }, { label: t('mvMove'), value: 'move', primary: true }] });
+      if (k === 'open') openRec(r.id);
+      else if (k === 'move'){ startMoveSel(r); renderBox0(); }
     } });
   showPad(moveSel ? b : null, byPos);
   const bg = g.querySelector('.bgrid'); if (bg){ g.style.width = bg.offsetWidth + 'px'; g.style.height = bg.offsetHeight + 'px'; }
@@ -236,42 +242,32 @@ function legend(li, g, b, n){
   apply();
 }
 const renderBox0 = () => renderRegister();
+// Déplacement d'une fiole (v0.98) : clic droit / appui long → menu Open / Move. En déplacement : la fiole est entourée,
+// les cases prises sont grisées, un appui sur une case libre l'y range (une seule fiole, puis on sort). Barre en bas à
+// droite : Change box… (page à deux boîtes, From = origine, To = à choisir), Cancel (remet la fiole à sa place
+// d'origine si elle a bougé), Done. moveSel = { box, id, pos, orig: { box, boxName, pos }, done }
 let moveSel = null;
+function startMoveSel(r){ moveSel = { box: r.box, id: r.id, pos: r.pos, orig: { box: r.box, boxName: r.boxName, pos: r.pos }, done: false }; }
 function showPad(b, byPos){
   const pad = $('movePad'); pad.classList.toggle('hidden', !b || !moveSel);
   if (!b || !moveSel) return;
-  const r = byPos.get(moveSel.pos);
-  $('mpWhat').textContent = `${moveSel.pos} · ${r ? nameOf(r) : ''}`;
-  for (const [id, dr, dc] of [['mpUp', -1, 0], ['mpDown', 1, 0], ['mpLeft', 0, -1], ['mpRight', 0, 1]]) $(id).onclick = () => step(b, byPos, dr, dc);
-  $('mpInfo').onclick = () => { if (moveSel) openRec(moveSel.id); };
-  $('mpDone').onclick = () => { moveSel = null; pad.classList.add('hidden'); renderRegister(); };
+  const r = byPos.get(moveSel.pos), nm = r ? nameOf(r) : '';
+  $('mpWhat').textContent = moveSel.done ? t('mvDone', { s: nm, p: `${b.name} ${moveSel.pos}` }) : t('mvPick', { s: nm });
+  $('mpBox').classList.toggle('hidden', moveSel.done);
+  $('mpBox').onclick = () => { const m = moveSel; Boxes.openSwap(m.box, { id: m.id, pos: m.pos, orig: m.orig, done: false, onEnd: () => { moveSel = null; renderRegister(); } }); pad.classList.add('hidden'); };
+  $('mpCancel').onclick = async () => { const m = moveSel; moveSel = null; if (m && m.done) await Boxes.placeAt(m.id, m.orig); renderRegister(); };
+  $('mpDone').onclick = () => { moveSel = null; renderRegister(); };
 }
-// case voisine dans la direction (dr, dc), en tenant compte des cases fusionnées
-function step(b, byPos, dr, dc){
-  if (!moveSel) return;
-  const slots = Boxes.slotsOf(b.layout), cur = slots.find(x => x.label === moveSel.pos); if (!cur) return;
-  const r = dr < 0 ? cur.r0 - 1 : dr > 0 ? cur.r1 + 1 : cur.r0, c = dc < 0 ? cur.c0 - 1 : dc > 0 ? cur.c1 + 1 : cur.c0;
-  const to = slots.find(x => r >= x.r0 && r <= x.r1 && c >= x.c0 && c <= x.c1);
-  if (to) moveTo(b, to.label, byPos);
-}
-let moving = false;
-async function moveTo(b, label, byPos){
-  if (!moveSel || moving || label === moveSel.pos) return;
-  moving = true;
-  try {
-    const from = moveSel.pos, r = await DB.get(moveSel.id); if (!r) return;
-    const o = byPos.get(label), other = o ? await DB.get(o.id) : null;
-    r.pos = label; await DB.put(r); logAct('move', r, { box: b.name, from, to: label });
-    if (other){ other.pos = from; await DB.put(other); logAct('move', other, { box: b.name, from: label, to: from }); }   // échange
-    moveSel.pos = label;
-  } finally { moving = false; }
+async function moveTo(b, label){
+  if (!moveSel || moveSel.done) return;
+  if (await Boxes.placeAt(moveSel.id, { box: b.id, boxName: b.name, pos: label })){ moveSel.done = true; moveSel.pos = label; }
   renderRegister();
 }
 async function openRec(id){ const r = await DB.get(id); if (r) openScan(r, r.blob ? URL.createObjectURL(r.blob) : ''); }
 // bouton « Move » de la fiche : la boîte de la fiole s'ouvre dans le registre, fiole sélectionnée, flèches prêtes
 function startMove(r){
   if (!r.box || !r.pos) return;
-  openSheet('sheetRegister'); setTab('boxes'); openBox = r.box; moveSel = { box: r.box, id: r.id, pos: r.pos }; renderRegister();
+  openSheet('sheetRegister'); setTab('boxes'); openBox = r.box; startMoveSel(r); renderRegister();
 }
 let rereading = false, editBox = null, gridMode = null;   // gridMode : { box, mode: 'merge' | 'unmerge', sel }
 async function rereadBox(b){
