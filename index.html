@@ -278,7 +278,9 @@ html.desk .flag{min-width:52px;min-height:52px}
 .regpage .note{margin:0;font-size:.72rem;color:var(--muted);line-height:1.3}
 /* v0.84 : partie droite = onglets, barre d'outils (+ à gauche, téléchargement à droite), liste */
 .rp-main{display:flex;flex-direction:column;min-height:0;min-width:0}
-.rp-tabs{display:flex;gap:0;border-bottom:var(--b) solid var(--ink);overflow-x:auto;flex:none}
+/* pas de défilement : l'onglet actif déborde d'un trait sur la ligne du bas (il la masque), ce qui faisait apparaître une
+   barre de défilement verticale avec overflow:auto ; les onglets tiennent sur la largeur (resserrés sur écran étroit) */
+.rp-tabs{display:flex;gap:0;border-bottom:var(--b) solid var(--ink);flex:none}
 .rp-tabs button{font:inherit;font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);cursor:pointer;
   background:transparent;border:var(--b) solid transparent;border-bottom:0;padding:.55rem 1.1rem;margin-bottom:calc(-1 * var(--b));white-space:nowrap}
 .rp-tabs button:hover{background:var(--paper)}
@@ -813,7 +815,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.84';
+const VERSION = 'v0.85';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -930,7 +932,7 @@ const I18N = {
     rvPos: '{i} / {n} to check', rvDone: 'All scans are checked.', confirmSure: 'Confirm the {n} scans read with confidence?',
     statCode: 'From barcodes: {p} % right ({n} fields).', statSure: 'Sure text readings: {p} % right ({n} fields checked).', statUnsure: 'Uncertain: {p} % right ({n}).', statNone: 'Reliability: measured as you check scans.',
     lastReading: 'Reading…',
-    addManual: 'Add an antibody', home: 'Home', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
+    addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'One box…', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
@@ -1007,7 +1009,7 @@ const I18N = {
     rvPos: '{i} / {n} à vérifier', rvDone: 'Tous les scans sont vérifiés.', confirmSure: 'Valider les {n} scans lus avec certitude ?',
     statCode: 'Codes-barres : {p} % justes ({n} champs).', statSure: 'Texte lu avec certitude : {p} % juste ({n} champs vérifiés).', statUnsure: 'Incertaines : {p} % justes ({n}).', statNone: 'Fiabilité : mesurée au fil de vos vérifications.',
     lastReading: 'Lecture…',
-    addManual: 'Ajouter un anticorps', home: 'Accueil', adWhere: 'Où est rangé cet anticorps ?', adNoLoc: 'Sans emplacement (pas de boîte)', adTitle: 'Nouvel anticorps : choisir sa case', adBoxL: 'Boîte : {s}', adHelp: 'Touchez une case libre. Les cases remplies ne sont pas acceptées.', adTaken: '{p} est déjà prise ({s})', adPick: "Choisissez d'abord une case libre", manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
+    addManual: 'Ajouter un anticorps', home: 'Accueil', fluoNone: 'Table des fluorochromes indisponible : la colonne Aurora 5L peak channel sera vide', adWhere: 'Où est rangé cet anticorps ?', adNoLoc: 'Sans emplacement (pas de boîte)', adTitle: 'Nouvel anticorps : choisir sa case', adBoxL: 'Boîte : {s}', adHelp: 'Touchez une case libre. Les cases remplies ne sont pas acceptées.', adTaken: '{p} est déjà prise ({s})', adPick: "Choisissez d'abord une case libre", manual: 'saisie manuelle', newEntry: 'Nouvel anticorps', scanIt: 'Scanner cette fiole',
     ok: 'OK', remTitle: 'Rappel : {s}', remAskShort: 'Me prévenir quand il reste ce nombre de fioles, ou moins :',
     search: 'Rechercher (marqueur, lot, cat…)', exportCsv: 'Télécharger le CSV', csvTitle: 'Exporter en CSV', csvAllN: 'Tout ({n})', csvBoxes: 'Une boîte…', swapBox: '⇄ Changer de boîte', tmCounts: '{b} boîtes · {v} fioles', tmDelTitle: 'Supprimer l’équipe {s} ?', tmDelHas: 'Cette équipe a {b} boîtes et {v} fioles.', tmDelMove: 'Les déplacer vers une autre équipe…', tmDelAll: 'Les supprimer aussi ({v} fioles)', tmDelAllSure: 'Supprimer {s} avec ses {b} boîtes et {v} fioles ? C’est définitif.', tmDeleted: 'Équipe {s} supprimée', tmGone: 'Cette équipe n’existe plus : connectez-vous avec une autre équipe.', undo: 'Annuler', redo: 'Rétablir', swTaken: '{p} est prise maintenant : pas déplacée', swFromT: 'De…', swToT: 'Vers…', swFromL: 'De :', swToL: 'Vers :', swNew: '+ Nouvelle boîte', boxCreate: 'Créer la boîte', swHelp0: 'Choisissez la boîte où prendre les fioles, puis celle où elles vont.', swHelp1: 'Touchez une fiole, puis une case vide (dans l’une ou l’autre boîte).', swHelpSel: '{s} ({p}) sélectionnée : touchez une case vide.', backup: 'Sauvegarde', restore: 'Restaurer',
     regStat: '{n} scans · {c} vérifiés · {t} à vérifier', regStatRead: ' · {r} en lecture', unread: 'Pas encore lu', st_ok: 'vérifié', st_todo: 'à vérifier', st_part: 'incomplet',
@@ -1611,13 +1613,29 @@ $('btnCsv').onclick = async () => {
   const id = await choose({ title: t('csvBoxes'), options: bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${inBox(b.id).length})`, value: b.id, primary: b.id === open })) });
   const b = bs.find(x => x.id === id); if (b) exportCsv(inBox(b.id), '_' + b.name.replace(/[^A-Za-z0-9]+/g, '-'));
 };
+// Canal du pic sur un Cytek Aurora 5L (colonne « aurora_5l_peak_channel », v0.85), d'après la table « fluorochromes » de
+// Supabase (supabase/fluorochromes.sql), relue au plus une fois par jour et gardée sur l'appareil. Noms comparés sans
+// ponctuation ni casse, avec les abréviations courantes : « Alexa Fluor 647 » = « AF647 », « eFluor 450 » = « eF450 »,
+// « PE/Dazzle 594 » = « PE-Dazzle594 », « PE/Cyanine7 » = « PE-Cy7 ». Le nom normalisé par la lecture (fluorOf) est essayé
+// d'abord, puis le texte tel quel.
+const fluoKey = s => String(s || '').toLowerCase().replace(/[™®©]|\((r|tm)\)/g, '').replace(/cyanine\s?/g, 'cy').replace(/alexa\s*(fluor)?/g, 'af')
+  .replace(/\be\s?fluor/g, 'ef').replace(/super\s*bright/g, 'sb').replace(/[^a-z0-9.]/g, '');
+let fluoMap = null;
+async function loadFluoros(){
+  let c = store.get('fluoros', null);
+  if ((!c || Date.now() - c.at > 864e5) && window.Sync){ try { await Sync.loadFluors(); c = store.get('fluoros', null); } catch (e){} }
+  fluoMap = new Map(); for (const [name, peak] of (c && c.rows) || []){ const k = fluoKey(name); if (k && peak && !fluoMap.has(k)) fluoMap.set(k, peak); }
+  return fluoMap.size;
+}
+const peakOf = txt => { if (!txt || !fluoMap) return ''; for (const s of [LabelReader.fluorOf(txt), txt]){ const p = fluoMap.get(fluoKey(s)); if (p) return p; } return ''; };
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'excitation_laser', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  if (!(await loadFluoros())) toast(t('fluoNone'));
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'aurora_5l_peak_channel', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, LabelReader.laserOf(f.fluor) || LabelReader.laserOf(((r.verify || {}).ref || {}).fluor), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, peakOf(f.fluor) || peakOf(((r.verify || {}).ref || {}).fluor), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)

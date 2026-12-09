@@ -407,15 +407,23 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     (toast « A1 is already taken »), Confirm revérifie que la case est libre puis crée la fiche manuelle rangée là
     (`addManual(at)`, journal « place », `Sync.retag` pour une boîte d'une autre équipe). Sans boîte : ajout direct.
     Fiche fermée vide = supprimée (comme avant), la case redevient libre. Testé hors connexion.
-  - CSV : colonne `excitation_laser` après fluorochrome (`LabelReader.laserOf` : UV 355 / Violet 405 / Blue 488 /
-    Yellow-green 561 / Red 640). Antibody Registry ne donne pas le laser : il est tiré du nom du fluorochrome (celui du
-    registre une fois la fiole confirmée, sinon le fluorochrome de `verify.ref`). Calculé à l'export : vaut aussi pour les
-    fioles déjà scannées. PE et ses tandems → 561.
+  - CSV : colonne `excitation_laser` tirée du nom du fluorochrome (remplacée en v0.85, voir plus bas).
   - « Species » renommé « Species reactivity » (espèce visée, pas l'hôte) : clé `reactivity` partout (FIELDS, fiche,
     relecture, reader.js `reactivityOf`, verify.js FILL / `ref.reactivity` / `reactivityTried`) ; CSV `species_reactivity`.
     Anciennes fiches converties à la lecture (`DB.mig` dans `DB.all` / `DB.get` : fields, conf, auto, autofix,
     verify.ref, speciesTried), réécrites ainsi à la prochaine modification. Pas de colonne Supabase (tout est dans
     `items.data`) ; `supabase/reactivity.sql` (facultatif) renomme la clé dans la base sans toucher à `updated_at`.
+
+- **v0.85** :
+  - Onglets de l'inventaire sans barre de défilement (`overflow` visible : l'onglet actif déborde d'un trait sur la ligne).
+  - CSV : `excitation_laser` remplacée par **`aurora_5l_peak_channel`** (V7, R2, YG9…), d'après la table Supabase
+    `fluorochromes` (fichier de l'utilisateur : laser, longueur d'onde, pic d'émission, canal du pic sur Cytek Aurora 5L,
+    brillance, source). Source : `supabase/fluorochromes.csv` → `node tools/fluorochromes-sql.js` → `supabase/fluorochromes.sql`
+    (création de la table, RLS : lecture pour tous y compris sans compte, écriture admin ; upsert des 376 lignes). L'app
+    la lit (`Sync.loadFluors`) au plus une fois par jour, au moment d'un export CSV, et la garde (`store fluoros`).
+    Noms comparés par `fluoKey` (sans casse ni ponctuation ; Alexa Fluor = AF, eFluor = eF, Cyanine = Cy, Super Bright = SB),
+    d'abord le nom normalisé par `fluorOf`, puis le texte tel quel ; fluorochrome de la fiole, sinon celui de `verify.ref`.
+    Testé : 45 noms courants, tous trouvés (Biotin, non conjugué : vide). `laserOf` supprimé.
 
 ## Inventaire (inventory.js, v0.25)
 

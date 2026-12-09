@@ -347,23 +347,5 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
 // Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
 // « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
 const fluorOf = txt => fixNumber(firstMatch(String(txt || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/Cyanine\s?/gi, 'Cy'), FLUOR));
-// Laser d'excitation principal d'un fluorochrome (v0.84, colonne CSV « excitation_laser »). Antibody Registry ne donne
-// pas cette information : on la tire du nom du fluorochrome (celui du registre une fois la fiole confirmée). Lasers
-// usuels des cytomètres : UV 355, violet 405, bleu 488, jaune-vert 561, rouge 640. PE et ses tandems : 561 (aussi
-// excitables à 488 sur un appareil sans laser jaune-vert).
-const LASER = { uv: 'UV (355 nm)', violet: 'Violet (405 nm)', blue: 'Blue (488 nm)', yg: 'Yellow-green (561 nm)', red: 'Red (640 nm)' };
-function laserOf(txt){
-  const f = fluorOf(txt); if (!f) return '';
-  let m;
-  if (/^BUV/.test(f) || f === 'DAPI') return LASER.uv;
-  if (/^BV|^Super Bright|^Pacific|^eFluor (450|506)$/.test(f)) return LASER.violet;
-  if (/^BYG/.test(f)) return LASER.yg;
-  if (/^BB|^FITC$|^PerCP|^7-AAD$/.test(f)) return LASER.blue;
-  if (f === 'PE' || f.startsWith('PE-')) return LASER.yg;
-  if (/^APC|^eFluor (660|710|780)$/.test(f)) return LASER.red;
-  if ((m = f.match(/^Spark ([A-Za-z]+)/))){ const k = m[1].toLowerCase(); return k === 'uv' ? LASER.uv : k === 'violet' ? LASER.violet : k === 'blue' ? LASER.blue : k === 'yg' ? LASER.yg : /red|nir/.test(k) ? LASER.red : ''; }
-  if ((m = f.match(/^Alexa Fluor ([0-9]{3})$/))){ const n = +m[1]; return n <= 350 ? LASER.uv : n <= 430 ? LASER.violet : n <= 532 ? LASER.blue : n <= 610 ? LASER.yg : LASER.red; }
-  return '';   // Biotin, non conjugué, inconnu
-}
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, laserOf, reactivityOf };
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, reactivityOf };
 })();

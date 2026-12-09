@@ -37,6 +37,18 @@ function lib(){
   }).then(() => { if (!sb) sb = window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'abs-auth' } }); return sb; }));
 }
 
+/* ---------- Fluorochromes (table de référence, v0.85) ----------
+   Laser principal et canal du pic sur un Cytek Aurora 5L (supabase/fluorochromes.sql). Lisible sans compte ; gardée sur
+   l'appareil (store « fluoros ») : [[nom, canal, laser], …]. */
+async function loadFluors(){
+  await lib();
+  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser').order('name');
+  if (error) throw error;
+  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '']);
+  store.set('fluoros', { at: Date.now(), rows });
+  return rows;
+}
+
 /* ---------- Connexion ---------- */
 async function loadTeams(){
   await lib();
@@ -649,7 +661,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 // v0.66 : réparation unique — le démarrage de la v0.64 a pu effacer des fioles juste reçues en notant pourtant « tout
