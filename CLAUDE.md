@@ -349,6 +349,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   gauche (≤ 32 vw), carte d'emplacement et champs compacts sur trois colonnes à droite, une ligne de boutons (Checked à
   droite). Vérifié à 844 × 390 : rien à défiler. Le téléphone en portrait garde la maquette B.
 
+- **v0.74** : téléphone (portrait et paysage) : dans la fiche, les champs viennent d'abord ; la ligne « Confirmed by
+  Antibody Registry » et la carte d'emplacement passent en bas (CSS `order`), pour voir les infos sans défiler.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
