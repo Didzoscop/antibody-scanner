@@ -438,6 +438,17 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     par équipe), boîte ouverte cochée d'office, Toutes / Aucune. Remplace le choix d'une seule boîte.
   - All scanned / recherche : emplacement en pastille encre « ▦ A1 Box1 » (`.rloc`) au lieu d'être mêlé à Cat / Lot.
 
+- **v0.87** :
+  - Case fluorochrome : seulement le canal du pic (« YG1 »). La table Supabase `fluorochromes` n'existait pas encore
+    (script pas lancé : erreur PGRST205) → copie de secours `supabase/fluorochromes.csv` lue par l'app tant que la table
+    est absente ou injoignable (pas gardée en cache : la table est réessayée), aussi en cache hors ligne (sw.js).
+  - Colonne de gauche : plus de Backup, Restore, Backup all teams (choix de l'utilisateur). Un seul bouton « Backup »
+    (`btnBoxBackup`), onglet Boxes, à gauche du téléchargement : boîte ouverte → cette boîte ; sinon menu « Choose
+    boxes… » (`pickBoxes`, cases à cocher), « All boxes » (tout l'inventaire de l'appareil, comme l'ancien Backup),
+    et pour l'admin « All teams (.zip) » (`Sync.backupAll`) et « Restore a backup (admin)… ». Images manquantes
+    téléchargées d'abord (`withImages`). Télécharger : tout le monde ; réimporter : admin seulement (`isAdmin`, vérifié
+    aussi dans `restoreFile.onchange`). Menu admin pas testé connecté.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

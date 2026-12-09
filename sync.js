@@ -351,7 +351,6 @@ function renderAccount(){
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin)); $('accActAs').classList.add('hidden');   // v0.64 : plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
-  $('btnBackupAll').classList.toggle('hidden', !(team && team.is_admin));
   if (team && team.is_admin){ $('workForTxt').textContent = t('allTeams'); $('workForBtn').classList.add('hidden'); }
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
@@ -565,7 +564,7 @@ async function listImages(folder){
 let backingUp = false;
 async function backupAll(){
   if (!team || !team.is_admin || backingUp) return;
-  backingUp = true; const btn = $('btnBackupAll'); btn.disabled = true;
+  backingUp = true;
   try {
     await lib(); await loadZip(); await flush();
     toast(t('bkStep', { s: 'data' }));
@@ -584,9 +583,8 @@ async function backupAll(){
     toast(t('bkDone', { t: data.teams.length, v: data.items.length, l: data.logs.length, i: done - miss, m: miss }));
     log('backup-all', '', { teams: data.teams.length, items: data.items.length, images: done - miss });
   } catch (e){ toast(t('bkFail', { s: e.message })); }
-  finally { backingUp = false; btn.disabled = false; }
+  finally { backingUp = false; }
 }
-$('btnBackupAll').onclick = backupAll;
 // Restaurer une équipe depuis la sauvegarde complète : ses éléments non supprimés et ses images, dans l'équipe choisie
 // (la même si elle existe encore). Upsert : un élément de même identifiant prend la version sauvegardée.
 async function restoreAll(file){
@@ -661,7 +659,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, backupAll, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 // v0.66 : réparation unique — le démarrage de la v0.64 a pu effacer des fioles juste reçues en notant pourtant « tout
