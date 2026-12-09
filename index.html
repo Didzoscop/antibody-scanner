@@ -208,6 +208,29 @@ html:not(.desk) .fiche #btnChecked{flex-basis:100%;min-height:52px;order:-1}
 html:not(.desk) .fiche .fbar{gap:.35rem;margin-top:.5rem;padding-top:.5rem}
 html:not(.desk) .fiche .fbar .btn:not(#btnChecked){min-height:40px;padding:.2rem .55rem;font-size:.75rem;flex:1 1 auto}
 html:not(.desk) .fiche .fbar .fsp{display:none}
+/* téléphone couché (paysage, ~400 px de haut) : tout sur un écran, sans défiler — étiquette à gauche, champs sur trois
+   colonnes, une ligne de boutons (v0.73) */
+@media (orientation:landscape) and (max-height:560px){
+  html:not(.desk) .fiche[open]{max-height:98vh;padding:.5rem .8rem}
+  html:not(.desk) .fiche .fhead{margin-bottom:.3rem;gap:.5rem;flex-wrap:nowrap}
+  html:not(.desk) .fiche .fhead h2{font-size:1rem;white-space:nowrap}
+  html:not(.desk) .fiche .fwhere{flex-basis:auto;margin-left:auto;font-size:.7rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.desk) .fiche .view{flex-direction:row;gap:.7rem;align-items:flex-start}
+  html:not(.desk) .fiche .view img{max-width:32vw;max-height:calc(98vh - 7.5rem);margin:0}
+  html:not(.desk) .fiche .view .col{flex:1;min-width:0}
+  html:not(.desk) .fiche .locard{padding:.15rem .5rem;margin-bottom:.3rem;gap:.6rem}
+  html:not(.desk) .fiche .locard b{font-size:1.5rem}
+  html:not(.desk) .fiche .locard div{flex-direction:row;gap:.5rem;font-size:.75rem;align-items:baseline}
+  html:not(.desk) .fiche .locard .btn{min-height:30px;padding:.1rem .5rem;font-size:.7rem}
+  html:not(.desk) .fiche #fieldsNote{display:none}
+  html:not(.desk) .fiche .vnote{font-size:.68rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.desk) .fiche .fields{grid-template-columns:repeat(3,1fr);gap:.2rem .5rem}
+  html:not(.desk) .fiche .fields label{font-size:.68rem;gap:.05rem}
+  html:not(.desk) .fiche .fields input,html:not(.desk) .fiche .fields select{font-size:14px;padding:.05rem .3rem;min-height:26px}
+  html:not(.desk) .fiche .fbar{flex-wrap:nowrap;margin-top:.35rem;padding-top:.35rem}
+  html:not(.desk) .fiche #btnChecked{flex-basis:auto;order:0;min-height:36px;flex:2 1 auto}
+  html:not(.desk) .fiche .fbar .btn:not(#btnChecked){min-height:36px}
+}
 .view .imgcol{display:flex;flex-direction:column;gap:.8rem}
 .view .row.spread{justify-content:space-between}
 .btn.done{background:var(--ok);color:#fff;border-color:var(--ink);font-size:1.05em}
@@ -742,7 +765,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.72';
+const VERSION = 'v0.73';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
