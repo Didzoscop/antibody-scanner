@@ -485,6 +485,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   location » ; consommée : pas de colonne. Titre, Cat/Lot et statut passent à la ligne (avant, le statut pouvait être
   coupé ou sortir du cadre) ; carte étirée à la hauteur de la rangée (`display:flex`) pour que la colonne ne dépasse pas.
 
+- **v0.93** : cartes d'anticorps toutes de la même hauteur (`.rrow.ab`, 166 px), quel que soit le contenu ; marqueur ·
+  fluorochrome plus grand (1,12 rem, 2 lignes au plus puis « … »), Cat / Lot / fabricant sur 2 lignes au plus ; statut
+  AVANT la date (`.when` en dernier) : si la place manque, c'est la date qui disparaît, jamais le statut. Vérifié à
+  375 px (colonne de texte de 140 px, deux pastilles sur deux rangées).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
