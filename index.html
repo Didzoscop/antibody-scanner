@@ -334,10 +334,10 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 .rrow.ab .l2{white-space:normal}
 .rrow.ab .l3{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem}
 .rrow.ab .l3 .badge{margin-left:0}
-/* jauge de remplissage d'une boîte : verticale, le long du bord droit de la carte, remplie depuis le bas (v0.90) */
-.rrow.hasfill{padding-right:2.4rem}
-.rrow .fillbar{position:absolute;right:.7rem;top:.6rem;bottom:.6rem;width:14px;border:2px solid var(--ink);background:var(--bg)}
-.rrow .fillbar b{position:absolute;inset:auto 0 0 0;background:var(--ink)}
+/* barre de remplissage sous une boîte de la liste ; margin:0 (v0.92) : la marge des titres (.rrow b) laissait un liseré vide
+   en bas de la partie remplie */
+.rrow .fillbar{display:block;height:10px;border:2px solid var(--ink);background:var(--bg);margin-top:.45rem;position:relative;max-width:220px}
+.rrow .fillbar b{position:absolute;inset:0 auto 0 0;margin:0;background:var(--ink)}
 .rrow .fillbar.high b{background:#E8812F}.rrow .fillbar.full b{background:#D64545}
 /* case montrée depuis une carte : cadre rouge ~5 s, puis fondu */
 .bgrid .slot.flash::after{content:'';position:absolute;inset:0;border:4px solid #D64545;pointer-events:none;animation:slotFlash 6.5s linear forwards}
@@ -876,7 +876,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <script src="reader.js"></script>
 <script>
 'use strict';
-const VERSION = 'v0.91';
+const VERSION = 'v0.92';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.

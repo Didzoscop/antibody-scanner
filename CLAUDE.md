@@ -472,8 +472,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Cartes d'anticorps (All scanned, recherche) : bouton « Box » en haut à droite (`.gobox`, à côté de la carte : un
     bouton ne peut pas en contenir un autre) → `Inventory.showInBox(box, pos)` : boîte ouverte, case entourée de rouge
     (`.slot.flash`, `data-pos` posé par `drawGrid`), ~5 s puis fondu.
-  - Liste des boîtes : jauge de remplissage (`.fillbar`, orange à 90 %, rouge pleine) ; v0.90 : verticale, le long du
-    bord droit de la carte, remplie depuis le bas (horizontale à mi-largeur, l'utilisateur la trouvait bizarre).
+  - Liste des boîtes : jauge de remplissage (`.fillbar`, orange à 90 %, rouge pleine) ; v0.90 : verticale (malentendu) ;
+    v0.92 : de nouveau sous les lignes de la boîte. Ce qui gênait l'utilisateur : un fin liseré vide en bas de la partie
+    remplie, dû à la marge de `.rrow b` (titres) appliquée au remplissage → `margin:0`.
   - Maquettes de la carte d'anticorps (`mockups/carte.html`) : A pastille-bouton, B colonne d'emplacement, C laser +
     pied de carte ; B choisie.
 

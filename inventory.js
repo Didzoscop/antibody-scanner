@@ -61,10 +61,10 @@ async function renderBoxes(list, recs){
   const boxRow = b => {
     const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
     const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
-    // jauge de remplissage verticale à droite de la carte, remplie depuis le bas (v0.90) ; orange à 90 %, rouge pleine
+    // barre de remplissage sous les lignes de la boîte (v0.89, de nouveau en v0.92) ; orange à 90 %, rouge pleine
     const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
-    bar.innerHTML = '<b></b>'; bar.firstChild.style.height = Math.min(100, pc) + '%'; bar.title = pc + ' %';
-    el.classList.add('hasfill'); el.appendChild(bar);
+    bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';
+    el.querySelector('div').appendChild(bar);
   };
   if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
