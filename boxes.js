@@ -365,8 +365,39 @@ $('swTo').onclick = () => pickBox('to');
 $('swClose').onclick = closeSwap;
 window.addEventListener('resize', () => { if (!$('swapPage').classList.contains('hidden')) drawSwap(); });
 
+/* ---------- Fusionner / séparer des cases d'une boîte existante (v0.77) ----------
+   cells : cases choisies (« r,c »). Elles doivent former un rectangle plein ; les fusions déjà dans ce rectangle y sont
+   absorbées, une fusion qui en dépasse empêche l'opération. Au plus une fiole dans le rectangle : elle prend la nouvelle
+   case. Séparer : la fiole d'une case fusionnée va dans sa case en haut à gauche. */
+function setLayout(id, layout){ saveBoxes(boxes().map(b => b.id === id ? { ...b, layout } : b)); if (current && current.id === id) current.layout = layout; }
+async function mergeCells(id, cells){
+  const b = boxes().find(x => x.id === id); if (!b) return { err: 'mgNone' };
+  const pts = [...cells].map(k => k.split(',').map(Number)); if (pts.length < 2) return { err: 'mgTwo' };
+  const r0 = Math.min(...pts.map(p => p[0])), r1 = Math.max(...pts.map(p => p[0])), c0 = Math.min(...pts.map(p => p[1])), c1 = Math.max(...pts.map(p => p[1]));
+  if ((r1 - r0 + 1) * (c1 - c0 + 1) !== cells.size) return { err: 'mgRect' };
+  const L = b.layout, inside = m => m.r0 >= r0 && m.r1 <= r1 && m.c0 >= c0 && m.c1 <= c1, touch = m => !(m.r1 < r0 || m.r0 > r1 || m.c1 < c0 || m.c0 > c1);
+  if (L.merges.some(m => touch(m) && !inside(m))) return { err: 'mgOverlap' };
+  const old = slotsOf(L).filter(x => x.r0 >= r0 && x.r1 <= r1 && x.c0 >= c0 && x.c1 <= c1).map(x => x.label);
+  const vials = (await DB.all()).filter(r => r.box === id && r.pos && old.includes(r.pos) && r.status !== 'consumed');
+  if (vials.length > 1) return { err: 'mgVials', n: vials.length };
+  const nm = { r0, c0, r1, c1 }, layout = { ...L, merges: [...L.merges.filter(m => !inside(m)), nm] };
+  setLayout(id, layout);
+  const label = labelOf(nm);
+  for (const r of vials){ const was = r.pos; r.pos = label; await DB.put(r); logAct('move', r, { fromBox: b.name, fromPos: was, toBox: b.name, toPos: label }); }
+  if (window.Sync) Sync.log('box-merge', b.name, { slot: label });
+  return { label };
+}
+async function unmergeSlot(id, label){
+  const b = boxes().find(x => x.id === id); if (!b) return;
+  const m = b.layout.merges.find(x => labelOf(x) === label); if (!m) return;
+  setLayout(id, { ...b.layout, merges: b.layout.merges.filter(x => x !== m) });
+  const tl = cellLabel(m.r0, m.c0);
+  for (const r of (await DB.all()).filter(r => r.box === id && r.pos === label)){ r.pos = tl; await DB.put(r); logAct('move', r, { fromBox: b.name, fromPos: label, toBox: b.name, toPos: tl }); }
+  if (window.Sync) Sync.log('box-unmerge', b.name, { slot: label });
+}
+
 window.Boxes = {
-  openSetup: openBoxSetup, openSwap, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

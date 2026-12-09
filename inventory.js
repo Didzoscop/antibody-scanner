@@ -83,6 +83,7 @@ async function renderBox(list, recs, b){
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
     + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
+    + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
     + '<button class="btn sm bv-team hidden" type="button"></button><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button><button class="btn sm danger bv-del" type="button"></button></div><div class="bv-grid"></div>';
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
   // corrigées à la main sont laissées telles quelles
@@ -116,14 +117,31 @@ async function renderBox(list, recs, b){
   li.querySelector('.bv-pen').setAttribute('aria-label', t('boxEdit'));
   ni.placeholder = t('boxName'); ri.placeholder = t('roomPh');
   form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
-  li.querySelector('.bv-pen').onclick = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); title.classList.add('hidden'); form.classList.remove('hidden'); ni.focus(); };
-  li.querySelector('.bv-cancel').onclick = () => { form.classList.add('hidden'); title.classList.remove('hidden'); };
+  // crayon : nom, pièce, et en haut Merge / Unmerge pour les cases (le mode reste ouvert d'un rendu à l'autre)
+  const tools = li.querySelector('.bv-tools'), hint = li.querySelector('.bv-hint'), mgok = li.querySelector('.bv-mgok');
+  const openEdit = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
+  li.querySelector('.bv-pen').onclick = () => { editBox = b.id; gridMode = null; openEdit(); ni.focus(); };
+  li.querySelector('.bv-cancel').onclick = () => { editBox = null; gridMode = null; renderRegister(); };
+  li.querySelector('.bv-merge').textContent = t('mgMerge'); li.querySelector('.bv-unmerge').textContent = t('mgUnmerge');
+  li.querySelector('.bv-merge').classList.toggle('primary', !!gridMode && gridMode.mode === 'merge');
+  li.querySelector('.bv-unmerge').classList.toggle('primary', !!gridMode && gridMode.mode === 'unmerge');
+  li.querySelector('.bv-merge').onclick = () => { gridMode = gridMode && gridMode.mode === 'merge' ? null : { box: b.id, mode: 'merge', sel: new Set() }; renderRegister(); };
+  li.querySelector('.bv-unmerge').onclick = () => { gridMode = gridMode && gridMode.mode === 'unmerge' ? null : { box: b.id, mode: 'unmerge' }; renderRegister(); };
+  if (gridMode && gridMode.box !== b.id) gridMode = null;
+  hint.textContent = !gridMode ? '' : gridMode.mode === 'merge' ? t('mgHint', { n: gridMode.sel.size }) : t('unmgHint');
+  mgok.textContent = t('mgOk'); mgok.classList.toggle('hidden', !(gridMode && gridMode.mode === 'merge' && gridMode.sel.size >= 2));
+  mgok.onclick = async () => {
+    const res = await Boxes.mergeCells(b.id, gridMode.sel);
+    if (res.err){ toast(t(res.err, { n: res.n })); return; }
+    toast(t('mgDone', { s: res.label })); gridMode.sel = new Set(); renderRegister();
+  };
+  if (editBox === b.id) openEdit();
   form.onsubmit = async e => {
     e.preventDefault();
     const name = ni.value.trim() || b.name, room = ri.value.trim();
     if (room !== (b.room || '')) Boxes.setRoom(b.id, room);
     if (name !== b.name) await Boxes.rename(b.id, name);
-    toast(t('boxEdited')); renderRegister();
+    toast(t('boxEdited')); editBox = null; gridMode = null; renderRegister();
   };
   li.querySelector('.bv-back').textContent = t('backBoxes'); li.querySelector('.bv-back').onclick = () => { openBox = null; renderRegister(); };
   li.querySelector('.bv-del').textContent = t('boxDelete'); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
@@ -136,8 +154,18 @@ async function renderBox(list, recs, b){
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.
   if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;
-  Boxes.drawGrid(g, b.layout, { occupied: occ, selected: s => !!moveSel && s.label === moveSel.pos,
-    onTap: s => {   // appui simple : la fiche (étiquette + champs) ; case vide pendant un déplacement : la fiole y va
+  const cellsOf = s => { const out = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) out.push(r + ',' + c); return out; };
+  Boxes.drawGrid(g, b.layout, { occupied: occ,
+    selected: s => gridMode && gridMode.mode === 'merge' ? cellsOf(s).every(k => gridMode.sel.has(k)) : !!moveSel && s.label === moveSel.pos,
+    onTap: async s => {   // appui simple : la fiche (étiquette + champs) ; case vide pendant un déplacement : la fiole y va
+      if (gridMode && gridMode.mode === 'merge'){   // choisir les cases à fusionner
+        const ks = cellsOf(s), on = ks.every(k => gridMode.sel.has(k)); ks.forEach(k => on ? gridMode.sel.delete(k) : gridMode.sel.add(k)); renderRegister(); return;
+      }
+      if (gridMode && gridMode.mode === 'unmerge'){
+        if (s.r1 === s.r0 && s.c1 === s.c0){ toast(t('unmgNot')); return; }
+        if (!confirm(t('unmgAsk', { s: s.label }))) return;
+        await Boxes.unmergeSlot(b.id, s.label); toast(t('unmgDone', { s: s.label })); renderRegister(); return;
+      }
       const r = byPos.get(s.label);
       if (r) openRec(r.id);
       else if (moveSel) moveTo(b, s.label, byPos);
@@ -187,7 +215,7 @@ function startMove(r){
   if (!r.box || !r.pos) return;
   openSheet('sheetRegister'); setTab('boxes'); openBox = r.box; moveSel = { box: r.box, id: r.id, pos: r.pos }; renderRegister();
 }
-let rereading = false;
+let rereading = false, editBox = null, gridMode = null;   // gridMode : { box, mode: 'merge' | 'unmerge', sel }
 async function rereadBox(b){
   if (rereading) return;
   const all = (await DB.all()).filter(r => inStock(r) && r.box === b.id && r.pos);
