@@ -309,6 +309,15 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
   .rp-side{max-height:46vh}
 }
 @media (max-height:420px){.regpage .note{display:none}}
+/* filtres de « All scanned » : sur toute la largeur de la grille */
+.sfilter{grid-column:1/-1;display:flex;flex-direction:column;gap:.5rem;padding-bottom:.2rem;border-bottom:2px dashed var(--line,#999)}
+.schips{display:flex;flex-wrap:wrap;gap:.35rem}
+.schip{font:inherit;font-size:.78rem;font-weight:700;padding:.3rem .6rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.schip.on{background:var(--ink);color:var(--paper)}
+.ssel{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
+.ssel label{display:flex;flex-direction:column;font-size:.72rem;font-weight:700;gap:.15rem;flex:1 1 6.5rem;min-width:0}
+.ssel select{font:inherit;font-size:.85rem;padding:.3rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
+.ssel .sclear{flex:none}
 .rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
 .rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
 .rrow .noimg{width:64px;height:64px;display:grid;place-items:center;border:2px dashed var(--muted);color:var(--muted);font-size:1.6rem}
@@ -922,12 +931,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.03"></script>
-<script src="engine.js?v=1.03"></script>
-<script src="reader.js?v=1.03"></script>
+<script src="mascot.js?v=1.04"></script>
+<script src="engine.js?v=1.04"></script>
+<script src="reader.js?v=1.04"></script>
 <script>
 'use strict';
-const VERSION = 'v1.03';
+const VERSION = 'v1.04';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1037,7 +1046,7 @@ const I18N = {
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
-    tabScans: 'All scanned', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
+    tabScans: 'All scanned', sf_all: 'All', sf_review: 'To review', sf_manual: 'Manual check', sf_ok: 'Checked / confirmed', sf_nobox: 'Not in a box', sf_partial: 'Partial / hammer', sfMaker: 'Manufacturer', sfFluor: 'Fluorochrome', sfSort: 'Order', sfAny: 'All', sfClear: 'Clear filters', sfNone: 'No vial matches these filters.', so_newest: 'Newest first', so_oldest: 'Oldest first', so_marker: 'Marker A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Manufacturer A–Z', so_box: 'Box and slot', so_exp: 'Expiry (soonest first)', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
     consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
@@ -1115,7 +1124,7 @@ const I18N = {
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Inventaire indisponible sur ce navigateur.',
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
-    tabScans: 'Tous les scans', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
+    tabScans: 'Tous les scans', sf_all: 'Toutes', sf_review: 'À relire', sf_manual: 'Vérif. manuelle', sf_ok: 'Vérifiées / confirmées', sf_nobox: 'Hors boîte', sf_partial: 'Partielles / marteau', sfMaker: 'Fabricant', sfFluor: 'Fluorochrome', sfSort: 'Ordre', sfAny: 'Tous', sfClear: 'Effacer les filtres', sfNone: 'Aucune fiole ne correspond à ces filtres.', so_newest: 'Plus récents d’abord', so_oldest: 'Plus anciens d’abord', so_marker: 'Marqueur A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Fabricant A–Z', so_box: 'Boîte et case', so_exp: 'Péremption (la plus proche d’abord)', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
     consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxTeam: 'Équipe', boxTeamPick: 'Choisir une équipe…', boxTeamNeed: 'Choisissez l’équipe de cette boîte', actAs: 'Travaille pour : {s}', actAsTitle: 'Travailler pour quelle équipe ?', actAsText: 'L’inventaire montre alors les boîtes et les fioles de cette équipe.', actAsDone: 'Vous travaillez pour {s}', boxTeamBtn: 'Équipe : {s}', boxMoveTitle: 'Déplacer cette boîte vers quelle équipe ?', boxMoveText: 'La boîte et ses {n} fioles passent à cette équipe ; elle disparaît de {s}.', boxMoved: 'Boîte déplacée vers {s}', 'act_admin-switch': "L'admin travaille pour une équipe", 'act_box-team': 'Boîte passée à une autre équipe', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
@@ -1302,7 +1311,10 @@ function logAct(action, r, details){ if (window.Sync) Sync.log(action, r ? descr
 // valeurs changées entre deux versions d'une fiche : { lot: ['3079083', '3079093'] }
 function diffFields(a, b){ const d = {}; for (const k of [...FIELDS, 'boxName', 'pos']){ const x = (k in (a.fields || {}) ? (a.fields || {})[k] : a[k]) || '', y = (k in (b.fields || {}) ? (b.fields || {})[k] : b[k]) || ''; if (x !== y) d[k] = [x, y]; } return d; }
 let scanLog = new Map();   // scans qui attendent leur lecture avant d'être notés (on note alors l'anticorps lu)
+let renderLater = false;
 async function renderRegister(){
+  // liste de filtres ouverte (synchronisation en arrière-plan) : la refaire fermerait la liste déroulante sous le doigt
+  const fe = document.activeElement; if (fe && fe.closest && fe.closest('.sfilter select')){ renderLater = true; return; }
   let recs = [];
   try { recs = await DB.all(); } catch (e){ $('regList').innerHTML = `<li class="empty">${t('regFail')}</li>`; return; }
   const stock = recs.filter(r => r.status !== 'consumed');
@@ -1320,7 +1332,62 @@ async function renderRegister(){
   if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
   if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes, Consumed, Checklist
   if (!stock.length){ list.innerHTML = `<li class="empty">${t('regNone')}</li>`; return; }
-  for (const r of stock.reverse()) scanRow(list, r);
+  renderScans(list, stock);
+}
+/* Filtres et ordre de « All scanned » (v1.04), retenus sur l'appareil : un statut (puces, avec leur nombre), le
+   fabricant et le fluorochrome (listes tirées des fioles), et l'ordre d'affichage. La recherche passe avant (tous les
+   onglets). */
+const SCAN_ST = {
+  all: () => true,
+  review: r => needsReview(r),
+  manual: r => !isChecked(r) && !!window.Verify && Verify.state(r) === 'check',
+  ok: r => settled(r),
+  nobox: r => !(r.box && r.pos),
+  partial: r => !!(r.partial || r.forced),
+};
+const fluorKey = r => { const f = (r.fields || {}).fluor || ''; return (window.LabelReader && LabelReader.fluorOf(f)) || f.trim(); };
+const makerKey = r => ((r.fields || {}).maker || '').trim();
+const cmpTxt = (a, b) => !a && b ? 1 : a && !b ? -1 : a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+const SCAN_SORT = {
+  newest: (a, b) => (b.date || 0) - (a.date || 0),
+  oldest: (a, b) => (a.date || 0) - (b.date || 0),
+  marker: (a, b) => cmpTxt((a.fields || {}).marker || '', (b.fields || {}).marker || ''),
+  fluor: (a, b) => cmpTxt(fluorKey(a), fluorKey(b)),
+  maker: (a, b) => cmpTxt(makerKey(a), makerKey(b)),
+  box: (a, b) => cmpTxt(a.box && a.pos ? a.boxName || '' : '', b.box && b.pos ? b.boxName || '' : '') || cmpTxt(a.pos || '', b.pos || ''),
+  exp: (a, b) => cmpTxt((a.fields || {}).exp || '', (b.fields || {}).exp || ''),
+};
+function renderScans(list, stock){
+  const pref = { st: 'all', maker: '', fluor: '', sort: 'newest', ...store.get('scanFilter', {}) };
+  if (!SCAN_ST[pref.st]) pref.st = 'all'; if (!SCAN_SORT[pref.sort]) pref.sort = 'newest';
+  const save = k => v => { pref[k] = v; store.set('scanFilter', pref); renderRegister(); };
+  const byMF = stock.filter(r => (!pref.maker || makerKey(r) === pref.maker) && (!pref.fluor || fluorKey(r) === pref.fluor));
+  const li = document.createElement('li'); li.className = 'sfilter';
+  // puces de statut : le nombre tient compte du fabricant et du fluorochrome choisis
+  const chips = document.createElement('div'); chips.className = 'schips';
+  for (const k of Object.keys(SCAN_ST)){
+    const n = byMF.filter(SCAN_ST[k]).length; if (!n && k !== 'all' && k !== pref.st) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'schip' + (k === pref.st ? ' on' : '');
+    b.setAttribute('aria-pressed', k === pref.st); b.textContent = `${t('sf_' + k)} (${n})`; b.onclick = () => save('st')(k); chips.append(b);
+  }
+  const sel = (label, key, opts) => {
+    const l = document.createElement('label'), sp = document.createElement('span'), x = document.createElement('select');
+    sp.textContent = label; for (const [v, txt] of opts){ const o = document.createElement('option'); o.value = v; o.textContent = txt; x.append(o); }
+    x.value = pref[key]; if (x.value !== pref[key]){ x.value = ''; }
+    x.onchange = () => { x.blur(); save(key)(x.value); };
+    x.onblur = () => { if (renderLater){ renderLater = false; setTimeout(renderRegister, 0); } };
+    l.append(sp, x); return l;
+  };
+  const values = f => { const m = new Map(); for (const r of stock){ const v = f(r); if (v) m.set(v, (m.get(v) || 0) + 1); } if (pref[f === makerKey ? 'maker' : 'fluor'] && !m.has(pref[f === makerKey ? 'maker' : 'fluor'])) m.set(pref[f === makerKey ? 'maker' : 'fluor'], 0); return [...m].sort((a, b) => cmpTxt(a[0], b[0])).map(([v, n]) => [v, `${v} (${n})`]); };
+  const row = document.createElement('div'); row.className = 'ssel';
+  row.append(sel(t('sfMaker'), 'maker', [['', t('sfAny')], ...values(makerKey)]), sel(t('sfFluor'), 'fluor', [['', t('sfAny')], ...values(fluorKey)]),
+    sel(t('sfSort'), 'sort', Object.keys(SCAN_SORT).map(k => [k, t('so_' + k)])));
+  const shown = byMF.filter(SCAN_ST[pref.st]).sort((a, b) => SCAN_SORT[pref.sort](a, b) || (b.date || 0) - (a.date || 0));
+  const on = pref.st !== 'all' || pref.maker || pref.fluor;
+  if (on){ const c = document.createElement('button'); c.type = 'button'; c.className = 'btn sm sclear'; c.textContent = t('sfClear'); c.onclick = () => { store.set('scanFilter', { sort: pref.sort }); renderRegister(); }; row.append(c); }
+  li.append(chips, row); list.append(li);
+  if (!shown.length){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = t('sfNone'); list.append(e); return; }
+  for (const r of shown) scanRow(list, r);
 }
 // une fiole dans une liste (tous les scans, recherche)
 function scanRow(list, r){
@@ -2558,9 +2625,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.03"></script>
-<script src="inventory.js?v=1.03"></script>
-<script src="sync.js?v=1.03"></script>
-<script src="verify.js?v=1.03"></script>
+<script src="boxes.js?v=1.04"></script>
+<script src="inventory.js?v=1.04"></script>
+<script src="sync.js?v=1.04"></script>
+<script src="verify.js?v=1.04"></script>
 </body>
 </html>

@@ -557,6 +557,12 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   (synchronisation, vérification) : nouvelles adresses à chaque fois. Vignettes gardées par fiole (`thumbs`,
   `thumbUrl`, `thumbImg` : même élément `<img>` déplacé dans la nouvelle ligne), renouvelées si l'image change,
   libérées quand la fiole disparaît (`pruneThumbs`).
+- **v1.04** : filtres et ordre dans « All scanned » (`renderScans`, en tête de la grille, `.sfilter`) : puces de statut
+  avec leur nombre (`SCAN_ST` : all, review = `needsReview`, manual, ok = `settled`, nobox, partial = partielle ou
+  marteau), listes Fabricant et Fluorochrome (valeurs tirées des fioles, fluorochrome normalisé par `fluorOf`), Ordre
+  (`SCAN_SORT` : récents, anciens, marqueur, fluorochrome, fabricant, boîte et case, péremption). Retenus sur l'appareil
+  (`store` « scanFilter »). La recherche passe avant. `renderRegister` attend tant qu'une de ces listes déroulantes a
+  le focus (`renderLater`), sinon la synchronisation la refermait.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
