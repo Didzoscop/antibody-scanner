@@ -369,7 +369,7 @@ dialog.citegen{width:min(760px,94vw)}
 .cprow{flex-wrap:wrap;align-items:stretch}
 .cprow select{font:inherit;font-size:.8rem;font-weight:700;padding:.2rem .3rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0;flex:1 1 9rem;min-width:0}
 /* v1.08 : RRID sur la carte d'anticorps (All scanned, recherche), un peu plus grand que Cat / Lot */
-.rrow.ab .rr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;font-weight:700;color:var(--ink);flex:none;line-height:1.3}
+.rrow.ab .rr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;font-weight:700;color:var(--ink);flex:none;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.cgrid{grid-template-columns:1fr}}
 .rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
 .rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
@@ -403,11 +403,12 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
    fabricant sur 2 lignes au plus, puis statut et date (la date part en premier si la place manque) */
 /* v0.94 : titre en haut à gauche sur toute la largeur, puis image + Cat/Lot/fabricant (1 ligne) et statut/date, le tout
    calé en haut ; hauteur fixe plus basse (122 px) */
-.rrow.ab{height:128px;overflow:hidden;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;row-gap:.4rem;column-gap:.8rem;padding:.5rem .8rem}
+/* v1.10 : hauteur minimale et non plus fixe : en 16:9, la ligne RRID (et Cat / Lot) était coupée en bas de la carte */
+.rrow.ab{height:auto;min-height:128px;overflow:hidden;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;row-gap:.4rem;column-gap:.8rem;padding:.5rem .8rem}
 /* nom sur une ligne, « … » s'il est trop long (comme Cat et Lot ; v0.97) ; le nom complet reste dans l'info-bulle */
 .rrow.ab > b.ttl{grid-column:1 / -1;font-size:1.12rem;line-height:1.2;margin:0;padding-right:1.4rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rrow.ab img,.rrow.ab .noimg{width:64px;height:100%;max-height:64px}
-.rrow.ab > div{display:flex;flex-direction:column;gap:.25rem;min-height:0;max-height:100%;overflow:hidden;padding-right:0}
+.rrow.ab > div{display:flex;flex-direction:column;gap:.25rem;min-height:0;min-width:0;overflow:hidden;padding-right:0}
 .rrow.ab .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;flex:none}
 .rrow.ab .l3{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;overflow:hidden;flex:none}
 .rrow.ab .l3 .badge{margin-left:0}.rrow.ab .l3 .when{font-style:normal}
@@ -1011,12 +1012,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.09"></script>
-<script src="engine.js?v=1.09"></script>
-<script src="reader.js?v=1.09"></script>
+<script src="mascot.js?v=1.10"></script>
+<script src="engine.js?v=1.10"></script>
+<script src="reader.js?v=1.10"></script>
 <script>
 'use strict';
-const VERSION = 'v1.09';
+const VERSION = 'v1.10';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2729,10 +2730,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.09"></script>
-<script src="inventory.js?v=1.09"></script>
-<script src="sync.js?v=1.09"></script>
-<script src="verify.js?v=1.09"></script>
-<script src="citations.js?v=1.09"></script>
+<script src="boxes.js?v=1.10"></script>
+<script src="inventory.js?v=1.10"></script>
+<script src="sync.js?v=1.10"></script>
+<script src="verify.js?v=1.10"></script>
+<script src="citations.js?v=1.10"></script>
 </body>
 </html>
