@@ -112,10 +112,23 @@ async function pick(id){
   const where = r => r.status === 'consumed' ? t('citeUsed') : r.pos ? [r.pos, r.boxName, (bs.get(r.box) || {}).room].filter(Boolean).join(' · ') : t('locNone');
   const hay = r => [...Object.values(r.fields || {}), r.boxName, r.pos, rridOf(r)].join(' ').toLowerCase();
   recs.sort((a, b) => (a.status === 'consumed') - (b.status === 'consumed') || nameOf(a).localeCompare(nameOf(b), undefined, { numeric: true, sensitivity: 'base' }));
-  let onlySel = false;
+  // menu des boîtes (v1.08) : une boîte choisie → ses fioles dans l'ordre des cases, et « Tout cocher »
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+  const boxSel = $('cpBox'); boxSel.innerHTML = '';
+  const opt = (v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; boxSel.append(o); };
+  opt('', t('cpAnyBox'));
+  for (const b of Boxes.list().slice().sort(byName)){ const n = recs.filter(r => r.box === b.id && r.pos && r.status !== 'consumed').length; if (n) opt(b.id, `${b.name}${b.room ? ' · ' + b.room : ''} (${n})`); }
+  if (recs.some(r => !(r.box && r.pos) && r.status !== 'consumed')) opt('-', t('cpNoBox'));
+  const posKey = p => { const m = /^([A-Z]+)(\d+)/.exec(p || ''); return m ? [m[1].length, m[1], +m[2]] : [9, p || '', 0]; };
+  const byPos = (a, b) => { const x = posKey(a.pos), y = posKey(b.pos); return x[0] - y[0] || x[1].localeCompare(y[1]) || x[2] - y[2]; };
+  let onlySel = false, shown = [];
   const draw = () => {
-    const q = $('cpSearch').value.trim().toLowerCase(); list.innerHTML = '';
-    const shown = recs.filter(r => (!q || hay(r).includes(q)) && (!onlySel || sel.has(r.uid)));
+    const q = $('cpSearch').value.trim().toLowerCase(), bx = boxSel.value; list.innerHTML = '';
+    shown = recs.filter(r => (!q || hay(r).includes(q)) && (!onlySel || sel.has(r.uid))
+      && (!bx || (bx === '-' ? !(r.box && r.pos) && r.status !== 'consumed' : r.box === bx && r.pos && r.status !== 'consumed')));
+    if (bx && bx !== '-') shown.sort(byPos);
+    const all = $('cpAll'), todo = shown.filter(r => !sel.has(r.uid)).length;
+    all.classList.toggle('hidden', !bx || !shown.length); all.textContent = t('cpAll', { n: shown.length }); all.disabled = !todo;
     if (!shown.length){ const e = document.createElement('p'); e.className = 'small'; e.textContent = t('sfNone'); list.append(e); }
     for (const r of shown.slice(0, 400)){
       const l = document.createElement('label'), cb = document.createElement('input'), s = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small');
@@ -125,10 +138,11 @@ async function pick(id){
       s.append(b, sm); l.append(cb, s); list.append(l);
     }
   };
-  const upd = () => { $('cpOk').textContent = t('cpOk', { n: sel.size }); $('cpSel').classList.toggle('primary', onlySel); };
-  $('cpSearch').value = ''; $('cpSearch').oninput = draw;
+  const upd = () => { $('cpOk').textContent = t('cpOk', { n: sel.size }); $('cpSel').classList.toggle('primary', onlySel); const all = $('cpAll'); if (!all.classList.contains('hidden')) all.disabled = shown.every(r => sel.has(r.uid)); };
+  $('cpSearch').value = ''; $('cpSearch').oninput = draw; boxSel.value = ''; boxSel.onchange = draw;
   $('cpSel').onclick = () => { onlySel = !onlySel; upd(); draw(); };
-  $('cpStock').onclick = () => { $('cpSearch').value = ''; onlySel = false; upd(); draw(); };
+  $('cpStock').onclick = () => { $('cpSearch').value = ''; boxSel.value = ''; onlySel = false; upd(); draw(); };
+  $('cpAll').onclick = () => { for (const r of shown) sel.add(r.uid); draw(); upd(); };
   draw(); upd();
   let finished = false;
   const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); if (v){
@@ -211,10 +225,10 @@ async function generate(id){
     store.set('citeFmt', { fmt: sel.value, tpl: tpl.value, sep: sepEl.value });
   };
   const choose_ = v => { const f = fmtOf(v); if (f){ tpl.value = f.tpl; sepEl.value = f.sep; } sel.value = v; show(); };
-  options();
+  options(); $('cgAdv').open = false;
   if (last.fmt === 'custom' || !fmtOf(last.fmt)){ sel.value = 'custom'; tpl.value = last.tpl || PRESETS[0].tpl; sepEl.value = last.sep || '; '; show(); }
   else choose_(last.fmt);
-  sel.onchange = () => sel.value === 'custom' ? show() : choose_(sel.value);
+  sel.onchange = () => { if (sel.value === 'custom'){ $('cgAdv').open = true; show(); } else choose_(sel.value); };
   // modèle changé à la main : c'est un format perso (à enregistrer si on veut le garder)
   tpl.oninput = () => { const f = fmtOf(sel.value); if (f && f.tpl !== tpl.value) sel.value = 'custom'; show(); };
   sepEl.onchange = () => { const f = fmtOf(sel.value); if (f && f.sep !== sepEl.value) sel.value = 'custom'; show(); };

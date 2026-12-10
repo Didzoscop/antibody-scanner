@@ -596,6 +596,14 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Testé (navigateur, sans compte, fioles simulées) : liste, choix, citation dans les 4 formats, fiche ordinateur et
     téléphone, CSV, règle du RRID des fioles Checked (registre simulé : 1 fiche → RRID ; marqueur ou fabricant contredit,
     ou deux RRID → rien). Pas testé connecté (synchronisation des listes, `rrid.sql`).
+- **v1.08** :
+  - Choix des anticorps d'une liste de citation : menu des boîtes (`#cpBox`, à côté de Show all / Selected only : boîtes
+    avec leur nombre de fioles en stock, « Not in a box ») ; une boîte choisie → ses fioles dans l'ordre des cases
+    (`byPos`) et « Tick all n » (`#cpAll`).
+  - Citation : modèle, aide et « Save this format… » dans une section repliée « Advanced » (`<details id="cgAdv">`,
+    fermée à chaque ouverture ; ouverte si on choisit « Custom ») : le champ du modèle faisait peur.
+  - Cartes d'anticorps (All scanned, recherche) : RRID sous le statut et la date (`.rrow.ab .rr`, 0,9 rem, plus grand que
+    Cat / Lot), seulement s'il est connu ; cartes de 140 px (avant 122).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
