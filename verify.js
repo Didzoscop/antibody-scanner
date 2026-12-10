@@ -57,9 +57,17 @@ function markerMatch(m, it){
   const hit = ours.filter(x => theirs.includes(x) || theirs.some(y => !/\./.test(x + y) && lookalike(x, y, false))).length;
   return hit * 2 >= ours.length;
 }
+// fluorochrome d'une fiche du registre. Les fiches BD donnent une famille avant le vrai conjugué : « Yellow dyes (eg
+// Alexa 532); PE ». L'exemple entre parenthèses passait pour le fluorochrome (le nom le plus long gagne) : tous ces PE
+// étaient lus Alexa Fluor 532 et partaient en vérification manuelle (v1.12). On enlève les exemples et les familles.
+function regFluor(it){
+  const conj = String(it.conj || '').replace(/\(\s*(e\.?\s?g\.?|ex\.?|such as|for example)\b[^)]*\)/gi, ' ')
+    .split(';').filter(p => !/\b(dyes?|colou?rs?)\b/i.test(p) || LabelReader.fluorOf(p.replace(/.*\b(dyes?|colou?rs?)\b/i, ''))).join(' ');
+  return LabelReader.fluorOf(`${conj} ${it.name || ''}`);
+}
 // compare une fiche du registre à ce qui a été lu : true / false / null (on ne peut pas dire)
 function compare(f, it){
-  const ourF = LabelReader.fluorOf(f.fluor), regF = LabelReader.fluorOf(`${it.conj || ''} ${it.name || ''}`);
+  const ourF = LabelReader.fluorOf(f.fluor), regF = regFluor(it);
   const fluor = ourF && regF ? ourF.toUpperCase() === regF.toUpperCase() : null;
   const marker = markerMatch(f.marker, it);
   const regC = N(String(it.clone || '').replace(/^\s*clone\s*/i, ''));
@@ -172,7 +180,7 @@ async function checkOne(r){
     const ids = [...new Set(ok.map(c => c.it.rrid))];
     res.man = 1; if (ids.length === 1) res.rrid = ids[0];
   }
-  return { ...res, sig: sig(f), at: Date.now(), ver: 4 };
+  return { ...res, sig: sig(f), at: Date.now(), ver: 5 };
 }
 // RRID d'une fiole, sous sa forme citable « RRID:AB_2562537 » : celui de la fiche du registre si la fiole est confirmée,
 // sinon celui trouvé pour une fiole cochée Checked. Rien tant que les champs ont changé depuis la vérification.
@@ -199,7 +207,7 @@ function fill(r){
 // v1.02 : toutes, une fois, avec la règle des 3 critères sur 4
 // v1.07 : une fiole cochée Checked mais pas confirmée est recherchée une fois de plus pour son RRID (verify.man)
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
-  || (r.verify.ver || 0) < 4 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
+  || (r.verify.ver || 0) < 5 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;

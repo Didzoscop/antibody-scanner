@@ -610,6 +610,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   RRID et Cat / Lot étaient coupées en bas) ; RRID sur une ligne avec « … ».
 - **v1.11** : RRID de la carte sorti de la colonne de texte : 3e rangée de la grille, sur toute la largeur (commence
   sous l'image), police réduite (.78rem). Il était coupé à droite.
+- **v1.12** : fiches BD du registre : `productConjugate` = « Yellow dyes (eg Alexa 532); PE » → l'exemple gagnait (nom
+  le plus long) et tous ces PE étaient lus Alexa Fluor 532. `regFluor` (verify.js) enlève les « (eg …) » et les familles
+  « … dyes ». `canonF` (reader.js) : Phycoerythrin / R-Phycoerythrin → PE, Allophycocyanin → APC, Fluorescein → FITC,
+  Peridinin chlorophyll → PerCP. `ver: 5` : tout revérifié une fois.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

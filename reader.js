@@ -237,7 +237,10 @@ function firstMatch(text, list){ for (const [re, f] of list){ const m = text.mat
 // un fluorochrome GFP). Avant, la première règle trouvée gagnait : APC-eFluor 780 → eFluor 780, PE-Vio770 → PE, et les
 // noms inconnus (V450, V500, Qdot…) ne donnaient rien, donc rien n'était complété depuis le registre. À égalité, la règle
 // (nom normalisé, nombre corrigé) l'emporte.
-const canonF = s => String(s || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/Cyanine\s?/gi, 'Cy').replace(/\bAF\s?(\d{3})\b/g, 'Alexa Fluor $1')
+const canonF = s => String(s || '').replace(/[™®©]|\((R|TM)\)/g, ' ').replace(/Cyanine\s?/gi, 'Cy')
+  // noms écrits en toutes lettres dans le registre (« Phycoerythrin Conjugated », « R-Phycoerythrin » ; v1.12)
+  .replace(/\bR[\s-]?Phycoerythrin\b|\bPhycoerythrin\b/gi, 'PE').replace(/\bAllophycocyanin\b/gi, 'APC')
+  .replace(/\bFluorescein(\s+isothiocyanate)?\b/gi, 'FITC').replace(/\bPeridinin[\s-]*chlorophyll(?:[\s-]*a)?(?:[\s-]*protein)?\b/gi, 'PerCP').replace(/\bAF\s?(\d{3})\b/g, 'Alexa Fluor $1')
   .replace(/\bAlexa\s?(\d{3})\b/g, 'Alexa Fluor $1').replace(/\beF\s?(\d{3})\b/g, 'eFluor $1').replace(/\bA\s?(\d{3})\b/g, 'Alexa Fluor $1');
 let TABLE = [];
 function setFluors(names){
