@@ -608,6 +608,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   d'emplacement plus grand (0,78 rem, avant 0,6), colonne noire inchangée (74 px) ; « ouvrir › » tient aussi.
 - **v1.10** : cartes d'anticorps de « All scanned » : `min-height:128px` au lieu d'une hauteur fixe (en 16:9 la ligne
   RRID et Cat / Lot étaient coupées en bas) ; RRID sur une ligne avec « … ».
+- **v1.11** : RRID de la carte sorti de la colonne de texte : 3e rangée de la grille, sur toute la largeur (commence
+  sous l'image), police réduite (.78rem). Il était coupé à droite.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
