@@ -318,6 +318,47 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
 .ssel label{display:flex;flex-direction:column;font-size:.72rem;font-weight:700;gap:.15rem;flex:1 1 6.5rem;min-width:0}
 .ssel select{font:inherit;font-size:.85rem;padding:.3rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
 .ssel .sclear{flex:none}
+/* Citation (v1.07) : RRID en gris dans la case catalogue ; listes ; barre « Generate citation » en bas à droite */
+.fhint.rrid{letter-spacing:-.01em}
+/* téléphone : la case catalogue est trop étroite pour le numéro ET le RRID → RRID juste sous la case, aligné à droite */
+html:not(.desk) .fhint.rrid{top:calc(100% + 1px);right:0;transform:none;font-size:.78em}
+.rp-main.cite .rp-tools{display:none}
+.citebar{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:.8rem;padding:.7rem var(--b) .3rem 0;border-top:2px dashed var(--line,#999)}
+.citebar .small{color:var(--muted)}
+.cthead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.cthead h3{margin:0;font-size:1.15rem;text-transform:uppercase;letter-spacing:.05em;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+.cthead .ctmeta{flex-basis:100%;margin:0;font-size:.8rem;color:var(--muted)}
+.cthead .ctmeta b{color:var(--ink)}
+.cthead .fsp{flex:1}
+.cthead .iconbtn{min-width:36px;min-height:36px}.cthead .iconbtn svg{width:18px;height:18px}
+li.ctab{position:relative}
+.rrow.ctab{display:flex;flex-direction:column;align-items:stretch;gap:.25rem;text-align:left;width:100%;height:100%;padding-right:2.6rem}
+.rrow.ctab b{font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.ctab .rr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;font-weight:700}
+.rrow.ctab .rr.none{font-family:inherit;font-weight:400;color:var(--muted);font-style:italic}
+.rrow.ctab .loc{font-size:.82rem;display:flex;align-items:center;gap:.35rem}
+.rrow.ctab .loc svg{width:14px;height:14px;flex:none}
+.rrow.ctab .loc strong{font-size:1rem}
+.rrow.ctab .sub{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx{position:absolute;top:.35rem;right:.35rem;width:32px;height:32px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;line-height:1}
+.ctx:hover{background:var(--ink);color:var(--paper)}
+.citepick .pklist{min-width:min(30rem,80vw)}
+.citepick .pklist label{align-items:flex-start}
+.citepick .pklist label span{display:flex;flex-direction:column;min-width:0}
+.citepick .pklist label span small{margin:0;white-space:normal}
+.citepick input[type=search]{border:2px solid var(--ink);background:var(--paper);padding:.3rem .5rem;font-size:16px;border-radius:0;width:100%;box-sizing:border-box;margin-top:.3rem}
+dialog.citegen{width:min(760px,94vw)}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.cgrid label{display:flex;flex-direction:column;gap:.2rem;font-size:.78rem;font-weight:700;min-width:0}
+.cgrid .wide{grid-column:1/-1}
+.cgrid select,.cgrid input{font:inherit;font-size:16px;font-weight:400;padding:.35rem;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:0;min-width:0;box-sizing:border-box}
+.cgrid input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.cghelp{color:var(--muted);margin:.5rem 0 0;line-height:1.35}
+.cghelp code{background:#fff;border:1px solid var(--line,#bbb);padding:0 .2em}
+.cgwarn{color:#b35c00;font-weight:700;margin:.4rem 0 0}
+#cgOut{display:block;width:100%;box-sizing:border-box;margin:.7rem 0;border:3px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:.95rem;line-height:1.45;padding:.6rem;resize:vertical}
+.cgbtns{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.cgbtns .fsp{flex:1}
+@media (max-width:600px){.cgrid{grid-template-columns:1fr}}
 .rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
 .rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
 .rrow .noimg{width:64px;height:64px;display:grid;place-items:center;border:2px dashed var(--muted);color:var(--muted);font-size:1.6rem}
@@ -709,9 +750,11 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
   <div class="rp-main">
-    <div class="rp-tabs" role="tablist"><button type="button" role="tab" data-tab="scans" class="on" data-i18n="tabScans"></button><button type="button" role="tab" data-tab="boxes" data-i18n="tabBoxes"></button><button type="button" role="tab" data-tab="consumed" data-i18n="tabConsumed"></button><button type="button" role="tab" data-tab="todo" data-i18n="tabTodo"></button></div>
+    <div class="rp-tabs" role="tablist"><button type="button" role="tab" data-tab="scans" class="on" data-i18n="tabScans"></button><button type="button" role="tab" data-tab="boxes" data-i18n="tabBoxes"></button><button type="button" role="tab" data-tab="consumed" data-i18n="tabConsumed"></button><button type="button" role="tab" data-tab="todo" data-i18n="tabTodo"></button><button type="button" role="tab" data-tab="cite" data-i18n="tabCite"></button></div>
     <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><span class="fsp"></span><button class="btn hidden" id="btnBoxBackup" type="button" data-i18n="backup"></button><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
     <ul class="reglist" id="regList"></ul>
+    <!-- liste de citation ouverte : « Generate citation » en bas à droite (v1.07) -->
+    <div class="citebar hidden" id="citeBar"><span class="small" id="citeCount"></span><button class="btn primary" type="button" id="btnCite" data-i18n="citeGen"></button></div>
   </div>
 </section>
 
@@ -738,7 +781,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
         <label><span data-i18n="f_marker"></span><input name="marker"></label>
         <label><span data-i18n="f_fluor"></span><span class="fwrap"><input name="fluor"><i class="fhint" aria-live="polite"></i></span></label>
         <label><span data-i18n="f_clone"></span><input name="clone"></label>
-        <label><span data-i18n="f_cat"></span><input name="cat"></label>
+        <label><span data-i18n="f_cat"></span><span class="fwrap"><input name="cat"><i class="fhint rrid" aria-live="polite"></i></span></label>
         <label><span data-i18n="f_lot"></span><input name="lot"></label>
         <label><span data-i18n="f_maker"></span><input name="maker"></label>
         <label><span data-i18n="f_exp"></span><input name="exp"></label>
@@ -773,7 +816,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
       <label><span data-i18n="f_marker"></span><input name="marker"></label>
       <label><span data-i18n="f_fluor"></span><span class="fwrap"><input name="fluor"><i class="fhint" aria-live="polite"></i></span></label>
       <label><span data-i18n="f_clone"></span><input name="clone"></label>
-      <label><span data-i18n="f_cat"></span><input name="cat" inputmode="text"></label>
+      <label><span data-i18n="f_cat"></span><span class="fwrap"><input name="cat" inputmode="text"><i class="fhint rrid" aria-live="polite"></i></span></label>
       <label><span data-i18n="f_lot"></span><input name="lot"></label>
       <label><span data-i18n="f_maker"></span><input name="maker"></label>
       <label><span data-i18n="f_exp"></span><input name="exp"></label>
@@ -846,6 +889,27 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="pkrow"><button class="btn sm" id="pkAll" type="button" data-i18n="pkAll"></button><button class="btn sm" id="pkNone" type="button" data-i18n="pkNone"></button></div>
   <div class="pklist" id="pkList"></div>
   <div class="col"><button class="btn primary" id="pkOk" type="button"></button><button class="btn" id="pkCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
+<!-- Citation (v1.07) : choisir les anticorps d'une liste (cases à cocher, recherche) -->
+<dialog class="pix choose citepick" id="citePickDlg">
+  <h2 data-i18n="citePick"></h2>
+  <input type="search" id="cpSearch" data-i18n-ph="search" autocomplete="off">
+  <div class="pkrow"><button class="btn sm" id="cpStock" type="button" data-i18n="cpStock"></button><button class="btn sm" id="cpSel" type="button" data-i18n="cpSel"></button></div>
+  <div class="pklist" id="cpList"></div>
+  <div class="col"><button class="btn primary" id="cpOk" type="button"></button><button class="btn" id="cpCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
+<!-- Citation : format (modèle avec {marker}, {rrid}…), séparateur, aperçu à copier -->
+<dialog class="pix citegen" id="citeGenDlg">
+  <h2 data-i18n="citeGen"></h2>
+  <div class="cgrid">
+    <label><span data-i18n="cgFormat"></span><select id="cgFmt"></select></label>
+    <label><span data-i18n="cgSep"></span><select id="cgSep"><option value="; " data-i18n="cgSemi"></option><option value=", " data-i18n="cgComma"></option><option value="\n" data-i18n="cgLine"></option></select></label>
+    <label class="wide"><span data-i18n="cgTpl"></span><input id="cgTpl" autocomplete="off" spellcheck="false"></label>
+  </div>
+  <p class="small cghelp" data-i18n="cgHelp"></p>
+  <p class="small cgwarn hidden" id="cgWarn"></p>
+  <textarea id="cgOut" readonly rows="7"></textarea>
+  <div class="row cgbtns"><button class="btn" type="button" id="cgSave" data-i18n="cgSave"></button><button class="btn hidden" type="button" id="cgDel" data-i18n="cgDel"></button><span class="fsp"></span><button class="btn" type="button" id="cgClose" data-i18n="close"></button><button class="btn primary" type="button" id="cgCopy" data-i18n="cgCopy"></button></div>
 </dialog>
 <!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
 <dialog class="pix choose" id="chooseDlg">
@@ -931,12 +995,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.06"></script>
-<script src="engine.js?v=1.06"></script>
-<script src="reader.js?v=1.06"></script>
+<script src="mascot.js?v=1.07"></script>
+<script src="engine.js?v=1.07"></script>
+<script src="reader.js?v=1.07"></script>
 <script>
 'use strict';
-const VERSION = 'v1.06';
+const VERSION = 'v1.07';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1048,7 +1112,7 @@ const I18N = {
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
     tabScans: 'All scanned', sf_all: 'All', sf_review: 'To review', sf_manual: 'Manual check', sf_ok: 'Checked / confirmed', sf_nobox: 'Not in a box', sf_partial: 'Partial / hammer', sfMaker: 'Manufacturer', sfFluor: 'Fluorochrome', sfSort: 'Order', sfAny: 'All', sfClear: 'Clear filters', sfNone: 'No vial matches these filters.', so_newest: 'Newest first', so_oldest: 'Oldest first', so_marker: 'Marker A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Manufacturer A–Z', so_box: 'Box and slot', so_exp: 'Expiry (soonest first)', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
-    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabCite: 'Citations', citeGen: 'Generate citation', citePick: 'Antibodies used', cpStock: 'Show all', cpSel: 'Selected only', cpOk: 'Save ({n} selected)', cgFormat: 'Format', cgSep: 'Between antibodies', cgSemi: 'semicolon ( ; )', cgComma: 'comma ( , )', cgLine: 'new line', cgTpl: 'Template', cgHelp: 'Fields: {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp}. Text inside [ ] is left out when one of its fields is empty. One mention per antibody (same catalogue number = same antibody, lots grouped).', cgSave: 'Save this format…', cgSaveAsk: 'Name of the format (shared with your team)', cgSaved: 'Format saved', cgDel: 'Delete this format', cgCopy: 'Copy', cgCopied: 'Citation copied', cgPresets: 'Formats', cgMine: 'Saved formats', cgCustom: 'Custom (edit the template)', cf_journal: 'Journal: anti-mouse CD4 BV421 (clone, maker, Cat#, RRID)', cf_markfluo: 'Short: CD4-BV421 (RRID)', cf_rridonly: 'List: CD4 BV421: RRID (one per line)', cf_table: 'Table for Excel / Word (tab-separated)', cgNoRrid: '{n} of {t} antibodies have no RRID yet (not confirmed by Antibody Registry, or not checked).', citeNew: '+ New list', citeIntro: 'One list per experiment: choose the antibodies used, then generate the citation for the methods section.', citeNone: 'No citation list yet.', citeUntitled: 'Untitled list', citeBy: '{d} · by {s}', citeN: '{n} antibodies', citeBack: '‹ Lists', citeRename: 'Rename the list', citeAdd: '+ Antibodies', citeDelete: 'Delete the list', citeDelAsk: 'Delete “{s}”? The antibodies stay in the inventory.', citeMeta: 'Created {d} by {s}', citeEmpty: 'No antibody in this list yet: “+ Antibodies” to choose them.', citeGone: 'Removed from the inventory', citeGoneTip: 'This vial was deleted; ✕ takes it off the list.', citeNoRrid: 'no RRID', citeUsed: 'consumed', citeRemove: 'Take off the list', citeCount: '{n} vials · {a} antibodies', citeNameAsk: 'Name of the experiment', citeDefName: 'Experiment {d}', 'act_citation-new': 'Citation list created', 'act_citation-rename': 'Citation list renamed', 'act_citation-delete': 'Citation list deleted', 'act_citation-edit': 'Citation list changed', 'act_citation-copy': 'Citation copied', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
@@ -1126,7 +1190,7 @@ const I18N = {
     f_marker: 'Marqueur', f_fluor: 'Fluorochrome', f_maker: 'Fabricant', f_cat: 'N° catalogue', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Péremption',
     tabScans: 'Tous les scans', sf_all: 'Toutes', sf_review: 'À relire', sf_manual: 'Vérif. manuelle', sf_ok: 'Vérifiées / confirmées', sf_nobox: 'Hors boîte', sf_partial: 'Partielles / marteau', sfMaker: 'Fabricant', sfFluor: 'Fluorochrome', sfSort: 'Ordre', sfAny: 'Tous', sfClear: 'Effacer les filtres', sfNone: 'Aucune fiole ne correspond à ces filtres.', so_newest: 'Plus récents d’abord', so_oldest: 'Plus anciens d’abord', so_marker: 'Marqueur A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Fabricant A–Z', so_box: 'Boîte et case', so_exp: 'Péremption (la plus proche d’abord)', tabBoxes: 'Boîtes', tabConsumed: 'Consommés', noBoxes: "Aucune boîte : commencez-en une avec Box scan.", boxFill: '{n}/{t} cases remplies', backBoxes: '◀ Boîtes',
     emptySlot: '{p} est vide', slOpen: 'Ouvrir', markConsumed: 'Marquer consommé', backToStock: 'Remettre en stock', consumeAsk: 'Marquer {s} ({p}) comme consommé ?',
-    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxTeam: 'Équipe', boxTeamPick: 'Choisir une équipe…', boxTeamNeed: 'Choisissez l’équipe de cette boîte', actAs: 'Travaille pour : {s}', actAsTitle: 'Travailler pour quelle équipe ?', actAsText: 'L’inventaire montre alors les boîtes et les fioles de cette équipe.', actAsDone: 'Vous travaillez pour {s}', boxTeamBtn: 'Équipe : {s}', boxMoveTitle: 'Déplacer cette boîte vers quelle équipe ?', boxMoveText: 'La boîte et ses {n} fioles passent à cette équipe ; elle disparaît de {s}.', boxMoved: 'Boîte déplacée vers {s}', 'act_admin-switch': "L'admin travaille pour une équipe", 'act_box-team': 'Boîte passée à une autre équipe', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
+    consumedDone: '{s} marqué consommé', restoredStock: '{s} remis en stock', noConsumed: 'Aucune fiole consommée.', tabCite: 'Citations', citeGen: 'Générer la citation', citePick: 'Anticorps utilisés', cpStock: 'Tout afficher', cpSel: 'Cochés seulement', cpOk: 'Enregistrer ({n} cochés)', cgFormat: 'Format', cgSep: 'Entre deux anticorps', cgSemi: 'point-virgule ( ; )', cgComma: 'virgule ( , )', cgLine: 'retour à la ligne', cgTpl: 'Modèle', cgHelp: 'Champs : {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp}. Le texte entre [ ] disparaît si un de ses champs est vide. Une mention par anticorps (même n° de catalogue = même anticorps, lots regroupés).', cgSave: 'Enregistrer ce format…', cgSaveAsk: 'Nom du format (partagé avec l’équipe)', cgSaved: 'Format enregistré', cgDel: 'Supprimer ce format', cgCopy: 'Copier', cgCopied: 'Citation copiée', cgPresets: 'Formats', cgMine: 'Formats enregistrés', cgCustom: 'Perso (modifier le modèle)', cf_journal: 'Article : anti-mouse CD4 BV421 (clone, fabricant, Cat#, RRID)', cf_markfluo: 'Court : CD4-BV421 (RRID)', cf_rridonly: 'Liste : CD4 BV421 : RRID (un par ligne)', cf_table: 'Tableau pour Excel / Word (tabulations)', cgNoRrid: '{n} anticorps sur {t} n’ont pas encore de RRID (pas confirmés par Antibody Registry, ou pas vérifiés).', citeNew: '+ Nouvelle liste', citeIntro: 'Une liste par manip : choisissez les anticorps utilisés, puis générez la citation pour la partie Méthodes.', citeNone: 'Aucune liste de citation.', citeUntitled: 'Liste sans nom', citeBy: '{d} · par {s}', citeN: '{n} anticorps', citeBack: '‹ Listes', citeRename: 'Renommer la liste', citeAdd: '+ Anticorps', citeDelete: 'Supprimer la liste', citeDelAsk: 'Supprimer « {s} » ? Les anticorps restent dans l’inventaire.', citeMeta: 'Créée le {d} par {s}', citeEmpty: 'Aucun anticorps dans cette liste : « + Anticorps » pour les choisir.', citeGone: 'Retirée de l’inventaire', citeGoneTip: 'Cette fiole a été supprimée ; ✕ la retire de la liste.', citeNoRrid: 'pas de RRID', citeUsed: 'consommée', citeRemove: 'Retirer de la liste', citeCount: '{n} fioles · {a} anticorps', citeNameAsk: 'Nom de la manip', citeDefName: 'Manip du {d}', 'act_citation-new': 'Liste de citation créée', 'act_citation-rename': 'Liste de citation renommée', 'act_citation-delete': 'Liste de citation supprimée', 'act_citation-edit': 'Liste de citation modifiée', 'act_citation-copy': 'Citation copiée', tabTodo: 'Checklist', todoNone: 'Checklist vide : ajoutez une fiole depuis sa fiche (« Ajouter à la checklist »).', todoAdd: '☐ Ajouter à la checklist', todoRemove: '☑ Dans la checklist (retirer)', todoAdded: 'Ajoutée à la checklist', todoRemoved: 'Retirée de la checklist', todoWhere: 'Checklist · elle est ici : {s}', todoDone: 'Vérifiée : retirée de la checklist', notInBox: 'pas dans une boîte', boxCsv: 'CSV de cette boîte', boxTeam: 'Équipe', boxTeamPick: 'Choisir une équipe…', boxTeamNeed: 'Choisissez l’équipe de cette boîte', actAs: 'Travaille pour : {s}', actAsTitle: 'Travailler pour quelle équipe ?', actAsText: 'L’inventaire montre alors les boîtes et les fioles de cette équipe.', actAsDone: 'Vous travaillez pour {s}', boxTeamBtn: 'Équipe : {s}', boxMoveTitle: 'Déplacer cette boîte vers quelle équipe ?', boxMoveText: 'La boîte et ses {n} fioles passent à cette équipe ; elle disparaît de {s}.', boxMoved: 'Boîte déplacée vers {s}', 'act_admin-switch': "L'admin travaille pour une équipe", 'act_box-team': 'Boîte passée à une autre équipe', boxReview: 'Relire cette boîte ({n})', boxReviewNone: 'Rien à relire dans cette boîte', 'act_todo': 'Ajoutée à la checklist', 'act_todo-off': 'Retirée de la checklist', consumedOn: 'Consommé le {d}', wasIn: 'était en {p}',
     consumeScan: 'Scanner les fioles finies', consumeMode: ['Fioles finies', "Posez la fiole vide dans le socle : l'app montre où sont les fioles de cet anticorps."],
     conTitle: 'Quelle fiole est finie ?', conSearch: 'Rechercher (cat, marqueur, lot…)', conHelp: "Touchez la fiole finie, puis Marquer consommé. Pas le bon anticorps ? Cherchez-le.",
     noMatch: "Aucune fiole de cet anticorps en stock. Cherchez-le par catalogue ou marqueur.", notInBox: 'Hors boîte',
@@ -1326,7 +1390,7 @@ async function renderRegister(){
   $('statNote').textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
-  const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen');
+  const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen', 'cite'); $('citeBar').classList.add('hidden');
   const q = regSearch.trim().toLowerCase();
   $('btnBoxBackup').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.tab === 'boxes') || !!q);   // onglet Boxes (v0.87)
   if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
@@ -1946,6 +2010,18 @@ function showLaser(form){
   el.style.paddingRight = p ? (h.textContent.length * .5 + 1.2) + 'em' : '';
 }
 for (const id of ['fields', 'rvFields']) $(id).elements.fluor.addEventListener('input', () => showLaser($(id)));
+// RRID dans la case catalogue (v1.07), en gris, non modifiable, comme le canal du fluorochrome : celui de la fiche du
+// registre (fiole confirmée, ou cochée Checked et retrouvée sans doute possible). Masqué dès que le catalogue est
+// changé à l'écran, et tant que la fiole n'est pas revérifiée.
+function showRrid(form, r){
+  const el = form && form.elements.cat; if (!el) return;
+  const x = r && window.Verify && el.value.trim() === ((r.fields || {}).cat || '').trim() ? Verify.rrid(r) : '';
+  const h = el.parentNode.querySelector('.fhint');
+  h.textContent = x;
+  el.style.paddingRight = x && document.documentElement.classList.contains('desk') ? (x.length * .5 + 1.2) + 'em' : '';
+}
+$('fields').elements.cat.addEventListener('input', () => showRrid($('fields'), viewing));
+$('rvFields').elements.cat.addEventListener('input', () => showRrid($('rvFields'), rvRec));
 // au démarrage (après sync.js) : table relue si besoin, puis les cases déjà affichées
 window.addEventListener('load', () => loadFluoros().then(() => { showLaser($('fields')); showLaser($('rvFields')); if ($('sheetRegister').classList.contains('open')) renderRegister(); }));
 async function exportCsv(recs, tag){
@@ -1957,7 +2033,7 @@ async function exportCsv(recs, tag){
   const rows = recs.map(r => { const f = r.fields || {};
     return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, peakOf(f.fluor) || peakOf(((r.verify || {}).ref || {}).fluor), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
-      r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', r.type !== 'else' && r.verify && r.verify.state === 'confirmed' && r.verify.ref ? r.verify.ref.rrid : '', r.todo ? 'yes' : ''].map(q).join(','); });
+      r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', window.Verify ? Verify.rrid(r) : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
   const blob = new Blob(['﻿' + cols.join(',') + '\r\n' + rows.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
   await giveFile(blob, `antibodies${tag}_${stamp()}.csv`);
@@ -2635,9 +2711,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.06"></script>
-<script src="inventory.js?v=1.06"></script>
-<script src="sync.js?v=1.06"></script>
-<script src="verify.js?v=1.06"></script>
+<script src="boxes.js?v=1.07"></script>
+<script src="inventory.js?v=1.07"></script>
+<script src="sync.js?v=1.07"></script>
+<script src="verify.js?v=1.07"></script>
+<script src="citations.js?v=1.07"></script>
 </body>
 </html>

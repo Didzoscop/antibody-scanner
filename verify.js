@@ -164,7 +164,22 @@ async function checkOne(r){
       res.cands = cands;
     }
   }
+  // RRID d'une fiole cochée Checked mais pas confirmée (v1.07) : la personne a validé ses champs ; on reprend les fiches du
+  // registre au catalogue exact et on garde le RRID s'il n'y en a qu'un, sans contradiction sur le marqueur, le
+  // fluorochrome (tandem lu à moitié toléré) ni le fabricant. Fait une fois (man) tant que les champs ne changent pas.
+  if (res.state === 'check' && (r.checked || r.edited)){
+    const ok = merge(items).map(it => score(f, it)).filter(c => c.cat === true && c.it.rrid && c.marker !== false && (c.fluor !== false || c.half) && c.vendor !== false);
+    const ids = [...new Set(ok.map(c => c.it.rrid))];
+    res.man = 1; if (ids.length === 1) res.rrid = ids[0];
+  }
   return { ...res, sig: sig(f), at: Date.now(), ver: 4 };
+}
+// RRID d'une fiole, sous sa forme citable « RRID:AB_2562537 » : celui de la fiche du registre si la fiole est confirmée,
+// sinon celui trouvé pour une fiole cochée Checked. Rien tant que les champs ont changé depuis la vérification.
+function rrid(r){
+  const v = r && r.type !== 'else' && r.verify; if (!v || !r.fields || v.sig !== sig(r.fields)) return '';
+  const x = v.state === 'confirmed' ? (v.ref || {}).rrid : v.rrid;
+  return x ? 'RRID:' + String(x).replace(/^RRID:\s*/i, '') : '';
 }
 // Confirmé : les champs restés vides sont complétés par la fiche du registre (jamais un champ déjà rempli ; le lot et
 // la péremption n'y sont pas). Ils sont marqués « registry » (bord vert, comme ce qui vient d'un code-barres).
@@ -182,8 +197,9 @@ function fill(r){
 // ver : les fioles en « vérification manuelle » d'avant la v0.78 sont revérifiées une fois (tandems lus à moitié) ;
 // v0.89 : aussi, une fois, celles restées en vérification manuelle ou sans fluorochrome (V450, Qdot… pas reconnus avant)
 // v1.02 : toutes, une fois, avec la règle des 3 critères sur 4
+// v1.07 : une fiole cochée Checked mais pas confirmée est recherchée une fois de plus pour son RRID (verify.man)
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
-  || (r.verify.ver || 0) < 4);
+  || (r.verify.ver || 0) < 4 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
 async function run(){
   if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;
@@ -192,7 +208,7 @@ async function run(){
       const v = await checkOne(r0);
       const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
       // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
-      const before = r.verify ? JSON.stringify([r.verify.state, (r.verify.ref || {}).rrid, r.verify.reasons, r.verify.cands]) : '';
+      const before = r.verify ? JSON.stringify([r.verify.state, (r.verify.ref || {}).rrid, r.verify.rrid, r.verify.reasons, r.verify.cands]) : '';
       r.verify = v; const done = [];
       if (v.state === 'confirmed' && v.fix){   // corrections sûres : appliquées, l'ancienne valeur est gardée et notée au journal
         r.autofix = r.autofix || {};
@@ -205,7 +221,7 @@ async function run(){
       if (fillable(r)) done.push(...fill(r));
       // résultat identique à l'ancien (revérification) : écrit sur cet appareil sans dater la fiole « modifiée », pour ne
       // pas écraser une modification faite ailleurs entre-temps
-      if (done.length || before !== JSON.stringify([v.state, (v.ref || {}).rrid, v.reasons, v.cands])) r.updatedAt = Date.now();
+      if (done.length || before !== JSON.stringify([v.state, (v.ref || {}).rrid, v.rrid, v.reasons, v.cands])) r.updatedAt = Date.now();
       await DB.putRaw(r); shown(r, done);
       await new Promise(ok => setTimeout(ok, 400));
     }
@@ -272,11 +288,12 @@ function showVerify(r){
     if (busyNow){ el.innerHTML = '<i class="spin-sm"></i>'; el.append(t('vfBusy')); el.className = 'vnote busy'; }
     else { el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : ''); }
     showCands(box, form, needs(r) ? null : v);   // champs changés depuis : l'ancienne liste ne vaut plus
+    if (typeof showRrid === 'function') showRrid(form, r);   // RRID en gris dans la case catalogue (v1.07)
   }
 }
 const state = r => r.verify && r.type !== 'else' ? r.verify.state : '';
 
-window.Verify = { run, soon, showVerify, state, judge, greekify, checkOne };
+window.Verify = { run, soon, showVerify, state, judge, greekify, checkOne, rrid };
 setInterval(run, 20000);
 window.addEventListener('online', soon);
 setTimeout(run, 5000);

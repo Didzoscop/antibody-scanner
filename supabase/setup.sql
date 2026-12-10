@@ -15,7 +15,8 @@ create table if not exists public.team_accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   team_id uuid not null references public.teams(id) on delete cascade
 );
--- tout l'inventaire d'une équipe : fioles ('vial'), boîtes ('box'), formats ('preset'), rappels ('reminder')
+-- tout l'inventaire d'une équipe : fioles ('vial'), boîtes ('box'), formats ('preset'), rappels ('reminder'),
+-- pièces ('room'), listes de citation ('citation', v1.07). Colonne rrid des fioles : voir rrid.sql.
 create table if not exists public.items (
   team_id uuid not null references public.teams(id) on delete cascade,
   kind text not null,

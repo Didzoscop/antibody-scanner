@@ -102,7 +102,7 @@ async function signOut(){
 }
 async function wipeLocal(){
   for (const r of await DB.all()) await DB.delRaw(r.id);
-  for (const k of ['boxes', 'boxPresets', 'reminders', 'rooms', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
+  for (const k of ['boxes', 'boxPresets', 'reminders', 'rooms', 'citations', 'citeFormats', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
 }
 $('lgGo').onclick = signIn;
 $('lgPass').onkeydown = e => { if (e.key === 'Enter') signIn(); };
@@ -116,7 +116,9 @@ $('lgOffline').onclick = () => {
 // boîtes, formats et rappels vivent dans localStorage : on note quand chaque élément change, et ce qui est supprimé
 const META = { boxes: { kind: 'box', id: b => b.id, list: v => v || [] }, boxPresets: { kind: 'preset', id: p => p.id || p.name, list: v => v || [] },
   reminders: { kind: 'reminder', id: null, list: v => Object.entries(v || {}).map(([k, x]) => ({ ...x, _key: k })) },
-  rooms: { kind: 'room', id: r => r.name, list: v => v || [] } };   // pièces des boîtes (v0.46)
+  rooms: { kind: 'room', id: r => r.name, list: v => v || [] },   // pièces des boîtes (v0.46)
+  citations: { kind: 'citation', id: c => c.id, list: v => v || [] },   // listes de citation (v1.07)
+  citeFormats: { kind: 'citefmt', id: f => f.id, list: v => v || [] } };   // formats de citation enregistrés (v1.07)
 const keyOf = (m, x) => m.id ? m.id(x) : x._key;
 const rawSet = store.set.bind(store);
 store.set = (k, v) => {

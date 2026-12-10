@@ -29,7 +29,7 @@ async function restore(id){
 
 /* ---------- Registre : onglets ---------- */
 let tab = 'scans', openBox = null;
-function setTab(v){ tab = v; openBox = null; markTab(v); renderRegister(); }
+function setTab(v){ tab = v; openBox = null; if (v === 'cite' && window.Citations) Citations.home(); markTab(v); renderRegister(); }
 // onglet actif (v0.84 : onglets en haut de la liste, classe « on »)
 function markTab(v){ document.querySelectorAll('.rp-tabs [data-tab]').forEach(b => { b.classList.toggle('on', b.dataset.tab === v); b.setAttribute('aria-selected', b.dataset.tab === v); }); }
 document.querySelectorAll('.rp-tabs [data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -42,6 +42,7 @@ async function renderTab(list, recs){
   if (tab === 'boxes') return renderBoxes(list, recs), true;
   if (tab === 'consumed') return renderConsumed(list, recs), true;
   if (tab === 'todo') return renderTodo(list, recs), true;
+  if (tab === 'cite' && window.Citations) return Citations.render(list, recs), true;   // listes de citation (citations.js, v1.07)
   return false;
 }
 // icon : 'box' (boîtes) ou 'pen' (fiole sans image)
@@ -474,7 +475,7 @@ window.Inventory = {
   },
   dropPick(){ moveSel = null; renderRegister(); },
   home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
-  get tab(){ return tab; }, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
+  get tab(){ return tab; }, setTab, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }
 };

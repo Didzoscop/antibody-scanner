@@ -30,6 +30,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 - `verify.js` : contrôle de cohérence en arrière-plan avec Antibody Registry ; `supabase/abcheck.sql`.
 - `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
+- `citations.js` : onglet Citations de l'inventaire (listes d'anticorps par manip, paragraphe de citation avec RRID).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
 - `engine.js` : le moteur de scan (`ScanEngine`), indépendant de la caméra : il reçoit les pixels RGBA de la zone.
 - `mascot.js` : la mascotte (fiole en pixel art, grille 70 × 75 comme celle de Petri·Capture), l'animation
@@ -569,6 +570,32 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   `P()` à la place de `current` dans `occupancy`, `nextFree`, `drawPlace`, `doPlace`). La fiche se rouvre ensuite.
 - **v1.06** : « open › » d'un résultat de recherche n'ouvrait pas la boîte : le champ était vidé mais pas la variable
   `regSearch`, donc `renderRegister` réaffichait la recherche. (« Read all again » d'une boîte : déjà admin seulement.)
+- **v1.07 — RRID et citations** (questions posées avant) :
+  - RRID : source = Antibody Registry (déjà utilisé par verify.js, c'est la base officielle des RRID). `Verify.rrid(r)` →
+    « RRID:AB_… » : fiche du registre si la fiole est confirmée ; sinon, fiole cochée Checked (choix de l'utilisateur) :
+    `checkOne` reprend les fiches au catalogue exact et garde le RRID s'il n'y en a qu'un, sans contradiction sur marqueur,
+    fluorochrome (tandem lu à moitié toléré) ni fabricant (`verify.rrid`, `verify.man` = fait une fois ; `needs` relance les
+    fioles Checked non confirmées sans `man`). Rien si les champs ont changé depuis la vérification (`sig`).
+  - Fiche et relecture : RRID en gris dans la case catalogue (`.fhint.rrid`, `showRrid`, appelé par `showVerify`), comme le
+    canal du fluorochrome ; sur téléphone juste sous la case (la case trop étroite cachait le catalogue). Masqué dès que
+    le catalogue est changé à l'écran.
+  - CSV : colonne `rrid` (existait, confirmées seulement, « AB_… ») = `Verify.rrid`, forme « RRID:AB_… ».
+  - Supabase : `supabase/rrid.sql` (à lancer une fois) : colonne générée `items.rrid` calculée depuis `data.verify` (même
+    règle), donc les fioles déjà scannées l'ont sans rien renvoyer ; index partiel. L'app n'écrit jamais cette colonne.
+  - Onglet « Citations » (`citations.js`, `data-tab="cite"`, `Inventory.renderTab` → `Citations.render`) : listes nommées,
+    datées, avec la personne qui les a créées (`store 'citations'` [{id, name, date, by, ids: [uid des fioles]}],
+    synchronisées : kind 'citation' dans META). Liste ouverte : une carte par fiole (marqueur · fluorochrome, RRID en gros,
+    case · boîte · pièce, clone/fabricant/Cat/Lot ; ✕ la retire ; appui = fiche), « + Antibodies » (`#citePickDlg`, cases
+    à cocher, recherche, consommées comprises), renommer ✎, supprimer. Barre en bas à droite (`#citeBar`) « Generate
+    citation » (`#citeGenDlg`) : une mention par anticorps (`Citations.cited` : même `Inventory.keyOf`, lots regroupés),
+    format = modèle avec {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp} ; [ … ] disparaît si un de
+    ses champs est vide ; ponctuation orpheline nettoyée (`fill`). 4 formats de départ (article, court CD4-BV421 (RRID),
+    liste, tableau à tabulations), séparateur ; , ou ligne ; formats perso enregistrés pour l'équipe (`citeFormats`, kind
+    'citefmt') ; dernier choix gardé sur l'appareil (`citeFmt`). {species} en minuscules (« anti-mouse »). Copier :
+    presse-papiers. Journal : citation-new / rename / delete / edit / copy.
+  - Testé (navigateur, sans compte, fioles simulées) : liste, choix, citation dans les 4 formats, fiche ordinateur et
+    téléphone, CSV, règle du RRID des fioles Checked (registre simulé : 1 fiche → RRID ; marqueur ou fabricant contredit,
+    ou deux RRID → rien). Pas testé connecté (synchronisation des listes, `rrid.sql`).
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
