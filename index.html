@@ -1013,12 +1013,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.12"></script>
-<script src="engine.js?v=1.12"></script>
-<script src="reader.js?v=1.12"></script>
+<script src="mascot.js?v=1.13"></script>
+<script src="engine.js?v=1.13"></script>
+<script src="reader.js?v=1.13"></script>
 <script>
 'use strict';
-const VERSION = 'v1.12';
+const VERSION = 'v1.13';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1152,7 +1152,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the inventory? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfErr: 'Antibody Registry could not be reached for this vial: new try in a few minutes.', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)', vfCands: 'Closest antibodies in Antibody Registry (most likely first). Tap one to use its values:', vfApplied: 'Values copied from Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -1230,7 +1230,7 @@ const I18N = {
     boxDelete: 'Supprimer la boîte', boxDeleteAsk: 'Supprimer {s} ?', boxDeleteHas: 'Elle contient {n} anticorps. Que faire de ces anticorps ?', boxDeleteEmpty: 'La boîte est vide.',
     bdKeep: 'Les garder (sans emplacement)', bdConsume: 'Les marquer consommés', bdDel: 'Les supprimer', bdDelSure: 'Supprimer ces {n} anticorps de l’inventaire ? C’est définitif.', boxDeleted: 'Boîte {s} supprimée',
     'act_box-delete': 'Boîte supprimée',
-    st_conf: 'confirmé', st_list: 'dans la checklist', st_used: 'consommé', searchNone: 'Rien ne correspond à « {s} ».', srAb: 'Anticorps ({n})', srBox: 'Boîtes ({n})', srRoom: 'Pièces ({n})', srRoomN: '{n} boîtes', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfBusy: 'Recherche dans Antibody Registry…', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
+    st_conf: 'confirmé', st_list: 'dans la checklist', st_used: 'consommé', searchNone: 'Rien ne correspond à « {s} ».', srAb: 'Anticorps ({n})', srBox: 'Boîtes ({n})', srRoom: 'Pièces ({n})', srRoomN: '{n} boîtes', st_manual: 'vérification manuelle', vfOk: '✓ Confirmé par Antibody Registry : {s} ({r})', vfBusy: 'Recherche dans Antibody Registry…', vfErr: 'Antibody Registry injoignable pour cette fiole : nouvel essai dans quelques minutes.', vfCheck: '⚠ Vérification manuelle nécessaire : {s}',
     vf_notFound: 'n° de catalogue introuvable dans Antibody Registry.', vf_fluor: 'fluorochrome différent (registre : {s}).', vf_marker: 'marqueur différent (registre : {s}).',
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)', vfCands: 'Anticorps les plus proches dans Antibody Registry (le plus probable d’abord). Touchez-en un pour reprendre ses valeurs :', vfApplied: 'Valeurs reprises d’Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
@@ -1735,7 +1735,7 @@ function openScan(r, u){
     // hors boîte : choisir la boîte puis la case ; la fiche revient ensuite, avec son nouvel emplacement
     await closeFiche(); Boxes.placeIn(x.id, async () => { const y = await DB.get(x.id); if (y) openScan(y, thumbUrl(y)); });
   };
-  if (window.Verify) Verify.showVerify(r);
+  if (window.Verify){ Verify.showVerify(r); Verify.showing(r); }   // pas encore vérifiée : en tête de file (v1.13)
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
@@ -1831,7 +1831,7 @@ async function showReview(){
   const form = $('rvFields'), f = rvRec.fields || {};
   for (const k of FIELDS) form.elements[k].value = f[k] || '';
   form.elements.type.value = rvRec.type === 'else' ? 'else' : 'antibody';
-  markConf(form, rvRec); showLaser(form); if (window.Verify) Verify.showVerify(rvRec);
+  markConf(form, rvRec); showLaser(form); if (window.Verify){ Verify.showVerify(rvRec); Verify.showing(rvRec); }
   showRvTodo(rvRec);
   $('rvPrev').disabled = rvIdx === 0;
   document.querySelector('.rv-body').scrollTop = 0;
@@ -2731,10 +2731,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.12"></script>
-<script src="inventory.js?v=1.12"></script>
-<script src="sync.js?v=1.12"></script>
-<script src="verify.js?v=1.12"></script>
-<script src="citations.js?v=1.12"></script>
+<script src="boxes.js?v=1.13"></script>
+<script src="inventory.js?v=1.13"></script>
+<script src="sync.js?v=1.13"></script>
+<script src="verify.js?v=1.13"></script>
+<script src="citations.js?v=1.13"></script>
 </body>
 </html>

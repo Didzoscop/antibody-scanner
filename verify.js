@@ -140,6 +140,10 @@ function variants(cat){
 const only68 = (a, b) => a.length === b.length && a !== b && [...a].every((c, i) => c === b[i] || ('68'.includes(c) && '68'.includes(b[i])));
 
 let busy = false, broken = false, timer = null;
+// v1.13 : une fiole dont la recherche échoue attend 5 min (failed : id → heure de reprise) au lieu de bloquer toute la file ;
+// avant, la même fiole en tête de file faisait tout échouer toutes les 20 s, et les autres restaient « Checking… »
+const failed = new Map();
+const waiting = r => (failed.get(r.id) || 0) > Date.now();
 async function lookup(cat){ return Sync.rpc('ab_lookup', { p_query: cat }); }
 // champs que le registre ne touche pas : tapés à la main, ou toute la fiole une fois cochée Checked
 const keepOf = r => r.checked || r.edited ? Object.fromEntries(['marker', 'clone', 'fluor', 'maker', 'cat', 'reactivity'].map(k => [k, 1])) : (r.userSet || {});
@@ -208,12 +212,24 @@ function fill(r){
 // v1.07 : une fiole cochée Checked mais pas confirmée est recherchée une fois de plus pour son RRID (verify.man)
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
   || (r.verify.ver || 0) < 5 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
+let again = false;
 async function run(){
-  if (busy || broken || !window.Sync || !Sync.team || !navigator.onLine) return;
+  if (busy){ again = true; return; }   // demandé pendant un lot : relancé juste après (fiche ouverte entre-temps)
+  if (broken || !window.Sync || !Sync.team || !navigator.onLine) return;
   busy = true;
   try {
-    for (const r0 of (await DB.all()).filter(needs).slice(0, 10)){
-      const v = await checkOne(r0);
+    // la fiche ouverte d'abord, puis les autres ; par lots de 25, le lot suivant 2 s après (revérification de tout
+    // l'inventaire après une mise à jour : avant, 10 fioles toutes les 20 s)
+    const open = typeof viewing !== 'undefined' && viewing ? viewing.id : null;
+    const queue = (await DB.all()).filter(r => needs(r) && !waiting(r)).sort((a, b) => (b.id === open) - (a.id === open));
+    if (queue.length > 25) setTimeout(soon, 2000);
+    for (const r0 of queue.slice(0, 25)){
+      let v;
+      try { v = await checkOne(r0); failed.delete(r0.id); }
+      catch (e){
+        if (/ab_lookup|PGRST202|function/i.test(String(e.message || e.code || ''))) throw e;
+        failed.set(r0.id, Date.now() + 5 * 60e3); shown(r0, []); continue;
+      }
       const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
       // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
       const before = r.verify ? JSON.stringify([r.verify.state, (r.verify.ref || {}).rrid, r.verify.rrid, r.verify.reasons, r.verify.cands]) : '';
@@ -231,7 +247,7 @@ async function run(){
       // pas écraser une modification faite ailleurs entre-temps
       if (done.length || before !== JSON.stringify([v.state, (v.ref || {}).rrid, v.rrid, v.reasons, v.cands])) r.updatedAt = Date.now();
       await DB.putRaw(r); shown(r, done);
-      await new Promise(ok => setTimeout(ok, 400));
+      await new Promise(ok => setTimeout(ok, 150));
     }
     // fioles confirmées avant la v0.41 : complétées sans nouvelle recherche
     for (const r of (await DB.all()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
@@ -246,7 +262,7 @@ async function run(){
   } catch (e){
     // fonction absente de la base (abcheck.sql pas encore lancé) : on s'arrête jusqu'au prochain démarrage
     if (/ab_lookup|PGRST202|function/i.test(String(e.message || e.code || ''))) broken = true;
-  } finally { busy = false; }
+  } finally { busy = false; if (again){ again = false; soon(); } }
 }
 // fiche ouverte : seuls les champs ajoutés changent à l'écran (ce que l'utilisateur tape ailleurs n'est pas touché)
 function shown(r, done){
@@ -260,6 +276,8 @@ function shown(r, done){
   renderRegister();
 }
 function soon(){ clearTimeout(timer); timer = setTimeout(run, 1500); }
+// fiche ouverte qui attend sa vérification : elle passe en tête de la file
+function showing(r){ if (r && needs(r) && !waiting(r)) soon(); }
 
 // ligne de vérification dans la fiche et la relecture
 function verifyText(r){
@@ -291,7 +309,8 @@ function showCands(box, form, v){
 function showVerify(r){
   for (const [el, box, form] of [[$('verifyNote'), $('vfCands'), $('fields')], [$('rvVerify'), $('rvCands'), $('rvFields')]]){
     if (!el) continue;
-    const v = r.type === 'else' ? null : r.verify, busyNow = needs(r) && !broken && window.Sync && Sync.team && navigator.onLine;
+    const v = r.type === 'else' ? null : r.verify, busyNow = needs(r) && !waiting(r) && !broken && window.Sync && Sync.team && navigator.onLine;
+    if (needs(r) && waiting(r)){ el.textContent = t('vfErr'); el.className = 'vnote check'; showCands(box, form, null); continue; }
     // modifiée et pas encore revérifiée : petite roue le temps de la recherche dans le registre
     if (busyNow){ el.innerHTML = '<i class="spin-sm"></i>'; el.append(t('vfBusy')); el.className = 'vnote busy'; }
     else { el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : ''); }
@@ -301,7 +320,7 @@ function showVerify(r){
 }
 const state = r => r.verify && r.type !== 'else' ? r.verify.state : '';
 
-window.Verify = { run, soon, showVerify, state, judge, greekify, checkOne, rrid };
+window.Verify = { run, soon, showing, showVerify, state, judge, greekify, checkOne, rrid };
 setInterval(run, 20000);
 window.addEventListener('online', soon);
 setTimeout(run, 5000);

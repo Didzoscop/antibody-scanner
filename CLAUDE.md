@@ -614,6 +614,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   le plus long) et tous ces PE étaient lus Alexa Fluor 532. `regFluor` (verify.js) enlève les « (eg …) » et les familles
   « … dyes ». `canonF` (reader.js) : Phycoerythrin / R-Phycoerythrin → PE, Allophycocyanin → APC, Fluorescein → FITC,
   Peridinin chlorophyll → PerCP. `ver: 5` : tout revérifié une fois.
+- **v1.13** : file de vérification (verify.js `run`) : la fiche ouverte passe en tête (`Verify.showing`), lots de 25
+  enchaînés toutes les 2 s, et une fiole dont la recherche échoue attend 5 min (`failed`, message `vfErr`) au lieu de
+  faire échouer tout le lot. Avant, après la revérification générale de la v1.12 (10 fioles / 20 s, une erreur arrêtait
+  tout), une fiche pouvait rester sur « Checking Antibody Registry… ». `again` : relance si demandé pendant un lot.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
