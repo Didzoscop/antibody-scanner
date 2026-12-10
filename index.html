@@ -931,12 +931,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.05"></script>
-<script src="engine.js?v=1.05"></script>
-<script src="reader.js?v=1.05"></script>
+<script src="mascot.js?v=1.06"></script>
+<script src="engine.js?v=1.06"></script>
+<script src="reader.js?v=1.06"></script>
 <script>
 'use strict';
-const VERSION = 'v1.05';
+const VERSION = 'v1.06';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1423,7 +1423,9 @@ function scanRow(list, r){
       col.querySelector('b').textContent = r.pos; if (r.pos.length > 3) col.querySelector('b').classList.add('long');
       col.querySelector('small').textContent = r.boxName || ''; if (has) col.querySelector('em').textContent = t('locOpen');
     } else col.innerHTML = '<small></small>', col.firstChild.textContent = t('locNone');
-    if (has){ col.type = 'button'; col.title = t('goBoxTip', { p: r.pos, b: r.boxName || '' }); col.onclick = () => { $('regSearch').value = ''; Inventory.showInBox(r.box, r.pos); }; }
+    // v1.06 : on vide aussi la variable de recherche ; avant, la recherche restait active et reprenait l'écran : la boîte
+    // ne s'ouvrait pas depuis un résultat de recherche
+    if (has){ col.type = 'button'; col.title = t('goBoxTip', { p: r.pos, b: r.boxName || '' }); col.onclick = () => { regSearch = ''; $('regSearch').value = ''; Inventory.showInBox(r.box, r.pos); }; }
     li.classList.add('withloc'); li.appendChild(col);
   }
   list.appendChild(li);
@@ -2633,9 +2635,9 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.05"></script>
-<script src="inventory.js?v=1.05"></script>
-<script src="sync.js?v=1.05"></script>
-<script src="verify.js?v=1.05"></script>
+<script src="boxes.js?v=1.06"></script>
+<script src="inventory.js?v=1.06"></script>
+<script src="sync.js?v=1.06"></script>
+<script src="verify.js?v=1.06"></script>
 </body>
 </html>
