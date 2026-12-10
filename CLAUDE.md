@@ -604,6 +604,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     fermée à chaque ouverture ; ouverte si on choisit « Custom ») : le champ du modèle faisait peur.
   - Cartes d'anticorps (All scanned, recherche) : RRID sous le statut et la date (`.rrow.ab .rr`, 0,9 rem, plus grand que
     Cat / Lot), seulement s'il est connu ; cartes de 140 px (avant 122).
+- **v1.09** : cartes d'anticorps de 128 px (140 laissait un vide sous le RRID) ; bouton « open › » de la colonne
+  d'emplacement plus grand (0,78 rem, avant 0,6), colonne noire inchangée (74 px) ; « ouvrir › » tient aussi.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

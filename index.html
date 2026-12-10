@@ -397,13 +397,13 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 .locol svg{width:15px;height:15px;flex:none}
 .locol b{font-size:1.45rem;line-height:1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.locol b.long{font-size:.95rem}
 .locol small{font-size:.62rem;opacity:.85;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.locol em{font-style:normal;font-size:.6rem;font-weight:700;background:#E8812F;color:var(--ink);padding:.05rem .3rem;margin-top:.1rem}
+.locol em{font-style:normal;font-size:.78rem;font-weight:700;background:#E8812F;color:var(--ink);padding:.2rem .4rem;margin-top:.25rem;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .locol.none{background:var(--paper);color:#8DA2B3;border-left-style:dashed}.locol.none small{white-space:normal;opacity:1}
 /* toutes les cartes d'anticorps de la même hauteur (v0.93) ; marqueur · fluorochrome en grand (2 lignes au plus), Cat / Lot /
    fabricant sur 2 lignes au plus, puis statut et date (la date part en premier si la place manque) */
 /* v0.94 : titre en haut à gauche sur toute la largeur, puis image + Cat/Lot/fabricant (1 ligne) et statut/date, le tout
    calé en haut ; hauteur fixe plus basse (122 px) */
-.rrow.ab{height:140px;overflow:hidden;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;row-gap:.4rem;column-gap:.8rem;padding:.5rem .8rem}
+.rrow.ab{height:128px;overflow:hidden;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr;align-items:start;align-content:start;row-gap:.4rem;column-gap:.8rem;padding:.5rem .8rem}
 /* nom sur une ligne, « … » s'il est trop long (comme Cat et Lot ; v0.97) ; le nom complet reste dans l'info-bulle */
 .rrow.ab > b.ttl{grid-column:1 / -1;font-size:1.12rem;line-height:1.2;margin:0;padding-right:1.4rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .rrow.ab img,.rrow.ab .noimg{width:64px;height:100%;max-height:64px}
@@ -1011,12 +1011,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.08"></script>
-<script src="engine.js?v=1.08"></script>
-<script src="reader.js?v=1.08"></script>
+<script src="mascot.js?v=1.09"></script>
+<script src="engine.js?v=1.09"></script>
+<script src="reader.js?v=1.09"></script>
 <script>
 'use strict';
-const VERSION = 'v1.08';
+const VERSION = 'v1.09';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2729,10 +2729,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.08"></script>
-<script src="inventory.js?v=1.08"></script>
-<script src="sync.js?v=1.08"></script>
-<script src="verify.js?v=1.08"></script>
-<script src="citations.js?v=1.08"></script>
+<script src="boxes.js?v=1.09"></script>
+<script src="inventory.js?v=1.09"></script>
+<script src="sync.js?v=1.09"></script>
+<script src="verify.js?v=1.09"></script>
+<script src="citations.js?v=1.09"></script>
 </body>
 </html>
