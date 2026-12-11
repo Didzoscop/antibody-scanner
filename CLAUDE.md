@@ -30,6 +30,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 - `verify.js` : contrôle de cohérence en arrière-plan avec Antibody Registry ; `supabase/abcheck.sql`.
 - `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
+- `reorg.js` : page Réorganiser (brouillon d'une ou plusieurs boîtes, nouveau tri, liste des mouvements, confirmation).
 - `citations.js` : onglet Citations de l'inventaire (listes d'anticorps par manip, paragraphe de citation avec RRID).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
 - `engine.js` : le moteur de scan (`ScanEngine`), indépendant de la caméra : il reçoit les pixels RGBA de la zone.
@@ -649,6 +650,36 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   de ByteBounce : pixel 64 unités, minuscules 5 px, hautes 6 px, 1 px sous la ligne ; majuscules identiques au latin et
   μ copiés de ByteBounce) déclarée sous la même famille « ByteBounce » avec `unicode-range:U+0370-03FF`. Aperçu :
   `mockups/grec.html`.
+- **v1.19 — réorganisation en brouillon** (`reorg.js`, remplace la page de la v1.14 qui déplaçait tout de suite ;
+  questions posées avant) :
+  - Rien n'est écrit avant la confirmation finale. Cadre orange en pointillés, bandeau rayé « Reorganisation mode · draft » et
+    étapes 1 Ranger · 2 Déplacer les fioles · 3 Vérifier et confirmer. Brouillon gardé sur l'appareil (`localStorage reorgDraft` :
+    boxes, orig, pos, hist, at, phase, plan, done ; jamais synchronisé) ; « Close (keep the draft) », bandeau « Reorganisation in
+    progress … Resume » dans la liste des boîtes, bouton de la boîte « Resume the reorganisation ». Un seul brouillon à la fois.
+  - En haut : « + Reorganise multiple boxes » (boîtes de la même équipe), une pastille par boîte (icône, nom, n/total, ✕ pour la
+    retirer si aucune fiole n'y entre ni n'en sort). ‹ › (et flèches du clavier) de part et d'autre de la grille. Liste des
+    anticorps à gauche (portrait : sous la grille) : case, marqueur · fluorochrome, « was … » en orange si déplacée ; un appui
+    la prend. Un appui prend une fiole, un 2e la pose dans la boîte affichée (échange si prise). Undo / Redo, Reset, Discard.
+  - « New sorting » (`roSortDlg`) : toutes les fioles des boîtes de la liste, replacées boîte après boîte, ligne par ligne ;
+    critère puis 2e critère parmi marqueur, fluorochrome, laser (UV → V → B → YG → R puis numéro du canal), fabricant,
+    péremption ; N cases vides entre les groupes du 1er critère (marqueur : 1re lettre ; laser : laser ; péremption : année ;
+    sinon la valeur), jamais en début de boîte. Pas assez de place : refusé avec le nombre de cases. Une seule étape d'Undo.
+  - Liste des mouvements (`makePlan`) : ordre où la case d'arrivée est toujours libre, en suivant la chaîne (la fiole qui va
+    dans la case qu'on vient de libérer d'abord). Boucle (échanges) : une fiole de la boucle va d'abord dans une case libre dont
+    personne n'a besoin (sa boîte d'abord), sinon dans une boîte de transit T1, T2… (une case suffit par boucle). Cases à
+    cocher ; la grille montre l'état réel après les mouvements cochés, case de départ entourée d'encre pulsée, case d'arrivée en
+    pointillés verts. Tout coché → vérification boîte par boîte → « Confirm » : écrit box / boxName / pos (journal : move pour
+    chaque fiole + reorganise).
+  - Changement réel pendant le brouillon (scan, déplacement, consommation) : en rangement, fiole consommée ou supprimée retirée,
+    fiole ajoutée sur une case libre ajoutée ; le reste → bandeau rouge et « Start again from the boxes as they are » ;
+    Suite / Confirm bloqués. Vérifié aussi juste avant d'écrire.
+  - Fiche : ‹ › = fiole précédente / suivante de la même boîte (ordre des cases, en boucle ; flèches du clavier). Ordinateur :
+    de part et d'autre de la fiche (fiche ramenée à 100vw − 150 px au plus) ; téléphone : dans l'en-tête.
+  - Testé hors connexion (2 boîtes, 14 fioles) : déplacement entre boîtes, tri laser + marqueur avec 1 case vide (4 groupes),
+    13 mouvements simulés (case toujours libre, état final = brouillon), confirmation (12 fioles écrites), boucle de 3 dans une
+    boîte pleine (1 case de transit), bandeau de changement, reprise après rechargement ; 1400 × 850, 375 × 812, 844 × 390.
+    Les identifiants de fioles sont des nombres : les clés du brouillon sont des textes (`String(r.id)`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

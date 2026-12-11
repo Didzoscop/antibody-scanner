@@ -190,7 +190,7 @@ dialog.pix h2{margin:0 0 .5rem;font-size:1.2rem;text-transform:uppercase;letter-
 /* la barre d'actions reste visible : seul le contenu défile */
 .fiche[open]{display:flex;flex-direction:column;max-height:94vh}.fiche .view{flex:1;min-height:0;overflow:auto}
 html.desk .fiche .view img{max-height:calc(94vh - 17rem)}
-html.desk .fiche[open]{width:min(96vw,1100px);height:min(94vh,820px)}   /* taille constante, quel que soit le message */
+html.desk .fiche[open]{width:min(calc(100vw - 150px),1100px);height:min(94vh,820px)}   /* taille constante, quel que soit le message */
 html.desk .fiche .view .col{flex:1;max-width:none}.fiche .locard b{font-size:3rem}
 .locard{display:flex;align-items:center;gap:.9rem;border:var(--b) solid var(--ink);background:var(--paper);padding:.5rem .8rem;margin-bottom:.6rem}
 .locard b{font-size:1.9rem;line-height:1}.locard div{display:flex;flex-direction:column;font-size:.95rem}.locard small{color:var(--muted)}.locard .btn{margin-left:auto}
@@ -250,29 +250,101 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(210px,25vw,290px) 1fr;
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
-/* Réorganiser (v1.14) : page plein écran ; barre en haut (portrait), colonne à gauche (téléphone couché) */
-.reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.5rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem}
+/* Réorganiser (v1.19) : brouillon d'une ou plusieurs boîtes ; cadre orange en pointillés = mode réorganisation */
+.reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.45rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem;outline:6px dashed #E8812F;outline-offset:-6px}
 .reorg.open{display:flex}
-.ro-bar{display:flex;flex-direction:column;gap:.4rem;flex:none}
-.ro-head{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
-.ro-head b{font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ro-done{min-height:48px;padding:0 1.4rem;font-size:1.05rem;flex:none}
-.ro-hint{margin:0;font-weight:700;border:2px solid var(--ink);background:var(--paper);padding:.45rem .6rem;line-height:1.3}
-.ro-hint.on{background:#FFF1E2;border-color:#E8812F}
-.ro-hist{display:flex;align-items:center;gap:.5rem}
-.ro-hist .iconbtn{width:48px;height:48px}
-.ro-hist span{font-size:.85rem;color:var(--muted);font-weight:700}
-.ro-hist .ro-cancel{margin:0 0 0 auto;min-height:40px;padding:0 .9rem;font-size:.85rem}
-.ro-grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
-@media (orientation:landscape) and (max-height:560px){
-  .reorg{flex-direction:row;padding-left:calc(.6rem + var(--holder, 0px));padding-right:calc(.6rem + var(--holder, 0px))}
-  .ro-bar{width:180px;height:100%}
-  .ro-head{display:contents}
-  .ro-head b{white-space:normal;font-size:.9rem;order:1}
-  .ro-hint{font-size:.82rem;order:2}
-  .ro-hist{order:3;margin-top:auto}
-  .ro-done{order:4}
+.ro-top{display:flex;align-items:center;gap:.5rem .8rem;flex-wrap:wrap;flex:none}
+.ro-mode{flex:1 1 360px;min-width:0;display:flex;align-items:center;gap:.25rem .8rem;flex-wrap:wrap;border:3px solid var(--ink);padding:.3rem .6rem;background:repeating-linear-gradient(135deg,#FFE3C7 0 12px,#FFF1E2 12px 24px)}
+.ro-mode > b{text-transform:uppercase;letter-spacing:.05em}
+.ro-mode > span{font-size:.85rem;font-weight:700}
+.ro-steps{display:flex;gap:.3rem;margin:0;padding:0;list-style:none;counter-reset:s;font-size:.78rem;flex-wrap:wrap}
+.ro-steps li{counter-increment:s;padding:.05rem .45rem;border:2px solid var(--ink);background:var(--paper);opacity:.5}
+.ro-steps li::before{content:counter(s) '. '}
+.ro-steps li.on{opacity:1;background:var(--ink);color:var(--paper)}
+.ro-acts{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.ro-acts .btn{min-height:42px;padding:0 .9rem;font-size:.9rem;margin:0}
+.ro-acts .btn.soft{opacity:.55}
+.ro-stale{margin:0;border:3px solid #C0392B;background:#FDE8E6;padding:.3rem .6rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-weight:700;font-size:.88rem;flex:none}
+.ro-stale .btn{margin:0;min-height:36px;padding:0 .8rem;font-size:.85rem}
+.ro-boxes{display:flex;align-items:stretch;gap:.5rem;flex:none;overflow-x:auto;padding:0 4px 5px 0}
+.ro-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;border:3px dashed var(--ink);background:var(--paper);color:var(--ink);padding:.2rem .5rem;font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;width:118px;text-align:center;line-height:1.1;flex:none}
+.ro-add i{display:block;width:20px;height:20px}.ro-add svg{width:100%;height:100%;display:block}
+.ro-chips{display:flex;gap:.5rem;flex-wrap:nowrap}
+.ro-chip{display:flex;align-items:center;gap:.45rem;border:3px solid var(--ink);background:var(--paper);color:var(--ink);padding:.25rem .55rem;font:inherit;cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 var(--ink);text-align:left}
+.ro-chip svg{width:26px;height:26px;flex:none}
+.ro-chip span{display:flex;flex-direction:column;line-height:1.15}
+.ro-chip b{font-size:1rem}.ro-chip small{font-size:.75rem;opacity:.7}
+.ro-chip.on{background:var(--ink);color:var(--paper)}
+.ro-chip .x{font-style:normal;font-size:.8rem;margin-left:.2rem;padding:.1rem .3rem;opacity:.6}.ro-chip .x:hover{opacity:1;background:#E8812F}
+.ro-body{flex:1;min-height:0;display:flex;gap:.6rem}
+.ro-side{width:310px;flex:none;overflow:auto;border:3px solid var(--ink);background:var(--paper);padding:.4rem .5rem}
+.ro-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.35rem}
+.ro-hint{margin:0;font-size:.9rem;font-weight:700;color:var(--muted);text-align:center;line-height:1.3;min-height:1.3em}
+.ro-hint.on{color:#B4530A}
+.ro-gwrap{flex:1;min-height:0;display:flex;align-items:stretch;gap:.4rem}
+.ro-nav{flex:none;width:46px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-size:2rem;font-weight:700;cursor:pointer;padding:0}
+.ro-nav:disabled{opacity:.25;cursor:default}
+.ro-grid{flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ro-hist{display:flex;align-items:center;gap:.5rem;flex:none}
+.ro-hist .iconbtn{width:46px;height:46px;margin:0}
+.ro-hist > span{font-size:.85rem;color:var(--muted);font-weight:700}
+.ro-hist .ro-sort{margin:0 0 0 auto;min-height:46px}
+.ro-shead{margin:.1rem 0 .3rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem}
+.ro-side h4{margin:.5rem 0 .15rem;display:flex;gap:.35rem;align-items:center;font-size:.85rem;text-transform:uppercase;border-bottom:2px solid var(--ink);padding-bottom:.1rem}
+.ro-side h4 svg{width:16px;height:16px;flex:none}
+.ro-it{display:flex;gap:.5rem;align-items:baseline;width:100%;text-align:left;border:0;border-bottom:1px solid #0001;background:none;color:var(--ink);font:inherit;font-size:.9rem;padding:.22rem .25rem;cursor:pointer}
+.ro-it > b{min-width:2.6em;flex:none}
+.ro-it > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-it em{font-style:normal;color:#B4530A;font-size:.75rem;margin-left:auto;white-space:nowrap;flex:none}
+.ro-it.sel{background:#FFE3C7;outline:2px solid #E8812F}
+.ro-ptxt{margin:0 0 .3rem}
+.ro-transit{margin:0 0 .4rem;border:2px solid #E8812F;background:#FFF1E2;padding:.3rem .45rem;font-weight:700;font-size:.85rem}
+.ro-prog{display:flex;align-items:center;gap:.5rem;margin:0 0 .3rem;font-size:.82rem;font-weight:700}
+.ro-prog i{flex:1;height:10px;border:2px solid var(--ink);background:#fff}.ro-prog i b{display:block;height:100%;background:#3E9B5C}
+.ro-mv{display:flex;gap:.45rem;align-items:flex-start;padding:.35rem .25rem;border-bottom:1px solid #0001;cursor:pointer;font-size:.9rem}
+.ro-mv input{width:22px;height:22px;flex:none;margin:0;accent-color:#3E9B5C}
+.ro-mv .n{font-weight:700;min-width:1.8em;flex:none}
+.ro-mv .w{display:flex;flex-direction:column;min-width:0}
+.ro-mv .fr{font-size:.85rem}
+.ro-mv.done{opacity:.45}.ro-mv.done .w{text-decoration:line-through}
+.ro-mv.next{background:#FFE3C7;outline:2px solid #E8812F}
+.bgrid .slot.ro-moved::before{content:'';position:absolute;right:2px;top:2px;width:7px;height:7px;background:#E8812F;z-index:1}
+.bgrid .slot.occ.ro-from,.bgrid .slot.ro-from{outline:5px solid var(--ink);outline-offset:1px;z-index:2;animation:roPulse 1s ease-in-out infinite alternate}
+@keyframes roPulse{from{box-shadow:0 0 0 3px #E8812F}to{box-shadow:0 0 0 9px #E8812F}}
+.bgrid .slot.ro-to{outline:4px dashed #2E8B57;outline-offset:-1px;z-index:2;background:#DDF3E3}
+#roSortDlg{max-width:min(94vw,460px)}
+#roSortDlg .rosel{display:flex;flex-direction:column;gap:.2rem;margin:.5rem 0;font-weight:700}
+#roSortDlg select,#roSortDlg input{font:inherit;padding:.35rem;border:3px solid var(--ink);background:#fff}
+#roSortDlg .ronum{display:flex;gap:.4rem;align-items:center}#roSortDlg .ronum input{width:5em;text-align:center}#roSortDlg .ronum .btn{margin:0;min-height:40px;min-width:44px;padding:0}
+#roSortDlg .ro-sum{font-weight:700;margin:.6rem 0}#roSortDlg .ro-sum.bad{color:#C0392B}
+@media (orientation:portrait){
+  .ro-body{flex-direction:column}
+  .ro-side{width:auto;order:2;flex:0 0 auto;max-height:30vh}
+  .reorg.ph-plan .ro-side{max-height:44vh}
+  .ro-main{order:1}
+  .ro-mode > span{font-size:.78rem}
+  .ro-nav{width:34px;font-size:1.5rem}
+  .ro-acts{width:100%}.ro-acts .btn{flex:1 1 auto;padding:0 .5rem;font-size:.82rem}
 }
+@media (orientation:landscape) and (max-height:560px){
+  .reorg{padding-left:calc(.6rem + var(--holder, 0px));padding-right:calc(.6rem + var(--holder, 0px));gap:.3rem}
+  .ro-mode{padding:.15rem .4rem;flex-basis:200px}.ro-mode > span{display:none}
+  .ro-acts .btn{min-height:34px;font-size:.78rem;padding:0 .55rem}
+  .ro-add{width:92px;font-size:.62rem}.ro-add i{width:14px;height:14px}
+  .ro-chip{padding:.1rem .4rem}.ro-chip svg{width:18px;height:18px}.ro-chip b{font-size:.85rem}
+  .ro-side{width:210px;font-size:.85rem}
+  .ro-nav{width:32px;font-size:1.4rem}
+  .ro-hist .iconbtn{width:38px;height:38px}.ro-hist .ro-sort{min-height:38px;font-size:.8rem}
+  .ro-hint{font-size:.78rem}
+}
+/* fiche : fiole précédente / suivante de la même boîte (v1.19) ; ordinateur : de part et d'autre de la fiche */
+.fhead .ficnav{margin:0;min-height:0;width:36px;height:36px;padding:0;font-size:1.4rem;line-height:1;flex:none}
+.fhead #ficNext{margin-left:auto}
+html:not(.desk) .fiche .fhead .fchip{order:1}html:not(.desk) .fiche .fhead #ficNext{order:2}html:not(.desk) .fiche .fhead .fwhere{order:3}
+html.desk .fiche .ficnav{position:fixed;top:50%;transform:translateY(-50%);width:54px;height:110px;font-size:2.4rem;z-index:5;box-shadow:4px 4px 0 var(--ink)}
+html.desk .fiche #ficPrev{left:max(6px, calc(50vw - min(calc(50vw - 75px), 550px) - 66px))}
+html.desk .fiche #ficNext{right:max(6px, calc(50vw - min(calc(50vw - 75px), 550px) - 66px));margin:0}
+.roprog{grid-column:1/-1;list-style:none}.roprog .btn{width:100%;margin:0;background:repeating-linear-gradient(135deg,#FFE3C7 0 12px,#FFF1E2 12px 24px);font-weight:700}
 .bv-reorg{margin-top:.6rem;align-self:flex-start}
 .movepad{position:fixed;right:calc(1rem + var(--sr));bottom:1rem;z-index:35;background:var(--paper);border:var(--b) solid var(--ink);
   box-shadow:var(--b) var(--b) 0 var(--ink);padding:.5rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;width:13.4rem}
@@ -815,7 +887,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
      en trois sections, toutes les actions sur une barre en bas. Téléphone : maquette B — étiquette en haut, champs sur deux
      colonnes, grand Checked, actions rares dans « ⋯ ». Même HTML, deux mises en page CSS. -->
 <dialog class="pix fiche" id="viewDlg">
-  <div class="fhead"><h2 id="viewTitle"></h2><span class="fchip" id="viewChip"></span><span class="fwhere" id="viewWhere"></span></div>
+  <div class="fhead"><button class="btn ficnav hidden" type="button" id="ficPrev" data-i18n-aria="ficPrev">‹</button><h2 id="viewTitle"></h2><span class="fchip" id="viewChip"></span><span class="fwhere" id="viewWhere"></span><button class="btn ficnav hidden" type="button" id="ficNext" data-i18n-aria="ficNext">›</button></div>
   <div class="view">
     <div class="imgcol"><img id="viewImg" alt="">
       <div class="row spread imgbtns"><button class="btn" type="button" id="btnRescan" data-i18n="rescan"></button><button class="btn" type="button" id="btnReread" data-i18n="reread"></button></div></div>
@@ -969,15 +1041,33 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="row cgbtns"><button class="btn hidden" type="button" id="cgDel" data-i18n="cgDel"></button><span class="fsp"></span><button class="btn" type="button" id="cgClose" data-i18n="close"></button><button class="btn primary" type="button" id="cgCopy" data-i18n="cgCopy"></button></div>
 </dialog>
 <!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
-<!-- Réorganiser une boîte (v1.14) : plein écran, un appui prend la fiole, un 2e appui la pose (échange si la case est prise) -->
+<!-- Réorganiser des boîtes (v1.19, reorg.js) : brouillon, liste des mouvements, vérification, confirmation -->
 <section class="reorg" id="reorgPage" aria-modal="true">
-  <div class="ro-bar">
-    <div class="ro-head"><b id="roTitle"></b><button class="btn primary ro-done" type="button" id="roDone" data-i18n="roDone"></button></div>
-    <p class="ro-hint" id="roHint"></p>
-    <div class="ro-hist"><button class="btn iconbtn" type="button" id="roUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="roRedo" data-i18n-aria="redo"></button><span id="roCount"></span><button class="btn chcancel ro-cancel" type="button" id="roCancel" data-i18n="roCancel"></button></div>
+  <div class="ro-top">
+    <div class="ro-mode"><b data-i18n="roMode"></b><span data-i18n="roModeTxt"></span>
+      <ol class="ro-steps"><li data-s="edit" data-i18n="roStep1"></li><li data-s="plan" data-i18n="roStep2"></li><li data-s="verify" data-i18n="roStep3"></li></ol></div>
+    <div class="ro-acts" id="roActs"></div>
   </div>
-  <div class="ro-grid" id="roGrid"></div>
+  <p class="ro-stale hidden" id="roStale"><span id="roStaleTxt"></span><button class="btn" type="button" id="roRestart" data-i18n="roRestart"></button></p>
+  <div class="ro-boxes"><button class="ro-add" type="button" id="roAdd"><i id="roAddIc"></i><span data-i18n="roMulti"></span></button><div class="ro-chips" id="roChips"></div></div>
+  <div class="ro-body">
+    <div class="ro-side" id="roSide"></div>
+    <div class="ro-main">
+      <p class="ro-hint" id="roHint"></p>
+      <div class="ro-gwrap"><button class="ro-nav" type="button" id="roPrev" data-i18n-aria="roPrevBox">‹</button><div class="ro-grid" id="roGrid"></div><button class="ro-nav" type="button" id="roNext" data-i18n-aria="roNextBox">›</button></div>
+      <div class="ro-hist" id="roHistRow"><button class="btn iconbtn" type="button" id="roUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="roRedo" data-i18n-aria="redo"></button><span id="roCount"></span><button class="btn primary ro-sort" type="button" id="roSort" data-i18n="roSort"></button></div>
+    </div>
+  </div>
 </section>
+<dialog class="pix" id="roSortDlg">
+  <h2 data-i18n="roSortTitle"></h2>
+  <p class="small" id="roSortTxt"></p>
+  <label class="rosel"><span data-i18n="roBy"></span><select id="roBy"></select></label>
+  <label class="rosel"><span data-i18n="roThen"></span><select id="roThen"></select></label>
+  <div class="rosel"><span data-i18n="roSpace"></span><span class="ronum"><button class="btn" type="button" id="roSpM">−</button><input type="number" id="roSpace" min="0" max="50" inputmode="numeric"><button class="btn" type="button" id="roSpP">+</button></span><small id="roGroups"></small></div>
+  <p class="ro-sum" id="roSum"></p>
+  <div class="col"><button class="btn primary" type="button" id="roSortOk" data-i18n="roApply"></button><button class="btn chcancel" type="button" id="roSortCancel" data-i18n="cancel"></button></div>
+</dialog>
 <!-- Journal : export PDF (v1.14) -->
 <dialog class="pix choose" id="lgPdfDlg">
   <h2 data-i18n="lgPdf"></h2>
@@ -1073,12 +1163,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.18"></script>
-<script src="engine.js?v=1.18"></script>
-<script src="reader.js?v=1.18"></script>
+<script src="mascot.js?v=1.19"></script>
+<script src="engine.js?v=1.19"></script>
+<script src="reader.js?v=1.19"></script>
 <script>
 'use strict';
-const VERSION = 'v1.18';
+const VERSION = 'v1.19';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1207,7 +1297,7 @@ const I18N = {
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions, or everything in the chosen period). The log cannot be edited.',
-    reorg: '⇅ Reorganise box', roTitle: 'Reorganise · {s}', roDone: '✓ Done', roPick: 'Tap a vial to pick it up.', roDrop: '{s} ({p}): tap its new slot. If it is taken, the two vials swap. Tap it again to put it down.', roCount: '{n} move(s)', roCancel: 'Cancel all', roCancelAsk: 'Put the {n} moved vial(s) back where they were?', lgFrom: 'From', lgTo: 'To', lgClear: 'All dates', lgPdf: '⬇ Export PDF…', lgpAll: 'Everything', lgpRange: 'A period', lgpOk: 'Export',
+    reorg: '⇅ Reorganise box', roResume: '⇅ Resume the reorganisation', roMode: 'Reorganisation mode · draft', roModeTxt: 'Nothing changes in the inventory until you confirm at the end.', roStep1: 'Arrange', roStep2: 'Move the vials', roStep3: 'Check & confirm', roMulti: 'Reorganise multiple boxes', roAddTitle: 'Add a box to this reorganisation', roAddNone: 'No other box available (same team).', roRemove: 'Remove this box from the reorganisation', roRemoveNo: 'Put back the vials moved in or out of {s} first (Undo or Reset).', roFill: '{n}/{t}', roList: 'Antibodies in these boxes ({n})', roWas: 'was {p}', roPrevBox: 'Previous box', roNextBox: 'Next box', roPick: 'Tap a vial to pick it up.', roDrop: '{s} ({p}): tap its new slot, in this box or another one (‹ ›). If it is taken, the two vials swap. Tap it again to put it down.', roCount: '{n} move(s)', roSort: '⇅ New sorting', roReset: 'Reset', roResetAsk: 'Put every vial back in its current slot (in the draft)?', roDiscard: 'Discard', roDiscardAsk: 'Discard this reorganisation? Nothing has been changed in the inventory.', roLater: 'Close (keep the draft)', roToPlan: 'Next: moves list ›', roNoChange: 'No vial has moved yet.', roOther: 'A reorganisation is already in progress on this device ({s}).', roResumeIt: 'Resume it', roDiscardIt: 'Discard it and start with this box', roInProg: 'Reorganisation in progress: {s}', roStale: 'The boxes changed since this reorganisation started ({n} vial(s) moved, added or removed in the meantime).', roRestart: 'Start again from the boxes as they are', roStaleNo: 'The boxes changed in the meantime: start again from the boxes as they are.', roSortTitle: 'New sorting', roSortTxt: 'All the vials of the {n} box(es) of this reorganisation are placed again, box after box, row by row (A1, A2…). You can still change it by hand afterwards.', roBy: 'Sort by', roThen: 'Then by', roSpace: 'Empty slots between groups', roGroupOf: 'Groups: {g}.', roK_marker: 'Marker (A → Z)', roK_fluor: 'Fluorochrome (A → Z)', roK_laser: 'Laser (UV → V → B → YG → R, then channel)', roK_maker: 'Manufacturer', roK_exp: 'Expiry (soonest first)', roG_marker: 'first letter of the marker', roG_fluor: 'one per fluorochrome', roG_laser: 'one per laser', roG_maker: 'one per manufacturer', roG_exp: 'one per expiry year', roSortSum: '{v} vials, {g} group(s) → {u} of {t} slots used.', roSortFull: 'Not enough room: {u} slots needed, {t} available. Add a box (+) or use fewer empty slots.', roApply: 'Apply to the draft', roSortSame: 'The vials are already in this order.', roPlanTitle: 'Moves to do ({n})', roPlanTxt: 'Do them in this order and tick each one. The inventory changes only when you confirm, at the end.', roTransit: 'Take an empty box for transit ({n} slot(s), T1…): it is empty again at the end.', roTransitBox: 'Transit box', roTemp: 'temporary', roPlanDone: '{n} / {t} done', roAllDone: 'All moves done: check the boxes.', roBackEdit: '‹ Back to arranging', roBackAsk: 'Go back to arranging? The ticks will be lost.', roToVerify: 'Next: check the boxes ›', roNeedAll: 'Tick every move first.', roVerTxt: 'Check that each box looks exactly like this (‹ › to change box), then confirm.', roBackPlan: '‹ Back to the moves list', roConfirm: '✓ Confirm the reorganisation', roConfirmAsk: 'Write the new slots of {n} vial(s) in the inventory?', roApplied: 'Reorganisation applied: {n} vial(s) moved.', ficPrev: 'Previous vial in the box', ficNext: 'Next vial in the box', lgFrom: 'From', lgTo: 'To', lgClear: 'All dates', lgPdf: '⬇ Export PDF…', lgpAll: 'Everything', lgpRange: 'A period', lgpOk: 'Export',
     lgpNeed: 'Choose at least one date.', lgpDate: 'Date', lgpWho: 'Who', lgpTeam: 'Team', lgpAction: 'Action', lgpWhat: 'Details', lgpN: 'actions',
     act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: 'Change box…', mvCancelAll: 'Cancel all', mvSession: '{n} moved. Right-click a vial → Move to continue; Undo / Redo for the last one; Cancel all puts everything back.', mvUndone: 'Undone', mvBack: '{n} vials put back', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
@@ -1287,7 +1377,7 @@ const I18N = {
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions, ou tout sur la période choisie). Le journal ne peut pas être modifié.',
-    reorg: '⇅ Réorganiser la boîte', roTitle: 'Réorganiser · {s}', roDone: '✓ Terminé', roPick: 'Touchez une fiole pour la prendre.', roDrop: '{s} ({p}) : touchez sa nouvelle case. Si elle est prise, les deux fioles s’échangent. Touchez-la à nouveau pour la reposer.', roCount: '{n} déplacement(s)', roCancel: 'Tout annuler', roCancelAsk: 'Remettre les {n} fiole(s) déplacée(s) à leur place d’origine ?', lgFrom: 'Du', lgTo: 'Au', lgClear: 'Toutes les dates', lgPdf: '⬇ Exporter en PDF…', lgpAll: 'Tout', lgpRange: 'Une période', lgpOk: 'Exporter',
+    reorg: '⇅ Réorganiser la boîte', roResume: '⇅ Reprendre la réorganisation', roMode: 'Mode réorganisation · brouillon', roModeTxt: 'Rien ne change dans l’inventaire tant que vous n’avez pas confirmé à la fin.', roStep1: 'Ranger', roStep2: 'Déplacer les fioles', roStep3: 'Vérifier et confirmer', roMulti: 'Réorganiser plusieurs boîtes', roAddTitle: 'Ajouter une boîte à cette réorganisation', roAddNone: 'Aucune autre boîte disponible (même équipe).', roRemove: 'Retirer cette boîte de la réorganisation', roRemoveNo: 'Remettez d’abord les fioles entrées dans {s} ou sorties de {s} (Annuler ou Réinitialiser).', roFill: '{n}/{t}', roList: 'Anticorps de ces boîtes ({n})', roWas: 'avant {p}', roPrevBox: 'Boîte précédente', roNextBox: 'Boîte suivante', roPick: 'Touchez une fiole pour la prendre.', roDrop: '{s} ({p}) : touchez sa nouvelle case, dans cette boîte ou une autre (‹ ›). Si elle est prise, les deux fioles s’échangent. Touchez-la à nouveau pour la reposer.', roCount: '{n} déplacement(s)', roSort: '⇅ Nouveau tri', roReset: 'Réinitialiser', roResetAsk: 'Remettre chaque fiole à sa case actuelle (dans le brouillon) ?', roDiscard: 'Abandonner', roDiscardAsk: 'Abandonner cette réorganisation ? Rien n’a été changé dans l’inventaire.', roLater: 'Fermer (garder le brouillon)', roToPlan: 'Suite : liste des mouvements ›', roNoChange: 'Aucune fiole n’a encore bougé.', roOther: 'Une réorganisation est déjà en cours sur cet appareil ({s}).', roResumeIt: 'La reprendre', roDiscardIt: 'L’abandonner et commencer avec cette boîte', roInProg: 'Réorganisation en cours : {s}', roStale: 'Les boîtes ont changé depuis le début de cette réorganisation ({n} fiole(s) déplacée(s), ajoutée(s) ou retirée(s) entre-temps).', roRestart: 'Repartir des boîtes telles qu’elles sont', roStaleNo: 'Les boîtes ont changé entre-temps : repartez des boîtes telles qu’elles sont.', roSortTitle: 'Nouveau tri', roSortTxt: 'Toutes les fioles des {n} boîte(s) de cette réorganisation sont replacées, boîte après boîte, ligne par ligne (A1, A2…). Vous pourrez encore retoucher à la main.', roBy: 'Trier par', roThen: 'Puis par', roSpace: 'Cases vides entre les groupes', roGroupOf: 'Groupes : {g}.', roK_marker: 'Marqueur (A → Z)', roK_fluor: 'Fluorochrome (A → Z)', roK_laser: 'Laser (UV → V → B → YG → R, puis canal)', roK_maker: 'Fabricant', roK_exp: 'Péremption (la plus proche d’abord)', roG_marker: 'première lettre du marqueur', roG_fluor: 'un par fluorochrome', roG_laser: 'un par laser', roG_maker: 'un par fabricant', roG_exp: 'un par année de péremption', roSortSum: '{v} fioles, {g} groupe(s) → {u} cases sur {t}.', roSortFull: 'Pas assez de place : {u} cases nécessaires, {t} disponibles. Ajoutez une boîte (+) ou moins de cases vides.', roApply: 'Appliquer au brouillon', roSortSame: 'Les fioles sont déjà dans cet ordre.', roPlanTitle: 'Mouvements à faire ({n})', roPlanTxt: 'Faites-les dans cet ordre et cochez chacun. L’inventaire ne change qu’à la confirmation, à la fin.', roTransit: 'Prenez une boîte vide de transit ({n} case(s), T1…) : elle est de nouveau vide à la fin.', roTransitBox: 'Boîte de transit', roTemp: 'provisoire', roPlanDone: '{n} / {t} faits', roAllDone: 'Tous les mouvements sont faits : vérifiez les boîtes.', roBackEdit: '‹ Retour au rangement', roBackAsk: 'Revenir au rangement ? Les coches seront perdues.', roToVerify: 'Suite : vérifier les boîtes ›', roNeedAll: 'Cochez d’abord tous les mouvements.', roVerTxt: 'Vérifiez que chaque boîte est exactement comme ceci (‹ › pour changer de boîte), puis confirmez.', roBackPlan: '‹ Retour à la liste des mouvements', roConfirm: '✓ Confirmer la réorganisation', roConfirmAsk: 'Écrire les nouvelles cases de {n} fiole(s) dans l’inventaire ?', roApplied: 'Réorganisation appliquée : {n} fiole(s) déplacée(s).', ficPrev: 'Fiole précédente de la boîte', ficNext: 'Fiole suivante de la boîte', lgFrom: 'Du', lgTo: 'Au', lgClear: 'Toutes les dates', lgPdf: '⬇ Exporter en PDF…', lgpAll: 'Tout', lgpRange: 'Une période', lgpOk: 'Exporter',
     lgpNeed: 'Choisissez au moins une date.', lgpDate: 'Date', lgpWho: 'Qui', lgpTeam: 'Équipe', lgpAction: 'Action', lgpWhat: 'Détails', lgpN: 'actions',
     act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: 'Changer de boîte…', mvCancelAll: 'Tout annuler', mvSession: '{n} déplacées. Clic droit sur une fiole → Move pour continuer ; Annuler / Rétablir pour la dernière ; Tout annuler remet tout en place.', mvUndone: 'Annulé', mvBack: '{n} fioles remises en place', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
@@ -1815,7 +1905,7 @@ function openScan(r, u){
   // saisie manuelle sans image : pas d'image, ni « Relire » ; « Rescanner » devient « Scanner cette fiole »
   document.querySelector('.view').classList.toggle('noimg', !u);
   $('btnReread').classList.toggle('hidden', !u); $('btnRescan').textContent = t(u ? 'rescan' : 'scanIt');
-  ficheHead(r);
+  ficheHead(r); ficheNav(r);
   $('btnRescanP').onclick = () => $('btnRescan').click();
   $('btnMoreF').onclick = async () => {
     const k = await choose({ title: t('moreTitle'), options: [
@@ -1827,6 +1917,25 @@ function openScan(r, u){
   $('viewDlg').showModal();
 }
 $('viewClose').onclick = () => closeFiche();
+// ‹ › de la fiche (v1.19) : fiole précédente / suivante de la même boîte, dans l'ordre des cases (A1, A2… B1…), en boucle
+async function ficheNav(r){
+  const p = $('ficPrev'), n = $('ficNext'); p.classList.add('hidden'); n.classList.add('hidden');
+  if (!r.box || !r.pos || r.status === 'consumed') return;
+  const b = store.get('boxes', []).find(x => x.id === r.box); if (!b) return;
+  const order = new Map(Boxes.slotsOf(b.layout).map((s, i) => [s.label, i]));
+  const list = (await DB.all()).filter(x => x.box === r.box && x.pos && order.has(x.pos) && Inventory.inStock(x)).sort((x, y) => order.get(x.pos) - order.get(y.pos));
+  const i = list.findIndex(x => x.id === r.id);
+  if (list.length < 2 || i < 0 || !viewing || viewing.id !== r.id) return;
+  const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+  const go = async x => { await closeFiche(); const y = await DB.get(x.id); if (y) openScan(y, thumbUrl(y)); };
+  p.onclick = () => go(prev); n.onclick = () => go(next);
+  p.title = prev.pos + ' · ' + (label(prev) || '?'); n.title = next.pos + ' · ' + (label(next) || '?');
+  p.classList.remove('hidden'); n.classList.remove('hidden');
+}
+$('viewDlg').addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.target.isContentEditable) return;
+  const b = $(e.key === 'ArrowLeft' ? 'ficPrev' : 'ficNext'); if (!b.classList.contains('hidden')){ e.preventDefault(); b.click(); }
+});
 // Fermeture de la fiche : dernières frappes enregistrées, modification notée au journal. Appelé directement par les
 // boutons : l'événement « close » du dialogue n'arrive pas toujours (onglet en arrière-plan), il ne sert qu'en secours (Échap).
 async function closeFiche(){ await finishFiche(); if ($('viewDlg').open) $('viewDlg').close(); }
@@ -2810,10 +2919,11 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.18"></script>
-<script src="inventory.js?v=1.18"></script>
-<script src="sync.js?v=1.18"></script>
-<script src="verify.js?v=1.18"></script>
-<script src="citations.js?v=1.18"></script>
+<script src="boxes.js?v=1.19"></script>
+<script src="inventory.js?v=1.19"></script>
+<script src="sync.js?v=1.19"></script>
+<script src="verify.js?v=1.19"></script>
+<script src="citations.js?v=1.19"></script>
+<script src="reorg.js?v=1.19"></script>
 </body>
 </html>
