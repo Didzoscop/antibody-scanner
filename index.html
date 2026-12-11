@@ -341,7 +341,7 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
 .schip{font:inherit;font-size:.78rem;font-weight:700;padding:.3rem .6rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
 .schip.on{background:var(--ink);color:var(--paper)}
 .ssel{display:flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end}
-.ssel label{display:flex;flex-direction:column;font-size:.72rem;font-weight:700;gap:.15rem;flex:1 1 6.5rem;min-width:0}
+.ssel label{display:flex;flex-direction:column;font-size:.95rem;font-weight:700;gap:.25rem;flex:1 1 6.5rem;min-width:0}
 .ssel select{font:inherit;font-size:.85rem;padding:.3rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);width:100%;min-width:0;box-sizing:border-box}
 .ssel .sclear{flex:none}
 /* Citation (v1.07) : RRID en gris dans la case catalogue ; listes ; barre « Generate citation » en bas à droite */
@@ -1071,12 +1071,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.16"></script>
-<script src="engine.js?v=1.16"></script>
-<script src="reader.js?v=1.16"></script>
+<script src="mascot.js?v=1.17"></script>
+<script src="engine.js?v=1.17"></script>
+<script src="reader.js?v=1.17"></script>
 <script>
 'use strict';
-const VERSION = 'v1.16';
+const VERSION = 'v1.17';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2808,10 +2808,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.16"></script>
-<script src="inventory.js?v=1.16"></script>
-<script src="sync.js?v=1.16"></script>
-<script src="verify.js?v=1.16"></script>
-<script src="citations.js?v=1.16"></script>
+<script src="boxes.js?v=1.17"></script>
+<script src="inventory.js?v=1.17"></script>
+<script src="sync.js?v=1.17"></script>
+<script src="verify.js?v=1.17"></script>
+<script src="citations.js?v=1.17"></script>
 </body>
 </html>
