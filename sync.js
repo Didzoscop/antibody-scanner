@@ -358,7 +358,11 @@ const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.
 function loadPdf(){
   return window.jspdf ? Promise.resolve() : new Promise((ok, ko) => { const x = document.createElement('script'); x.src = JSPDF; x.onload = ok; x.onerror = () => ko(new Error('jsPDF')); document.head.appendChild(x); });
 }
-const latin = s => String(s == null ? '' : s).replace(/→/g, '->').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
+// lettres grecques écrites en toutes lettres (FcεRIα → Fc epsilon RI alpha) : les polices de base du PDF ne les ont pas
+const GREEK_W = { 'α': 'alpha', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'ε': 'epsilon', 'ζ': 'zeta', 'η': 'eta', 'θ': 'theta', 'ι': 'iota', 'κ': 'kappa', 'λ': 'lambda', 'μ': 'mu', 'ν': 'nu', 'ξ': 'xi', 'π': 'pi', 'ρ': 'rho', 'σ': 'sigma', 'τ': 'tau', 'υ': 'upsilon', 'φ': 'phi', 'χ': 'chi', 'ψ': 'psi', 'ω': 'omega' };
+const ungreek = s => s.replace(/[\u0370-\u03FF]/g, g => { const w = GREEK_W[g.toLowerCase()]; return w ? ' ' + (g === g.toLowerCase() ? w : w[0].toUpperCase() + w.slice(1)) + ' ' : g; })
+  .replace(/ {2,}/g, ' ').replace(/ ([,)\]:;-])/g, '$1').replace(/([(\[-]) /g, '$1').trim();
+const latin = s => ungreek(String(s == null ? '' : s)).replace(/→/g, '->').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
   .normalize('NFC').replace(/[^\x00-\xFF]/g, '?');
 const fmtDay = v => new Date(v + 'T00:00').toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB');
 async function logsPdf(){

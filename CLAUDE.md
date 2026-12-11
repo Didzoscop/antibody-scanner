@@ -636,6 +636,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     colonne à gauche (titre, consigne, Undo/Redo, Done en bas). Journal : move. Vérifié à 375 × 812 et 844 × 390.
   - Cases de boîte : nom sur plusieurs lignes (`<span><em>`), autant que la case en contient (3 au plus), un peu plus
     petit s'il est long.
+- **v1.15** : PDF du journal : lettres grecques en toutes lettres (FcεRIα → Fc epsilon RI alpha, `ungreek`). Réorganiser :
+  « Cancel all » (`#roCancel`) remet chaque fiole déplacée à sa place d'avant, puis sort. Boîte ouverte : crayon avant le
+  nom, nom et pièce plus grands. Fichiers (CSV, sauvegarde, PDF) : feuille de partage seulement sur écran tactile
+  (`giveFile`), sinon téléchargement (Windows ouvrait sa fenêtre « Partager »). Menu clic droit : taille d'avant, police 1 rem.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

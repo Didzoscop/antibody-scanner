@@ -259,6 +259,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .ro-hist{display:flex;align-items:center;gap:.5rem}
 .ro-hist .iconbtn{width:48px;height:48px}
 .ro-hist span{font-size:.85rem;color:var(--muted);font-weight:700}
+.ro-hist .ro-cancel{margin:0 0 0 auto;min-height:40px;padding:0 .9rem;font-size:.85rem}
 .ro-grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 @media (orientation:landscape) and (max-height:560px){
   .reorg{flex-direction:row;padding-left:calc(.6rem + var(--holder, 0px));padding-right:calc(.6rem + var(--holder, 0px))}
@@ -280,8 +281,8 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .movepad .iconbtn svg,#mpBox svg{width:18px;height:18px}#mpBox{gap:.45rem}
 .bv-right .btn{gap:.45rem}.bv-right .btn svg{width:16px;height:16px;flex:none}
 .bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
-.ctxmenu{position:fixed;z-index:200;min-width:180px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
-.ctxmenu button{font:inherit;font-size:1.05rem;text-align:left;background:none;border:0;padding:.6rem 1.1rem;color:var(--ink);cursor:default}
+.ctxmenu{position:fixed;z-index:200;min-width:150px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
+.ctxmenu button{font:inherit;font-size:1rem;text-align:left;background:none;border:0;padding:.45rem .9rem;color:var(--ink);cursor:default}
 .choose .btn.chcancel{background:#FFE3C7;min-height:0;padding:.45rem 1rem;font-size:.85rem;align-self:center;min-width:50%;margin-top:.3rem}
 .ctxmenu button:hover,.ctxmenu button:focus{background:#DCE9F7;outline:none}
 .mpgrid{display:grid;grid-template-columns:repeat(3,4rem);grid-template-rows:repeat(3,4rem);gap:.3rem;justify-content:center}
@@ -601,7 +602,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .boxview{display:grid!important;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(150px,210px);gap:1rem;align-items:start;padding-top:.6rem}
 .bv-left,.bv-right{display:flex;flex-direction:column;gap:.55rem;align-items:stretch;min-width:0}
 .bv-right{align-self:stretch}.bv-right .bv-sp{flex:1}
-.bv-left .bv-title{flex-wrap:wrap}.bv-left .bv-title b{font-size:1.15rem}
+.bv-left .bv-title{flex-wrap:wrap}.bv-left .bv-title b{font-size:1.5rem}.bv-left .bv-title .bv-rm{font-size:1.05rem}
+.bv-title .bv-pen{order:-1}   /* crayon avant le nom (v1.15) */
 .bv-left .bv-edit{flex-direction:column;align-items:stretch}.bv-left .bv-edit input{width:100%}
 .bv-left .bv-leg{flex-direction:column;align-items:flex-start;margin:.3rem 0 0}.bv-left .bv-lasers{margin-left:0;flex-direction:column}
 .bv-center{display:flex;align-items:center;justify-content:center;min-width:0}
@@ -616,7 +618,7 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
   .bv-right{order:1}.bv-center{order:2;overflow:auto;max-width:100%}
   .bv-right .bv-sp{display:none}.bv-right .btn span{display:none}.bv-right .btn{min-width:40px;padding:.2rem .45rem}
   .bv-left .bv-leg{flex-direction:row;margin:0}.bv-left .bv-lasers{flex-direction:row}
-  .bv-left .bv-title b{font-size:.95rem}
+  .bv-left .bv-title b{font-size:1.15rem}
 }
 /* écran étroit (téléphone debout) : les colonnes passent au-dessus et en dessous de la grille */
 @media (max-width:760px){
@@ -967,7 +969,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="ro-bar">
     <div class="ro-head"><b id="roTitle"></b><button class="btn primary ro-done" type="button" id="roDone" data-i18n="roDone"></button></div>
     <p class="ro-hint" id="roHint"></p>
-    <div class="ro-hist"><button class="btn iconbtn" type="button" id="roUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="roRedo" data-i18n-aria="redo"></button><span id="roCount"></span></div>
+    <div class="ro-hist"><button class="btn iconbtn" type="button" id="roUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="roRedo" data-i18n-aria="redo"></button><span id="roCount"></span><button class="btn chcancel ro-cancel" type="button" id="roCancel" data-i18n="roCancel"></button></div>
   </div>
   <div class="ro-grid" id="roGrid"></div>
 </section>
@@ -1066,12 +1068,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.14"></script>
-<script src="engine.js?v=1.14"></script>
-<script src="reader.js?v=1.14"></script>
+<script src="mascot.js?v=1.15"></script>
+<script src="engine.js?v=1.15"></script>
+<script src="reader.js?v=1.15"></script>
 <script>
 'use strict';
-const VERSION = 'v1.14';
+const VERSION = 'v1.15';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1200,7 +1202,7 @@ const I18N = {
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions, or everything in the chosen period). The log cannot be edited.',
-    reorg: '⇅ Reorganise box', roTitle: 'Reorganise · {s}', roDone: '✓ Done', roPick: 'Tap a vial to pick it up.', roDrop: '{s} ({p}): tap its new slot. If it is taken, the two vials swap. Tap it again to put it down.', roCount: '{n} move(s)', lgFrom: 'From', lgTo: 'To', lgClear: 'All dates', lgPdf: '⬇ Export PDF…', lgpAll: 'Everything', lgpRange: 'A period', lgpOk: 'Export',
+    reorg: '⇅ Reorganise box', roTitle: 'Reorganise · {s}', roDone: '✓ Done', roPick: 'Tap a vial to pick it up.', roDrop: '{s} ({p}): tap its new slot. If it is taken, the two vials swap. Tap it again to put it down.', roCount: '{n} move(s)', roCancel: 'Cancel all', roCancelAsk: 'Put the {n} moved vial(s) back where they were?', lgFrom: 'From', lgTo: 'To', lgClear: 'All dates', lgPdf: '⬇ Export PDF…', lgpAll: 'Everything', lgpRange: 'A period', lgpOk: 'Export',
     lgpNeed: 'Choose at least one date.', lgpDate: 'Date', lgpWho: 'Who', lgpTeam: 'Team', lgpAction: 'Action', lgpWhat: 'Details', lgpN: 'actions',
     act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: 'Change box…', mvCancelAll: 'Cancel all', mvSession: '{n} moved. Right-click a vial → Move to continue; Undo / Redo for the last one; Cancel all puts everything back.', mvUndone: 'Undone', mvBack: '{n} vials put back', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
@@ -1280,7 +1282,7 @@ const I18N = {
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions, ou tout sur la période choisie). Le journal ne peut pas être modifié.',
-    reorg: '⇅ Réorganiser la boîte', roTitle: 'Réorganiser · {s}', roDone: '✓ Terminé', roPick: 'Touchez une fiole pour la prendre.', roDrop: '{s} ({p}) : touchez sa nouvelle case. Si elle est prise, les deux fioles s’échangent. Touchez-la à nouveau pour la reposer.', roCount: '{n} déplacement(s)', lgFrom: 'Du', lgTo: 'Au', lgClear: 'Toutes les dates', lgPdf: '⬇ Exporter en PDF…', lgpAll: 'Tout', lgpRange: 'Une période', lgpOk: 'Exporter',
+    reorg: '⇅ Réorganiser la boîte', roTitle: 'Réorganiser · {s}', roDone: '✓ Terminé', roPick: 'Touchez une fiole pour la prendre.', roDrop: '{s} ({p}) : touchez sa nouvelle case. Si elle est prise, les deux fioles s’échangent. Touchez-la à nouveau pour la reposer.', roCount: '{n} déplacement(s)', roCancel: 'Tout annuler', roCancelAsk: 'Remettre les {n} fiole(s) déplacée(s) à leur place d’origine ?', lgFrom: 'Du', lgTo: 'Au', lgClear: 'Toutes les dates', lgPdf: '⬇ Exporter en PDF…', lgpAll: 'Tout', lgpRange: 'Une période', lgpOk: 'Exporter',
     lgpNeed: 'Choisissez au moins une date.', lgpDate: 'Date', lgpWho: 'Qui', lgpTeam: 'Équipe', lgpAction: 'Action', lgpWhat: 'Détails', lgpN: 'actions',
     act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: 'Changer de boîte…', mvCancelAll: 'Tout annuler', mvSession: '{n} déplacées. Clic droit sur une fiole → Move pour continuer ; Annuler / Rétablir pour la dernière ; Tout annuler remet tout en place.', mvUndone: 'Annulé', mvBack: '{n} fioles remises en place', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
@@ -2010,7 +2012,10 @@ const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
 // Partage (iPhone, Android : « Enregistrer dans Fichiers », e-mail…) si possible, sinon téléchargement
 async function giveFile(blob, name){
   const file = new File([blob], name, { type: blob.type });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); return; } }
+  // feuille de partage seulement sur téléphone (écran tactile) ; sur ordinateur, Windows ouvrait sa fenêtre « Partager »
+  // au lieu de télécharger (v1.15)
+  const touch = matchMedia('(pointer:coarse)').matches && !document.documentElement.classList.contains('desk');
+  try { if (touch && navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); return; } }
   catch (e){ if (e.name === 'AbortError') return; }
   const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
@@ -2797,10 +2802,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.14"></script>
-<script src="inventory.js?v=1.14"></script>
-<script src="sync.js?v=1.14"></script>
-<script src="verify.js?v=1.14"></script>
-<script src="citations.js?v=1.14"></script>
+<script src="boxes.js?v=1.15"></script>
+<script src="inventory.js?v=1.15"></script>
+<script src="sync.js?v=1.15"></script>
+<script src="verify.js?v=1.15"></script>
+<script src="citations.js?v=1.15"></script>
 </body>
 </html>

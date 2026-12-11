@@ -322,6 +322,7 @@ async function drawReorg(){
   $('roHint').classList.toggle('on', !!cur);
   $('roCount').textContent = t('roCount', { n: reorg.at });
   $('roUndo').innerHTML = ICON.undo; $('roRedo').innerHTML = ICON.redo;
+  $('roCancel').disabled = reorg.at === 0;
   $('roUndo').disabled = reorg.at === 0; $('roRedo').disabled = reorg.at >= reorg.hist.length;
   Boxes.drawGrid($('roGrid'), b.layout, { occupied: occ, selected: s => !!cur && s.label === cur.pos,
     onTap: async s => {
@@ -346,6 +347,16 @@ async function roStep(dir){
 }
 $('roUndo').onclick = () => roStep(-1); $('roRedo').onclick = () => roStep(1);
 $('roDone').onclick = closeReorg;
+// Tout annuler (v1.15) : chaque fiole déplacée revient à sa place d'avant la page Réorganiser, puis on sort
+$('roCancel').onclick = async () => {
+  if (!reorg || roBusy) return;
+  const first = new Map(), last = new Map();
+  for (const step of reorg.hist.slice(0, reorg.at)) for (const m of step){ if (!first.has(m.id)) first.set(m.id, m.a); last.set(m.id, m.b); }
+  const moves = [...first].filter(([id, a]) => a.pos !== last.get(id).pos).map(([id, a]) => ({ id, to: a }));
+  if (moves.length && !confirm(t('roCancelAsk', { n: moves.length }))) return;
+  roBusy = true; try { if (moves.length) await setPos(moves); } finally { roBusy = false; }
+  closeReorg();
+};
 document.addEventListener('keydown', e => { if (reorg && e.key === 'Escape'){ if (reorg.sel){ reorg.sel = null; drawReorg(); } else closeReorg(); } });
 addEventListener('resize', () => { if (reorg){ clearTimeout(drawReorg.t); drawReorg.t = setTimeout(drawReorg, 150); } });
 async function openRec(id){ const r = await DB.get(id); if (r) openScan(r, r.blob ? URL.createObjectURL(r.blob) : ''); }
