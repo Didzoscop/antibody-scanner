@@ -24,13 +24,17 @@ const tidOf = x => (window.Sync && Sync.tidOf ? Sync.tidOf(x) : '') || '';
 const save = () => { if (D) store.set(KEY, D); };
 const drop = () => { D = null; sel = null; localStorage.removeItem(KEY); };
 const draft = () => store.get(KEY, null);
-const slotIdx = id => { const b = bx(id); return new Map(b ? Boxes.slotsOf(b.layout).map((s, i) => [s.label, i]) : []); };
+// cases fusionnées ignorées (v1.20) : grille simple ; une fiole d'une case fusionnée (« A1-B2 ») est dans sa case en haut à gauche
+const lay = id => { const b = bx(id); return b ? { ...b.layout, merges: [] } : null; };
+const cell = p => String(p || '').split('-')[0];
+const merged = () => D.boxes.filter(id => ((bx(id) || {}).layout || {}).merges && bx(id).layout.merges.length);
+const slotIdx = id => { const L = lay(id); return new Map(L ? Boxes.slotsOf(L).map((s, i) => [s.label, i]) : []); };
 const byId = () => new Map(recs.map(r => [String(r.id), r]));
 const where = p => !p ? '—' : p.box === 'T' ? t('roTransitBox') + ' T' + p.pos : `${(bx(p.box) || {}).name || '?'} ${p.pos}`;
 
 function fresh(ids){
   const orig = {};
-  for (const r of recs) if (inStock(r) && r.box && r.pos && ids.includes(r.box)) orig[r.id] = { box: r.box, pos: r.pos };
+  for (const r of recs) if (inStock(r) && r.box && r.pos && ids.includes(r.box)) orig[r.id] = { box: r.box, pos: cell(r.pos) };
   return { v: 1, boxes: ids.slice(), cur: 0, orig, pos: clone(orig), hist: [], at: 0, phase: 'edit', plan: null, done: [], started: Date.now() };
 }
 // la réalité a-t-elle changé depuis le début ? En rangement, une fiole consommée ou supprimée sort du brouillon, une
@@ -40,10 +44,10 @@ function reconcile(fix){
   for (const id of Object.keys(D.orig)){
     const r = m.get(id), o = D.orig[id];
     if (!r || !inStock(r) || !r.box || !r.pos){ if (fix && D.phase === 'edit'){ delete D.orig[id]; delete D.pos[id]; taken.clear(); Object.values(D.pos).forEach(p => taken.add(kk(p))); } else n++; continue; }
-    if (r.box !== o.box || r.pos !== o.pos) n++;
+    if (r.box !== o.box || cell(r.pos) !== o.pos) n++;
   }
   for (const r of recs) if (inStock(r) && r.box && r.pos && D.boxes.includes(r.box) && !D.orig[r.id]){
-    const p = { box: r.box, pos: r.pos };
+    const p = { box: r.box, pos: cell(r.pos) };
     if (fix && D.phase === 'edit' && !taken.has(kk(p)) && !Object.values(D.orig).some(o => same(o, p))){ D.orig[r.id] = p; D.pos[r.id] = clone(p); taken.add(kk(p)); }
     else n++;
   }
@@ -80,6 +84,8 @@ async function draw(){
   page.querySelectorAll('.ro-steps li').forEach(li => li.classList.toggle('on', li.dataset.s === ph));
   $('roStale').classList.toggle('hidden', !stale);
   $('roStaleTxt').textContent = t('roStale', { n: stale });
+  const mg = merged(); $('roMerge').classList.toggle('hidden', !mg.length);
+  $('roMerge').textContent = mg.length ? t('roMerged', { s: mg.map(id => bx(id).name).join(', ') }) : '';
   drawActs(); drawChips(); drawSide(); drawGrid();
   $('roAdd').classList.toggle('hidden', !edit);
   $('roHistRow').classList.toggle('hidden', !edit);
@@ -109,7 +115,7 @@ function drawChips(){
     const b = bx(id), n = Object.values(D.phase === 'plan' ? physical() : D.pos).filter(p => p.box === id).length;
     const ch = document.createElement('button'); ch.type = 'button'; ch.className = 'ro-chip' + (i === D.cur ? ' on' : '');
     ch.innerHTML = ICON.box + '<span><b></b><small></small></span>';
-    ch.querySelector('b').textContent = b.name; ch.querySelector('small').textContent = t('roFill', { n, t: Boxes.slotsOf(b.layout).length });
+    ch.querySelector('b').textContent = b.name; ch.querySelector('small').textContent = t('roFill', { n, t: Boxes.slotsOf(lay(id)).length });
     ch.onclick = () => { D.cur = i; save(); draw(); };
     if (D.phase === 'edit' && D.boxes.length > 1){
       const x = document.createElement('i'); x.className = 'x'; x.textContent = '✕'; x.title = t('roRemove');
@@ -120,11 +126,12 @@ function drawChips(){
 }
 // liste à côté de la grille : les anticorps (rangement, vérification) ou les mouvements à faire
 function drawSide(){
-  const s = $('roSide'); s.innerHTML = '';
+  const s = $('roSide'), hd = $('roSideHead'); s.innerHTML = ''; hd.innerHTML = '';
+  $('roSort').classList.toggle('hidden', D.phase !== 'edit');
   const m = byId();
-  if (D.phase === 'plan') return drawPlan(s, m);
+  if (D.phase === 'plan') return drawPlan(s, m, hd);
   const tot = Object.keys(D.pos).length;
-  const h = document.createElement('p'); h.className = 'ro-shead'; h.textContent = t('roList', { n: tot }); s.appendChild(h);
+  const h = document.createElement('p'); h.className = 'ro-shead'; h.textContent = t('roList', { n: tot }); hd.appendChild(h);
   for (const id of D.boxes){
     const b = bx(id), idx = slotIdx(id);
     const items = Object.entries(D.pos).filter(([, p]) => p.box === id).sort((x, y) => (idx.get(x[1].pos) ?? 1e9) - (idx.get(y[1].pos) ?? 1e9));
@@ -142,14 +149,14 @@ function drawSide(){
     }
   }
 }
-function drawPlan(s, m){
+function drawPlan(s, m, hd){
   const P = D.plan || [], nd = D.done.filter(Boolean).length, nTr = new Set(P.filter(x => x.to.box === 'T').map(x => x.to.pos)).size;
-  s.insertAdjacentHTML('beforeend', '<p class="ro-shead"></p><p class="small ro-ptxt"></p>' + (nTr ? '<p class="ro-transit"></p>' : '') + '<div class="ro-prog"><i><b></b></i><span></span></div>');
-  s.querySelector('.ro-shead').textContent = t('roPlanTitle', { n: P.length });
-  s.querySelector('.ro-ptxt').textContent = t('roPlanTxt');
-  if (nTr) s.querySelector('.ro-transit').textContent = t('roTransit', { n: nTr });
-  s.querySelector('.ro-prog b').style.width = (100 * nd / Math.max(1, P.length)) + '%';
-  s.querySelector('.ro-prog span').textContent = t('roPlanDone', { n: nd, t: P.length });
+  hd.insertAdjacentHTML('beforeend', '<p class="ro-shead"></p><p class="small ro-ptxt"></p>' + (nTr ? '<p class="ro-transit"></p>' : '') + '<div class="ro-prog"><i><b></b></i><span></span></div>');
+  hd.querySelector('.ro-shead').textContent = t('roPlanTitle', { n: P.length });
+  hd.querySelector('.ro-ptxt').textContent = t('roPlanTxt');
+  if (nTr) hd.querySelector('.ro-transit').textContent = t('roTransit', { n: nTr });
+  hd.querySelector('.ro-prog b').style.width = (100 * nd / Math.max(1, P.length)) + '%';
+  hd.querySelector('.ro-prog span').textContent = t('roPlanDone', { n: nd, t: P.length });
   const nx = D.done.findIndex(x => !x);
   P.forEach((st, i) => {
     const r = m.get(st.id);
@@ -189,10 +196,18 @@ function drawGrid(focus){
     else hint = t('roAllDone');
   } else hint = t('roVerTxt');
   $('roHint').textContent = hint; $('roHint').classList.toggle('on', on);
-  Boxes.drawGrid($('roGrid'), b.layout, { occupied: occ, selected: s => D.phase === 'edit' && !!sel && D.pos[sel].box === id && D.pos[sel].pos === s.label, onTap: s => tap(s, at.get(s.label)) });
+  Boxes.drawGrid($('roGrid'), lay(id), { occupied: occ, selected: s => D.phase === 'edit' && !!sel && D.pos[sel].box === id && D.pos[sel].pos === s.label, onTap: s => tap(s, at.get(s.label)) });
   const mark = (p, c) => { const e = p && $('roGrid').querySelector(`[data-pos="${CSS.escape(p)}"]`); if (e) e.classList.add(c); };
   if (D.phase !== 'plan') for (const [vid, p] of Object.entries(D.pos)) if (p.box === id && !same(p, D.orig[vid])) mark(p.pos, 'ro-moved');
   mark(from, 'ro-from'); mark(to, 'ro-to');
+  placeNav();
+}
+// ‹ › : petits carrés juste à gauche et à droite de la grille (v1.20)
+function placeNav(){
+  const g = $('roGrid').querySelector('.bgrid'), w = $('roGrid').parentElement; if (!g) return;
+  const W = w.getBoundingClientRect(), R = g.getBoundingClientRect(), top = R.top - W.top + R.height / 2 - $('roPrev').offsetHeight / 2;
+  $('roPrev').style.left = Math.max(0, R.left - W.left - $('roPrev').offsetWidth - 8) + 'px'; $('roNext').style.left = Math.min(W.width - $('roNext').offsetWidth, R.right - W.left + 8) + 'px';
+  $('roPrev').style.top = $('roNext').style.top = Math.max(0, top) + 'px';
 }
 
 /* ---------- Rangement (brouillon) ---------- */
@@ -217,9 +232,9 @@ async function addBox(){
   const list = Boxes.list().filter(b => !D.boxes.includes(b.id) && tidOf(b) === tid).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
   if (!list.length){ toast(t('roAddNone')); return; }
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
-  const id = await choose({ title: t('roAddTitle'), options: list.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0}/${Boxes.slotsOf(b.layout).length})`, value: b.id })) });
+  const id = await choose({ title: t('roAddTitle'), options: list.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0}/${Boxes.slotsOf({ ...b.layout, merges: [] }).length})`, value: b.id })) });
   if (!id || !D) return;
-  for (const r of recs) if (inStock(r) && r.box === id && r.pos){ D.orig[r.id] = { box: id, pos: r.pos }; D.pos[r.id] = { box: id, pos: r.pos }; }
+  for (const r of recs) if (inStock(r) && r.box === id && r.pos){ D.orig[r.id] = { box: id, pos: cell(r.pos) }; D.pos[r.id] = { box: id, pos: cell(r.pos) }; }
   D.boxes.push(id); D.cur = D.boxes.length - 1; save(); draw();
 }
 function removeBox(id){
@@ -253,43 +268,62 @@ function group(r, c){
   return v.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 const cmpV = (a, b) => (!a && b) ? 1 : (a && !b) ? -1 : a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
-function sortPlan(by, then, space){
+function sortPlan(by, then, space, newRow, every){
   const m = byId(), ids = Object.keys(D.pos).filter(id => m.get(id));
   const cur = id => { const p = D.pos[id]; return D.boxes.indexOf(p.box) * 1e4 + (slotIdx(p.box).get(p.pos) ?? 0); };
   ids.sort((a, b) => { const A = m.get(a), B = m.get(b); return cmpV(val(A, by), val(B, by)) || (then ? cmpV(val(A, then), val(B, then)) : 0) || cmpV(val(A, 'marker'), val(B, 'marker')) || cur(a) - cur(b); });
-  const slots = []; for (const b of D.boxes){ const x = bx(b); Boxes.slotsOf(x.layout).forEach((s, i) => slots.push({ box: b, pos: s.label, first: i === 0 })); }
-  const out = []; let i = 0, prev = null, groups = 0;
-  for (const id of ids){
-    const g = group(m.get(id), by);
-    if (prev !== null && g !== prev){ for (let n = 0; n < space && i < slots.length && !slots[i].first; n++) i++; }
-    if (prev === null || g !== prev) groups++;
-    prev = g;
-    if (i >= slots.length){ const G = new Set(ids.map(x => group(m.get(x), by))).size; return { full: true, need: ids.length + (G - 1) * space, total: slots.length, groups: G }; }
-    out.push({ id, a: clone(D.pos[id]), b: { box: slots[i].box, pos: slots[i].pos } }); i++;
+  // marqueur : pas de vraies catégories, un groupe toutes les « every » fioles
+  const gk = (id, k) => by === 'marker' ? Math.floor(k / Math.max(1, every)) : group(m.get(id), by);
+  const slotsFor = list => { const out = []; for (const b of list){ Boxes.slotsOf(lay(b)).forEach((s, i) => out.push({ box: b, pos: s.label, first: i === 0, c0: s.c0 })); } return out; };
+  // place les fioles dans les cases ; entre deux groupes : « space » cases vides, puis (newRow) début de la ligne suivante
+  const fit = slots => {
+    const out = []; let i = 0, prev = null, groups = 0;
+    for (let k = 0; k < ids.length; k++){
+      const id = ids[k], g = gk(id, k);
+      if (prev !== null && g !== prev){
+        for (let n = 0; n < space && i < slots.length && !slots[i].first; n++) i++;
+        if (newRow) while (i < slots.length && slots[i].c0 !== 0 && !slots[i].first) i++;
+      }
+      if (prev === null || g !== prev) groups++;
+      prev = g;
+      if (i >= slots.length) return null;
+      out.push({ id, a: clone(D.pos[id]), b: { box: slots[i].box, pos: slots[i].pos } }); i++;
+    }
+    return { out, used: i, groups };
+  };
+  const slots = slotsFor(D.boxes), r = fit(slots);
+  if (!r){
+    // place nécessaire : on ajoute des boîtes fictives comme la dernière jusqu'à ce que tout tienne
+    const extra = D.boxes.slice(); let x = null;
+    for (let k = 0; k < 60 && !x; k++){ extra.push(D.boxes[D.boxes.length - 1]); x = fit(slotsFor(extra)); }
+    return { full: true, need: x ? x.used : 0, total: slots.length, groups: x ? x.groups : 0 };
   }
-  return { moves: out.filter(x => !same(x.a, x.b)), used: i, total: slots.length, groups, n: ids.length };
+  return { moves: r.out.filter(x => !same(x.a, x.b)), used: r.used, total: slots.length, groups: r.groups, n: ids.length };
 }
 function openSort(){
-  const d = $('roSortDlg'), last = store.get('reorgSort', { by: 'laser', then: 'marker', space: 0 });
+  const d = $('roSortDlg'), last = { by: 'laser', then: 'marker', space: 0, newRow: true, every: 10, ...store.get('reorgSort', {}) };
   const fill = (sel, none) => { sel.innerHTML = ''; if (none){ const o = document.createElement('option'); o.value = ''; o.textContent = '—'; sel.appendChild(o); } for (const c of CRIT){ const o = document.createElement('option'); o.value = c; o.textContent = t('roK_' + c); sel.appendChild(o); } };
   fill($('roBy'), false); fill($('roThen'), true);
-  $('roBy').value = last.by; $('roThen').value = last.then; $('roSpace').value = last.space;
+  $('roBy').value = last.by; $('roThen').value = last.then; $('roSpace').value = last.space; $('roNewRow').checked = last.newRow !== false; $('roEvery').value = last.every;
   $('roSortTxt').textContent = t('roSortTxt', { n: D.boxes.length });
   const upd = () => {
-    const by = $('roBy').value, sp = Math.max(0, Math.min(50, parseInt($('roSpace').value, 10) || 0));
-    $('roGroups').textContent = t('roGroupOf', { g: t('roG_' + by) });
-    const r = sortPlan(by, $('roThen').value, sp);
+    const by = $('roBy').value, sp = Math.max(0, Math.min(50, parseInt($('roSpace').value, 10) || 0)), ev = Math.max(1, Math.min(200, parseInt($('roEvery').value, 10) || 10));
+    $('roEveryRow').classList.toggle('hidden', by !== 'marker');
+    $('roGroups').textContent = t('roGroupOf', { g: t('roG_' + by, { x: ev }) });
+    const r = sortPlan(by, $('roThen').value, sp, $('roNewRow').checked, ev);
     $('roSum').textContent = r.full ? t('roSortFull', { u: r.need, t: r.total }) : t('roSortSum', { v: r.n, g: r.groups, u: r.used, t: r.total });
     $('roSum').classList.toggle('bad', !!r.full); $('roSortOk').disabled = !!r.full;
     return r;
   };
-  $('roBy').onchange = $('roThen').onchange = $('roSpace').oninput = upd;
+  $('roBy').onchange = $('roThen').onchange = $('roSpace').oninput = $('roNewRow').onchange = $('roEvery').oninput = upd;
+  $('roEvM').onclick = () => { $('roEvery').value = Math.max(1, (parseInt($('roEvery').value, 10) || 10) - 1); upd(); };
+  $('roEvP').onclick = () => { $('roEvery').value = Math.min(200, (parseInt($('roEvery').value, 10) || 10) + 1); upd(); };
   $('roSpM').onclick = () => { $('roSpace').value = Math.max(0, (parseInt($('roSpace').value, 10) || 0) - 1); upd(); };
   $('roSpP').onclick = () => { $('roSpace').value = Math.min(50, (parseInt($('roSpace').value, 10) || 0) + 1); upd(); };
   $('roSortCancel').onclick = () => d.close();
   $('roSortOk').onclick = () => {
     const r = upd(); if (r.full) return;
-    store.set('reorgSort', { by: $('roBy').value, then: $('roThen').value, space: parseInt($('roSpace').value, 10) || 0 });
+    store.set('reorgSort', { by: $('roBy').value, then: $('roThen').value, space: parseInt($('roSpace').value, 10) || 0, newRow: $('roNewRow').checked, every: parseInt($('roEvery').value, 10) || 10 });
     d.close(); if (r.moves.length) push(r.moves); else toast(t('roSortSame'));
   };
   upd(); d.showModal();
@@ -314,7 +348,7 @@ function makePlan(){
     const need = new Set(pending.map(x => kk(x.to))); let spot = null;
     for (const bid of [c.cur.box, ...D.boxes.filter(b => b !== c.cur.box)]){
       const b = bx(bid); if (!b) continue;
-      for (const s of Boxes.slotsOf(b.layout)){ const p = { box: bid, pos: s.label }; if (!occ.has(kk(p)) && !need.has(kk(p))){ spot = p; break; } }
+      for (const s of Boxes.slotsOf(lay(bid))){ const p = { box: bid, pos: s.label }; if (!occ.has(kk(p)) && !need.has(kk(p))){ spot = p; break; } }
       if (spot) break;
     }
     if (!spot){ let n = 1; while (occ.has('T|' + n)) n++; spot = { box: 'T', pos: String(n) }; }
@@ -338,7 +372,14 @@ async function confirmAll(){
   recs = await DB.all();
   if (reconcile(false)){ toast(t('roStaleNo')); draw(); return; }
   const m = byId(), ids = Object.keys(D.pos).filter(id => !same(D.pos[id], D.orig[id]));
-  if (!confirm(t('roConfirmAsk', { n: ids.length }))) return;
+  const mg = merged();
+  if (!confirm(t('roConfirmAsk', { n: ids.length }) + (mg.length ? '\n\n' + t('roMergedOk', { s: mg.map(id => bx(id).name).join(', ') }) : ''))) return;
+  if (mg.length){
+    const all = store.get('boxes', []);
+    for (const b of all) if (mg.includes(b.id)){ b.layout = { ...b.layout, merges: [] }; if (window.Sync) Sync.log('box-unmerge', b.name, { all: true }); }
+    store.set('boxes', all);
+    for (const x of recs) if (inStock(x) && mg.includes(x.box) && x.pos && x.pos !== cell(x.pos) && !ids.includes(String(x.id))){ x.pos = cell(x.pos); await DB.put(x); }
+  }
   const names = new Set();
   for (const id of ids){
     const x = m.get(id), p = D.pos[id], b = bx(p.box); if (!x || !b) continue;
@@ -362,7 +403,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){ if (sel){ sel = null; draw(); } else close(); }
   else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) nav(e.key === 'ArrowLeft' ? -1 : 1);
 });
-addEventListener('resize', () => { if (D){ clearTimeout(draw.t); draw.t = setTimeout(() => drawGrid(), 150); } });
+addEventListener('resize', () => { if (D && $('reorgPage').classList.contains('open')){ clearTimeout(draw.t); draw.t = setTimeout(() => drawGrid(), 150); } });
 
 window.Reorg = {
   open,

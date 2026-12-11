@@ -680,6 +680,21 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     boîte pleine (1 case de transit), bandeau de changement, reprise après rechargement ; 1400 × 850, 375 × 812, 844 × 390.
     Les identifiants de fioles sont des nombres : les clés du brouillon sont des textes (`String(r.id)`).
 
+- **v1.20** (réorganisation) :
+  - ‹ › : petits carrés (40 px) juste à gauche et à droite de la grille (`placeNav`, positionnés d'après la grille dessinée),
+    masqués s'il n'y a qu'une boîte. Fiche (ordinateur) : flèches carrées de 46 px.
+  - « New sorting » en haut de la colonne de gauche (`.ro-col`), entre les pastilles des boîtes et la liste ; en-tête de la
+    liste fixe (`#roSideHead`), liste qui défile (`.ro-list`) avec une barre de défilement du style de l'app (pouce encre
+    carré ; `scrollbar-color` réservé à Firefox, sinon Chrome ignore `::-webkit-scrollbar`).
+  - Cases fusionnées ignorées dans le brouillon (`lay` : grille sans fusion ; « A1-B2 » → « A1 », `cell`) ; bandeau orange
+    `#roMerge`. À la confirmation (message prévenu) : fusions supprimées de ces boîtes (journal box-unmerge) et chaque fiole
+    restée dans une case fusionnée prend la case en haut à gauche.
+  - Tri : case « Chaque groupe commence sur une nouvelle ligne (recommandé) » : après les cases vides, saut au début de la
+    ligne suivante. Marqueur : pas de catégories, « nouveau groupe toutes les X fioles » (`every`, 10 par défaut). Place
+    insuffisante : nombre de cases calculé en ajoutant des boîtes fictives comme la dernière. Réglages gardés (`reorgSort`).
+  - Testé hors connexion : tri laser + 1 case vide + nouvelle ligne (V A1–B2, B C1–C2, YG D1–D4, R boîte suivante), boîte avec
+    A1-B2 fusionnée confirmée (fusion supprimée, aucune case en double) ; 1400 × 850, 375 × 812, 844 × 390.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
