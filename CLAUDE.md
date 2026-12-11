@@ -618,6 +618,24 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   enchaînés toutes les 2 s, et une fiole dont la recherche échoue attend 5 min (`failed`, message `vfErr`) au lieu de
   faire échouer tout le lot. Avant, après la revérification générale de la v1.12 (10 fioles / 20 s, une erreur arrêtait
   tout), une fiche pouvait rester sur « Checking Antibody Registry… ». `again` : relance si demandé pendant un lot.
+- **v1.14** :
+  - Journal : filtre par période (`#lgFrom`, `#lgTo`, « All dates ») ; sans période, les 300 dernières actions, avec une
+    période jusqu'à 3000 (`fetchLogs`, pages de 1000). « Export PDF… » (`#lgPdfDlg`) : tout ou une période → PDF A4
+    paysage (jsPDF 2.5.1, cdnjs, chargé à la demande ; caractères hors Latin-1 remplacés : → devient ->). Testé hors
+    connexion (actions en attente) ; pas testé connecté.
+  - Menu clic droit (Open / Move) plus grand. Fenêtres de choix (`choose()`) : Cancel en orange pastel, plus petit
+    (`.chcancel`), partout.
+  - Admin : bandeau de l'inventaire « Team view… » / « Admin view » (`store viewAs` = id d'équipe). Vue d'équipe :
+    `DB.all()` et `Boxes.list()` ne rendent que cette équipe (`inView`), `isAdmin()` et `Sync.all` faux (boutons
+    d'admin masqués), ce qui est créé (fiole `rec.team`, boîte `team_id`) va à cette équipe. Synchronisation et
+    vérification lisent tout (`DB.allRaw()`, `Sync.realAll`). Écrire la liste des boîtes avec `store.get('boxes')`,
+    jamais avec `Boxes.list()` (filtrée). Pas testé connecté.
+  - Boîte ouverte : « ⇅ Reorganise box » sous les lasers → page plein écran (`#reorgPage`, `openReorg`) : un appui prend
+    une fiole, un 2e la pose (case prise : échange ; même fiole : reposée), à la suite ; Undo / Redo (`reorg.hist`, pas =
+    liste de déplacements, `setPos`), « Done » ou Échap pour sortir. Portrait : barre en haut ; téléphone couché :
+    colonne à gauche (titre, consigne, Undo/Redo, Done en bas). Journal : move. Vérifié à 375 × 812 et 844 × 390.
+  - Cases de boîte : nom sur plusieurs lignes (`<span><em>`), autant que la case en contient (3 au plus), un peu plus
+    petit s'il est long.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

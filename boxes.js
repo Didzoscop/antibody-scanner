@@ -30,9 +30,11 @@ function slotsOf(L){
 const presets = () => [...BUILTIN, ...store.get('boxPresets', [])];
 const boxes = () => store.get('boxes', []);
 const saveBoxes = b => store.set('boxes', b);
+// boîtes visibles (admin en vue d'équipe : celles de cette équipe) ; boxes() reste la liste complète pour les écritures
+const vboxes = () => boxes().filter(b => typeof inView !== 'function' || inView(b));
 // Pièce où est rangée une boîte (« 2.21 Lung Lab ») : une pièce tapée une fois est gardée dans la liste « rooms »
 // (partagée avec l'équipe par la synchronisation) et proposée à tout le monde ensuite, même sans boîte dedans.
-const rooms = () => [...new Set([...store.get('rooms', []).map(r => r.name), ...boxes().map(b => b.room)].map(r => (r || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const rooms = () => [...new Set([...store.get('rooms', []).map(r => r.name), ...vboxes().map(b => b.room)].map(r => (r || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 function keepRoom(room){
   room = (room || '').trim(); const list = store.get('rooms', []);
   if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
@@ -74,13 +76,18 @@ function drawGrid(el, L, opt = {}){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.dataset.pos = s.label;
     b.style.gridRow = `${s.r0 + 2} / ${s.r1 + 3}`; b.style.gridColumn = `${s.c0 + 2} / ${s.c1 + 3}`;
     const occ = opt.occupied && opt.occupied.get(s.label);
-    b.innerHTML = '<span></span>'; b.querySelector('span').textContent = occ ? occ.short : (cell >= 34 ? s.label : '');
+    // nom de la fiole sur plusieurs lignes s'il ne tient pas (v1.14) : <span> centre, <em> coupe aux mots, 3 lignes au plus
+    b.innerHTML = occ ? '<span><em></em></span>' : '<span></span>'; (b.querySelector('em') || b.querySelector('span')).textContent = occ ? occ.short : (cell >= 34 ? s.label : '');
     if (occ){
       const lk = laserKey(occ.sub); b.classList.add('occ', 'l-' + (lk || 'none')); b.dataset.l = lk;
       const x = document.createElement('small'); x.className = 'fl';   // bande du laser (une simple couleur si la case est petite)
       const w = cell * (s.c1 - s.c0 + 1), h = cell * (s.r1 - s.r0 + 1);   // taille réelle (case fusionnée)
       if (w >= 30 && h >= 30){ const pk = typeof peakOf === 'function' ? peakOf(occ.sub) : ''; x.textContent = occ.sub ? occ.sub + (pk && w >= 56 ? ' · ' + pk : '') : '—'; }
       b.appendChild(x);
+      // nom : autant de lignes que la case en contient (3 au plus) ; un nom long est écrit un peu plus petit
+      const fs = Math.max(9, Math.min(15, cell * .28)), em = b.querySelector('em'), long = (occ.short || '').length * fs * .62 > w - 6;
+      const k = long ? .85 : 1, band = w >= 30 && h >= 30 ? fs * .72 * 1.4 + 4 : 7;
+      em.style.fontSize = k + 'em'; em.style.webkitLineClamp = Math.max(1, Math.min(3, Math.floor((h - 6 - band) / (fs * k * 1.12))));
     }
     if (occ && occ.dot){ const d = document.createElement('i'); d.className = 'dot ' + occ.dot; b.appendChild(d); b.classList.add('st-' + occ.dot); }
     if (s.r1 > s.r0 || s.c1 > s.c0) b.classList.add('merged');
@@ -127,7 +134,7 @@ async function openBoxSetup(opts = {}){
   }
   // boîtes commencées
   const list = $('bsBoxes'), n = await counts(); list.innerHTML = '';
-  const bs = boxes().slice().reverse();
+  const bs = vboxes().slice().reverse();
   $('bsContinue').classList.toggle('hidden', !bs.length || !!createCb);
   $('bsStart').textContent = t(createCb ? 'boxCreate' : 'boxStart');
   for (const b of bs){
@@ -290,6 +297,7 @@ $('bsStart').onclick = async () => {
   // admin : la boîte appartient à l'équipe choisie (obligatoire), sans changer ce qu'il voit
   let teamId = '';
   if (window.Sync && Sync.all){ teamId = $('bsTeam').value; if (!teamId){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; } }
+  else if (typeof viewAs === 'function' && viewAs()) teamId = viewAs();   // vue d'équipe : la boîte va à cette équipe
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
   const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);
   const b = { id: 'b' + Date.now(), name, room, ...(teamId ? { team_id: teamId } : {}), layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
@@ -329,7 +337,7 @@ $('swDone').onclick = () => closeSwap();
    fioles), puis la case sur sa grille, comme au Box scan (case libre suivante proposée). « + Nouvelle boîte » en crée
    une. done(true) une fois rangée, done(false) si annulé. */
 async function placeIn(id, done){
-  const bs = boxes().sort((a, b) => (a.room || '').localeCompare(b.room || '', undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
+  const bs = vboxes().sort((a, b) => (a.room || '').localeCompare(b.room || '', undefined, { sensitivity: 'base' }) || a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
   const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0}/${slotsOf(b.layout).length})`, value: b.id }));
   opts.unshift({ label: t('swNew'), value: '+new', primary: true });
   const v = await choose({ title: t('plBoxT'), options: opts }); if (!v){ done && done(false); return; }
@@ -340,7 +348,7 @@ async function placeIn(id, done){
 let placedOk = null;
 async function pickBox(which){
   if (swMove && which === 'from') return;   // déplacement : la boîte d'origine ne change pas
-  const bs = boxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
+  const bs = vboxes().filter(b => b.id !== (which === 'from' ? swTo : swFrom)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })), n = await counts();
   const opts = bs.map(b => ({ label: `${b.name}${b.room ? ' · ' + b.room : ''} (${n.get(b.id) || 0})`, value: b.id }));
   if (which === 'to') opts.unshift({ label: t('swNew'), value: '+new', primary: true });
   const v = await choose({ title: t(which === 'from' ? 'swFromT' : 'swToT'), options: opts }); if (!v) return;
@@ -456,7 +464,7 @@ async function unmergeSlot(id, label){
 }
 
 window.Boxes = {
-  openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: boxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: vboxes, rooms, fillRooms, setRoom, rename,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

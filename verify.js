@@ -221,7 +221,7 @@ async function run(){
     // la fiche ouverte d'abord, puis les autres ; par lots de 25, le lot suivant 2 s après (revérification de tout
     // l'inventaire après une mise à jour : avant, 10 fioles toutes les 20 s)
     const open = typeof viewing !== 'undefined' && viewing ? viewing.id : null;
-    const queue = (await DB.all()).filter(r => needs(r) && !waiting(r)).sort((a, b) => (b.id === open) - (a.id === open));
+    const queue = (await DB.allRaw()).filter(r => needs(r) && !waiting(r)).sort((a, b) => (b.id === open) - (a.id === open));
     if (queue.length > 25) setTimeout(soon, 2000);
     for (const r0 of queue.slice(0, 25)){
       let v;
@@ -250,10 +250,10 @@ async function run(){
       await new Promise(ok => setTimeout(ok, 150));
     }
     // fioles confirmées avant la v0.41 : complétées sans nouvelle recherche
-    for (const r of (await DB.all()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
+    for (const r of (await DB.allRaw()).filter(fillable)){ const done = fill(r); r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, done); }
     // espèce manquante (fioles lues avant la v0.80) : tirée du texte déjà lu sur l'étiquette (« Anti-Mouse »), sinon du
     // nom de la fiche registre ; sans nouvelle lecture ni recherche. Une seule tentative par fiole (reactivityTried).
-    for (const r of (await DB.all()).filter(r => r.fields && !r.fields.reactivity && !r.reactivityTried && r.type !== 'else' && (r.ocr || (r.verify && r.verify.ref)))){
+    for (const r of (await DB.allRaw()).filter(r => r.fields && !r.fields.reactivity && !r.reactivityTried && r.type !== 'else' && (r.ocr || (r.verify && r.verify.ref)))){
       const sp = (r.ocr && LabelReader.parseText(r.ocr).reactivity) || (r.verify && r.verify.ref && LabelReader.reactivityOf(r.verify.ref.name)) || '';
       r.reactivityTried = true; if (sp){ r.fields.reactivity = sp; (r.conf = r.conf || {}).reactivity = r.ocr && LabelReader.parseText(r.ocr).reactivity ? 'unsure' : 'registry'; r.updatedAt = Date.now(); }
       if (r.verify) r.verify.sig = sig(r.fields);

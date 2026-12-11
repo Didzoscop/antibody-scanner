@@ -103,7 +103,7 @@ async function renderBox(list, recs, b){
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
     + '<button class="btn sm bv-team hidden" type="button"></button>'
-    + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div></div>'
+    + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div><button class="btn sm bv-reorg" type="button"></button></div>'
     + '<div class="bv-center"><div class="bv-gwrap"><div class="bv-grid"></div><button class="btn iconbtn bv-add" type="button"></button></div></div>'
     + '<div class="bv-right"><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button>'
     + '<button class="btn sm bv-backup" type="button"></button><button class="btn sm bv-csv" type="button"></button><span class="bv-sp"></span>'
@@ -172,6 +172,7 @@ async function renderBox(list, recs, b){
     if (name !== b.name) await Boxes.rename(b.id, name);
     toast(t('boxEdited')); editBox = null; gridMode = null; renderRegister();
   };
+  li.querySelector('.bv-reorg').textContent = t('reorg'); li.querySelector('.bv-reorg').onclick = () => openReorg(b.id);
   li.querySelector('.bv-back').textContent = t('backBoxes'); li.querySelector('.bv-back').onclick = () => { openBox = null; renderRegister(); };
   ic('.bv-del', 'trash', t('boxDelete')); li.querySelector('.bv-del').onclick = () => askDeleteBox(b);
   list.appendChild(li);
@@ -289,6 +290,64 @@ async function moveTo(b, label){
   if (await Boxes.placeAt(moveSel.id, to)){ pushMove({ id: moveSel.id, a, b: to }); moveSel = null; }
   renderRegister();
 }
+/* Réorganiser une boîte (v1.14) : page plein écran avec la grille seule. Un appui prend une fiole, un 2e appui sur une
+   case la pose (case prise : les deux fioles s'échangent ; la même fiole : reposée). Plusieurs fioles à la suite, Undo /
+   Redo, « Done » (ou Échap) ramène à la boîte. Chaque déplacement est écrit tout de suite (journal : move). */
+let reorg = null;   // { box, sel: id de la fiole prise, hist: [[{ id, a, b }]], at }
+async function setPos(moves){   // moves : [{ id, to: { box, boxName, pos } }], appliqués ensemble (échange possible)
+  const all = await DB.all(), ids = new Set(moves.map(m => m.id));
+  for (const m of moves) if (all.some(r => !ids.has(r.id) && r.box === m.to.box && r.pos === m.to.pos && inStock(r))){ toast(t('swTaken', { p: m.to.pos })); return false; }
+  for (const m of moves){
+    const x = all.find(r => r.id === m.id); if (!x) return false;
+    const det = { fromBox: x.boxName || '', fromPos: x.pos || '', toBox: m.to.boxName, toPos: m.to.pos };
+    x.box = m.to.box; x.boxName = m.to.boxName; x.pos = m.to.pos; await DB.put(x); logAct('move', x, det);
+  }
+  return true;
+}
+function openReorg(boxId){
+  reorg = { box: boxId, sel: null, hist: [], at: 0 };
+  $('reorgPage').classList.add('open'); drawReorg();
+}
+function closeReorg(){ if (!reorg) return; reorg = null; $('reorgPage').classList.remove('open'); renderRegister(); }
+let roBusy = false;
+async function drawReorg(){
+  if (!reorg) return;
+  const b = Boxes.list().find(x => x.id === reorg.box); if (!b){ closeReorg(); return; }
+  const recs = await DB.all(), occ = new Map(), byPos = new Map();
+  for (const r of recs) if (inStock(r) && r.box === b.id && r.pos){ const f = r.fields || {}; occ.set(r.pos, { id: r.id, short: f.marker || '•', sub: f.fluor || '', long: nameOf(r), dot: dotOf(r) }); byPos.set(r.pos, r); }
+  const cur = reorg.sel && recs.find(r => r.id === reorg.sel && r.box === b.id && r.pos);
+  if (!cur) reorg.sel = null;
+  $('roTitle').textContent = t('roTitle', { s: b.name });
+  $('roHint').textContent = cur ? t('roDrop', { s: nameOf(cur), p: cur.pos }) : t('roPick');
+  $('roHint').classList.toggle('on', !!cur);
+  $('roCount').textContent = t('roCount', { n: reorg.at });
+  $('roUndo').innerHTML = ICON.undo; $('roRedo').innerHTML = ICON.redo;
+  $('roUndo').disabled = reorg.at === 0; $('roRedo').disabled = reorg.at >= reorg.hist.length;
+  Boxes.drawGrid($('roGrid'), b.layout, { occupied: occ, selected: s => !!cur && s.label === cur.pos,
+    onTap: async s => {
+      if (roBusy || !reorg) return;
+      const r = byPos.get(s.label);
+      if (!cur){ if (r){ reorg.sel = r.id; drawReorg(); } return; }
+      if (r && r.id === cur.id){ reorg.sel = null; drawReorg(); return; }
+      const A = { box: b.id, boxName: b.name, pos: cur.pos }, B = { box: b.id, boxName: b.name, pos: s.label };
+      const step = [{ id: cur.id, a: A, b: B }, ...(r ? [{ id: r.id, a: B, b: A }] : [])];
+      roBusy = true;
+      try { if (await setPos(step.map(m => ({ id: m.id, to: m.b })))){ reorg.hist = reorg.hist.slice(0, reorg.at); reorg.hist.push(step); reorg.at++; reorg.sel = null; } }
+      finally { roBusy = false; }
+      drawReorg();
+    } });
+}
+async function roStep(dir){
+  if (!reorg || roBusy) return; const h = dir < 0 ? reorg.hist[reorg.at - 1] : reorg.hist[reorg.at]; if (!h) return;
+  roBusy = true;
+  try { if (await setPos(h.map(m => ({ id: m.id, to: dir < 0 ? m.a : m.b })))){ reorg.at += dir; reorg.sel = null; } }
+  finally { roBusy = false; }
+  drawReorg();
+}
+$('roUndo').onclick = () => roStep(-1); $('roRedo').onclick = () => roStep(1);
+$('roDone').onclick = closeReorg;
+document.addEventListener('keydown', e => { if (reorg && e.key === 'Escape'){ if (reorg.sel){ reorg.sel = null; drawReorg(); } else closeReorg(); } });
+addEventListener('resize', () => { if (reorg){ clearTimeout(drawReorg.t); drawReorg.t = setTimeout(drawReorg, 150); } });
 async function openRec(id){ const r = await DB.get(id); if (r) openScan(r, r.blob ? URL.createObjectURL(r.blob) : ''); }
 // bouton « Move » de la fiche : la boîte de la fiole s'ouvre dans le registre, fiole sélectionnée, flèches prêtes
 function startMove(r){
@@ -328,7 +387,7 @@ async function askDeleteBox(b){
       else if (mode === 'consume') await consume(r.id, true);
       else { const x = await DB.get(r.id); if (x){ const was = x.pos; x.box = ''; x.boxName = ''; x.pos = ''; await DB.put(x); logAct('unplace', x, { box: b.name, pos: was }); } }
     }
-    store.set('boxes', Boxes.list().filter(x => x.id !== b.id));
+    store.set('boxes', store.get('boxes', []).filter(x => x.id !== b.id));
     if (Boxes.current && Boxes.current.id === b.id) Boxes.stop();
     if (window.Sync) Sync.log('box-delete', b.name, { antibodies: inside.length, kept: mode || 'empty' });
     toast(t('boxDeleted', { s: b.name })); openBox = null; renderRegister(); refreshBell();

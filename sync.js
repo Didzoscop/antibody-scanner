@@ -101,7 +101,7 @@ async function signOut(){
   await wipeLocal(); team = null; store.set('team', null); renderAccount(); renderRegister(); showLogin();
 }
 async function wipeLocal(){
-  for (const r of await DB.all()) await DB.delRaw(r.id);
+  for (const r of await DB.allRaw()) await DB.delRaw(r.id);
   for (const k of ['boxes', 'boxPresets', 'reminders', 'rooms', 'citations', 'citeFormats', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
 }
 $('lgGo').onclick = signIn;
@@ -194,7 +194,7 @@ async function cleanOrphans(){
   done[team.id] = Date.now(); rawSet('imgClean', done);
 }
 async function pushVials(){
-  const recs = (await DB.all()).filter(ALL()
+  const recs = (await DB.allRaw()).filter(ALL()
     ? r => r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || !r.team || r.moveFrom)
     : r => (!r.team || r.team === team.id) && r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.team !== team.id));
   if (recs.length){
@@ -213,7 +213,7 @@ async function pushVials(){
     for (const r of recs) await touch(r.id, cur => { cur.syncedAt = r.updatedAt || r.date; cur.team = tidV(r); if (cur.moveFrom === r.moveFrom) delete cur.moveFrom; });
   }
   // images pas encore envoyées
-  for (const r of (await DB.all()).filter(x => (ALL() ? !!x.team : x.team === team.id) && x.blob && !x.imgUp).slice(0, 15)){
+  for (const r of (await DB.allRaw()).filter(x => (ALL() ? !!x.team : x.team === team.id) && x.blob && !x.imgUp).slice(0, 15)){
     const { error } = await sb.storage.from('labels').upload(`${ALL() ? tidOf(r) : team.id}/${r.uid}.png`, r.blob, { upsert: true, contentType: 'image/png' });
     if (error) throw error;
     await touch(r.id, cur => { cur.imgUp = true; });
@@ -240,7 +240,7 @@ async function pull(){
     const { data, error } = await q.gt('updated_at', since0).order('updated_at').order('id').range(page * 500, page * 500 + 499);
     if (error) throw error;
     if (!data.length) break;
-    const local = new Map((await DB.all()).map(r => [r.uid, r]));
+    const local = new Map((await DB.allRaw()).map(r => [r.uid, r]));
     let metaChanged = false;
     for (const row of data){
       const at = toMs(row.updated_at), tid = row.team_id;
@@ -288,7 +288,7 @@ async function fetchImage(id){
   await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; }); return true;
 }
 async function pullImages(){
-  for (const r of (await DB.all()).filter(x => (ALL() || x.team === team.id) && x.needImg && !x.blob).slice(0, 20)){
+  for (const r of (await DB.allRaw()).filter(x => (ALL() || x.team === team.id) && x.needImg && !x.blob).slice(0, 20)){
     const { data, error } = await sb.storage.from('labels').download(`${ALL() ? tidOf(r) : team.id}/${r.uid}.png`);
     if (error) continue;
     await touch(r.id, cur => { cur.blob = data; cur.needImg = false; cur.imgUp = true; });
@@ -310,34 +310,100 @@ async function pushLogs(){
   }
   rawSet('logQueue', []);
 }
+/* Journal : lecture (v1.14 : par période, pages de 1000 lignes ; sans période, les 300 dernières à l'écran) */
+const dayMs = v => v ? new Date(v + 'T00:00').getTime() : 0;
+function logPeriod(from, to){ return { from: dayMs(from), to: to ? dayMs(to) + 864e5 : 0 }; }
+async function fetchLogs({ from = 0, to = 0, max = 300 } = {}){
+  let rows = store.get('logQueue', []).map(l => ({ ...l, local: true }));
+  if (team && navigator.onLine){
+    await lib();
+    const names = new Map(teams.map(x => [x.id, x.name]));
+    for (let p = 0; p * 1000 < max; p++){
+      let q = sb.from('logs').select('at, who, action, target, details, team_id').order('at', { ascending: false });
+      if (from) q = q.gte('at', iso(from)); if (to) q = q.lt('at', iso(to));
+      const n = Math.min(1000, max - p * 1000), { data, error } = await q.range(p * 1000, p * 1000 + n - 1);
+      if (error) throw error;
+      rows = rows.concat(data.map(l => ({ ...l, at: toMs(l.at), team: team.is_admin ? names.get(l.team_id) : '' })));
+      if (data.length < n) break;
+    }
+  }
+  return rows.filter(l => (!from || l.at >= from) && (!to || l.at < to)).sort((x, y) => y.at - x.at);
+}
+const logAction = l => I18N.en['act_' + l.action] ? t('act_' + l.action) : l.action;
+const logDetails = l => l.details && Object.keys(l.details).length ? Object.entries(l.details).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' → ') : v}`).join(', ') : '';
 async function openLogs(){
   const list = $('lgList'); list.innerHTML = `<li class="empty">${t('syncBusy')}</li>`;
   $('logsPage').classList.add('open');
-  let rows = store.get('logQueue', []).map(l => ({ ...l, local: true }));
-  if (team && navigator.onLine){
-    try {
-      await lib();
-      const { data, error } = await sb.from('logs').select('at, who, action, target, details, team_id').order('at', { ascending: false }).limit(300);
-      if (error) throw error;
-      const names = new Map(teams.map(x => [x.id, x.name]));
-      rows = rows.concat(data.map(l => ({ ...l, at: toMs(l.at), team: team.is_admin ? names.get(l.team_id) : '' })));
-    } catch (e){ toast(t('syncErr', { s: e.message })); }
-  }
-  rows.sort((a, b) => b.at - a.at);
+  const { from, to } = logPeriod($('lgFrom').value, $('lgTo').value);
+  let rows = [];
+  try { rows = await fetchLogs({ from, to, max: from || to ? 3000 : 300 }); }
+  catch (e){ toast(t('syncErr', { s: e.message })); rows = store.get('logQueue', []).map(l => ({ ...l, local: true })); }
   const q = ($('lgFilter').value || '').trim().toLowerCase();
-  if (q) rows = rows.filter(l => [l.who, l.action, l.target, l.team].join(' ').toLowerCase().includes(q));
+  if (q) rows = rows.filter(l => [l.who, l.action, logAction(l), l.target, l.team].join(' ').toLowerCase().includes(q));
   list.innerHTML = '';
   if (!rows.length) list.innerHTML = `<li class="empty">${t('logsNone')}</li>`;
   for (const l of rows){
     const li = document.createElement('li'); li.className = 'logrow';
     li.innerHTML = '<span class="lw"></span><b></b><span class="lt"></span>';
     li.querySelector('.lw').textContent = `${fmtDate(l.at)} · ${l.who || '?'}${l.team ? ' · ' + l.team : ''}${l.local ? ' · ' + t('logsPending') : ''}`;
-    li.querySelector('b').textContent = I18N.en['act_' + l.action] ? t('act_' + l.action) : l.action;
-    const det = l.details && Object.keys(l.details).length ? ' — ' + Object.entries(l.details).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(' → ') : v}`).join(', ') : '';
-    li.querySelector('.lt').textContent = (l.target || '') + det;
+    li.querySelector('b').textContent = logAction(l);
+    const det = logDetails(l);
+    li.querySelector('.lt').textContent = (l.target || '') + (det ? ' — ' + det : '');
     list.appendChild(li);
   }
 }
+/* Export PDF du journal (v1.14) : tout, ou une période. jsPDF (cdnjs) chargé à la demande ; polices de base du PDF,
+   donc les caractères hors Latin-1 (→, lettres grecques) sont remplacés. */
+const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+function loadPdf(){
+  return window.jspdf ? Promise.resolve() : new Promise((ok, ko) => { const x = document.createElement('script'); x.src = JSPDF; x.onload = ok; x.onerror = () => ko(new Error('jsPDF')); document.head.appendChild(x); });
+}
+const latin = s => String(s == null ? '' : s).replace(/→/g, '->').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
+  .normalize('NFC').replace(/[^\x00-\xFF]/g, '?');
+const fmtDay = v => new Date(v + 'T00:00').toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB');
+async function logsPdf(){
+  const d = $('lgPdfDlg'); $('lgpFrom').value = $('lgFrom').value; $('lgpTo').value = $('lgTo').value;
+  d.querySelector(`input[name=lgpWhat][value=${$('lgFrom').value || $('lgTo').value ? 'range' : 'all'}]`).checked = true;
+  const go = await new Promise(done => { $('lgpOk').onclick = () => { d.close(); done(true); }; $('lgpCancel').onclick = () => { d.close(); done(false); }; d.onclose = () => done(false); d.showModal(); });
+  if (!go) return;
+  const range = d.querySelector('input[name=lgpWhat]:checked').value === 'range';
+  const fv = range ? $('lgpFrom').value : '', tv = range ? $('lgpTo').value : '';
+  if (range && !fv && !tv){ toast(t('lgpNeed')); return; }
+  toast(t('syncBusy'));
+  let rows;
+  try { await loadPdf(); rows = await fetchLogs({ ...logPeriod(fv, tv), max: 50000 }); }
+  catch (e){ toast(t('syncErr', { s: e.message })); return; }
+  const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = 297, M = 12, admin = !!(team && team.is_admin);
+  const cols = [['date', 30], ['who', 34], ...(admin ? [['team', 16]] : []), ['action', 34], ['what', 0]];
+  const used = cols.reduce((s, c) => s + c[1], 0); cols[cols.length - 1][1] = W - 2 * M - used;
+  const head = { date: t('lgpDate'), who: t('lgpWho'), team: t('lgpTeam'), action: t('lgpAction'), what: t('lgpWhat') };
+  const period = range ? `${fv ? fmtDay(fv) : '...'} - ${tv ? fmtDay(tv) : '...'}` : t('lgpAll');
+  let y = M, page = 1;
+  const header = () => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(latin(t('logs') + (team ? ' · ' + team.name : '')), M, y + 4);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+    doc.text(latin(`${period} · ${rows.length} ${t('lgpN')} · ${fmtDate(Date.now())}`), M, y + 9.5);
+    doc.text(String(page), W - M, 205, { align: 'right' });
+    y += 15; doc.setFont('helvetica', 'bold'); let x = M;
+    for (const [k, w] of cols){ doc.text(latin(head[k]), x, y); x += w; }
+    doc.setLineWidth(.3); doc.line(M, y + 1.3, W - M, y + 1.3); y += 5; doc.setFont('helvetica', 'normal');
+  };
+  header();
+  for (const l of rows){
+    const val = { date: fmtDate(l.at), who: l.who || '?', team: l.team || '', action: logAction(l), what: [l.target, logDetails(l)].filter(Boolean).join(' — ') + (l.local ? ' (' + t('logsPending') + ')' : '') };
+    const lines = cols.map(([k, w]) => doc.splitTextToSize(latin(val[k]), w - 2)), h = Math.max(...lines.map(x => x.length)) * 3.6 + 1.2;
+    if (y + h > 200){ doc.addPage(); page++; y = M; header(); }
+    let x = M; cols.forEach(([k, w], i) => { doc.text(lines[i], x, y); x += w; });
+    y += h; doc.setDrawColor(210); doc.setLineWidth(.1); doc.line(M, y - 3, W - M, y - 3); doc.setDrawColor(0);
+  }
+  if (!rows.length) doc.text(latin(t('logsNone')), M, y + 2);
+  const blob = doc.output('blob');
+  await giveFile(new Blob([blob], { type: 'application/pdf' }), `activity_log_${range ? (fv || 'start') + '_' + (tv || 'now') : 'all'}_${stamp()}.pdf`);
+}
+$('lgPdf').onclick = logsPdf;
+$('lgFrom').onchange = $('lgTo').onchange = () => openLogs();
+$('lgClear').onclick = () => { $('lgFrom').value = $('lgTo').value = ''; openLogs(); };
 $('lgFilter').oninput = () => { clearTimeout(openLogs.t); openLogs.t = setTimeout(openLogs, 300); };
 $('logsClose').onclick = () => $('logsPage').classList.remove('open');
 $('accLogs').onclick = () => { closeSheets(); openLogs(); };
@@ -354,14 +420,29 @@ function renderAccount(){
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin)); $('accActAs').classList.add('hidden');   // v0.64 : plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
-  if (team && team.is_admin){ $('workForTxt').textContent = t('allTeams'); $('workForBtn').classList.add('hidden'); }
+  // v1.14 : bascule vue admin (toutes les équipes) / vue d'équipe (comme un membre de cette équipe)
+  if (team && team.is_admin){
+    const v = store.get('viewAs', ''), vn = v && (teams.find(x => x.id === v) || {}).name;
+    $('workFor').classList.toggle('asteam', !!v);
+    $('workForTxt').textContent = v ? t('viewAsTxt', { s: vn || '?' }) : t('allTeams');
+    $('workForBtn').textContent = v ? t('viewAdmin') : t('viewTeam'); $('workForBtn').classList.remove('hidden');
+  }
   if (team) setSyncNote('ok'); else $('syncNote').textContent = t('accLocal');
 }
 $('accIn').onclick = () => { closeSheets(); showLogin(); };
 $('accOut').onclick = signOut;
 $('accSync').onclick = syncNow;
 $('accTeams').onclick = () => { closeSheets(); openTeams(); };
-$('workForBtn').onclick = () => $('accActAs').onclick();
+$('workForBtn').onclick = async () => {
+  if (!team || !team.is_admin) return;
+  if (store.get('viewAs', '')){ store.set('viewAs', ''); }
+  else {
+    try { await loadTeams(); } catch (e){}
+    const id = await choose({ title: t('viewTeamT'), text: t('viewTeamX'), options: teams.filter(x => !x.is_admin).map(x => ({ label: x.name, value: x.id })) });
+    if (!id) return; store.set('viewAs', id);
+  }
+  if (window.Inventory) Inventory.home(); renderAccount(); renderRegister();
+};
 // admin : la copie locale est refaite depuis la base (rien n'est supprimé dans la base) ; dit ce que la base contient
 async function reloadAll(){
   if (!ALL() || !confirm(t('reloadAsk'))) return;
@@ -370,7 +451,7 @@ async function reloadAll(){
     await wipeLocal(); renderRegister();
     const { count } = await sb.from('items').select('id', { count: 'exact', head: true }).eq('kind', 'vial').eq('deleted', false);
     await syncNow();
-    toast(t('reloadDone', { n: count || 0, l: (await DB.all()).length })); renderRegister();
+    toast(t('reloadDone', { n: count || 0, l: (await DB.allRaw()).length })); renderRegister();
   } catch (e){ toast(t('syncErr', { s: e.message })); }
 }
 $('accReload').onclick = reloadAll;
@@ -389,11 +470,11 @@ async function flush(){
   for (let i = 0; i < 40 && syncing; i++) await wait(250);
   await syncNow();
   // images pas encore envoyées (15 par tour) : quelques tours de plus
-  for (let i = 0; i < 10 && (await DB.all()).some(r => r.blob && !r.imgUp); i++) await syncNow();
+  for (let i = 0; i < 10 && (await DB.allRaw()).some(r => r.blob && !r.imgUp); i++) await syncNow();
 }
 // Ce qui n'est pas encore parti vers la base : fioles modifiées, images, suppressions, boîtes / pièces / rappels, journal
 async function pendingCount(){
-  const vials = (await DB.all()).filter(r => r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.moveFrom || (r.blob && !r.imgUp))).length;
+  const vials = (await DB.allRaw()).filter(r => r.uid && (!r.syncedAt || (r.updatedAt || 0) > r.syncedAt || r.moveFrom || (r.blob && !r.imgUp))).length;
   const ts = store.get('metaTs', {}) || {}, sent = store.get('metaSent', {}) || {}, meta = Object.keys(ts).filter(k => (sent[k] || 0) < ts[k]).length;
   return vials + (store.get('pendingDel', []) || []).length + meta + (store.get('logQueue', []) || []).length;
 }
@@ -423,7 +504,7 @@ async function moveBox(boxId, toId){
   await flush();
   const box = (store.get('boxes', []) || []).find(b => b.id === boxId); if (!box) return false;
   const from = tidOf(box); if (from === toId) return false;
-  const vials = (await DB.all()).filter(r => r.box === boxId), at = iso(Date.now());
+  const vials = (await DB.allRaw()).filter(r => r.box === boxId), at = iso(Date.now());
   for (const r of vials) if (r.blob || r.needImg) await sb.storage.from('labels').copy(`${tidOf(r)}/${r.uid}.png`, `${toId}/${r.uid}.png`);
   const rows = [...vials.map(r => ({ kind: 'vial', id: r.uid, data: strip(r) })), { kind: 'box', id: boxId, data: { ...box, team_id: toId } }];
   if (box.room) rows.push({ kind: 'room', id: box.room, data: { name: box.room, created: Date.now() } });
@@ -677,7 +758,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, backupAll, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, backupAll, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL() && !store.get('viewAs', ''); }, get realAll(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 // v0.66 : réparation unique — le démarrage de la v0.64 a pu effacer des fioles juste reçues en notant pourtant « tout

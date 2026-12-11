@@ -247,6 +247,29 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .regpage{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-columns:clamp(210px,25vw,290px) 1fr;
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
+/* Réorganiser (v1.14) : page plein écran ; barre en haut (portrait), colonne à gauche (téléphone couché) */
+.reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.5rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem}
+.reorg.open{display:flex}
+.ro-bar{display:flex;flex-direction:column;gap:.4rem;flex:none}
+.ro-head{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.ro-head b{font-size:1.05rem;text-transform:uppercase;letter-spacing:.04em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ro-done{min-height:48px;padding:0 1.4rem;font-size:1.05rem;flex:none}
+.ro-hint{margin:0;font-weight:700;border:2px solid var(--ink);background:var(--paper);padding:.45rem .6rem;line-height:1.3}
+.ro-hint.on{background:#FFF1E2;border-color:#E8812F}
+.ro-hist{display:flex;align-items:center;gap:.5rem}
+.ro-hist .iconbtn{width:48px;height:48px}
+.ro-hist span{font-size:.85rem;color:var(--muted);font-weight:700}
+.ro-grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+@media (orientation:landscape) and (max-height:560px){
+  .reorg{flex-direction:row;padding-left:calc(.6rem + var(--holder, 0px));padding-right:calc(.6rem + var(--holder, 0px))}
+  .ro-bar{width:180px;height:100%}
+  .ro-head{display:contents}
+  .ro-head b{white-space:normal;font-size:.9rem;order:1}
+  .ro-hint{font-size:.82rem;order:2}
+  .ro-hist{order:3;margin-top:auto}
+  .ro-done{order:4}
+}
+.bv-reorg{margin-top:.6rem;align-self:flex-start}
 .movepad{position:fixed;right:calc(1rem + var(--sr));bottom:1rem;z-index:35;background:var(--paper);border:var(--b) solid var(--ink);
   box-shadow:var(--b) var(--b) 0 var(--ink);padding:.5rem;display:flex;flex-direction:column;gap:.4rem;align-items:stretch;width:13.4rem}
 /* portrait : la grille est sous la colonne de gauche, la croix va en bas à droite, par-dessus la liste */
@@ -257,8 +280,9 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .movepad .iconbtn svg,#mpBox svg{width:18px;height:18px}#mpBox{gap:.45rem}
 .bv-right .btn{gap:.45rem}.bv-right .btn svg{width:16px;height:16px;flex:none}
 .bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
-.ctxmenu{position:fixed;z-index:200;min-width:150px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
-.ctxmenu button{font:inherit;font-size:.85rem;text-align:left;background:none;border:0;padding:.45rem .9rem;color:var(--ink);cursor:default}
+.ctxmenu{position:fixed;z-index:200;min-width:180px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
+.ctxmenu button{font:inherit;font-size:1.05rem;text-align:left;background:none;border:0;padding:.6rem 1.1rem;color:var(--ink);cursor:default}
+.choose .btn.chcancel{background:#FFE3C7;min-height:0;padding:.45rem 1rem;font-size:.85rem;align-self:center;min-width:50%;margin-top:.3rem}
 .ctxmenu button:hover,.ctxmenu button:focus{background:#DCE9F7;outline:none}
 .mpgrid{display:grid;grid-template-columns:repeat(3,4rem);grid-template-rows:repeat(3,4rem);gap:.3rem;justify-content:center}
 .mpgrid .btn{min-width:0;padding:0;font-size:1.6rem;display:grid;place-items:center}
@@ -460,6 +484,13 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 /* connexion et équipes */
 .lg-id{display:flex;align-items:center;gap:.3rem}.lg-id input{flex:1;min-width:0}.lg-id i{font-style:normal;color:var(--muted);font-size:.85rem}
 #lgFilter{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
+.workfor.asteam{background:#DCEBD6;border-color:#2E9E5B}
+.lgper{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:flex-end;margin:.5rem 0}
+.lgper label{display:flex;flex-direction:column;font-size:.8rem;font-weight:700;gap:.15rem}
+.lgper input{border:2px solid var(--ink);background:var(--paper);padding:.2rem .35rem;font-size:15px;border-radius:0;font-family:inherit}
+.lgpopt{display:flex;flex-direction:column;gap:.5rem;margin:.6rem 0 1rem}
+.lgpopt > label{display:flex;align-items:center;gap:.5rem;font-weight:700}
+.lgpopt .lgper{margin:0 0 0 1.6rem}
 .logrow{border:2px solid var(--ink);background:var(--paper);padding:.6rem .85rem;display:flex;flex-direction:column;gap:.25rem}
 .logrow .lw{font-size:.72rem;color:var(--muted)}.logrow b{font-size:.9rem}.logrow .lt{font-size:.8rem}
 .loginpage{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;padding:1rem}
@@ -552,7 +583,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .bgrid .slot{border:2px solid #B4C6D4;background:rgba(255,255,255,.45);color:#8DA2B3;padding:0;overflow:hidden;display:grid;place-items:center;line-height:1;position:relative;font-family:inherit}
 .bgrid .slot.occ{display:flex;flex-direction:column;align-items:stretch;background:#fff;color:var(--ink);border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .bgrid .slot span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
-.bgrid .slot.occ span{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center}
+.bgrid .slot.occ span{flex:1;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center;white-space:normal;min-height:0}
+.bgrid .slot.occ span em{font-style:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:anywhere;line-height:1.1;max-width:100%}
 .bgrid .slot.occ .fl{display:block;flex:none;min-height:5px;background:var(--lc);color:#fff;font-weight:700;font-size:.72em;padding:.2em 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:2px solid var(--ink)}
 .l-UV{--lc:#6B4FB8}.l-V{--lc:#3D5BD9}.l-B{--lc:#1F9BC8}.l-YG{--lc:#7E9A0E}.l-R{--lc:#D64545}.l-none{--lc:#9AA4AE}
 .bgrid .slot.st-warn{outline:3px solid #E8812F;outline-offset:1px}.bgrid .slot.st-bad{outline:3px solid #D64545;outline-offset:1px}.bgrid .slot.st-list{outline:3px solid #7A3FC4;outline-offset:1px}
@@ -930,6 +962,25 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="row cgbtns"><button class="btn hidden" type="button" id="cgDel" data-i18n="cgDel"></button><span class="fsp"></span><button class="btn" type="button" id="cgClose" data-i18n="close"></button><button class="btn primary" type="button" id="cgCopy" data-i18n="cgCopy"></button></div>
 </dialog>
 <!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
+<!-- Réorganiser une boîte (v1.14) : plein écran, un appui prend la fiole, un 2e appui la pose (échange si la case est prise) -->
+<section class="reorg" id="reorgPage" aria-modal="true">
+  <div class="ro-bar">
+    <div class="ro-head"><b id="roTitle"></b><button class="btn primary ro-done" type="button" id="roDone" data-i18n="roDone"></button></div>
+    <p class="ro-hint" id="roHint"></p>
+    <div class="ro-hist"><button class="btn iconbtn" type="button" id="roUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="roRedo" data-i18n-aria="redo"></button><span id="roCount"></span></div>
+  </div>
+  <div class="ro-grid" id="roGrid"></div>
+</section>
+<!-- Journal : export PDF (v1.14) -->
+<dialog class="pix choose" id="lgPdfDlg">
+  <h2 data-i18n="lgPdf"></h2>
+  <div class="lgpopt">
+    <label><input type="radio" name="lgpWhat" value="all"> <span data-i18n="lgpAll"></span></label>
+    <label><input type="radio" name="lgpWhat" value="range"> <span data-i18n="lgpRange"></span></label>
+    <div class="lgper"><label><span data-i18n="lgFrom"></span><input type="date" id="lgpFrom"></label><label><span data-i18n="lgTo"></span><input type="date" id="lgpTo"></label></div>
+  </div>
+  <div class="col"><button class="btn primary" id="lgpOk" type="button" data-i18n="lgpOk"></button><button class="btn chcancel" id="lgpCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
 <dialog class="pix choose" id="chooseDlg">
   <h2 id="chTitle"></h2>
   <p class="slwhat"><span id="chText"></span></p>
@@ -986,6 +1037,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="logs"></h2><button class="btn sm" id="logsClose" type="button" data-i18n="close"></button></div>
     <input type="search" id="lgFilter" data-i18n-ph="logsFilter" autocomplete="off">
+    <div class="lgper"><label><span data-i18n="lgFrom"></span><input type="date" id="lgFrom"></label><label><span data-i18n="lgTo"></span><input type="date" id="lgTo"></label><button class="btn sm" id="lgClear" type="button" data-i18n="lgClear"></button></div>
+    <button class="btn" id="lgPdf" type="button" data-i18n="lgPdf"></button>
     <p class="note" data-i18n="logsHelp"></p>
   </div>
   <ul class="reglist remlist" id="lgList"></ul>
@@ -1013,12 +1066,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.13"></script>
-<script src="engine.js?v=1.13"></script>
-<script src="reader.js?v=1.13"></script>
+<script src="mascot.js?v=1.14"></script>
+<script src="engine.js?v=1.14"></script>
+<script src="reader.js?v=1.14"></script>
 <script>
 'use strict';
-const VERSION = 'v1.13';
+const VERSION = 'v1.14';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1065,7 +1118,8 @@ function choose({ title = '', text = '', options = [] } = {}){
     const onClose = () => { if (!d.open) end(null); };
     const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); done(v); };
     for (const o of [...options, { label: t('cancel'), value: null }]){
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (o.primary ? ' primary' : '');
+      // Cancel : orange pastel, plus petit (v1.14), pour ne pas le confondre avec un des choix
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (o.primary ? ' primary' : '') + (o.value === null ? ' chcancel' : '');
       b.textContent = o.label; b.disabled = !!o.disabled; b.onclick = () => end(o.value); list.appendChild(b);
     }
     d.addEventListener('close', onClose);
@@ -1142,10 +1196,12 @@ const I18N = {
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
-    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
+    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', viewAsTxt: 'Team view: {s} (as a member sees it)', viewAdmin: 'Admin view', viewTeam: 'Team view…', viewTeamT: 'See the inventory as which team?', viewTeamX: 'Only that team’s boxes and vials, without the admin buttons. What you add goes to that team.', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
-    logsHelp: 'Who did what, and when (last 300 actions). The log cannot be edited.',
+    logsHelp: 'Who did what, and when (last 300 actions, or everything in the chosen period). The log cannot be edited.',
+    reorg: '⇅ Reorganise box', roTitle: 'Reorganise · {s}', roDone: '✓ Done', roPick: 'Tap a vial to pick it up.', roDrop: '{s} ({p}): tap its new slot. If it is taken, the two vials swap. Tap it again to put it down.', roCount: '{n} move(s)', lgFrom: 'From', lgTo: 'To', lgClear: 'All dates', lgPdf: '⬇ Export PDF…', lgpAll: 'Everything', lgpRange: 'A period', lgpOk: 'Export',
+    lgpNeed: 'Choose at least one date.', lgpDate: 'Date', lgpWho: 'Who', lgpTeam: 'Team', lgpAction: 'Action', lgpWhat: 'Details', lgpN: 'actions',
     act_scan: 'Scanned', act_rescan: 'Rescanned', 'act_add-manual': 'Added by hand', act_edit: 'Edited', act_check: 'Checked', act_delete: 'Deleted', act_place: 'Placed in box', act_unplace: 'Removed from slot', act_move: 'Moved in box', act_autofix: 'Corrected by Antibody Registry', mpInfo: 'Open', mvOpen: 'Open', mvMove: '✥ Move', mvBox: 'Change box…', mvCancelAll: 'Cancel all', mvSession: '{n} moved. Right-click a vial → Move to continue; Undo / Redo for the last one; Cancel all puts everything back.', mvUndone: 'Undone', mvBack: '{n} vials put back', mvPick: 'Moving {s}: tap a free slot (taken slots are greyed out).', mvPickTo: 'Moving {s}: choose the box it goes to (To…).', mvDone: '{s} moved to {p}. Cancel puts it back.', mvTaken: '{p} is taken', mpDone: 'Done',
     act_consume: 'Consumed', act_restore: 'Back to stock', act_reminder: 'Reminder set', 'act_reminder-delete': 'Reminder deleted', 'act_sign-in': 'Signed in',
     'act_team-add': 'Team added', 'act_team-rename': 'Team renamed', 'act_team-password': 'Team password changed', 'act_team-delete': 'Team deleted',
@@ -1220,10 +1276,12 @@ const I18N = {
     lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: "Mot de passe incorrect, ou pas de compte pour cette équipe (Supabase : Authentication > Users).", lgUnconfirmed: "Ce compte n'est pas confirmé dans Supabase (Authentication > Users : le confirmer, ou le recréer avec Auto Confirm User).", lgErr: 'Connexion impossible : {s}', lgOffline: 'Pas de connexion à la base partagée.',
     lgHello: 'Connecté : {s}', lgOutAsk: "Se déconnecter ? L'inventaire reste dans la base partagée ; la copie de ce téléphone est effacée.",
     tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
-    tmRename: 'Renommer', reloadAll: 'Tout recharger', reloadAsk: 'Refaire la copie de cet appareil depuis la base ? Rien n’est supprimé dans la base.', reloadDone: 'Base : {n} fioles (toutes équipes) · sur cet appareil : {l}', allTeams: 'Admin · toutes les équipes', backupAll: '⬇ Sauvegarder toutes les équipes', 'act_backup-all': 'Sauvegarde de toutes les équipes', 'act_restore-all': 'Équipe restaurée depuis une sauvegarde', bkStep: 'Sauvegarde : {s}…', bkImgs: 'Sauvegarde : images {i}/{n}…', bkZip: 'Sauvegarde : création du fichier ({p} %)…', bkDone: 'Sauvegarde prête : {t} équipes, {v} éléments, {l} lignes de journal, {i} images ({m} manquantes)', bkFail: 'Échec de la sauvegarde : {s}', raTitle: 'Restaurer quelle équipe ?', raText: 'Sauvegarde du {d} : les fioles, boîtes, pièces, formats et rappels de l’équipe choisie sont remis (même identifiant = la version sauvegardée l’emporte ; rien d’autre n’est supprimé). Les images aussi.', raInto: 'Restaurer {s} dans quelle équipe ?', raSure: 'Restaurer {n} éléments et {i} images de {s} dans l’équipe {t} ?', raDone: '{n} éléments et {i} images restaurés dans {t}', raOnlyAdmin: 'Seule l’équipe Admin peut restaurer une sauvegarde de toutes les équipes.',  change: 'Changer', switchTitle: 'Passer sur l’équipe {s} ?', switchText: 'L’inventaire montrera l’équipe {s} au lieu de {c}, jusqu’à ce que vous changiez de nouveau (Réglages → Working for).', switchGo: 'Changer et ouvrir {b}', switchCreate: 'Créer la boîte dans {s}',  tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
+    tmRename: 'Renommer', reloadAll: 'Tout recharger', reloadAsk: 'Refaire la copie de cet appareil depuis la base ? Rien n’est supprimé dans la base.', reloadDone: 'Base : {n} fioles (toutes équipes) · sur cet appareil : {l}', viewAsTxt: 'Vue d’équipe : {s} (comme un membre la voit)', viewAdmin: 'Vue admin', viewTeam: 'Vue d’équipe…', viewTeamT: 'Voir l’inventaire comme quelle équipe ?', viewTeamX: 'Seulement les boîtes et fioles de cette équipe, sans les boutons d’admin. Ce que vous ajoutez va à cette équipe.', allTeams: 'Admin · toutes les équipes', backupAll: '⬇ Sauvegarder toutes les équipes', 'act_backup-all': 'Sauvegarde de toutes les équipes', 'act_restore-all': 'Équipe restaurée depuis une sauvegarde', bkStep: 'Sauvegarde : {s}…', bkImgs: 'Sauvegarde : images {i}/{n}…', bkZip: 'Sauvegarde : création du fichier ({p} %)…', bkDone: 'Sauvegarde prête : {t} équipes, {v} éléments, {l} lignes de journal, {i} images ({m} manquantes)', bkFail: 'Échec de la sauvegarde : {s}', raTitle: 'Restaurer quelle équipe ?', raText: 'Sauvegarde du {d} : les fioles, boîtes, pièces, formats et rappels de l’équipe choisie sont remis (même identifiant = la version sauvegardée l’emporte ; rien d’autre n’est supprimé). Les images aussi.', raInto: 'Restaurer {s} dans quelle équipe ?', raSure: 'Restaurer {n} éléments et {i} images de {s} dans l’équipe {t} ?', raDone: '{n} éléments et {i} images restaurés dans {t}', raOnlyAdmin: 'Seule l’équipe Admin peut restaurer une sauvegarde de toutes les équipes.',  change: 'Changer', switchTitle: 'Passer sur l’équipe {s} ?', switchText: 'L’inventaire montrera l’équipe {s} au lieu de {c}, jusqu’à ce que vous changiez de nouveau (Réglages → Working for).', switchGo: 'Changer et ouvrir {b}', switchCreate: 'Créer la boîte dans {s}',  tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
-    logsHelp: 'Qui a fait quoi, et quand (300 dernières actions). Le journal ne peut pas être modifié.',
+    logsHelp: 'Qui a fait quoi, et quand (300 dernières actions, ou tout sur la période choisie). Le journal ne peut pas être modifié.',
+    reorg: '⇅ Réorganiser la boîte', roTitle: 'Réorganiser · {s}', roDone: '✓ Terminé', roPick: 'Touchez une fiole pour la prendre.', roDrop: '{s} ({p}) : touchez sa nouvelle case. Si elle est prise, les deux fioles s’échangent. Touchez-la à nouveau pour la reposer.', roCount: '{n} déplacement(s)', lgFrom: 'Du', lgTo: 'Au', lgClear: 'Toutes les dates', lgPdf: '⬇ Exporter en PDF…', lgpAll: 'Tout', lgpRange: 'Une période', lgpOk: 'Exporter',
+    lgpNeed: 'Choisissez au moins une date.', lgpDate: 'Date', lgpWho: 'Qui', lgpTeam: 'Équipe', lgpAction: 'Action', lgpWhat: 'Détails', lgpN: 'actions',
     act_scan: 'Scanné', act_rescan: 'Rescanné', 'act_add-manual': 'Ajouté à la main', act_edit: 'Modifié', act_check: 'Vérifié', act_delete: 'Supprimé', act_place: 'Rangé en boîte', act_unplace: 'Retiré de sa case', act_move: 'Déplacé dans la boîte', act_autofix: 'Corrigé par Antibody Registry', mpInfo: 'Ouvrir', mvOpen: 'Ouvrir', mvMove: '✥ Déplacer', mvBox: 'Changer de boîte…', mvCancelAll: 'Tout annuler', mvSession: '{n} déplacées. Clic droit sur une fiole → Move pour continuer ; Annuler / Rétablir pour la dernière ; Tout annuler remet tout en place.', mvUndone: 'Annulé', mvBack: '{n} fioles remises en place', mvPick: 'Déplacement de {s} : touchez une case libre (les cases prises sont grisées).', mvPickTo: 'Déplacement de {s} : choisissez la boîte d’arrivée (Vers…).', mvDone: '{s} rangée en {p}. Annuler la remet à sa place.', mvTaken: '{p} est prise', mpDone: 'Terminé',
     act_consume: 'Consommé', act_restore: 'Remis en stock', act_reminder: 'Rappel créé', 'act_reminder-delete': 'Rappel supprimé', 'act_sign-in': 'Connexion',
     'act_team-add': 'Équipe ajoutée', 'act_team-rename': 'Équipe renommée', 'act_team-password': "Mot de passe d'équipe changé", 'act_team-delete': 'Équipe supprimée',
@@ -1333,6 +1391,11 @@ $('btnGear').onclick = () => openSheet('sheetSettings');
 $('btnRegister').onclick = () => openSheet('sheetRegister');
 
 /* ---------- Registre (IndexedDB : les images restent sur l'appareil) ---------- */
+// Admin : vue admin (toutes les équipes) ou vue d'équipe (v1.14, `viewAs` = id de l'équipe) : il voit alors l'inventaire
+// comme un membre de cette équipe, sans les boutons d'admin ; ce qu'il crée (fiole, boîte) appartient à cette équipe.
+const realAdmin = () => !!(window.Sync && Sync.team && Sync.team.is_admin);
+const viewAs = () => (realAdmin() && store.get('viewAs', '')) || '';
+const inView = x => { const v = viewAs(); return !v || Sync.tidOf(x) === v; };
 const DB = {
   db: null,
   open(){ return this.db || (this.db = new Promise((ok, ko) => { const r = indexedDB.open('antibody-scanner', 1);
@@ -1349,10 +1412,13 @@ const DB = {
     if ('speciesTried' in r){ r.reactivityTried = r.reactivityTried || r.speciesTried; delete r.speciesTried; }
     return r;
   },
-  async all(){ return (await this.tx('readonly', s => s.getAll())).map(r => this.mig(r)); },
+  async allRaw(){ return (await this.tx('readonly', s => s.getAll())).map(r => this.mig(r)); },
+  // admin en vue d'équipe (v1.14) : l'interface ne voit que les fioles de cette équipe ; synchronisation et vérification
+  // utilisent allRaw (tout)
+  async all(){ const a = await this.allRaw(); return viewAs() ? a.filter(inView) : a; },
   // uid : identifiant stable entre appareils ; updatedAt : pour la synchronisation avec la base partagée (à venir)
   // addedBy / updatedBy : l'ID déclaré à la connexion (« lhenry »), pour savoir qui a ajouté ou modifié une fiole
-  add(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.addedBy = rec.addedBy || store.get('userId', ''); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.add(rec)); },
+  add(rec){ if (!rec.team && viewAs()) rec.team = viewAs(); rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.addedBy = rec.addedBy || store.get('userId', ''); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.add(rec)); },
   put(rec){ rec.uid = rec.uid || (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random()); rec.updatedAt = Date.now(); rec.updatedBy = store.get('userId', ''); return this.tx('readwrite', s => s.put(rec)); },
   async get(id){ return this.mig(await this.tx('readonly', s => s.get(id))); },
   // écritures venues de la base partagée (sync.js) : sans toucher à updatedAt ni signaler de modification
@@ -2075,7 +2141,7 @@ async function withImages(keep){
   if (window.Sync) for (const r of (await DB.all()).filter(keep)) if (!r.blob && r.needImg) await Sync.fetchImage(r.id).catch(() => false);
   return (await DB.all()).filter(keep);
 }
-const isAdmin = () => !!(window.Sync && Sync.team && Sync.team.is_admin);
+const isAdmin = () => realAdmin() && !viewAs();
 // Boîte ouverte (v0.86) : la boîte (format, cases fusionnées, pièce) et ses fioles rangées, images comprises (téléchargées
 // d'abord si l'appareil ne les a pas encore)
 // Bouton Backup de l'onglet Boxes (v0.87, remplace Backup / Restore / Backup all teams de la colonne de gauche).
@@ -2731,10 +2797,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.13"></script>
-<script src="inventory.js?v=1.13"></script>
-<script src="sync.js?v=1.13"></script>
-<script src="verify.js?v=1.13"></script>
-<script src="citations.js?v=1.13"></script>
+<script src="boxes.js?v=1.14"></script>
+<script src="inventory.js?v=1.14"></script>
+<script src="sync.js?v=1.14"></script>
+<script src="verify.js?v=1.14"></script>
+<script src="citations.js?v=1.14"></script>
 </body>
 </html>
