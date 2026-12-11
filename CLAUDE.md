@@ -644,6 +644,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   `#btnOpenBox` dans la carte d'emplacement) : les autres fioles grisées 1 s puis revenues en 1 s (`.bgrid.spot`, `spotDim`),
   en plus du cadre rouge.
 - **v1.17** : All scanned : titres des listes de filtre (Manufacturer, Fluorochrome, Order) plus grands (`.ssel label`, .95 rem).
+- **v1.18** : lettres grecques en pixels. Ni ByteBounce ni Pixelify Sans n'en ont : α, β, γ, ε… venaient de la police du
+  système. `fonts/ByteBounceGreek.ttf` (créée par `tools/greek-font.js`, opentype.js, dessin lettre par lettre sur la grille
+  de ByteBounce : pixel 64 unités, minuscules 5 px, hautes 6 px, 1 px sous la ligne ; majuscules identiques au latin et
+  μ copiés de ByteBounce) déclarée sous la même famille « ByteBounce » avec `unicode-range:U+0370-03FF`. Aperçu :
+  `mockups/grec.html`.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

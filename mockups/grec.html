@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Lettres grecques en pixels</title>
+<style>
+@font-face{font-family:"ByteBounce";src:url("../fonts/ByteBounce.ttf")}
+@font-face{font-family:"BBGreek";src:url("../fonts/ByteBounceGreek.ttf");unicode-range:U+0370-03FF}
+body{margin:0;padding:24px;background:#CFE4F2;color:#1A1A1A;font-family:system-ui,sans-serif}
+h2{margin:0 0 4px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.card{background:#F1F7FB;border:3px solid #1A1A1A;box-shadow:4px 4px 0 #1A1A1A;padding:12px 16px}
+.lbl{font-size:12px;color:#5A6B78;margin-bottom:6px}
+.before{font-family:"ByteBounce","Courier New",monospace}
+.after{font-family:"ByteBounce","BBGreek","Courier New",monospace}
+.s1{font-size:30px;line-height:1.5}.s2{font-size:16px;line-height:1.6}
+.alpha{font-size:30px;letter-spacing:.12em;line-height:1.5}
+</style></head><body>
+<div class="row">
+  <div class="card"><h2>Avant</h2><div class="lbl">lettres grecques de la police du système</div>
+    <div class="before s1">FcεRIα · PE<br>TCRβ · IFN-γ<br>CD8α · TNF-α</div>
+    <div class="before s2">Anti-Mouse FcεRIα (MAR-1) · TCRγδ · IL-1β · TGF-β1 · Igκ · Igλ</div></div>
+  <div class="card"><h2>Après</h2><div class="lbl">lettres grecques en pixels (même grille que ByteBounce)</div>
+    <div class="after s1">FcεRIα · PE<br>TCRβ · IFN-γ<br>CD8α · TNF-α</div>
+    <div class="after s2">Anti-Mouse FcεRIα (MAR-1) · TCRγδ · IL-1β · TGF-β1 · Igκ · Igλ</div></div>
+</div>
+<div class="card"><h2>Tout l'alphabet (après)</h2>
+  <div class="after alpha">αβγδεζηθικλμνξοπρσςτυφχψω<br>ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ</div>
+  <div class="lbl" style="margin-top:6px">à côté du latin : <span class="after" style="font-size:22px">aeon α ε β γ · ABΓΔ</span></div>
+</div>
+</body></html>

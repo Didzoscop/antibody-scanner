@@ -13,6 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"ByteBounce";src:url("fonts/ByteBounce.ttf") format("truetype");font-display:swap}
+/* lettres grecques en pixels (v1.18, tools/greek-font.js) : ByteBounce n'en a aucune ; même famille, seulement pour le grec */
+@font-face{font-family:"ByteBounce";src:url("fonts/ByteBounceGreek.ttf") format("truetype");font-display:swap;unicode-range:U+0370-03FF}
 /* Même direction artistique que Petri·Capture (encre noire, traits épais, ombres décalées, police pixel), sur fond bleu pastel.
    L'app est pensée pour le paysage uniquement (téléphone couché dans le socle). */
 :root{
@@ -1071,12 +1073,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.17"></script>
-<script src="engine.js?v=1.17"></script>
-<script src="reader.js?v=1.17"></script>
+<script src="mascot.js?v=1.18"></script>
+<script src="engine.js?v=1.18"></script>
+<script src="reader.js?v=1.18"></script>
 <script>
 'use strict';
-const VERSION = 'v1.17';
+const VERSION = 'v1.18';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2808,10 +2810,10 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.17"></script>
-<script src="inventory.js?v=1.17"></script>
-<script src="sync.js?v=1.17"></script>
-<script src="verify.js?v=1.17"></script>
-<script src="citations.js?v=1.17"></script>
+<script src="boxes.js?v=1.18"></script>
+<script src="inventory.js?v=1.18"></script>
+<script src="sync.js?v=1.18"></script>
+<script src="verify.js?v=1.18"></script>
+<script src="citations.js?v=1.18"></script>
 </body>
 </html>
