@@ -539,6 +539,8 @@ window.Inventory = {
     tab = 'boxes'; openBox = id; moveSel = null; markTab('boxes'); await renderRegister();
     for (let i = 0; i < 60; i++){
       const el = document.querySelector(`.bv-grid .slot[data-pos="${CSS.escape(pos)}"]`);
+      // v1.16 : les autres fioles sont grisées 1 s puis reviennent à la normale en 1 s, en plus du cadre rouge
+      const bg = el && el.closest('.bgrid'); if (bg){ bg.classList.remove('spot'); void bg.offsetWidth; bg.classList.add('spot'); setTimeout(() => bg.classList.remove('spot'), 2300); }
       if (el){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); setTimeout(() => el.classList.remove('flash'), 7000); return; }
       await new Promise(r => setTimeout(r, 50));
     }

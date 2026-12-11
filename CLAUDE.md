@@ -640,6 +640,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   « Cancel all » (`#roCancel`) remet chaque fiole déplacée à sa place d'avant, puis sort. Boîte ouverte : crayon avant le
   nom, nom et pièce plus grands. Fichiers (CSV, sauvegarde, PDF) : feuille de partage seulement sur écran tactile
   (`giveFile`), sinon téléchargement (Windows ouvrait sa fenêtre « Partager »). Menu clic droit : taille d'avant, police 1 rem.
+- **v1.16** : boîte ouverte sur une fiole (`Inventory.showInBox` : « open › » des cartes, bouton « ▦ Open box » de la fiche,
+  `#btnOpenBox` dans la carte d'emplacement) : les autres fioles grisées 1 s puis revenues en 1 s (`.bgrid.spot`, `spotDim`),
+  en plus du cadre rouge.
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
