@@ -208,7 +208,10 @@ async function renderBox(list, recs, b){
   // la grille prend toute la place de la colonne du milieu (moins le « + »), puis la boîte se resserre sur elle pour que
   // le « + » lui soit collé ; le tout est centré dans la hauteur disponible
   const ctr = li.querySelector('.bv-center'), avail = Math.max(26 * (b.layout.rows + .6) + 4 * b.layout.rows, list.clientHeight - (ctr.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop) - 22);
-  ctr.style.height = avail + 'px'; g.style.height = avail + 'px'; g.style.width = Math.max(200, ctr.clientWidth - 64 - (order.length < 2 ? 0 : 2 * 48)) + 'px';
+  if (matchMedia('(max-width:760px)').matches){   // téléphone debout (v1.31) : « + » au-dessus, ‹ › en dessous, grille sur toute la largeur
+    const w = Math.max(200, ctr.clientWidth - 4), L = b.layout;
+    ctr.style.height = ''; g.style.width = w + 'px'; g.style.height = Math.round(w * (L.rows + .6) / (L.cols + .6)) + 'px';
+  } else { ctr.style.height = avail + 'px'; g.style.height = avail + 'px'; g.style.width = Math.max(200, ctr.clientWidth - 64 - (order.length < 2 ? 0 : 2 * 48)) + 'px'; }
   // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.

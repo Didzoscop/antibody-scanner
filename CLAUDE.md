@@ -765,6 +765,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   la colonne d'emplacement.
 
 - **v1.30** : cartes d'anticorps : fabricant et date en .9rem (avant .75), même hauteur de carte (128 px).
+- **v1.31** : boîte ouverte sur téléphone debout (≤ 760 px) : « + » (ajouter un anticorps) au-dessus de la grille à droite,
+  ‹ › en dessous ; la grille prend toute la largeur, hauteur calculée d'après la largeur (avant, elle était rétrécie par les
+  flèches et le « + » de part et d'autre).
 
 ## Inventaire (inventory.js, v0.25)
 
