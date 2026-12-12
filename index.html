@@ -545,7 +545,7 @@ dialog.citegen{width:min(760px,94vw)}
 .rrow.ab .abfoot{grid-column:1 / -1;display:flex;align-items:center;gap:.6rem;min-width:0}
 .rrow.ab .abfoot .stb{margin-left:auto;flex:none;display:flex;gap:.35rem}.rrow.ab .abfoot .badge{margin-left:0}
 .rrow.ab .l3 .mk{font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-width:0}
-.rrow.ab .rr{min-width:0;flex:0 1 auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;font-weight:700;color:var(--ink);flex:none;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.ab .rr{min-width:0;flex:0 1 auto;font-family:inherit;font-size:.85rem;font-weight:700;color:var(--ink);flex:none;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:600px){.cgrid{grid-template-columns:1fr}}
 .rrow{display:grid;grid-template-columns:64px 1fr;gap:.9rem;width:100%;text-align:left;border:var(--b) solid var(--ink);background:var(--paper);padding:.65rem .8rem;align-items:center}
 .rrow img{width:64px;height:64px;object-fit:cover;background:#000;display:block}
@@ -788,6 +788,7 @@ html.desk .viewbtn{display:none}
   .bv-gwrap{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:'add add add' 'grid grid grid' 'prev . next';gap:.45rem}
   .bv-gwrap .bv-add{grid-area:add;justify-self:end;width:48px;height:48px;min-width:48px}.bv-gwrap .bv-add svg{width:24px;height:24px}
   .bv-gwrap .bv-grid{grid-area:grid}.bv-gwrap .bv-prev{grid-area:prev}.bv-gwrap .bv-next{grid-area:next}
+  .boxview > .bv-lasers{margin:0;flex-direction:row;flex-wrap:wrap;justify-content:center}   /* v1.33 : légende sous la grille */
 }
 .bv-gauge{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.8rem}.bv-gauge em{font-style:normal}
 .bv-gauge i{display:block;width:110px;height:11px;border:2px solid var(--ink);background:var(--paper);position:relative}.bv-gauge i b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
@@ -1279,12 +1280,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.32"></script>
-<script src="engine.js?v=1.32"></script>
-<script src="reader.js?v=1.32"></script>
+<script src="mascot.js?v=1.33"></script>
+<script src="engine.js?v=1.33"></script>
+<script src="reader.js?v=1.33"></script>
 <script>
 'use strict';
-const VERSION = 'v1.32';
+const VERSION = 'v1.33';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3116,12 +3117,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.32"></script>
-<script src="inventory.js?v=1.32"></script>
-<script src="sync.js?v=1.32"></script>
-<script src="verify.js?v=1.32"></script>
-<script src="citations.js?v=1.32"></script>
-<script src="reorg.js?v=1.32"></script>
-<script src="fill.js?v=1.32"></script>
+<script src="boxes.js?v=1.33"></script>
+<script src="inventory.js?v=1.33"></script>
+<script src="sync.js?v=1.33"></script>
+<script src="verify.js?v=1.33"></script>
+<script src="citations.js?v=1.33"></script>
+<script src="reorg.js?v=1.33"></script>
+<script src="fill.js?v=1.33"></script>
 </body>
 </html>

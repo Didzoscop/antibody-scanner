@@ -261,6 +261,8 @@ function legend(li, g, b, n){
   const have = new Set([...g.querySelectorAll('.slot.occ')].map(x => x.dataset.l || ''));
   if (laserOn !== null && !have.has(laserOn)) laserOn = null;
   const box = li.querySelector('.bv-lasers'); box.innerHTML = '';
+  // v1.33 : téléphone debout : la légende des lasers passe sous la grille (entre ‹ › et les boutons Review, Backup…)
+  if (matchMedia('(max-width:760px) and (orientation:portrait)').matches && li.querySelector('.bv-right')) li.insertBefore(box, li.querySelector('.bv-right'));
   const apply = () => {
     g.querySelector('.bgrid').classList.toggle('dim', laserOn !== null);
     g.querySelectorAll('.slot.occ').forEach(x => x.classList.toggle('hit', laserOn !== null && (x.dataset.l || '') === laserOn));
