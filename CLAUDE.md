@@ -756,6 +756,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   textes de premier scan (`rescanFirst` : firstOn, firstTag « Scanning: … », firstDone « Label added ») au lieu de « le prochain
   scan remplace … ».
 
+- **v1.28** : cartes d'anticorps (`scanRow`) : fabricant retiré de la ligne Cat · Lot (il y était coupé) et mis en bas à droite, en
+  gris, juste avant la colonne d'emplacement (maquette A de `mockups/fabricant.html`, choix de l'utilisateur). Dernière ligne
+  `.abfoot` = RRID à gauche (prioritaire) + fabricant à droite (`.mk`, « … » si trop long) ; masquée si les deux sont vides.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Maquette : fabricant sur la carte d'anticorps</title>
+<style>
+@font-face{font-family:ByteBounce;src:url(../fonts/ByteBounce.ttf)}
+:root{--ink:#1A1A1A;--bg:#CFE4F2;--paper:#F1F7FB;--muted:#5B6B78;--b:3px}
+body{margin:0;padding:24px;background:var(--bg);font-family:ByteBounce,'Pixelify Sans',monospace;color:var(--ink)}
+h1{font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+p.n{margin:0 0 22px;color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:28px 22px}
+h2{font-size:.95rem;margin:0 0 8px;letter-spacing:.05em}
+h2 small{font-weight:400;color:var(--muted)}
+.card{position:relative;display:flex;height:150px;box-shadow:4px 4px 0 var(--ink)}
+.main{flex:1;border:var(--b) solid var(--ink);border-right:0;background:var(--paper);padding:.5rem .8rem;display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr auto;column-gap:.8rem;row-gap:.35rem;min-width:0;position:relative}
+.ttl{grid-column:1/-1;font-size:1.12rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:1.4rem}
+.vial{position:absolute;top:.45rem;right:.5rem;width:16px;height:16px}
+.img{width:64px;height:64px;background:linear-gradient(#e8e4d8,#cfc8b5);border:1px solid #999;font-size:7px;color:#335;display:flex;align-items:center;justify-content:center;text-align:center}
+.txt{display:flex;flex-direction:column;gap:.3rem;min-width:0;font-size:.82rem}
+.l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l3{display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center}
+.badge{font-style:normal;font-size:.72rem;font-weight:700;color:#2E9E5B;border:2px solid #2E9E5B;padding:.15rem .45rem}
+.when{font-style:normal;font-size:.78rem}
+.foot{grid-column:1/-1;display:flex;align-items:flex-end;gap:.6rem;min-width:0}
+.rr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mk{margin-left:auto;white-space:nowrap;flex:none}
+.locol{width:74px;flex:none;background:var(--ink);color:var(--paper);border:var(--b) solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem}
+.locol b{font-size:1.45rem}.locol small{font-size:.62rem;opacity:.85}
+.locol em{font-style:normal;font-size:.78rem;font-weight:700;background:#E8812F;color:var(--ink);padding:.2rem .4rem}
+/* variantes */
+.A .mk{font-size:.78rem;color:var(--muted);font-weight:700}
+.B .mk{font-size:.75rem;font-weight:700;background:var(--ink);color:var(--paper);padding:.15rem .45rem}
+.C .mk{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;border:2px solid var(--ink);padding:.1rem .4rem;background:#fff}
+.D .foot{flex-direction:column;align-items:stretch;gap:.15rem}.D .mk{margin-left:0;text-align:right;font-size:.8rem;color:var(--muted);font-weight:700;order:-1}
+.before .l2{color:var(--ink)}
+</style></head><body>
+<h1>Carte d'anticorps : fabricant en bas à droite</h1>
+<p class="n">Le fabricant sort de la ligne « Cat · Lot · … » (où il était coupé) et passe en bas à droite, juste avant la colonne noire. Même carte, 4 styles.</p>
+<div class="grid" id="g"></div>
+<script>
+const V = [
+  ['before', 'Avant', 'v1.27 : fabricant coupé sur la ligne Cat · Lot', true],
+  ['A', 'A · texte gris', 'discret, comme Cat / Lot'],
+  ['B', 'B · étiquette noire', 'rappelle la colonne d’emplacement'],
+  ['C', 'C · étiquette blanche', 'en capitales, cadre fin'],
+  ['D', 'D · au-dessus du RRID', 'à droite, sur sa propre ligne'],
+];
+const g = document.getElementById('g');
+for (const [cls, name, sub, before] of V){
+  const d = document.createElement('div');
+  d.innerHTML = `<h2>${name} <small>${sub}</small></h2>
+  <div class="card ${cls}"><div class="main">
+    <b class="ttl">CD4 · Alexa Fluor 750</b>
+    <svg class="vial" viewBox="0 0 12 12" shape-rendering="crispEdges"><g fill="#1A1A1A"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>
+    <div class="img">CALTAG<br>Mouse CD4</div>
+    <div class="txt"><span class="l2">Cat MCD0427 · Lot 0202${before ? ' · CALTAG Laboratories' : ''}</span>
+      <span class="l3"><i class="badge">checked</i><i class="when">09/12/2026, 14:00</i></span></div>
+    <div class="foot"><span class="rr">RRID:AB_10371891</span>${before ? '' : '<span class="mk">CALTAG Laboratories</span>'}</div>
+  </div><div class="locol"><svg width="15" height="15" viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" fill="none" stroke="#F1F7FB"/></svg><b>F1</b><small>Box1</small><em>open ›</em></div></div>`;
+  g.appendChild(d);
+}
+</script>
+</body></html>
