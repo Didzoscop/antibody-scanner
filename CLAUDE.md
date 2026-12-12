@@ -760,6 +760,10 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   gris, juste avant la colonne d'emplacement (maquette A de `mockups/fabricant.html`, choix de l'utilisateur). Dernière ligne
   `.abfoot` = RRID à gauche (prioritaire) + fabricant à droite (`.mk`, « … » si trop long) ; masquée si les deux sont vides.
 
+- **v1.29** : cartes d'anticorps : fabricant et statut inversés (demande de l'utilisateur) : fabricant en gris sous Cat · Lot, avant
+  la date (`.l3 .mk`) ; pastille de statut (et « manual ») en bas à droite, sur la ligne du RRID (`.abfoot .stb`), juste avant
+  la colonne d'emplacement.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
