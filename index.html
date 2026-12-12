@@ -672,6 +672,10 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 .remlist{grid-template-columns:1fr;gap:.75rem}
 .workfor{display:flex;align-items:center;gap:.5rem;justify-content:space-between;background:#FFF1E2;border:var(--b) solid #E8812F;padding:.35rem .5rem;font-weight:700}
 .workfor.hidden{display:none}
+/* téléphone (v1.26) : le bandeau admin devient un petit bouton œil à gauche de la maison ; orange = admin, vert = vue d'équipe */
+html:not(.desk) .workfor{display:none}
+html.desk .viewbtn{display:none}
+.viewbtn{background:#FFF1E2}.viewbtn.asteam{background:#DCEBD6}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
 .remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
@@ -933,7 +937,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
-    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
+    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
     <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
     <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
@@ -1262,12 +1266,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.25"></script>
-<script src="engine.js?v=1.25"></script>
-<script src="reader.js?v=1.25"></script>
+<script src="mascot.js?v=1.26"></script>
+<script src="engine.js?v=1.26"></script>
+<script src="reader.js?v=1.26"></script>
 <script>
 'use strict';
-const VERSION = 'v1.25';
+const VERSION = 'v1.26';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1365,9 +1369,10 @@ const ICON = {
   trash: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="1" width="4" height="1"/><rect x="1" y="2" width="10" height="1"/><rect x="2" y="3" width="1" height="8"/><rect x="9" y="3" width="1" height="8"/><rect x="3" y="10" width="6" height="1"/><rect x="4" y="4" width="1" height="5"/><rect x="7" y="4" width="1" height="5"/></g></svg>',
   undo: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="1" height="1"/><rect x="2" y="3" width="1" height="3"/><rect x="3" y="2" width="1" height="5"/><rect x="4" y="4" width="5" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="10" y="6" width="1" height="3"/><rect x="9" y="9" width="1" height="1"/></g></svg>',
   redo: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="10" y="4" width="1" height="1"/><rect x="9" y="3" width="1" height="3"/><rect x="8" y="2" width="1" height="5"/><rect x="3" y="4" width="5" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="3"/><rect x="2" y="9" width="1" height="1"/></g></svg>',
+  eye: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="2" height="1"/><rect x="8" y="4" width="2" height="1"/><rect x="1" y="5" width="1" height="2"/><rect x="10" y="5" width="1" height="2"/><rect x="2" y="7" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="4" width="2" height="4"/><rect x="4" y="5" width="4" height="2"/></g></svg>',
   swap: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="7" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="8" y="2" width="1" height="1"/><rect x="4" y="9" width="7" height="1"/><rect x="4" y="8" width="1" height="3"/><rect x="3" y="9" width="1" height="1"/></g></svg>'
 };
-try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
+try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('viewBtn').innerHTML = ICON.eye; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 // Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
 // clic, fermée par un clic ailleurs, Échap ou un défilement. items : [{ label, value }] ; renvoie la valeur ou null.
 function ctxMenu(at, items){
@@ -1416,7 +1421,7 @@ const I18N = {
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
-    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', viewAsTxt: 'Team view: {s} (as a member sees it)', viewAdmin: 'Admin view', viewTeam: 'Team view…', viewTeamT: 'See the inventory as which team?', viewTeamX: 'Only that team’s boxes and vials, without the admin buttons. What you add goes to that team.', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
+    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', viewAsTxt: 'Team view: {s} (as a member sees it)', viewAdmin: 'Admin view', viewPick: 'Choose the view', viewPickT: 'Which view?', viewPickX: 'Admin: all teams, with the admin buttons. A team: only its boxes and vials, as a member sees them.', viewTeam: 'Team view…', viewTeamT: 'See the inventory as which team?', viewTeamX: 'Only that team’s boxes and vials, without the admin buttons. What you add goes to that team.', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions, or everything in the chosen period). The log cannot be edited.',
@@ -1496,7 +1501,7 @@ const I18N = {
     lgTeam: 'Équipe', lgPass: 'Mot de passe', lgOfflineBtn: 'Utiliser sans compte (ce téléphone seulement)', lgWrong: "Mot de passe incorrect, ou pas de compte pour cette équipe (Supabase : Authentication > Users).", lgUnconfirmed: "Ce compte n'est pas confirmé dans Supabase (Authentication > Users : le confirmer, ou le recréer avec Auto Confirm User).", lgErr: 'Connexion impossible : {s}', lgOffline: 'Pas de connexion à la base partagée.',
     lgHello: 'Connecté : {s}', lgOutAsk: "Se déconnecter ? L'inventaire reste dans la base partagée ; la copie de ce téléphone est effacée.",
     tmHelp: "Ajouter une équipe : son nom apparaît dans le menu de connexion. Mot de passe : 6 caractères ou plus.", tmNamePh: "Nom de l'équipe", tmPassPh: "Mot de passe de l'équipe", tmAddBtn: 'Ajouter',
-    tmRename: 'Renommer', reloadAll: 'Tout recharger', reloadAsk: 'Refaire la copie de cet appareil depuis la base ? Rien n’est supprimé dans la base.', reloadDone: 'Base : {n} fioles (toutes équipes) · sur cet appareil : {l}', viewAsTxt: 'Vue d’équipe : {s} (comme un membre la voit)', viewAdmin: 'Vue admin', viewTeam: 'Vue d’équipe…', viewTeamT: 'Voir l’inventaire comme quelle équipe ?', viewTeamX: 'Seulement les boîtes et fioles de cette équipe, sans les boutons d’admin. Ce que vous ajoutez va à cette équipe.', allTeams: 'Admin · toutes les équipes', backupAll: '⬇ Sauvegarder toutes les équipes', 'act_backup-all': 'Sauvegarde de toutes les équipes', 'act_restore-all': 'Équipe restaurée depuis une sauvegarde', bkStep: 'Sauvegarde : {s}…', bkImgs: 'Sauvegarde : images {i}/{n}…', bkZip: 'Sauvegarde : création du fichier ({p} %)…', bkDone: 'Sauvegarde prête : {t} équipes, {v} éléments, {l} lignes de journal, {i} images ({m} manquantes)', bkFail: 'Échec de la sauvegarde : {s}', raTitle: 'Restaurer quelle équipe ?', raText: 'Sauvegarde du {d} : les fioles, boîtes, pièces, formats et rappels de l’équipe choisie sont remis (même identifiant = la version sauvegardée l’emporte ; rien d’autre n’est supprimé). Les images aussi.', raInto: 'Restaurer {s} dans quelle équipe ?', raSure: 'Restaurer {n} éléments et {i} images de {s} dans l’équipe {t} ?', raDone: '{n} éléments et {i} images restaurés dans {t}', raOnlyAdmin: 'Seule l’équipe Admin peut restaurer une sauvegarde de toutes les équipes.',  change: 'Changer', switchTitle: 'Passer sur l’équipe {s} ?', switchText: 'L’inventaire montrera l’équipe {s} au lieu de {c}, jusqu’à ce que vous changiez de nouveau (Réglages → Working for).', switchGo: 'Changer et ouvrir {b}', switchCreate: 'Créer la boîte dans {s}',  tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
+    tmRename: 'Renommer', reloadAll: 'Tout recharger', reloadAsk: 'Refaire la copie de cet appareil depuis la base ? Rien n’est supprimé dans la base.', reloadDone: 'Base : {n} fioles (toutes équipes) · sur cet appareil : {l}', viewAsTxt: 'Vue d’équipe : {s} (comme un membre la voit)', viewAdmin: 'Vue admin', viewPick: 'Choisir la vue', viewPickT: 'Quelle vue ?', viewPickX: 'Admin : toutes les équipes, avec les boutons d’admin. Une équipe : seulement ses boîtes et ses fioles, comme un membre les voit.', viewTeam: 'Vue d’équipe…', viewTeamT: 'Voir l’inventaire comme quelle équipe ?', viewTeamX: 'Seulement les boîtes et fioles de cette équipe, sans les boutons d’admin. Ce que vous ajoutez va à cette équipe.', allTeams: 'Admin · toutes les équipes', backupAll: '⬇ Sauvegarder toutes les équipes', 'act_backup-all': 'Sauvegarde de toutes les équipes', 'act_restore-all': 'Équipe restaurée depuis une sauvegarde', bkStep: 'Sauvegarde : {s}…', bkImgs: 'Sauvegarde : images {i}/{n}…', bkZip: 'Sauvegarde : création du fichier ({p} %)…', bkDone: 'Sauvegarde prête : {t} équipes, {v} éléments, {l} lignes de journal, {i} images ({m} manquantes)', bkFail: 'Échec de la sauvegarde : {s}', raTitle: 'Restaurer quelle équipe ?', raText: 'Sauvegarde du {d} : les fioles, boîtes, pièces, formats et rappels de l’équipe choisie sont remis (même identifiant = la version sauvegardée l’emporte ; rien d’autre n’est supprimé). Les images aussi.', raInto: 'Restaurer {s} dans quelle équipe ?', raSure: 'Restaurer {n} éléments et {i} images de {s} dans l’équipe {t} ?', raDone: '{n} éléments et {i} images restaurés dans {t}', raOnlyAdmin: 'Seule l’équipe Admin peut restaurer une sauvegarde de toutes les équipes.',  change: 'Changer', switchTitle: 'Passer sur l’équipe {s} ?', switchText: 'L’inventaire montrera l’équipe {s} au lieu de {c}, jusqu’à ce que vous changiez de nouveau (Réglages → Working for).', switchGo: 'Changer et ouvrir {b}', switchCreate: 'Créer la boîte dans {s}',  tmCurrent: 'vous travaillez pour cette équipe', tmWho: 'Personnes', tmWhoNone: 'Personne n’a encore utilisé cette équipe.', tmWhoLine: 'dernière activité {l} · première {f} · {n} actions', tmPass: 'Mot de passe', tmNameAsk: 'Nouveau nom :', tmPassAsk: 'Nouveau mot de passe pour {s} (6 caractères ou plus) :', tmPassDone: 'Mot de passe changé pour {s}',
     tmDelAsk: "Supprimer l'équipe {s} et tout son inventaire ? C'est définitif.", tmAdded: 'Équipe {s} ajoutée', tmErr: 'Erreur : {s}',
     lgId: 'Votre ID', lgNeedId: "Entrez votre ID (ce qui est avant @malaghan.org.nz).", logs: "Journal d'activité", logsNone: 'Aucune activité.', logsPending: 'pas encore envoyé', logsFilter: 'Filtrer (nom, action, marqueur…)',
     logsHelp: 'Qui a fait quoi, et quand (300 dernières actions, ou tout sur la période choisie). Le journal ne peut pas être modifié.',
@@ -3093,12 +3098,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.25"></script>
-<script src="inventory.js?v=1.25"></script>
-<script src="sync.js?v=1.25"></script>
-<script src="verify.js?v=1.25"></script>
-<script src="citations.js?v=1.25"></script>
-<script src="reorg.js?v=1.25"></script>
-<script src="fill.js?v=1.25"></script>
+<script src="boxes.js?v=1.26"></script>
+<script src="inventory.js?v=1.26"></script>
+<script src="sync.js?v=1.26"></script>
+<script src="verify.js?v=1.26"></script>
+<script src="citations.js?v=1.26"></script>
+<script src="reorg.js?v=1.26"></script>
+<script src="fill.js?v=1.26"></script>
 </body>
 </html>

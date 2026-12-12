@@ -424,10 +424,12 @@ function renderAccount(){
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin)); $('accActAs').classList.add('hidden');   // v0.64 : plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));
+  $('viewBtn').classList.toggle('hidden', !(team && team.is_admin));
   // v1.14 : bascule vue admin (toutes les équipes) / vue d'équipe (comme un membre de cette équipe)
   if (team && team.is_admin){
     const v = store.get('viewAs', ''), vn = v && (teams.find(x => x.id === v) || {}).name;
-    $('workFor').classList.toggle('asteam', !!v);
+    $('workFor').classList.toggle('asteam', !!v); $('viewBtn').classList.toggle('asteam', !!v);
+    $('viewBtn').title = v ? t('viewAsTxt', { s: vn || '?' }) : t('allTeams');
     $('workForTxt').textContent = v ? t('viewAsTxt', { s: vn || '?' }) : t('allTeams');
     $('workForBtn').textContent = v ? t('viewAdmin') : t('viewTeam'); $('workForBtn').classList.remove('hidden');
   }
@@ -445,6 +447,18 @@ $('workForBtn').onclick = async () => {
     const id = await choose({ title: t('viewTeamT'), text: t('viewTeamX'), options: teams.filter(x => !x.is_admin).map(x => ({ label: x.name, value: x.id })) });
     if (!id) return; store.set('viewAs', id);
   }
+  if (window.Inventory) Inventory.home(); renderAccount(); renderRegister();
+};
+// téléphone (v1.26) : bouton œil → petite fenêtre : vue admin (toutes les équipes) ou une équipe ; la vue en cours en noir
+$('viewBtn').onclick = async () => {
+  if (!team || !team.is_admin) return;
+  try { await loadTeams(); } catch (e){}
+  const cur = store.get('viewAs', '');
+  const id = await choose({ title: t('viewPickT'), text: t('viewPickX'), options: [{ label: t('allTeams'), value: '@admin', primary: !cur },
+    ...teams.filter(x => !x.is_admin).map(x => ({ label: x.name, value: x.id, primary: x.id === cur }))] });
+  if (!id) return;
+  const v = id === '@admin' ? '' : id; if (v === cur) return;
+  store.set('viewAs', v);
   if (window.Inventory) Inventory.home(); renderAccount(); renderRegister();
 };
 // admin : la copie locale est refaite depuis la base (rien n'est supprimé dans la base) ; dit ce que la base contient
