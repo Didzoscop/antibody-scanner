@@ -772,6 +772,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v1.33** : boîte ouverte sur téléphone debout : légende des lasers sous la grille, entre ‹ › et les boutons (Review,
   Backup, CSV, Delete) ; `legend` la déplace dans `.boxview`. Cartes d'anticorps : RRID dans la police pixel (avant :
   police à chasse fixe du système), .85rem.
+- **v1.34** : fiche sur téléphone debout : titre seul sur sa ligne, puis ‹ pastille › (un titre long faisait descendre ›).
+  Cartes d'anticorps : RRID en 1rem ; Lot, fabricant et date plus serrés (interligne 1,15 / 1,1, sans écart entre lignes).
 
 ## Inventaire (inventory.js, v0.25)
 
