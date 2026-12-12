@@ -737,6 +737,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     Cancel : déplacements oubliés (confirmation), boîte encore vide → la garder ou la supprimer. Portrait : nouvelle boîte en
     haut, la page défile ; téléphone couché : Undo / Redo en haut à droite. Testé hors connexion (1024 × 768, 375 × 812, 844 × 390).
 
+- **v1.24** : case « + Nouvelle boîte » à la hauteur des autres cases (`.newbox` en flex). Admin : un « + » à la fin de chaque
+  équipe (`newTile(team)` → `Boxes.openSetup({ team })` : équipe pré-remplie, modifiable). Fenêtre « La nouvelle boîte est-elle
+  rangée comme ceci ? » : grille calculée sur la largeur intérieure de la fenêtre (téléphone : plus de défilement horizontal).
+  Remplir en portrait : Undo / Redo au-dessus des deux boîtes, collés en haut en défilant (sticky).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

@@ -68,7 +68,7 @@ async function renderBoxes(list, recs){
     el.querySelector('div').appendChild(bar);
   };
   // case « + Nouvelle boîte » en dernier (v1.23) : boîte vide, ou remplie tout de suite avec des anticorps d'autres boîtes (fill.js)
-  const newTile = () => { const li = document.createElement('li'); li.className = 'newbox'; const b = document.createElement('button'); b.type = 'button'; b.className = 'rrow'; b.innerHTML = ICON.box + ICON.plus + '<span></span>'; b.lastChild.textContent = t('nbTile'); b.onclick = newBox; li.appendChild(b); list.appendChild(li); };
+  const newTile = team => { const li = document.createElement('li'); li.className = 'newbox'; const b = document.createElement('button'); b.type = 'button'; b.className = 'rrow'; b.innerHTML = ICON.box + ICON.plus + '<span></span>'; b.lastChild.textContent = t('nbTile'); b.onclick = () => newBox(team); li.appendChild(b); list.appendChild(li); };
   if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; newTile(); return; }
   // réorganisation en cours sur cet appareil (v1.19) : bandeau pour la reprendre
   const rb = window.Reorg ? Reorg.boxes() : [];
@@ -81,8 +81,8 @@ async function renderBoxes(list, recs){
   for (const id of [...groups.keys()].sort((a, b) => name(a).localeCompare(name(b)))){
     const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = name(id); list.appendChild(li);
     for (const b of groups.get(id)) boxRow(b);
+    newTile(id);   // « + » à la fin de chaque équipe (admin) : l'équipe est pré-remplie
   }
-  newTile();
 }
 // ordre des boîtes de la liste (flèches ‹ › de la boîte ouverte) : par nom ; admin : par équipe puis par nom
 function boxOrder(){
@@ -91,10 +91,10 @@ function boxOrder(){
   const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
   return bs.sort((a, b) => name(Sync.tidOf(a)).localeCompare(name(Sync.tidOf(b))) || byName(a, b));
 }
-async function newBox(){
+async function newBox(team){
   const c = await choose({ title: t('nbTitle'), text: t('nbText'), options: [{ label: t('nbFill'), value: 'fill', primary: true }, { label: t('nbEmpty'), value: 'empty' }] });
   if (!c) return;
-  Boxes.openSetup({ onCreate: b => { if (c === 'fill' && window.Fill) Fill.open(b.id); else { openBox = b.id; renderRegister(); } } });
+  Boxes.openSetup({ team, onCreate: b => { if (c === 'fill' && window.Fill) Fill.open(b.id); else { openBox = b.id; renderRegister(); } } });
 }
 // point d'état en bas à droite de chaque case : rouge = lecture ratée (scan partiel ou rien lu), vert = vérifiée par
 // la personne ou confirmée par Antibody Registry, orange = vérification manuelle nécessaire ; rien sinon (pas encore lu

@@ -130,7 +130,7 @@ async function openBoxSetup(opts = {}){
     try { await Sync.loadTeams(); } catch (e){}
     const sel = $('bsTeam'); sel.innerHTML = `<option value="">${t('boxTeamPick')}</option>`;
     for (const tm of Sync.teams.filter(x => !x.is_admin)){ const o = document.createElement('option'); o.value = tm.id; o.textContent = tm.name; sel.appendChild(o); }
-    sel.value = '';
+    sel.value = opts.team && Sync.teams.some(x => x.id === opts.team) ? opts.team : '';   // « + » d'une équipe (admin) : pré-rempli, modifiable
   }
   // boîtes commencées
   const list = $('bsBoxes'), n = await counts(); list.innerHTML = '';

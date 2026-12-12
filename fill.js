@@ -81,7 +81,9 @@ function askOk(){
   const nb = bx(F.newId), d = $('flOkDlg');
   $('flOkTxt').textContent = t('flOkTxt', { s: nb.name, n: ids.length });
   d.showModal();
-  const g = $('flOkGrid'); g.style.width = Math.min(innerWidth * .86, 560) + 'px'; g.style.height = Math.min(innerHeight * .5, 480) + 'px';
+  // la grille tient dans la fenêtre (téléphone : avant, il fallait défiler de gauche à droite)
+  const g = $('flOkGrid'), cs = getComputedStyle(d), cw = d.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  g.style.width = Math.max(150, Math.min(cw, 560)) + 'px'; g.style.height = Math.max(150, Math.min(innerHeight * .45, 480, cw * (nb.layout.rows + .6) / (nb.layout.cols + .6) + 4 * nb.layout.rows)) + 'px';
   const { occ } = occOf(F.newId); Boxes.drawGrid(g, nb.layout, { occupied: occ });
 }
 async function applyAll(){

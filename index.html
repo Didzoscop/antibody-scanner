@@ -267,11 +267,13 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .fl-name b{font-size:1.15rem}.fl-name small{font-size:.8rem;color:var(--muted);font-weight:700}
 .fl-grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .fillpg .ro-hist{flex:none}
-.flok{max-width:min(620px,94vw)}.flok .row{justify-content:flex-end;flex-wrap:wrap}
+.flok{max-width:min(620px,94vw);box-sizing:border-box;overflow-x:hidden}.flok h3{margin-top:0}.flok .row{justify-content:flex-end;flex-wrap:wrap}
 .fl-okgrid{display:flex;align-items:center;justify-content:center;margin:.5rem auto}
 @media (orientation:portrait){
   .fillpg.open{overflow-y:auto}.fl-body{flex-direction:column;flex:none}.fl-side{flex:none}.fl-grid{flex:none}
   .fl-new{order:-1}
+  /* Undo / Redo au-dessus des deux boîtes (v1.24), restent visibles en défilant */
+  .fillpg .ro-hint{order:1}.fillpg .ro-hist{order:2;position:sticky;top:-.6rem;z-index:5;background:var(--bg);padding:.3rem 0}.fl-body{order:3}
 }
 @media (orientation:landscape) and (max-height:560px){
   .fillpg{gap:.3rem;padding-top:.35rem;padding-bottom:.35rem}.fl-top .ro-mode{padding:.15rem .5rem}.fl-top .ro-mode > span{display:none}
@@ -281,8 +283,8 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
   .fillpg .ro-hint{margin-top:-.2rem}
 }
 /* case « + » à la fin de la liste des boîtes (v1.23) */
-.newbox .rrow{display:flex;border-style:dashed;align-items:center;justify-content:center;gap:.6rem;min-height:72px;font-weight:700}
-.newbox .rrow svg{width:24px;height:24px;flex:none}
+.newbox{display:flex}.newbox .rrow{flex:1;display:flex;border-style:dashed;align-items:center;justify-content:center;gap:.6rem;min-height:72px;font-weight:700;font-size:1.05rem}
+.newbox .rrow svg{width:30px;height:30px;flex:none}
 /* flèches ‹ › d'une boîte à l'autre (v1.23) */
 .bv-nav{width:40px;height:40px;min-width:40px;padding:0;margin:0;flex:none;font-size:1.5rem;font-weight:700;line-height:1;align-self:center}
 .reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.45rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem;outline:6px dashed #E8812F;outline-offset:-6px}
@@ -1259,12 +1261,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.23"></script>
-<script src="engine.js?v=1.23"></script>
-<script src="reader.js?v=1.23"></script>
+<script src="mascot.js?v=1.24"></script>
+<script src="engine.js?v=1.24"></script>
+<script src="reader.js?v=1.24"></script>
 <script>
 'use strict';
-const VERSION = 'v1.23';
+const VERSION = 'v1.24';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3078,12 +3080,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.23"></script>
-<script src="inventory.js?v=1.23"></script>
-<script src="sync.js?v=1.23"></script>
-<script src="verify.js?v=1.23"></script>
-<script src="citations.js?v=1.23"></script>
-<script src="reorg.js?v=1.23"></script>
-<script src="fill.js?v=1.23"></script>
+<script src="boxes.js?v=1.24"></script>
+<script src="inventory.js?v=1.24"></script>
+<script src="sync.js?v=1.24"></script>
+<script src="verify.js?v=1.24"></script>
+<script src="citations.js?v=1.24"></script>
+<script src="reorg.js?v=1.24"></script>
+<script src="fill.js?v=1.24"></script>
 </body>
 </html>
