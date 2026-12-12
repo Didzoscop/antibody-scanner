@@ -695,6 +695,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Testé hors connexion : tri laser + 1 case vide + nouvelle ligne (V A1–B2, B C1–C2, YG D1–D4, R boîte suivante), boîte avec
     A1-B2 fusionnée confirmée (fusion supprimée, aucune case en double) ; 1400 × 850, 375 × 812, 844 × 390.
 
+- **v1.21** (réorganisation, captures de l'utilisateur : boîte petite en portrait, coupée en paysage) :
+  - Portrait : la page défile, la grille prend toute la largeur (hauteur du conteneur calculée d'après la largeur dans
+    `drawGrid` de reorg.js) ; ‹ › de part et d'autre de la consigne, au-dessus de la grille ; boutons et bandeaux resserrés ;
+    Nouveau tri et liste sous la grille. Boîte 9 × 9 à 375 px : cases de 33 px (avant ~20).
+  - Paysage (hauteur ≤ 560 px) : `.reorg` en grille à deux colonnes : à gauche l'en-tête (`.ro-headw` : mode, boutons 2 × 2,
+    boîtes, bandeaux) puis Nouveau tri et la liste ; à droite la grille sur toute la hauteur, consigne et Undo / Redo sur une
+    ligne au-dessus. 844 × 390, 9 × 9 : grille entière visible, cases de 30 px (avant : rangée A coupée).
+  - Barre de défilement : piste couleur papier, pouce collé au trait (plus de liseré bleu).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

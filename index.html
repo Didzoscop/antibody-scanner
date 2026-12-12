@@ -253,6 +253,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 /* Réorganiser (v1.19) : brouillon d'une ou plusieurs boîtes ; cadre orange en pointillés = mode réorganisation */
 .reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.45rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem;outline:6px dashed #E8812F;outline-offset:-6px}
 .reorg.open{display:flex}
+.ro-headw{display:flex;flex-direction:column;gap:.45rem;flex:none}
 .ro-top{display:flex;align-items:center;gap:.5rem .8rem;flex-wrap:wrap;flex:none}
 .ro-mode{flex:1 1 360px;min-width:0;display:flex;align-items:center;gap:.25rem .8rem;flex-wrap:wrap;border:3px solid var(--ink);padding:.3rem .6rem;background:repeating-linear-gradient(135deg,#FFE3C7 0 12px,#FFF1E2 12px 24px)}
 .ro-mode > b{text-transform:uppercase;letter-spacing:.05em}
@@ -282,10 +283,10 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .ro-side{flex:1;min-height:0;display:flex;flex-direction:column;border:3px solid var(--ink);background:var(--paper);padding:.4rem 0 .4rem .5rem}
 .ro-shd{flex:none;padding-right:.5rem}
 .ro-list{flex:1;min-height:0;overflow-y:auto;padding-right:.35rem}
-@supports not selector(::-webkit-scrollbar){.ro-list{scrollbar-color:var(--ink) #DCE8F1}}
+@supports not selector(::-webkit-scrollbar){.ro-list{scrollbar-color:var(--ink) var(--paper)}}
 .ro-list::-webkit-scrollbar{width:14px}
-.ro-list::-webkit-scrollbar-track{background:#DCE8F1;border-left:3px solid var(--ink)}
-.ro-list::-webkit-scrollbar-thumb{background:var(--ink);border:3px solid #DCE8F1;border-left-width:5px}
+.ro-list::-webkit-scrollbar-track{background:var(--paper);border-left:3px solid var(--ink)}
+.ro-list::-webkit-scrollbar-thumb{background:var(--ink);border:2px solid var(--paper);border-left:0}
 .ro-list::-webkit-scrollbar-button{display:none}
 .ro-merge{margin:0;border:3px solid #E8812F;background:#FFF1E2;padding:.3rem .6rem;font-weight:700;font-size:.85rem;flex:none}
 #roSortDlg .rocheck{display:flex;gap:.5rem;align-items:center;font-weight:700;margin:.5rem 0}#roSortDlg .rocheck input{width:22px;height:22px;accent-color:var(--ink)}
@@ -330,25 +331,42 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 #roSortDlg .ronum{display:flex;gap:.4rem;align-items:center}#roSortDlg .ronum input{width:5em;text-align:center}#roSortDlg .ronum .btn{margin:0;min-height:40px;min-width:44px;padding:0}
 #roSortDlg .ro-sum{font-weight:700;margin:.6rem 0}#roSortDlg .ro-sum.bad{color:#C0392B}
 @media (orientation:portrait){
-  .ro-body{flex-direction:column}
-  .ro-col{width:auto;order:2;flex:0 0 auto;max-height:34vh}
-  .reorg.ph-plan .ro-col{max-height:46vh}
-  .ro-col .ro-sort{min-height:38px}
-  .ro-main{order:1}
-  .ro-mode > span{font-size:.78rem}
-  .ro-nav{width:34px;height:34px;font-size:1.2rem}.ro-grid{margin:0 40px}
-  .ro-acts{width:100%}.ro-acts .btn{flex:1 1 auto;padding:0 .5rem;font-size:.82rem}
+  .reorg.open{overflow-y:auto}
+  .ro-body{flex:none;flex-direction:column}
+  .ro-col{width:auto;order:2;flex:none}
+  .ro-side{max-height:55vh}
+  .ro-col .ro-sort{min-height:40px}
+  .ro-main{order:1;flex:none}
+  .ro-gwrap{flex:none}
+  .ro-grid{margin:0}
+  .ro-hint{min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 46px;font-size:.8rem}
+  .ro-nav{width:38px !important;height:38px !important;top:calc(-40px - .35rem) !important;font-size:1.2rem}
+  #roPrev{left:0 !important}#roNext{left:auto !important;right:0}
+  .ro-mode{padding:.25rem .45rem}.ro-mode > b{font-size:.85rem}.ro-mode > span{font-size:.7rem}.ro-steps{font-size:.68rem}
+  .ro-acts{width:100%;gap:.3rem}.ro-acts .btn{flex:1 1 40%;min-height:34px;padding:0 .4rem;font-size:.74rem}
+  .ro-add{width:96px;font-size:.62rem}.ro-add i{width:14px;height:14px}
+  .ro-chip{padding:.15rem .45rem}.ro-chip svg{width:20px;height:20px}.ro-chip b{font-size:.88rem}
+  .ro-merge,.ro-stale{font-size:.74rem;padding:.2rem .45rem}
 }
 @media (orientation:landscape) and (max-height:560px){
-  .reorg{padding-left:calc(.6rem + var(--holder, 0px));padding-right:calc(.6rem + var(--holder, 0px));gap:.3rem}
-  .ro-mode{padding:.15rem .4rem;flex-basis:200px}.ro-mode > span{display:none}
-  .ro-acts .btn{min-height:34px;font-size:.78rem;padding:0 .55rem}
-  .ro-add{width:92px;font-size:.62rem}.ro-add i{width:14px;height:14px}
-  .ro-chip{padding:.1rem .4rem}.ro-chip svg{width:18px;height:18px}.ro-chip b{font-size:.85rem}
-  .ro-col{width:210px;font-size:.85rem}.ro-col .ro-sort{min-height:34px;font-size:.8rem}
+  .reorg.open{display:grid;grid-template-columns:min(300px, 38vw) 1fr;grid-template-rows:auto 1fr;gap:.35rem .6rem;padding:.5rem calc(.5rem + var(--holder, 0px))}
+  .ro-headw{grid-column:1;grid-row:1;gap:.3rem;min-width:0}
+  .ro-body{display:contents}
+  .ro-col{grid-column:1;grid-row:2;width:auto;min-height:0;font-size:.85rem;gap:.3rem}
+  .ro-main{grid-column:2;grid-row:1 / -1;min-height:0;min-width:0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:.3rem}
+  .ro-hint{grid-column:1;grid-row:1;align-self:center;font-size:.78rem;text-align:left}
+  .ro-hist{grid-column:2;grid-row:1}
+  .ro-gwrap{grid-column:1 / -1;grid-row:2;min-height:0}
+  .ro-top{flex-direction:column;align-items:stretch;gap:.3rem}
+  .ro-mode{flex:none;padding:.15rem .4rem}.ro-mode > span{display:none}.ro-mode > b{font-size:.8rem}.ro-steps{font-size:.65rem}
+  .ro-acts{gap:.25rem}.ro-acts .btn{flex:1 1 40%;min-height:30px;font-size:.7rem;padding:0 .35rem}
+  .ro-boxes{gap:.35rem}
+  .ro-add{width:84px;font-size:.58rem}.ro-add i{width:12px;height:12px}
+  .ro-chip{padding:.05rem .35rem}.ro-chip svg{width:16px;height:16px}.ro-chip b{font-size:.8rem}.ro-chip small{font-size:.65rem}
+  .ro-merge,.ro-stale{font-size:.68rem;padding:.15rem .4rem}
+  .ro-col .ro-sort{min-height:32px;font-size:.78rem}
   .ro-nav{width:32px;height:32px;font-size:1.2rem}.ro-grid{margin:0 38px}
-  .ro-hist .iconbtn{width:38px;height:38px}
-  .ro-hint{font-size:.78rem}
+  .ro-hist .iconbtn{width:34px;height:34px}.ro-hist > span{font-size:.72rem}
 }
 /* fiche : fiole précédente / suivante de la même boîte (v1.19) ; ordinateur : de part et d'autre de la fiche */
 .fhead .ficnav{margin:0;min-height:0;width:36px;height:36px;padding:0;font-size:1.4rem;line-height:1;flex:none}
@@ -1056,6 +1074,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <!-- choix dans une liste (CSV, équipe, boîte…) : choose({ title, text, options }) -->
 <!-- Réorganiser des boîtes (v1.19, reorg.js) : brouillon, liste des mouvements, vérification, confirmation -->
 <section class="reorg" id="reorgPage" aria-modal="true">
+  <div class="ro-headw">
   <div class="ro-top">
     <div class="ro-mode"><b data-i18n="roMode"></b><span data-i18n="roModeTxt"></span>
       <ol class="ro-steps"><li data-s="edit" data-i18n="roStep1"></li><li data-s="plan" data-i18n="roStep2"></li><li data-s="verify" data-i18n="roStep3"></li></ol></div>
@@ -1064,6 +1083,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <p class="ro-stale hidden" id="roStale"><span id="roStaleTxt"></span><button class="btn" type="button" id="roRestart" data-i18n="roRestart"></button></p>
   <div class="ro-boxes"><button class="ro-add" type="button" id="roAdd"><i id="roAddIc"></i><span data-i18n="roMulti"></span></button><div class="ro-chips" id="roChips"></div></div>
   <p class="ro-merge hidden" id="roMerge"></p>
+  </div>
   <div class="ro-body">
     <div class="ro-col"><button class="btn primary ro-sort" type="button" id="roSort" data-i18n="roSort"></button>
       <div class="ro-side"><div class="ro-shd" id="roSideHead"></div><div class="ro-list" id="roSide"></div></div></div>
@@ -1180,12 +1200,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.20"></script>
-<script src="engine.js?v=1.20"></script>
-<script src="reader.js?v=1.20"></script>
+<script src="mascot.js?v=1.21"></script>
+<script src="engine.js?v=1.21"></script>
+<script src="reader.js?v=1.21"></script>
 <script>
 'use strict';
-const VERSION = 'v1.20';
+const VERSION = 'v1.21';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2936,11 +2956,11 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.20"></script>
-<script src="inventory.js?v=1.20"></script>
-<script src="sync.js?v=1.20"></script>
-<script src="verify.js?v=1.20"></script>
-<script src="citations.js?v=1.20"></script>
-<script src="reorg.js?v=1.20"></script>
+<script src="boxes.js?v=1.21"></script>
+<script src="inventory.js?v=1.21"></script>
+<script src="sync.js?v=1.21"></script>
+<script src="verify.js?v=1.21"></script>
+<script src="citations.js?v=1.21"></script>
+<script src="reorg.js?v=1.21"></script>
 </body>
 </html>

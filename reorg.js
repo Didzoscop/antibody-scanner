@@ -196,7 +196,11 @@ function drawGrid(focus){
     else hint = t('roAllDone');
   } else hint = t('roVerTxt');
   $('roHint').textContent = hint; $('roHint').classList.toggle('on', on);
-  Boxes.drawGrid($('roGrid'), lay(id), { occupied: occ, selected: s => D.phase === 'edit' && !!sel && D.pos[sel].box === id && D.pos[sel].pos === s.label, onTap: s => tap(s, at.get(s.label)) });
+  // portrait (v1.21) : la page défile et la grille prend toute la largeur ; sa hauteur suit la largeur
+  const gw = $('roGrid').parentElement, L = lay(id);
+  if (matchMedia('(orientation:portrait)').matches){ const W = gw.clientWidth, c = Math.floor((W - 4 * L.cols) / (L.cols + .6)); gw.style.height = Math.ceil(c * (L.rows + .6) + 4 * (L.rows + 1) + 2) + 'px'; }
+  else gw.style.height = '';
+  Boxes.drawGrid($('roGrid'), L, { occupied: occ, selected: s => D.phase === 'edit' && !!sel && D.pos[sel].box === id && D.pos[sel].pos === s.label, onTap: s => tap(s, at.get(s.label)) });
   const mark = (p, c) => { const e = p && $('roGrid').querySelector(`[data-pos="${CSS.escape(p)}"]`); if (e) e.classList.add(c); };
   if (D.phase !== 'plan') for (const [vid, p] of Object.entries(D.pos)) if (p.box === id && !same(p, D.orig[vid])) mark(p.pos, 'ro-moved');
   mark(from, 'ro-from'); mark(to, 'ro-to');
