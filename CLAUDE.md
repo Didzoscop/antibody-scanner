@@ -751,6 +751,11 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   en cours). Il ouvre `choose()` : « Admin · toutes les équipes » ou une équipe (vue en cours en noir) → `store viewAs`. Ordinateur :
   bandeau inchangé. Pas testé connecté (bouton vérifié visuellement).
 
+- **v1.27** : fiche sur téléphone : carte d'emplacement qui ne déborde plus (boutons Open box / Move sur une 2e ligne, moitié de
+  largeur chacun). Fiche ajoutée à la main sans image : « Scan » au lieu de « Rescan » (bouton téléphone `btnRescanP`), et
+  textes de premier scan (`rescanFirst` : firstOn, firstTag « Scanning: … », firstDone « Label added ») au lieu de « le prochain
+  scan remplace … ».
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
