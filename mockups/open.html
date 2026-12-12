@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Maquette : couleur du bouton « open » des cartes d'anticorps</title>
+<style>
+@font-face{font-family:ByteBounce;src:url(../fonts/ByteBounce.ttf)}
+:root{--ink:#1A1A1A;--bg:#CFE4F2;--paper:#F1F7FB;--muted:#5B6B78;--b:3px}
+body{margin:0;padding:24px;background:var(--bg);font-family:ByteBounce,'Pixelify Sans',monospace;color:var(--ink)}
+h1{font-size:1.2rem;letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+p.n{margin:0 0 22px;color:var(--muted);font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:28px 22px}
+h2{font-size:.95rem;margin:0 0 8px;letter-spacing:.05em}
+h2 small{font-weight:400;color:var(--muted)}
+.card{position:relative;display:flex;height:128px;box-shadow:4px 4px 0 var(--ink)}
+.main{flex:1;border:var(--b) solid var(--ink);border-right:0;background:var(--paper);padding:.5rem .7rem;display:grid;grid-template-columns:64px 1fr;grid-template-rows:auto 1fr auto;column-gap:.7rem;row-gap:.3rem;min-width:0;position:relative}
+.ttl{grid-column:1/-1;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:1.4rem}
+.vial{position:absolute;top:.45rem;right:.5rem;width:12px;height:16px;border:2px solid var(--ink);box-sizing:border-box;border-top-width:5px}
+.img{width:64px;height:50px;background:linear-gradient(#e8e4d8,#cfc8b5);border:1px solid #999}
+.txt{display:flex;flex-direction:column;gap:.1rem;min-width:0;font-size:.75rem;line-height:1.15}
+.txt .mk,.txt .when{font-size:.9rem;line-height:1.1}
+.foot{grid-column:1/-1;display:flex;align-items:flex-end;gap:.5rem;min-width:0}
+.rr{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.badge{margin-left:auto;font-size:.7rem;color:#2E9E5B;border:2px solid #2E9E5B;padding:.1rem .4rem;white-space:nowrap}
+.locol{width:74px;flex:none;background:var(--ink);color:var(--paper);border:var(--b) solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem}
+.locol i{width:13px;height:13px;border:2px solid currentColor;box-sizing:border-box}
+.locol b{font-size:1.45rem;line-height:1}.locol small{font-size:.62rem;opacity:.85}
+.locol em{font-style:normal;font-size:.78rem;font-weight:700;padding:.2rem .4rem;margin-top:.25rem;white-space:nowrap}
+/* variantes */
+.v0 em{background:#E8812F;color:var(--ink)}
+.v1 em{background:var(--bg);color:var(--ink)}
+.v2 em{background:var(--paper);color:var(--ink)}
+.v3 em{background:none;color:var(--paper);border:2px solid var(--paper);padding:.1rem .35rem}
+.v4 em{background:#2E9E5B;color:var(--paper)}
+.v5 em{background:#F2D35B;color:var(--ink)}
+.v6 em{background:none;color:var(--bg);text-decoration:underline;text-underline-offset:3px}
+.v7 .locol{background:var(--bg);color:var(--ink)}.v7 em{background:var(--ink);color:var(--paper)}
+.v8 .locol{background:#3E6E91;border-color:var(--ink)}.v8 em{background:var(--paper);color:var(--ink)}
+</style></head><body>
+<h1>Bouton « open » des cartes d'anticorps</h1>
+<p class="n">Seule change la couleur du bouton « open › » (et, pour G et H, celle de la colonne). Carte CD4 · Alexa Fluor 750 de ta capture.</p>
+<div class="grid" id="g"></div>
+<script>
+const V = [
+  ['Actuel', 'orange'],
+  ['A', 'bleu pastel du fond de l\'app'],
+  ['B', 'blanc papier'],
+  ['C', 'contour blanc, sans fond'],
+  ['D', 'vert (comme « checked »)'],
+  ['E', 'jaune pâle'],
+  ['F', 'texte bleu souligné, sans bouton'],
+  ['G', 'colonne bleu pastel, bouton noir'],
+  ['H', 'colonne bleu ardoise, bouton blanc'],
+];
+const g = document.getElementById('g');
+V.forEach(([n, d], i) => g.insertAdjacentHTML('beforeend', `<div><h2>${n} <small>· ${d}</small></h2>
+<div class="card v${i}"><div class="main"><div class="ttl">CD4 · Alexa Fluor 750</div><span class="vial"></span><div class="img"></div>
+<div class="txt"><span>Cat MCD0427 · Lot 0202</span><span class="mk">CALTAG Laboratories</span><span class="when">09/12/2026, 14:00</span></div>
+<div class="foot"><span class="rr">RRID:AB_10371891</span><span class="badge">checked</span></div></div>
+<div class="locol"><i></i><b>F1</b><small>Box1</small><em>open ›</em></div></div></div>`));
+</script>
+</body></html>

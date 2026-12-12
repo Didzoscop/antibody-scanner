@@ -32,6 +32,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
 - `fill.js` : remplir une nouvelle boîte avec des anticorps d'autres boîtes (brouillon, confirmation).
 - `reorg.js` : page Réorganiser (brouillon d'une ou plusieurs boîtes, nouveau tri, liste des mouvements, confirmation).
+- `boxmap.js` : « Box map » d'une boîte (feuille PDF à coller sur le couvercle, plusieurs designs).
 - `citations.js` : onglet Citations de l'inventaire (listes d'anticorps par manip, paragraphe de citation avec RRID).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
 - `engine.js` : le moteur de scan (`ScanEngine`), indépendant de la caméra : il reçoit les pixels RGBA de la zone.
@@ -775,6 +776,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v1.34** : fiche sur téléphone debout : titre seul sur sa ligne, puis ‹ pastille › (un titre long faisait descendre ›).
   Cartes d'anticorps : RRID en 1rem ; Lot, fabricant et date plus serrés (interligne 1,15 / 1,1, sans écart entre lignes).
 - **v1.35** : le « ? » orange d'un champ incertain (`.fields label.q span::after`) s'ajoutait aussi à la case `.fwrap` (fluorochrome, catalogue) : 2e « ? » sous la case, et le canal du laser, centré sur la case agrandie, mordait sur le bord (signalé sur iPhone, relecture ; touchait aussi la fiche). Règle limitée au titre (`> span:first-child`).
+- **v1.36** :
+  - Cartes d'anticorps : bouton « open › » de la colonne d'emplacement en bleu pastel (`var(--bg)`) au lieu d'orange (variante A de `mockups/open.html`).
+  - **Box map** (`boxmap.js`, `window.BoxMap.open(b)`) : bouton « Box map » (icône imprimante, `ICON.print`) dans la colonne de droite d'une boîte ouverte → fenêtre `#bmDlg` avec aperçu (canvas) : taille en mm (128 × 128 par défaut, 30–400), design (`laser` : bande à la couleur du laser + légende ; `classic` ; `minimal` : marqueur seul ; `detail` : + clone, Cat ; `ink` : blanc sur noir), titre (nom, pièce, date), repères A–I / 1–9, noms des cases vides, page (A4 avec traits de coupe et cadre pointillé, ou page à la taille exacte). Réglages gardés sur l'appareil (`store boxMap`). Un seul dessin (`paint(P, …)`, « peintre » canvas ou jsPDF, en mm) ; texte ajusté (taille réduite avant de couper un mot) ; lettres grecques en une lettre (TCRβ → TCRb). `loadPdf` et `latin` de sync.js exposés sur `window`. Journal : boxmap. Testé : aperçu des 5 designs, PDF A4 rendu (pdf.js) avec traits de coupe, fenêtre à 375 × 812. Pas imprimé pour de vrai.
 
 ## Inventaire (inventory.js, v0.25)
 

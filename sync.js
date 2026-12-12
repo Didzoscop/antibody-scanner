@@ -364,6 +364,7 @@ const ungreek = s => s.replace(/[\u0370-\u03FF]/g, g => { const w = GREEK_W[g.to
   .replace(/ {2,}/g, ' ').replace(/ ([,)\]:;-])/g, '$1').replace(/([(\[-]) /g, '$1').trim();
 const latin = s => ungreek(String(s == null ? '' : s)).replace(/→/g, '->').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/…/g, '...')
   .normalize('NFC').replace(/[^\x00-\xFF]/g, '?');
+window.loadPdf = loadPdf; window.latin = latin;   // aussi pour boxmap.js (v1.36)
 const fmtDay = v => new Date(v + 'T00:00').toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB');
 async function logsPdf(){
   const d = $('lgPdfDlg'); $('lgpFrom').value = $('lgFrom').value; $('lgpTo').value = $('lgTo').value;

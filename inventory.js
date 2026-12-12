@@ -124,7 +124,7 @@ async function renderBox(list, recs, b){
     + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div><button class="btn sm bv-reorg" type="button"></button></div>'
     + '<div class="bv-center"><div class="bv-gwrap"><button class="btn bv-nav bv-prev" type="button">‹</button><div class="bv-grid"></div><button class="btn iconbtn bv-add" type="button"></button><button class="btn bv-nav bv-next" type="button">›</button></div></div>'
     + '<div class="bv-right"><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button>'
-    + '<button class="btn sm bv-backup" type="button"></button><button class="btn sm bv-csv" type="button"></button><span class="bv-sp"></span>'
+    + '<button class="btn sm bv-map" type="button"></button><button class="btn sm bv-backup" type="button"></button><button class="btn sm bv-csv" type="button"></button><span class="bv-sp"></span>'
     + '<button class="btn sm danger bv-del" type="button"></button></div>';
   document.querySelector('.rp-main').classList.add('boxopen');
   // ‹ › : boîte précédente / suivante, dans l'ordre de la liste (en boucle) ; aussi les flèches du clavier
@@ -139,6 +139,7 @@ async function renderBox(list, recs, b){
   const add = li.querySelector('.bv-add'); add.innerHTML = ICON.addvial; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
   add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)
   const ic = (sel, icon, txt) => { const x = li.querySelector(sel); x.innerHTML = ICON[icon] + '<span></span>'; x.lastChild.textContent = txt; return x; };   // icône + texte (v1.00)
+  ic('.bv-map', 'print', t('bmBtn')).onclick = () => window.BoxMap && BoxMap.open(b);   // v1.36 : feuille pour le couvercle
   ic('.bv-backup', 'backup', t('backup')).onclick = () => $('btnBoxBackup').click();
   li.querySelector('.bv-csv').innerHTML = ICON.download + '<span>CSV</span>'; li.querySelector('.bv-csv').onclick = () => $('btnCsv').click();
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou
