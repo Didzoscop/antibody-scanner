@@ -588,6 +588,8 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 .rrow.ab .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4;flex:none}
 .rrow.ab .l3{white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .45rem;overflow:hidden;flex:none}
 .rrow.ab .l3 .badge{margin-left:0}.rrow.ab .l3 .when{font-style:normal}
+/* v1.30 : fabricant et date plus grands (il y avait de la place entre les lignes) */
+.rrow.ab .l3 .mk,.rrow.ab .l3 .when{font-size:.9rem;line-height:1.3}
 /* barre de remplissage sous une boîte de la liste ; margin:0 (v0.92) : la marge des titres (.rrow b) laissait un liseré vide
    en bas de la partie remplie */
 .rrow .fillbar{display:block;height:10px;border:2px solid var(--ink);background:var(--bg);margin-top:.45rem;position:relative;max-width:220px}
@@ -1272,12 +1274,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.29"></script>
-<script src="engine.js?v=1.29"></script>
-<script src="reader.js?v=1.29"></script>
+<script src="mascot.js?v=1.30"></script>
+<script src="engine.js?v=1.30"></script>
+<script src="reader.js?v=1.30"></script>
 <script>
 'use strict';
-const VERSION = 'v1.29';
+const VERSION = 'v1.30';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3109,12 +3111,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.29"></script>
-<script src="inventory.js?v=1.29"></script>
-<script src="sync.js?v=1.29"></script>
-<script src="verify.js?v=1.29"></script>
-<script src="citations.js?v=1.29"></script>
-<script src="reorg.js?v=1.29"></script>
-<script src="fill.js?v=1.29"></script>
+<script src="boxes.js?v=1.30"></script>
+<script src="inventory.js?v=1.30"></script>
+<script src="sync.js?v=1.30"></script>
+<script src="verify.js?v=1.30"></script>
+<script src="citations.js?v=1.30"></script>
+<script src="reorg.js?v=1.30"></script>
+<script src="fill.js?v=1.30"></script>
 </body>
 </html>
