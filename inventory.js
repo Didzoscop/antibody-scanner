@@ -139,7 +139,7 @@ async function renderBox(list, recs, b){
   const add = li.querySelector('.bv-add'); add.innerHTML = ICON.addvial; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
   add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)
   const ic = (sel, icon, txt) => { const x = li.querySelector(sel); x.innerHTML = ICON[icon] + '<span></span>'; x.lastChild.textContent = txt; return x; };   // icône + texte (v1.00)
-  ic('.bv-map', 'print', t('bmBtn')).onclick = () => window.BoxMap && BoxMap.open(b);   // v1.36 : feuille pour le couvercle
+  ic('.bv-map', 'print', t('bmBtn')).onclick = () => window.BoxLabel && BoxLabel.open(b);   // v1.36 : étiquette pour le couvercle
   ic('.bv-backup', 'backup', t('backup')).onclick = () => $('btnBoxBackup').click();
   li.querySelector('.bv-csv').innerHTML = ICON.download + '<span>CSV</span>'; li.querySelector('.bv-csv').onclick = () => $('btnCsv').click();
   // admin : relire toutes les fioles de la boîte (après une amélioration de la lecture) ; celles déjà vérifiées ou

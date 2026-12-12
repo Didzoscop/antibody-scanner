@@ -1,7 +1,9 @@
-/* Box map (v1.36) : feuille à coller sur le couvercle d'une boîte, pour voir les anticorps sans l'ouvrir.
-   - Bouton « Box map » d'une boîte ouverte → fenêtre de réglages (#bmDlg) avec aperçu : taille en mm (128 × 128 par
+/* Box label (v1.36, « Box map » renommé en v1.37) : feuille à coller sur le couvercle d'une boîte, pour voir les anticorps sans l'ouvrir.
+   - Bouton « Box label » d'une boîte ouverte → fenêtre de réglages (#bmDlg) avec aperçu : taille en mm (128 × 128 par
      défaut), design (classique, couleurs des lasers, minimal, détaillé, encre), titre, repères A–I / 1–9, noms des cases
-     vides, page du PDF (A4 avec traits de coupe, ou page à la taille exacte). Réglages gardés sur l'appareil (« boxMap »).
+     vides, page du PDF (A4 avec traits de coupe, ou page à la taille exacte). Réglages gardés sur l'appareil (« boxLabel »).
+   - v1.37 : couleurs pastel (moins d'encre) : bandes et légende des lasers, bandeau du titre, design « cases pastel »
+     (case entière à la couleur pastel du laser) à la place du blanc sur noir.
    - Un seul dessin pour l'aperçu (canvas) et le PDF (jsPDF, chargé à la demande comme le PDF du journal) : `paint(P, …)`
      reçoit un « peintre » (rect, line, text, width) en millimètres.
    - Polices de base du PDF (Helvetica) : lettres grecques écrites en toutes lettres (`latin`, sync.js).
@@ -9,11 +11,13 @@
 (function(){
 'use strict';
 const DEF = { w: 128, h: 128, design: 'laser', header: true, coords: true, empty: true, page: 'a4' };
-const DESIGNS = ['laser', 'classic', 'minimal', 'detail', 'ink'];
-const LCOL = { UV: '#6B4FB8', V: '#3D5BD9', B: '#1F9BC8', YG: '#7E9A0E', R: '#D64545', '': '#9AA4AE' };
+const DESIGNS = ['laser', 'classic', 'minimal', 'detail', 'cells'];
+// couleurs des lasers en pastel (v1.37) : peu d'encre à l'impression, texte noir lisible dessus
+const LCOL = { UV: '#E2D8F6', V: '#D3DDFA', B: '#CDEBF6', YG: '#E4EDC0', R: '#F8D3D3', '': '#E7EAED' };
+const HEAD = '#E6EEF4';
 const LORDER = ['UV', 'V', 'B', 'YG', 'R'];
 const PT = 0.3528;   // 1 pt en mm
-const cfg = () => ({ ...DEF, ...store.get('boxMap', {}) });
+const cfg = () => ({ ...DEF, ...store.get('boxMap', {}), ...store.get('boxLabel', {}) });
 // lettres grecques en une lettre (TCRβ → TCRb, FcεRIα → FceRIa), l'usage des labos, plus court que « epsilon » sur une étiquette
 const G1 = { α: 'a', β: 'b', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'h', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'u', ν: 'n', ξ: 'x', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'u', φ: 'ph', χ: 'ch', ψ: 'ps', ω: 'w' };
 const lat = s => { s = String(s || '').replace(/[\u0370-\u03FF]/g, g => { const l = G1[g.toLowerCase()]; return l ? (g === g.toLowerCase() ? l : l.toUpperCase()) : g; }); return (typeof latin === 'function' ? latin(s) : s).trim(); };
@@ -61,17 +65,17 @@ function paint(P, o, x0, y0){
   if (o.header){
     const hh = Math.max(5, Math.min(10, H * .075));
     const dark = d === 'laser' || d === 'detail';
-    if (dark) P.rect(x0 + pad, y, W - 2 * pad, hh, { fill: ink });
-    const col = dark ? '#FFFFFF' : ink, side = [box.room, new Date().toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB')].filter(Boolean).map(lat).join(' · ');
+    if (dark) P.rect(x0 + pad, y, W - 2 * pad, hh, { fill: HEAD });
+    const col = ink, side = [box.room, new Date().toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB')].filter(Boolean).map(lat).join(' · ');
     const ts = Math.min(hh / PT * .62, 14), ss = Math.max(4, ts * .62);
     const sw = side ? P.width(side, ss, false) : 0;
     const nf = fit(P, box.name, W - 2 * pad - sw - 4, hh, ts, 4, true, 1);
     P.text(nf.lines[0] || '', x0 + pad + 1.2, y + hh / 2, { size: nf.size, bold: true, color: col, align: 'left' });
-    if (side) P.text(side, x0 + W - pad - 1.2, y + hh / 2, { size: ss, color: dark ? '#DDE6EE' : grey, align: 'right' });
+    if (side) P.text(side, x0 + W - pad - 1.2, y + hh / 2, { size: ss, color: grey, align: 'right' });
     if (!dark) P.line(x0 + pad, y + hh, x0 + W - pad, y + hh, { stroke: ink, lw: .35 });
     y += hh + Math.max(1, pad * .6);
   }
-  const present = d === 'laser' ? LORDER.filter(k => vials.some(r => laserOf((r.fields || {}).fluor) === k)) : [];
+  const present = d === 'laser' || d === 'cells' ? LORDER.filter(k => vials.some(r => laserOf((r.fields || {}).fluor) === k)) : [];
   const legH = present.length ? Math.max(3.2, H * .03) : 0;
   const cw = o.coords ? Math.max(2.6, Math.min(5, W / (L.cols + 1) * .4)) : 0, ch = o.coords ? cw : 0;
   const gx = x0 + pad + cw, gy = y + ch, gw = x0 + W - pad - gx, gh = y0 + H - pad - legH - (legH ? 1 : 0) - gy;
@@ -87,8 +91,8 @@ function paint(P, o, x0, y0){
     const r = byPos.get(s.label.split('-')[0]), f = (r && r.fields) || {}, lk = r ? laserOf(f.fluor) : '';
     const ip = Math.min(w, h) * .07;
     if (r){
-      if (d === 'ink') P.rect(x, yy, w, h, { fill: ink });
-      const fg = d === 'ink' ? '#FFFFFF' : ink, sub = d === 'ink' ? '#C9D3DB' : grey;
+      if (d === 'cells') P.rect(x, yy, w, h, { fill: LCOL[lk] });
+      const fg = ink, sub = d === 'cells' ? '#3E4A54' : grey;
       let band = 0;
       if (d === 'laser'){ band = Math.max(1.2, h * (f.fluor && w > 9 ? .3 : .14)); P.rect(x, yy + h - band, w, band, { fill: LCOL[lk] }); }
       const mw = w - 2 * ip, top = yy + ip, avail = h - 2 * ip - band;
@@ -111,7 +115,7 @@ function paint(P, o, x0, y0){
         const tot = m.lh * m.lines.length + (fl.lh || 0) * fl.lines.length;
         const yy2 = block(P, m, x + w / 2, top + Math.max(0, (avail - tot) / 2), fg, true);
         block(P, fl, x + w / 2, yy2, sub, false);
-        if (!showF && f.fluor){ const bf = fit(P, f.fluor, w - 2 * ip, band, Math.min(band / PT * .62, 9), 3, true, 1); block(P, bf, x + w / 2, yy + h - band + (band - bf.lh) / 2, '#FFFFFF', true); }
+        if (!showF && f.fluor){ const bf = fit(P, f.fluor, w - 2 * ip, band, Math.min(band / PT * .62, 9), 3, true, 1); block(P, bf, x + w / 2, yy + h - band + (band - bf.lh) / 2, ink, true); }
       }
     } else if (o.empty){
       const es = Math.min(h / PT * .26, w / PT * .22, 8);
@@ -123,7 +127,7 @@ function paint(P, o, x0, y0){
   if (legH){
     const ly = gy + gh + 1, s = Math.min(legH / PT * .7, 8); let lx = gx;
     for (const k of present){
-      P.rect(lx, ly + legH * .15, legH * .7, legH * .7, { fill: LCOL[k] });
+      P.rect(lx, ly + legH * .15, legH * .7, legH * .7, { fill: LCOL[k], stroke: ink, lw: .15 });
       P.text(k, lx + legH * .85, ly + legH / 2, { size: s, bold: true, color: ink, align: 'left' });
       lx += legH * .85 + P.width(k, s, true) + 2.5;
     }
@@ -167,11 +171,11 @@ function preview(){
   c.width = Math.round(o.w * k * dpr); c.height = Math.round(o.h * k * dpr);
   const ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
   paint(canvasPainter(ctx, k * dpr), o, 0, 0);
-  store.set('boxMap', o);
+  store.set('boxLabel', o);
 }
 
 async function makePdf(){
-  const o = read(); store.set('boxMap', o);
+  const o = read(); store.set('boxLabel', o);
   const go = $('bmGo'); go.disabled = true;
   try { await loadPdf(); } catch (e){ go.disabled = false; toast(t('bmFail')); return; }
   const { jsPDF } = window.jspdf;
@@ -188,16 +192,16 @@ async function makePdf(){
       doc.line(cx + sx * 2, cy, cx + sx * 8, cy); doc.line(cx, cy + sy * 2, cx, cy + sy * 8);
     }
     doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor('#1A1A1A');
-    doc.text(lat('Box map · ' + box.name), x0, 12);
+    doc.text(lat(t('bmBtn') + ' · ' + box.name), x0, 12);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor('#5B6B78');
     doc.text(lat(t('bmPdfNote', { w: o.w, h: o.h })), x0, 17);
   }
   paint(pdfPainter(doc), o, x0, y0);
   if (o.page !== 'exact'){ doc.setDrawColor('#9AA4AE'); doc.setLineWidth(.1); doc.setLineDashPattern([1, 1], 0); doc.rect(x0, y0, o.w, o.h, 'S'); }
-  const name = 'boxmap_' + String(box.name || 'box').replace(/[^\w.-]+/g, '_') + '_' + o.w + 'x' + o.h + 'mm.pdf';
+  const name = 'boxlabel_' + String(box.name || 'box').replace(/[^\w.-]+/g, '_') + '_' + o.w + 'x' + o.h + 'mm.pdf';
   await giveFile(doc.output('blob'), name);
   go.disabled = false; $('bmDlg').close();
-  if (window.Sync && Sync.log) Sync.log('boxmap', box.name, { size: o.w + 'x' + o.h, design: o.design });
+  if (window.Sync && Sync.log) Sync.log('boxlabel', box.name, { size: o.w + 'x' + o.h, design: o.design });
 }
 
 async function open(b){
@@ -215,5 +219,5 @@ for (const id of ['bmW', 'bmH', 'bmDesign', 'bmHeader', 'bmCoords', 'bmEmpty', '
 $('bmReset').onclick = () => { $('bmW').value = DEF.w; $('bmH').value = DEF.h; preview(); };
 $('bmGo').onclick = makePdf;
 $('bmCancel').onclick = () => $('bmDlg').close();
-window.BoxMap = { open };
+window.BoxLabel = { open };
 })();
