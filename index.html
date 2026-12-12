@@ -624,7 +624,7 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 .vcand b{font-size:.85rem}.vcand small{font-size:.72rem;color:var(--muted)}
 .fields input.unsure{border-color:#E8812F;background:#FFF1E2}
 .fields input.missing{border-style:dashed;border-color:var(--muted)}
-.fields label.q span::after{content:' ?';color:#E8812F;font-weight:700}
+.fields label.q > span:first-child::after{content:' ?';color:#E8812F;font-weight:700}
 /* relecture : plein écran, en colonne en portrait, côte à côte en paysage */
 .review{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) calc(.6rem + var(--sr)) env(safe-area-inset-bottom,0) calc(.6rem + var(--sl))}
 .rv-head{display:flex;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:3px solid var(--ink)}
@@ -1286,12 +1286,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.34"></script>
-<script src="engine.js?v=1.34"></script>
-<script src="reader.js?v=1.34"></script>
+<script src="mascot.js?v=1.35"></script>
+<script src="engine.js?v=1.35"></script>
+<script src="reader.js?v=1.35"></script>
 <script>
 'use strict';
-const VERSION = 'v1.34';
+const VERSION = 'v1.35';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3123,12 +3123,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.34"></script>
-<script src="inventory.js?v=1.34"></script>
-<script src="sync.js?v=1.34"></script>
-<script src="verify.js?v=1.34"></script>
-<script src="citations.js?v=1.34"></script>
-<script src="reorg.js?v=1.34"></script>
-<script src="fill.js?v=1.34"></script>
+<script src="boxes.js?v=1.35"></script>
+<script src="inventory.js?v=1.35"></script>
+<script src="sync.js?v=1.35"></script>
+<script src="verify.js?v=1.35"></script>
+<script src="citations.js?v=1.35"></script>
+<script src="reorg.js?v=1.35"></script>
+<script src="fill.js?v=1.35"></script>
 </body>
 </html>
