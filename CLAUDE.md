@@ -774,7 +774,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   police à chasse fixe du système), .85rem.
 - **v1.34** : fiche sur téléphone debout : titre seul sur sa ligne, puis ‹ pastille › (un titre long faisait descendre ›).
   Cartes d'anticorps : RRID en 1rem ; Lot, fabricant et date plus serrés (interligne 1,15 / 1,1, sans écart entre lignes).
-- **v1.35** : le « ? » orange d'un champ incertain (`.fields label.q span::after`) s'ajoutait aussi à la case `.fwrap` (fluorochrome, catalogue) : 2e « ? » sous la case, et le canal du laser, centré sur la case agrandie, mordait sur le bord (signalé sur iPhone, relecture ; touchait aussi la fiche). Règle limitée au titre (`> span:first-child`).
+- **v1.35** : le « ? » orange d'un champ incertain (`.fields label.q span::after`) s'ajoutait aussi à la case `.fwrap` (fluorochrome, catalogue) : 2e « ? » sous la case, et le canal du laser, centré sur la case agrandie, mordait sur le bord (signalé sur iPhone, relecture ; touchait aussi la fiche). Règle limitée au titre (`> span:first-child`).
 
 ## Inventaire (inventory.js, v0.25)
 
