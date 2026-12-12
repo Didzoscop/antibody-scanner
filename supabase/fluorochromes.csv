@@ -1,377 +1,465 @@
-﻿Fluorochrome,Category,Laser,Laser wavelength (nm),Emission peak (nm),Peak channel (Cytek Aurora 5L),Brightness (1-5),Peak channel source
-DAPI,Viability / DNA dye,Ultraviolet,355,460,UV7,4,Cytek Full Spectrum Viewer
-Hoechst 33342,Viability / DNA dye,Ultraviolet,355,460,UV7,4,Cytek Full Spectrum Viewer
-BUV395,Antibody conjugate,Ultraviolet,355,395,UV2,4,Cytek Full Spectrum Viewer
-BUV496,Antibody conjugate,Ultraviolet,355,496,UV7,3,Cytek Full Spectrum Viewer
-BUV563,Antibody conjugate,Ultraviolet,355,563,UV9,3,Cytek Full Spectrum Viewer
-BUV615,Antibody conjugate,Ultraviolet,355,615,UV10,3,Cytek Full Spectrum Viewer
-BUV661,Antibody conjugate,Ultraviolet,355,661,UV11,3,Cytek Full Spectrum Viewer
-BUV737,Antibody conjugate,Ultraviolet,355,737,UV14,3,Cytek Full Spectrum Viewer
-BUV805,Antibody conjugate,Ultraviolet,355,805,UV16,3,Cytek Full Spectrum Viewer
-Ghost 450 UV,Viability / DNA dye,Ultraviolet,355,450,UV6,5,Cytek Full Spectrum Viewer
-Live/Dead UV,Viability / DNA dye,Ultraviolet,355,452,UV6,5,Cytek Full Spectrum Viewer
-BV421,Antibody conjugate,Violet,405,421,V1,5,Cytek Full Spectrum Viewer
-BV480,Antibody conjugate,Violet,405,480,V5,3,Cytek Full Spectrum Viewer
-BV510,Antibody conjugate,Violet,405,510,V7,4,Cytek Full Spectrum Viewer
-BV570,Antibody conjugate,Violet,405,570,V8,3,Cytek Full Spectrum Viewer
-BV605,Antibody conjugate,Violet,405,605,V10,4,Cytek Full Spectrum Viewer
-BV650,Antibody conjugate,Violet,405,650,V11,3,Cytek Full Spectrum Viewer
-BV711,Antibody conjugate,Violet,405,711,V13,3,Cytek Full Spectrum Viewer
-BV750,Antibody conjugate,Violet,405,750,V14,3,Cytek Full Spectrum Viewer
-BV785,Antibody conjugate,Violet,405,785,V15,3,Cytek Full Spectrum Viewer
-eF450,Antibody conjugate,Violet,405,450,V3,3,Cytek Full Spectrum Viewer
-Pacific Blue,Antibody conjugate,Violet,405,455,V3,3,Cytek Full Spectrum Viewer
-Pacific Orange,Antibody conjugate,Violet,405,551,V8,3,Cytek Full Spectrum Viewer
-SuperBright 436,Antibody conjugate,Violet,405,436,V2,4,Cytek Full Spectrum Viewer
-SuperBright 600,Antibody conjugate,Violet,405,600,V10,4,Cytek Full Spectrum Viewer
-SuperBright 645,Antibody conjugate,Violet,405,645,V11,3,Cytek Full Spectrum Viewer
-SuperBright 702,Antibody conjugate,Violet,405,702,V13,3,Cytek Full Spectrum Viewer
-SuperBright 780,Antibody conjugate,Violet,405,780,V15,3,Cytek Full Spectrum Viewer
-VioBlue,Antibody conjugate,Violet,405,452,V3,3,Cytek Full Spectrum Viewer
-VioGreen,Antibody conjugate,Violet,405,530,V7,3,Cytek Full Spectrum Viewer
-KIRAVIA Blue 520,Antibody conjugate,Blue,488,520,B2,4,Cytek Full Spectrum Viewer
-Spark V 423,Antibody conjugate,Violet,405,423,V1,4,Estimated from emission peak
-NovaFluor Blue 510,Antibody conjugate,Blue,488,510,B1,4,Cytek Full Spectrum Viewer
-NovaFluor Blue 610,Antibody conjugate,Blue,488,610,B6,4,Cytek Full Spectrum Viewer
-Live/Dead Violet,Viability / DNA dye,Violet,405,452,V3,5,Cytek Full Spectrum Viewer
-Zombie Violet,Viability / DNA dye,Violet,405,455,V2,5,Cytek Full Spectrum Viewer
-Zombie Aqua,Viability / DNA dye,Violet,405,516,V7,5,Cytek Full Spectrum Viewer
-Zombie Yellow,Viability / DNA dye,Violet,405,575,V10,5,Cytek Full Spectrum Viewer
-Ghost 450 V,Viability / DNA dye,Violet,405,450,V3,5,Cytek Full Spectrum Viewer
-SYTOX Blue,Viability / DNA dye,Violet,405,470,V4,5,Cytek Full Spectrum Viewer
-FITC,Antibody conjugate,Blue,488,519,B2,3,Cytek Full Spectrum Viewer
-AF488,Antibody conjugate,Blue,488,519,B2,4,Cytek Full Spectrum Viewer
-BB515,Antibody conjugate,Blue,488,515,B1,4,Cytek Full Spectrum Viewer
-PerCP,Antibody conjugate,Blue,488,678,B8,2,Cytek Full Spectrum Viewer
-PerCP-Cy5.5,Antibody conjugate,Blue,488,695,B9,3,Cytek Full Spectrum Viewer
-PerCP-eF710,Antibody conjugate,Blue,488,710,B10,3,Cytek Full Spectrum Viewer
-BB630,Antibody conjugate,Blue,488,630,B6,3,Cytek Full Spectrum Viewer
-BB660,Antibody conjugate,Blue,488,660,B7,3,Cytek Full Spectrum Viewer
-BB700,Antibody conjugate,Blue,488,700,B9,3,Cytek Full Spectrum Viewer
-BB755,Antibody conjugate,Blue,488,755,B12,3,Cytek Full Spectrum Viewer
-BB790,Antibody conjugate,Blue,488,790,B14,3,Cytek Full Spectrum Viewer
-AF532,Antibody conjugate,Blue,488,554,B3,3,Cytek Full Spectrum Viewer
-Krome Orange,Antibody conjugate,Violet,405,541,V7,3,Cytek Full Spectrum Viewer
-7-AAD,Viability / DNA dye,Yellow-Green,561,647,YG4,5,Cytek Full Spectrum Viewer
-SYTOX Green,Viability / DNA dye,Blue,488,523,B3,5,Cytek Full Spectrum Viewer
-Live/Dead Green,Viability / DNA dye,Blue,488,530,B3,5,Cytek Full Spectrum Viewer
-Zombie Green,Viability / DNA dye,Blue,488,526,B2,5,Cytek Full Spectrum Viewer
-Ghost 513 Green,Viability / DNA dye,Blue,488,513,B2,5,Cytek Full Spectrum Viewer
-PI,Viability / DNA dye,Yellow-Green,561,617,YG4,5,Cytek Full Spectrum Viewer
-PE,Antibody conjugate,Yellow-Green,561,578,YG1,5,Cytek Full Spectrum Viewer
-PE-CF594,Antibody conjugate,Yellow-Green,561,612,YG3,4,Cytek Full Spectrum Viewer
-PE-Cy5,Antibody conjugate,Yellow-Green,561,667,YG5,3,Cytek Full Spectrum Viewer
-PE-Cy5.5,Antibody conjugate,Yellow-Green,561,695,YG7,3,Cytek Full Spectrum Viewer
-PE-Cy7,Antibody conjugate,Yellow-Green,561,785,YG9,4,Cytek Full Spectrum Viewer
-PE/Dazzle 594,Antibody conjugate,Yellow-Green,561,612,YG3,4,Cytek Full Spectrum Viewer
-PE/Fire 640,Antibody conjugate,Yellow-Green,561,640,YG4,4,Cytek Full Spectrum Viewer
-PE/Fire 700,Antibody conjugate,Yellow-Green,561,700,YG7,4,Cytek Full Spectrum Viewer
-PE/Fire 810,Antibody conjugate,Yellow-Green,561,810,YG10,3,Cytek Full Spectrum Viewer
-SparkBlue 550,Antibody conjugate,Blue,488,550,B3,4,Cytek Full Spectrum Viewer
-Spark NIR 685,Antibody conjugate,Red,640,685,R3,3,Cytek Full Spectrum Viewer
-PE-Texas Red,Antibody conjugate,Yellow-Green,561,615,YG3,4,Cytek Full Spectrum Viewer
-AF568,Antibody conjugate,Yellow-Green,561,603,YG3,4,Cytek Full Spectrum Viewer
-AF594,Antibody conjugate,Yellow-Green,561,617,YG3,4,Cytek Full Spectrum Viewer
-Zombie Red,Viability / DNA dye,Yellow-Green,561,625,YG3,5,Cytek Full Spectrum Viewer
-Live/Dead Red,Viability / DNA dye,Yellow-Green,561,620,YG3,5,Cytek Full Spectrum Viewer
-Zombie Orange,Viability / DNA dye,Yellow-Green,561,582,YG1,5,Estimated from emission peak
-APC,Antibody conjugate,Red,640,660,R1,5,Cytek Full Spectrum Viewer
-AF647,Antibody conjugate,Red,640,668,R2,5,Cytek Full Spectrum Viewer
-APC-R700,Antibody conjugate,Red,640,723,R4,4,Cytek Full Spectrum Viewer
-AF700,Antibody conjugate,Red,640,723,R4,4,Cytek Full Spectrum Viewer
-APC-Cy7,Antibody conjugate,Red,640,785,R7,3,Cytek Full Spectrum Viewer
-APC-H7,Antibody conjugate,Red,640,785,R7,3,Cytek Full Spectrum Viewer
-AF750,Antibody conjugate,Red,640,775,R7,3,Cytek Full Spectrum Viewer
-AF680,Antibody conjugate,Red,640,702,R4,4,Cytek Full Spectrum Viewer
-APC/Fire 750,Antibody conjugate,Red,640,750,R7,3,Cytek Full Spectrum Viewer
-APC/Fire 810,Antibody conjugate,Red,640,810,R8,3,Cytek Full Spectrum Viewer
-cFluor R720,Antibody conjugate,Red,640,720,R4,4,Cytek Full Spectrum Viewer
-Vio 667,Antibody conjugate,Red,640,667,R2,4,Cytek Full Spectrum Viewer
-Vio 770,Antibody conjugate,Red,640,770,R6,3,Estimated from emission peak
-Live/Dead NIR,Viability / DNA dye,Red,640,780,R7,5,Cytek Full Spectrum Viewer
-Zombie NIR,Viability / DNA dye,Red,640,780,R6,5,Cytek Full Spectrum Viewer
-Ghost 780 NIR,Viability / DNA dye,Red,640,780,R7,5,Cytek Full Spectrum Viewer
-GFP,Fluorescent protein,Blue,488,509,B2,3,Cytek Full Spectrum Viewer
-EGFP,Fluorescent protein,Blue,488,509,B1,3,Cytek Full Spectrum Viewer
-mNeonGreen,Fluorescent protein,Blue,488,517,B2,4,Estimated from emission peak
-mClover3,Fluorescent protein,Blue,488,512,B2,3,Estimated from emission peak
-YFP,Fluorescent protein,Blue,488,527,B3,3,Cytek Full Spectrum Viewer
-mVenus,Fluorescent protein,Blue,488,528,B3,3,Estimated from emission peak
-mCitrine,Fluorescent protein,Blue,488,529,B3,3,Estimated from emission peak
-mTurquoise2,Fluorescent protein,Violet,405,474,V4,3,Estimated from emission peak
-mCerulean3,Fluorescent protein,Violet,405,475,V5,3,Cytek Full Spectrum Viewer
-CFP,Fluorescent protein,Violet,405,477,V5,2,Cytek Full Spectrum Viewer
-mTagBFP2,Fluorescent protein,Violet,405,457,V3,3,Cytek Full Spectrum Viewer
-BFP,Fluorescent protein,Violet,405,440,V3,2,Cytek Full Spectrum Viewer
-mCherry,Fluorescent protein,Yellow-Green,561,610,YG3,2,Cytek Full Spectrum Viewer
-mScarlet,Fluorescent protein,Yellow-Green,561,603,YG3,3,Estimated from emission peak
-mScarlet-I,Fluorescent protein,Yellow-Green,561,594,YG2,3,Estimated from emission peak
-tdTomato,Fluorescent protein,Yellow-Green,561,581,YG1,4,Cytek Full Spectrum Viewer
-mOrange2,Fluorescent protein,Yellow-Green,561,565,YG1,3,Estimated from emission peak
-DsRed,Fluorescent protein,Yellow-Green,561,583,YG1,3,Cytek Full Spectrum Viewer
-mKate2,Fluorescent protein,Red,640,633,R1,3,Estimated from emission peak
-iRFP713,Fluorescent protein,Red,640,713,R3,2,Estimated from emission peak
-miRFP670,Fluorescent protein,Red,640,670,R1,2,Estimated from emission peak
-miRFP703,Fluorescent protein,Red,640,703,R2,2,Estimated from emission peak
-miRFP720,Fluorescent protein,Red,640,720,R4,2,Estimated from emission peak
-mCardinal,Fluorescent protein,Red,640,659,R1,3,Estimated from emission peak
-mNeptune2,Fluorescent protein,Red,640,675,R2,3,Estimated from emission peak
-ECD,Antibody conjugate,Yellow-Green,561,613,YG3,3,Cytek Full Spectrum Viewer
-PE-ECD,Antibody conjugate,Yellow-Green,561,613,YG3,3,Cytek Full Spectrum Viewer
-Cy5,Antibody conjugate,Red,640,667,R2,3,Estimated from emission peak
-Cy5.5,Antibody conjugate,Red,640,695,R3,3,Estimated from emission peak
-Cy7,Antibody conjugate,Red,640,785,R7,2,Estimated from emission peak
-AF405,Antibody conjugate,Violet,405,421,V2,3,Cytek Full Spectrum Viewer
-AF430,Antibody conjugate,Violet,405,544,V8,3,Estimated from emission peak
-AF500,Antibody conjugate,Blue,488,516,B2,3,Estimated from emission peak
-AF514,Antibody conjugate,Blue,488,541,B4,3,Estimated from emission peak
-AF546,Antibody conjugate,Yellow-Green,561,573,YG1,4,Cytek Full Spectrum Viewer
-AF555,Antibody conjugate,Yellow-Green,561,565,YG1,4,Cytek Full Spectrum Viewer
-AF610,Antibody conjugate,Yellow-Green,561,628,YG4,4,Estimated from emission peak
-AF633,Antibody conjugate,Red,640,647,R1,4,Estimated from emission peak
-AF790,Antibody conjugate,Red,640,805,R8,2,Cytek Full Spectrum Viewer
-PE-AF700,Antibody conjugate,Yellow-Green,561,723,YG7,3,Cytek Full Spectrum Viewer
-APC-AF700,Antibody conjugate,Red,640,723,R4,3,Cytek Full Spectrum Viewer
-APC-eF780,Antibody conjugate,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-eF506,Antibody conjugate,Violet,405,506,V7,3,Cytek Full Spectrum Viewer
-eF660,Antibody conjugate,Red,640,660,R2,4,Cytek Full Spectrum Viewer
-eF780,Antibody conjugate,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-APC-Cy5.5,Antibody conjugate,Red,640,695,R3,3,Cytek Full Spectrum Viewer
-Qdot 525,Antibody conjugate,Violet,405,525,V6,4,Estimated from emission peak
-Qdot 565,Antibody conjugate,Violet,405,565,V8,4,Estimated from emission peak
-Qdot 605,Antibody conjugate,Violet,405,605,V10,4,Cytek Full Spectrum Viewer
-Qdot 655,Antibody conjugate,Violet,405,655,V11,4,Cytek Full Spectrum Viewer
-Qdot 705,Antibody conjugate,Violet,405,705,V13,4,Cytek Full Spectrum Viewer
-DyLight 488,Antibody conjugate,Blue,488,519,B2,3,Estimated from emission peak
-DyLight 550,Antibody conjugate,Yellow-Green,561,562,YG1,4,Cytek Full Spectrum Viewer
-DyLight 633,Antibody conjugate,Red,640,647,R1,4,Estimated from emission peak
-DyLight 650,Antibody conjugate,Red,640,665,R2,4,Cytek Full Spectrum Viewer
-DyLight 800,Antibody conjugate,Red,640,810,R8,2,Cytek Full Spectrum Viewer
-Annexin V FITC,Viability / DNA dye,Blue,488,519,B2,5,Estimated from emission peak
-Annexin V APC,Viability / DNA dye,Red,640,660,R1,5,Estimated from emission peak
-Annexin V PE,Viability / DNA dye,Yellow-Green,561,578,YG1,5,Estimated from emission peak
-CellTrace CFSE,Viability / DNA dye,Blue,488,517,B2,3,Cytek Full Spectrum Viewer
-CellTrace Violet,Viability / DNA dye,Violet,405,452,V3,3,Cytek Full Spectrum Viewer
-TO-PRO-3,Viability / DNA dye,Red,640,660,R1,5,Estimated from emission peak
-MitoTracker Red,Viability / DNA dye,Yellow-Green,561,599,YG2,3,Estimated from emission peak
-MitoTracker Green,Viability / DNA dye,Blue,488,516,B3,3,Cytek Full Spectrum Viewer
-REAfinity PE,Antibody conjugate,Yellow-Green,561,578,YG1,5,Estimated from emission peak
-REAfinity APC,Antibody conjugate,Red,640,660,R1,5,Estimated from emission peak
-REAfinity FITC,Antibody conjugate,Blue,488,519,B2,3,Estimated from emission peak
-REAfinity BV421,Antibody conjugate,Violet,405,421,V1,5,Estimated from emission peak
-cFluor B515,Antibody conjugate,Blue,488,515,B1,4,Cytek Full Spectrum Viewer
-cFluor B548,Antibody conjugate,Blue,488,548,B3,3,Cytek Full Spectrum Viewer
-cFluor B610,Antibody conjugate,Blue,488,610,B7,3,Estimated from emission peak
-cFluor V450,Antibody conjugate,Violet,405,450,V3,4,Cytek Full Spectrum Viewer
-cFluor V547,Antibody conjugate,Violet,405,547,V8,3,Cytek Full Spectrum Viewer
-cFluor YG610,Antibody conjugate,Yellow-Green,561,610,YG3,4,Cytek Full Spectrum Viewer
-cFluor YG780,Antibody conjugate,Yellow-Green,561,780,YG9,3,Estimated from emission peak
-Vio515,Antibody conjugate,Blue,488,514,B1,5,Cytek Full Spectrum Viewer
-VioBright 515,Antibody conjugate,Blue,488,514,B2,5,Measured spectrum (other source)
-cFluor B520,Antibody conjugate,Blue,488,520,B2,5,Cytek Full Spectrum Viewer
-Alexa Fluor 488,Antibody conjugate,Blue,488,520,B2,5,Cytek Full Spectrum Viewer
-CFSE,Functional dye,Blue,488,520,B2,5,Cytek Full Spectrum Viewer
-VioBright FITC,Antibody conjugate,Blue,488,522,B3,5,Cytek Full Spectrum Viewer
-NovaFluor Blue 530,Antibody conjugate,Blue,488,530,B3,5,Cytek Full Spectrum Viewer
-cFluor B532,Antibody conjugate,Blue,488,532,B2,5,Cytek Full Spectrum Viewer
-Spark Blue 550,Antibody conjugate,Blue,488,550,B3,5,Cytek Full Spectrum Viewer
-Alexa Fluor 532,Antibody conjugate,Blue,488,554,B3,5,Cytek Full Spectrum Viewer
-NovaFluor Blue 555,Antibody conjugate,Blue,488,555,B3,5,Cytek Full Spectrum Viewer
-Spark Blue 574,Antibody conjugate,Blue,488,574,B6,5,Measured spectrum (other source)
-StarBright Blue 580,Antibody conjugate,Blue,488,582,B4,5,Cytek Full Spectrum Viewer
-NovaFluor Blue 585,Antibody conjugate,Blue,488,585,B5,5,Cytek Full Spectrum Viewer
-StarBright Blue 615,Antibody conjugate,Blue,488,612,B6,3,Cytek Full Spectrum Viewer
-NovaFluor Blue 610-70S,Antibody conjugate,Blue,488,614,B6,3,Cytek Full Spectrum Viewer
-NovaFluor Blue 610-30S,Antibody conjugate,Blue,488,614,B8,3,Measured spectrum (other source)
-NovaFluor Blue 660-40S,Antibody conjugate,Blue,488,665,B10,4,Measured spectrum (other source)
-NovaFluor Blue 660-120S,Antibody conjugate,Blue,488,665,B7,4,Cytek Full Spectrum Viewer
-cFluor B675,Antibody conjugate,Blue,488,675,B8,4,Cytek Full Spectrum Viewer
-StarBright Blue 675,Antibody conjugate,Blue,488,675,B8,4,Cytek Full Spectrum Viewer
-cFluor B690,Antibody conjugate,Blue,488,690,B9,4,Cytek Full Spectrum Viewer
-StarBright Blue 700,Antibody conjugate,Blue,488,703,B9,3,Cytek Full Spectrum Viewer
-PerCP-Vio700,Antibody conjugate,Blue,488,704,B10,3,Cytek Full Spectrum Viewer
-PerCP-eFluor 710,Antibody conjugate,Blue,488,710,B10,3,Cytek Full Spectrum Viewer
-StarBright Blue 765,Antibody conjugate,Blue,488,764,B14,3,Cytek Full Spectrum Viewer
-StarBright Blue 810,Antibody conjugate,Blue,488,802,B14,3,Cytek Full Spectrum Viewer
-zsGreen,Antibody conjugate,Blue,488,516,B3,5,Measured spectrum (other source)
-RealBlue 545,Antibody conjugate,Blue,488,545,B5,5,Measured spectrum (other source)
-RB613,Antibody conjugate,Blue,488,613,B8,3,Measured spectrum (other source)
-RB670,Antibody conjugate,Blue,488,670,B10,4,Measured spectrum (other source)
-RB705,Antibody conjugate,Blue,488,705,B12,3,Measured spectrum (other source)
-RB744,Antibody conjugate,Blue,488,746,B13,3,Measured spectrum (other source)
-RealBlue 780,Antibody conjugate,Blue,488,780,B14,3,Measured spectrum (other source)
-Amcyan,Antibody conjugate,Violet,405,497,V5,5,Cytek Full Spectrum Viewer
-DiO,Functional dye,Blue,488,501,B1,5,Measured spectrum (other source)
-Sapphire,Antibody conjugate,Violet,405,511,V6,5,Cytek Full Spectrum Viewer
-Venus,Antibody conjugate,Blue,488,528,B3,5,Cytek Full Spectrum Viewer
-mBanana,Antibody conjugate,Yellow-Green,561,553,YG1,5,Measured spectrum (other source)
-Kusabira Orange,Antibody conjugate,Yellow-Green,561,559,YG1,5,Measured spectrum (other source)
-mHoneyDew,Antibody conjugate,Blue,488,561,B6,5,Measured spectrum (other source)
-mOrange,Antibody conjugate,Yellow-Green,561,562,YG1,5,Cytek Full Spectrum Viewer
-Dil,Functional dye,Yellow-Green,561,565,YG1,5,Measured spectrum (other source)
-TMRM,Functional dye,Yellow-Green,561,574,YG1,5,Cytek Full Spectrum Viewer
-DsRed Dimer2,Antibody conjugate,Yellow-Green,561,579,YG2,5,Measured spectrum (other source)
-MitoSOX Red,Antibody conjugate,Blue,488,580,B6,5,Cytek Full Spectrum Viewer
-RFP,Antibody conjugate,Yellow-Green,561,584,YG1,5,Cytek Full Spectrum Viewer
-Keima-Red,Antibody conjugate,Violet,405,620,V14,3,Measured spectrum (other source)
-mKate,Antibody conjugate,Yellow-Green,561,633,YG4,3,Cytek Full Spectrum Viewer
-DiD,Antibody conjugate,Red,640,665,R2,4,Measured spectrum (other source)
-MitoTracker Deep Red,Functional dye,Red,640,665,R2,4,Measured spectrum (other source)
-NovaFluor Red 660,Antibody conjugate,Red,640,658,R2,4,Cytek Full Spectrum Viewer
-cFluor R659,Antibody conjugate,Red,640,659,R1,4,Cytek Full Spectrum Viewer
-StarBright Red 670,Antibody conjugate,Red,640,666,R2,4,Cytek Full Spectrum Viewer
-sVio 667,Antibody conjugate,Red,640,667,R2,4,Cytek Full Spectrum Viewer
-cFluor R668,Antibody conjugate,Red,640,668,R2,4,Cytek Full Spectrum Viewer
-eFluor 660,Antibody conjugate,Red,640,668,R2,4,Cytek Full Spectrum Viewer
-VioBright 667,Antibody conjugate,Red,640,668,R2,4,Cytek Full Spectrum Viewer
-Alexa Fluor 647,Antibody conjugate,Red,640,671,R2,4,Cytek Full Spectrum Viewer
-cFluor R685,Antibody conjugate,Red,640,685,R3,4,Cytek Full Spectrum Viewer
-NovaFluor Red 685,Antibody conjugate,Red,640,685,R3,4,Cytek Full Spectrum Viewer
-AF660,Antibody conjugate,Red,640,698,R3,4,Cytek Full Spectrum Viewer
-NovaFluor Red 700,Antibody conjugate,Red,640,701,R3,3,Cytek Full Spectrum Viewer
-StarBright Red 715,Antibody conjugate,Red,640,712,R4,3,Cytek Full Spectrum Viewer
-NovaFluor Red 710,Antibody conjugate,Red,640,713,R4,3,Cytek Full Spectrum Viewer
-Spark Red 718,Antibody conjugate,Red,640,718,R5,3,Measured spectrum (other source)
-Alexa Fluor 700,Antibody conjugate,Red,640,720,R4,3,Cytek Full Spectrum Viewer
-APC-Alexa700,Antibody conjugate,Red,640,720,R4,3,Cytek Full Spectrum Viewer
-cFluor R745,Antibody conjugate,Red,640,745,R6,3,Measured spectrum (other source)
-APC-Alexa 750,Antibody conjugate,Red,640,750,R7,3,Cytek Full Spectrum Viewer
-APC-Vio 770,Antibody conjugate,Red,640,770,R7,3,Cytek Full Spectrum Viewer
-StarBright Red 775,Antibody conjugate,Red,640,778,R7,3,Cytek Full Spectrum Viewer
-cFluor R780,Antibody conjugate,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-APC-eFluor 780,Antibody conjugate,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-APC-Fire 810,Antibody conjugate,Red,640,810,R8,3,Cytek Full Spectrum Viewer
-cFluor R840,Antibody conjugate,Red,640,840,R8,3,Cytek Full Spectrum Viewer
-Alexa Fluor 594,Antibody conjugate,Yellow-Green,561,618,YG3,3,Cytek Full Spectrum Viewer
-R718,Antibody conjugate,Red,640,718,R4,3,Cytek Full Spectrum Viewer
-Spark UV 387,Antibody conjugate,Ultraviolet,355,387,UV1,5,Measured spectrum (other source)
-cFluor UV395,Antibody conjugate,Ultraviolet,355,394,UV2,5,Measured spectrum (other source)
-StarBright UltraViolet 400,Antibody conjugate,Ultraviolet,355,394,UV2,5,Cytek Full Spectrum Viewer
-AMCA,Antibody conjugate,Ultraviolet,355,439,UV4,5,Measured spectrum (other source)
-cFluor UV440,Antibody conjugate,Ultraviolet,355,440,UV6,5,Cytek Full Spectrum Viewer
-StarBright UltraViolet 445,Antibody conjugate,Ultraviolet,355,440,UV6,5,Cytek Full Spectrum Viewer
-Alexa 350,Antibody conjugate,Ultraviolet,355,442,UV6,5,Cytek Full Spectrum Viewer
-MarinaBlue,Antibody conjugate,Ultraviolet,355,460,UV5,5,Measured spectrum (other source)
-cFluor UV515,Antibody conjugate,Ultraviolet,355,513,UV7,5,Cytek Full Spectrum Viewer
-StarBright UltraViolet 510,Antibody conjugate,Ultraviolet,355,513,UV7,5,Cytek Full Spectrum Viewer
-StarBright UltraViolet 575,Antibody conjugate,Ultraviolet,355,569,UV9,5,Cytek Full Spectrum Viewer
-cFluor UV570,Antibody conjugate,Ultraviolet,355,570,UV9,5,Cytek Full Spectrum Viewer
-cFluor UV610,Antibody conjugate,Ultraviolet,355,609,UV10,3,Cytek Full Spectrum Viewer
-StarBright UltraViolet 605,Antibody conjugate,Ultraviolet,355,609,UV10,3,Cytek Full Spectrum Viewer
-cFluor UV670,Antibody conjugate,Ultraviolet,355,669,UV11,4,Cytek Full Spectrum Viewer
-StarBright UltraViolet 665,Antibody conjugate,Ultraviolet,355,669,UV11,4,Cytek Full Spectrum Viewer
-cFluor UV745,Antibody conjugate,Ultraviolet,355,743,UV14,3,Cytek Full Spectrum Viewer
-StarBright UltraViolet 740,Antibody conjugate,Ultraviolet,355,743,UV14,3,Cytek Full Spectrum Viewer
-cFluor UV790,Antibody conjugate,Ultraviolet,355,792,UV16,3,Cytek Full Spectrum Viewer
-StarBright UltraViolet 795,Antibody conjugate,Ultraviolet,355,792,UV16,3,Cytek Full Spectrum Viewer
-UV7,Antibody conjugate,Yellow-Green,561,560,YG1,5,Measured spectrum (other source)
-FVS450,Viability / DNA dye,Violet,405,448,V3,5,Cytek Full Spectrum Viewer
-Ghost Dye Violet 450,Viability / DNA dye,Violet,405,450,V3,5,Cytek Full Spectrum Viewer
-Ghost Dye UV 450,Viability / DNA dye,Ultraviolet,355,450,UV6,5,Cytek Full Spectrum Viewer
-LIVE DEAD Blue,Viability / DNA dye,Ultraviolet,355,450,UV6,5,Cytek Full Spectrum Viewer
-LIVE DEAD Violet,Viability / DNA dye,Violet,405,451,V3,5,Cytek Full Spectrum Viewer
-Ghost Dye Violet 510,Viability / DNA dye,Violet,405,510,V7,5,Cytek Full Spectrum Viewer
-FVS510,Viability / DNA dye,Violet,405,512,V7,5,Cytek Full Spectrum Viewer
-Ghost Dye Blue 516,Viability / DNA dye,Blue,488,516,B2,5,Cytek Full Spectrum Viewer
-LIVE DEAD Green,Viability / DNA dye,Blue,488,520,B3,5,Cytek Full Spectrum Viewer
-FVS520,Viability / DNA dye,Blue,488,521,B3,5,Cytek Full Spectrum Viewer
-LIVE DEAD Aqua,Viability / DNA dye,Violet,405,526,V7,5,Cytek Full Spectrum Viewer
-Ghost Dye Violet 540,Viability / DNA dye,Violet,405,540,V7,5,Cytek Full Spectrum Viewer
-FVS575V,Viability / DNA dye,Violet,405,572,V10,5,Cytek Full Spectrum Viewer
-LIVE DEAD Yellow,Viability / DNA dye,Violet,405,575,V8,5,Cytek Full Spectrum Viewer
-LIVE DEAD Red,Viability / DNA dye,Yellow-Green,561,615,YG3,3,Cytek Full Spectrum Viewer
-Propidium Iodide,Viability / DNA dye,Yellow-Green,561,617,YG4,3,Cytek Full Spectrum Viewer
-FVS620,Viability / DNA dye,Yellow-Green,561,617,YG4,3,Cytek Full Spectrum Viewer
-FVS660,Viability / DNA dye,Red,640,660,R2,4,Cytek Full Spectrum Viewer
-LIVE DEAD Far Red,Viability / DNA dye,Red,640,665,R2,4,Cytek Full Spectrum Viewer
-DRAQ5,Viability / DNA dye,Red,640,681,R3,4,Cytek Full Spectrum Viewer
-DRAQ7,Viability / DNA dye,Red,640,697,R3,4,Cytek Full Spectrum Viewer
-FVS700,Viability / DNA dye,Red,640,700,R4,4,Cytek Full Spectrum Viewer
-Ghost Dye Red 710,Viability / DNA dye,Red,640,710,R4,3,Cytek Full Spectrum Viewer
-ViaDye Red,Viability / DNA dye,Red,640,744,R7,3,Cytek Full Spectrum Viewer
-LIVE DEAD NIR,Viability / DNA dye,Red,640,775,R7,3,Cytek Full Spectrum Viewer
-Ghost Dye Red 780,Viability / DNA dye,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-FVS780,Viability / DNA dye,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-Fixable eF780,Antibody conjugate,Red,640,780,R7,3,Cytek Full Spectrum Viewer
-Spark Violet 423,Antibody conjugate,Violet,405,415,V1,5,Measured spectrum (other source)
-cFluor V420,Antibody conjugate,Violet,405,420,V2,5,Cytek Full Spectrum Viewer
-cFluor V435,Antibody conjugate,Violet,405,436,V2,5,Cytek Full Spectrum Viewer
-Super Bright 436,Antibody conjugate,Violet,405,436,V2,5,Cytek Full Spectrum Viewer
-StarBright Violet 440,Antibody conjugate,Violet,405,436,V2,5,Cytek Full Spectrum Viewer
-eFluor 450,Antibody conjugate,Violet,405,445,V3,5,Cytek Full Spectrum Viewer
-V450,Antibody conjugate,Violet,405,450,V3,5,Cytek Full Spectrum Viewer
-Cell Trace Violet,Functional dye,Violet,405,450,V3,5,Cytek Full Spectrum Viewer
-cFluor V475,Antibody conjugate,Violet,405,479,V5,5,Cytek Full Spectrum Viewer
-StarBright Violet 475,Antibody conjugate,Violet,405,479,V5,5,Cytek Full Spectrum Viewer
-V500,Antibody conjugate,Violet,405,500,V7,5,Cytek Full Spectrum Viewer
-cFluor V505,Antibody conjugate,Violet,405,505,V5,5,Cytek Full Spectrum Viewer
-eFluor 506,Antibody conjugate,Violet,405,506,V7,5,Cytek Full Spectrum Viewer
-cFluor V515,Antibody conjugate,Violet,405,516,V6,5,Cytek Full Spectrum Viewer
-StarBright Violet 515,Antibody conjugate,Violet,405,516,V6,5,Cytek Full Spectrum Viewer
-Spark Violet 538,Antibody conjugate,Violet,405,538,V8,5,Cytek Full Spectrum Viewer
-cFluor V570,Antibody conjugate,Violet,405,571,V8,5,Cytek Full Spectrum Viewer
-StarBright Violet 570,Antibody conjugate,Violet,405,571,V8,5,Cytek Full Spectrum Viewer
-Super Bright 600,Antibody conjugate,Violet,405,600,V10,3,Cytek Full Spectrum Viewer
-eVolve 605,Antibody conjugate,Violet,405,605,V13,3,Measured spectrum (other source)
-cFluor V605,Antibody conjugate,Violet,405,607,V10,3,Cytek Full Spectrum Viewer
-StarBright Violet 610,Antibody conjugate,Violet,405,607,V10,3,Cytek Full Spectrum Viewer
-cFluor V610,Antibody conjugate,Violet,405,610,V10,3,Cytek Full Spectrum Viewer
-Super Bright 645,Antibody conjugate,Violet,405,645,V11,3,Cytek Full Spectrum Viewer
-eVolve 655,Antibody conjugate,Violet,405,655,V15,4,Measured spectrum (other source)
-cFluor V670,Antibody conjugate,Violet,405,667,V11,4,Cytek Full Spectrum Viewer
-StarBright Violet 670,Antibody conjugate,Violet,405,667,V11,4,Cytek Full Spectrum Viewer
-Super Bright 702,Antibody conjugate,Violet,405,702,V13,3,Cytek Full Spectrum Viewer
-cFluor V715,Antibody conjugate,Violet,405,713,V13,3,Cytek Full Spectrum Viewer
-StarBright Violet 710,Antibody conjugate,Violet,405,713,V13,3,Cytek Full Spectrum Viewer
-cFluor V755,Antibody conjugate,Violet,405,754,V14,3,Cytek Full Spectrum Viewer
-StarBright Violet 760,Antibody conjugate,Violet,405,754,V14,3,Cytek Full Spectrum Viewer
-Super Bright 780,Antibody conjugate,Violet,405,780,V15,3,Cytek Full Spectrum Viewer
-cFluor V780,Antibody conjugate,Violet,405,782,V15,3,Cytek Full Spectrum Viewer
-StarBright Violet 790,Antibody conjugate,Violet,405,782,V15,3,Cytek Full Spectrum Viewer
-BV786,Antibody conjugate,Violet,405,785,V15,3,Cytek Full Spectrum Viewer
-Qdot 800,Antibody conjugate,Violet,405,792,V15,3,Cytek Full Spectrum Viewer
-UV7V7,Antibody conjugate,Yellow-Green,561,621,YG4,3,Measured spectrum (other source)
-NovaFluor Yellow 570,Antibody conjugate,Yellow-Green,561,566,YG1,5,Cytek Full Spectrum Viewer
-Spark YG 570,Antibody conjugate,Yellow-Green,561,570,YG1,5,Cytek Full Spectrum Viewer
-cFluor BYG575,Antibody conjugate,Yellow-Green,561,575,YG1,5,Cytek Full Spectrum Viewer
-StarBright Yellow 575,Antibody conjugate,Yellow-Green,561,579,YG1,5,Cytek Full Spectrum Viewer
-Spark YG 581,Antibody conjugate,Yellow-Green,561,581,YG1,5,Cytek Full Spectrum Viewer
-cFluor YG584,Antibody conjugate,Yellow-Green,561,584,YG1,5,Cytek Full Spectrum Viewer
-Spark YG 593,Antibody conjugate,Yellow-Green,561,593,YG2,5,Cytek Full Spectrum Viewer
-NovaFluor Yellow 590,Antibody conjugate,Yellow-Green,561,594,YG2,5,Cytek Full Spectrum Viewer
-cFluor YG600,Antibody conjugate,Yellow-Green,561,600,YG3,3,Measured spectrum (other source)
-StarBright Yellow 605,Antibody conjugate,Yellow-Green,561,606,YG3,3,Cytek Full Spectrum Viewer
-PE-eFluor 610,Antibody conjugate,Yellow-Green,561,606,YG3,3,Cytek Full Spectrum Viewer
-PE-Dazzle594,Antibody conjugate,Yellow-Green,561,607,YG3,3,Cytek Full Spectrum Viewer
-cFluor BYG610,Antibody conjugate,Yellow-Green,561,610,YG3,3,Cytek Full Spectrum Viewer
-NovaFluor Yellow 610,Antibody conjugate,Yellow-Green,561,614,YG3,3,Cytek Full Spectrum Viewer
-PE-Vio615,Antibody conjugate,Yellow-Green,561,619,YG3,3,Cytek Full Spectrum Viewer
-PE-Alexa Fluor 610,Antibody conjugate,Yellow-Green,561,627,YG4,3,Cytek Full Spectrum Viewer
-PE-Fire 640,Antibody conjugate,Yellow-Green,561,639,YG4,3,Cytek Full Spectrum Viewer
-cFluor BYG645,Antibody conjugate,Yellow-Green,561,645,YG5,3,Measured spectrum (other source)
-NovaFluor Yellow 660,Antibody conjugate,Yellow-Green,561,664,YG4,4,Cytek Full Spectrum Viewer
-PE-Alexa Fluor 647,Antibody conjugate,Yellow-Green,561,666,YG6,4,Measured spectrum (other source)
-cFluor BYG667,Antibody conjugate,Yellow-Green,561,667,YG5,4,Cytek Full Spectrum Viewer
-StarBright Yellow 665,Antibody conjugate,Yellow-Green,561,670,YG5,4,Cytek Full Spectrum Viewer
-NovaFluor Yellow 690,Antibody conjugate,Yellow-Green,561,691,YG6,4,Cytek Full Spectrum Viewer
-PE-Fire 700,Antibody conjugate,Yellow-Green,561,695,YG7,4,Cytek Full Spectrum Viewer
-NovaFluor Yellow 700,Antibody conjugate,Yellow-Green,561,701,YG7,3,Cytek Full Spectrum Viewer
-PE-Alexa Fluor 680,Antibody conjugate,Yellow-Green,561,702,YG7,3,Measured spectrum (other source)
-cFluor BYG710,Antibody conjugate,Yellow-Green,561,710,YG7,3,Cytek Full Spectrum Viewer
-StarBright Yellow 720,Antibody conjugate,Yellow-Green,561,719,YG7,3,Cytek Full Spectrum Viewer
-PE-Alexa Fluor 700,Antibody conjugate,Yellow-Green,561,720,YG7,3,Cytek Full Spectrum Viewer
-NovaFluor Yellow 730,Antibody conjugate,Yellow-Green,561,730,YG7,3,Cytek Full Spectrum Viewer
-cFluor BYG750,Antibody conjugate,Yellow-Green,561,750,YG8,3,Cytek Full Spectrum Viewer
-PE-Vio770,Antibody conjugate,Yellow-Green,561,775,YG9,3,Cytek Full Spectrum Viewer
-cFluor BYG781,Antibody conjugate,Yellow-Green,561,781,YG9,3,Cytek Full Spectrum Viewer
-StarBright Yellow 800,Antibody conjugate,Yellow-Green,561,788,YG9,3,Cytek Full Spectrum Viewer
-Alexa Fluor 555,Antibody conjugate,Yellow-Green,561,568,YG1,5,Cytek Full Spectrum Viewer
-RY703,Antibody conjugate,Yellow-Green,561,703,YG7,3,Measured spectrum (other source)
-RY775,Antibody conjugate,Yellow-Green,561,775,YG9,3,Measured spectrum (other source)
-PE-Fire 810,Antibody conjugate,Yellow-Green,561,810,YG10,3,Cytek Full Spectrum Viewer
-Spark PLUS UV 395,Antibody conjugate,Ultraviolet,355,395,UV1,5,Estimated from emission peak
-RB545,Antibody conjugate,Blue,488,545,B4,4,Estimated from emission peak
-RB780,Antibody conjugate,Blue,488,780,B14,3,Estimated from emission peak
-RB824,Antibody conjugate,Blue,488,824,B14,3,Estimated from emission peak
-RV828,Antibody conjugate,Violet,405,828,V16,3,Estimated from emission peak
-SBY720,Antibody conjugate,Yellow-Green,561,720,YG7,4,Estimated from emission peak
+﻿Fluorochrome,Category,Primary laser,Emission max (nm),Signature,Aurora 5L UV-V-B-YG-R: peak channel,Aurora 5L UV-V-B-YG-R: peak nm,Aurora 5L UV-V-B-YG-R: % of 5L peak,Aurora 4L UV-V-B-R: peak channel,Aurora 4L UV-V-B-R: peak nm,Aurora 4L UV-V-B-R: % of 5L peak,Aurora 4L V-B-YG-R: peak channel,Aurora 4L V-B-YG-R: peak nm,Aurora 4L V-B-YG-R: % of 5L peak,Aurora 3L V-B-R: peak channel,Aurora 3L V-B-R: peak nm,Aurora 3L V-B-R: % of 5L peak,Northern Lights 3L V-B-R: peak channel,Northern Lights 3L V-B-R: peak nm,Northern Lights 3L V-B-R: % of 5L peak,Northern Lights 2L V-B: peak channel,Northern Lights 2L V-B: peak nm,Northern Lights 2L V-B: % of 5L peak,Northern Lights 2L B-R: peak channel,Northern Lights 2L B-R: peak nm,Northern Lights 2L B-R: % of 5L peak,Northern Lights 1L B: peak channel,Northern Lights 1L B: peak nm,Northern Lights 1L B: % of 5L peak,New in CytoMix 9.4.0,Note
+7-AAD,viability,Blue 488,647,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,42,YG4,661,100,B7,661,42,B7,661,42,B7,661,42,B7,661,42,B7,661,42,,
+AF405,antibody,Violet 405,421,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+AF430,antibody,Violet 405,544,Computed (FPbase spectra x Aurora filters),V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B3,542,39,B3,542,39,,
+AF488,antibody,Blue 488,519,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+AF500,antibody,Blue 488,516,Estimated (laser + emission peak),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+AF514,antibody,Blue 488,541,Computed (FPbase spectra x Aurora filters),B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+AF532,antibody,Blue 488,554,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+AF546,antibody,Yellow-green 561,573,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,6,YG1,577,100,B4,581,6,B4,581,6,B4,581,6,B4,581,6,B4,581,6,,
+AF555,antibody,Yellow-green 561,565,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,UV7,514,42,YG1,577,100,V7,542,31,V7,542,31,V7,542,31,B4,581,24,B4,581,24,,
+AF568,antibody,Yellow-green 561,603,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,16,YG3,615,100,V10,615,16,V10,615,16,V10,615,16,B5,598,8,B5,598,8,,
+AF594,antibody,Yellow-green 561,617,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,40,YG3,615,100,V10,615,40,V10,615,40,V10,615,40,B6,615,7,B6,615,7,,
+AF610,antibody,Yellow-green 561,628,Computed (FPbase spectra x Aurora filters),YG3,615,100,V10,615,37,YG3,615,100,V10,615,37,V10,615,37,V10,615,37,R1,661,7,not detected,,0,,
+AF633,antibody,Red 640,647,Computed (FPbase spectra x Aurora filters),R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,not detected,,0,R1,661,100,not detected,,0,,
+AF647,antibody,Red 640,668,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+AF660,antibody,Red 640,698,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,B9,697,5,R3,697,100,B9,697,5,,
+AF680,antibody,Red 640,702,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,20,R4,717,100,B9,697,5,,
+AF700,antibody,Red 640,723,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,18,R4,717,100,not detected,,0,,
+AF750,antibody,Red 640,775,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,26,R7,783,100,not detected,,0,,
+AF790,antibody,Red 640,805,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,80,R8,812,100,B14,812,11,,
+Alexa 350,antibody,UV 355,442,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V10,615,13,V10,615,13,V10,615,13,V10,615,13,not detected,,0,not detected,,0,,
+Alexa Fluor 488,antibody,Blue 488,520,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Alexa Fluor 532,antibody,Blue 488,554,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+Alexa Fluor 555,antibody,Yellow-green 561,568,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,UV7,514,42,YG1,577,100,V7,542,31,V7,542,31,V7,542,31,B4,581,24,B4,581,24,,
+Alexa Fluor 561,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,12,YG1,577,100,B4,581,12,B4,581,12,B4,581,12,B4,581,12,B4,581,12,yes,
+Alexa Fluor 594,antibody,Yellow-green 561,618,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,40,YG3,615,100,V10,615,40,V10,615,40,V10,615,40,B6,615,7,B6,615,7,,
+Alexa Fluor 647,antibody,Red 640,671,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+Alexa Fluor 700,antibody,Red 640,720,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,18,R4,717,100,not detected,,0,,
+AMCA,antibody,UV 355,439,Measured (read from Cytek viewer plots),UV4,443,100,UV4,443,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+Amcyan,antibody,Violet 405,497,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,B1,508,36,B1,508,36,,
+Amethyst Orange,antibody,Violet 405,542,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,yes,
+Annexin V APC,viability,Red 640,660,"Measured (Cytek), same dye as APC",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,27,R1,661,100,not detected,,0,,
+Annexin V FITC,viability,Blue 488,519,"Measured (Cytek), same dye as FITC",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Annexin V PE,viability,Yellow-green 561,578,"Measured (Cytek), same dye as PE",YG1,577,100,B4,581,50,YG1,577,100,B4,581,50,B4,581,50,B4,581,50,B4,581,50,B4,581,50,,
+APC,antibody,Red 640,660,"Measured (Cytek Full Spectrum Viewer, 5L)",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,27,R1,661,100,not detected,,0,,
+APC-AF700,antibody,Red 640,723,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,16,R4,717,100,not detected,,0,,
+APC-Alexa 750,antibody,Red 640,750,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,16,R7,783,100,not detected,,0,,
+APC-Alexa700,antibody,Red 640,720,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,16,R4,717,100,not detected,,0,,
+APC-C750,antibody,Red 640,783,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,15,R7,783,100,not detected,,0,yes,
+APC-Cy5.5,antibody,Red 640,695,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V13,720,13,R3,697,100,not detected,,0,,
+APC-Cy7,antibody,Red 640,785,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,16,R7,783,100,not detected,,0,,
+APC-eF780,antibody,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,15,R7,783,100,not detected,,0,,
+APC-eFluor 780,antibody,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,15,R7,783,100,not detected,,0,,
+APC-Fire 810,antibody,Red 640,810,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,20,R8,812,100,not detected,,0,,
+APC-H7,antibody,Red 640,785,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,16,R7,783,100,not detected,,0,,
+APC-R700,antibody,Red 640,723,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,12,R4,717,100,not detected,,0,,
+APC-Vio 770,antibody,Red 640,770,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,15,R7,783,100,not detected,,0,,
+APC/Fire 750,antibody,Red 640,750,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,17,R7,783,100,not detected,,0,,
+APC/Fire 810,antibody,Red 640,810,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,20,R8,812,100,not detected,,0,,
+BB515,antibody,Blue 488,515,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,,
+BB630,antibody,Blue 488,630,"Measured (Cytek Full Spectrum Viewer, 5L)",B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,
+BB660,antibody,Blue 488,660,"Measured (Cytek Full Spectrum Viewer, 5L)",B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,,
+BB700,antibody,Blue 488,700,"Measured (Cytek Full Spectrum Viewer, 5L)",B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,,
+BB755,antibody,Blue 488,755,"Measured (Cytek Full Spectrum Viewer, 5L)",B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,,
+BB790,antibody,Blue 488,790,"Measured (Cytek Full Spectrum Viewer, 5L)",B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,,
+BFP,fp,Violet 405,440,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+BUV395,antibody,UV 355,395,"Measured (Cytek Full Spectrum Viewer, 5L)",UV2,388,100,UV2,388,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+BUV496,antibody,UV 355,496,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V5,508,18,V5,508,18,V5,508,18,V5,508,18,B1,508,5,B1,508,5,,
+BUV563,antibody,UV 355,563,"Measured (Cytek Full Spectrum Viewer, 5L)",UV9,582,100,UV9,582,100,YG1,577,48,B4,581,15,B4,581,15,B4,581,15,B4,581,15,B4,581,15,,
+BUV615,antibody,UV 355,615,"Measured (Cytek Full Spectrum Viewer, 5L)",UV10,613,100,UV10,613,100,YG3,615,68,V10,615,28,V10,615,28,V10,615,28,B6,615,5,B6,615,5,,
+BUV661,antibody,UV 355,661,"Measured (Cytek Full Spectrum Viewer, 5L)",UV11,664,100,UV11,664,100,R2,679,76,R2,679,76,R2,679,76,V11,664,24,R2,679,76,not detected,,0,,
+BUV737,antibody,UV 355,737,"Measured (Cytek Full Spectrum Viewer, 5L)",UV14,750,100,UV14,750,100,R5,738,56,R5,738,56,R5,738,56,V14,750,25,R5,738,56,B11,738,18,,
+BUV805,antibody,UV 355,805,"Measured (Cytek Full Spectrum Viewer, 5L)",UV16,812,100,UV16,812,100,R8,812,16,R8,812,16,R8,812,16,V16,812,9,R8,812,16,not detected,,0,,
+BV421,antibody,Violet 405,421,"Measured (Cytek Full Spectrum Viewer, 5L)",V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,not detected,,0,not detected,,0,,
+BV480,antibody,Violet 405,480,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,B1,508,6,B1,508,6,,
+BV510,antibody,Violet 405,510,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+BV570,antibody,Violet 405,570,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,8,B4,581,8,,
+BV605,antibody,Violet 405,605,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+BV650,antibody,Violet 405,650,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,R2,679,11,not detected,,0,,
+BV711,antibody,Violet 405,711,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,R4,717,28,B10,717,5,,
+BV750,antibody,Violet 405,750,"Measured (Cytek Full Spectrum Viewer, 5L)",V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,R6,760,8,not detected,,0,,
+BV785,antibody,Violet 405,785,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,7,not detected,,0,,
+BV786,antibody,Violet 405,785,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,6,not detected,,0,,
+BYG584,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,7,B4,581,7,yes,
+CBD450,antibody,Violet 405,458,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,yes,
+CBD500,antibody,Violet 405,542,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B1,508,6,B1,508,6,yes,
+Cell Trace Violet,functional,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+CellTrace Blue,functional,UV 355,388,"Measured (Cytek Full Spectrum Viewer, 5L)",UV2,388,100,UV2,388,100,V2,443,7,V2,443,7,V2,443,7,V2,443,7,not detected,,0,not detected,,0,yes,
+CellTrace BODIPY TR,functional,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,46,YG3,615,100,V10,615,46,V10,615,46,V10,615,46,R3,697,17,not detected,,0,yes,
+CellTrace Calcein Blue AM,functional,UV 355,473,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V2,443,40,V2,443,40,V2,443,40,V2,443,40,not detected,,0,not detected,,0,yes,
+CellTrace Calcein Green AM,functional,Blue 488,508,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,yes,
+CellTrace CFSE,viability,Blue 488,517,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+CellTrace Far Red,functional,Red 640,661,"Measured (Cytek Full Spectrum Viewer, 5L)",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,20,R1,661,100,not detected,,0,yes,
+CellTrace Violet,viability,Violet 405,452,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+CellTrace Yellow,functional,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,8,B4,581,8,yes,
+CellTracker Green CMFDA,functional,Blue 488,525,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,yes,
+CF405L,antibody,Violet 405,581,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,yes,
+CF405M,antibody,Violet 405,458,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,yes,
+CF405S,antibody,Violet 405,443,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,yes,
+CF430,antibody,Violet 405,508,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,yes,
+CF450,antibody,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+CF488A,antibody,Blue 488,508,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,yes,
+CF514,antibody,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+CF532,antibody,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+CF543,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,24,YG1,577,100,B4,581,24,B4,581,24,B4,581,24,B4,581,24,B4,581,24,yes,
+CF555,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,15,YG1,577,100,B4,581,15,B4,581,15,B4,581,15,B4,581,15,B4,581,15,yes,
+CF568,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,7,B4,581,7,yes,
+CF570,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,12,YG1,577,100,B4,581,12,B4,581,12,B4,581,12,B4,581,12,B4,581,12,yes,
+CF583,antibody,Yellow-green 561,598,"Measured (Cytek Full Spectrum Viewer, 5L)",YG2,598,100,V10,615,11,YG2,598,100,V10,615,11,V10,615,11,V10,615,11,B5,598,10,B5,598,10,yes,
+CF594,antibody,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,13,YG3,615,100,V10,615,13,V10,615,13,V10,615,13,B6,615,8,B6,615,8,yes,
+CF633,antibody,Red 640,661,"Measured (Cytek Full Spectrum Viewer, 5L)",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,16,R1,661,100,not detected,,0,yes,
+CF640R,antibody,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V11,664,7,R2,679,100,not detected,,0,yes,
+CF647,antibody,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,yes,
+CF660C,antibody,Red 640,697,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,5,R3,697,100,not detected,,0,yes,
+CF660R,antibody,Red 640,697,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,9,R3,697,100,not detected,,0,yes,
+CF680,antibody,Red 640,697,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V13,720,11,R3,697,100,not detected,,0,yes,
+CF680R,antibody,Red 640,717,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,17,R4,717,100,B9,697,5,yes,
+CF700,antibody,Red 640,717,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,9,R4,717,100,not detected,,0,yes,
+CF750,antibody,Red 640,783,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,24,R7,783,100,not detected,,0,yes,
+CF770,antibody,Red 640,783,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,33,R7,783,100,not detected,,0,yes,
+cFluor B515,antibody,Blue 488,515,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,,
+cFluor B520,antibody,Blue 488,520,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+cFluor B532,antibody,Blue 488,532,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+cFluor B548,antibody,Blue 488,548,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+cFluor B610,antibody,Yellow-green 561,610,"Measured (Cytek), same dye as cFluor BYG610",YG3,615,100,B6,615,53,YG3,615,100,B6,615,53,B6,615,53,B6,615,53,B6,615,53,B6,615,53,,Cytek name is cFluor BYG610
+cFluor B675,antibody,Blue 488,675,"Measured (Cytek Full Spectrum Viewer, 5L)",B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,,
+cFluor B690,antibody,Blue 488,690,"Measured (Cytek Full Spectrum Viewer, 5L)",B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,,
+cFluor BYG575,antibody,Yellow-green 561,575,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,50,YG1,577,100,B4,581,50,B4,581,50,B4,581,50,B4,581,50,B4,581,50,,
+cFluor BYG610,antibody,Yellow-green 561,610,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,53,YG3,615,100,B6,615,53,B6,615,53,B6,615,53,B6,615,53,B6,615,53,,
+cFluor BYG645,antibody,Yellow-green 561,645,Measured (read from Cytek viewer plots),YG5,679,100,B10,717,41,YG5,679,100,B10,717,41,B10,717,41,B10,717,41,B10,717,41,B10,717,41,,
+cFluor BYG667,antibody,Yellow-green 561,667,"Measured (Cytek Full Spectrum Viewer, 5L)",YG5,679,100,B8,679,55,YG5,679,100,B8,679,55,B8,679,55,B8,679,55,B8,679,55,B8,679,55,,
+cFluor BYG710,antibody,Yellow-green 561,710,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B10,717,36,YG7,720,100,B10,717,36,B10,717,36,B10,717,36,B10,717,36,B10,717,36,,
+cFluor BYG750,antibody,Yellow-green 561,750,"Measured (Cytek Full Spectrum Viewer, 5L)",YG8,750,100,B12,760,47,YG8,750,100,B12,760,47,B12,760,47,B12,760,47,B12,760,47,B12,760,47,,
+cFluor BYG781,antibody,Yellow-green 561,781,"Measured (Cytek Full Spectrum Viewer, 5L)",YG9,780,100,B13,783,47,YG9,780,100,B13,783,47,B13,783,47,B13,783,47,B13,783,47,B13,783,47,,
+cFluor R659,antibody,Red 640,659,"Measured (Cytek Full Spectrum Viewer, 5L)",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,27,R1,661,100,not detected,,0,,
+cFluor R668,antibody,Red 640,668,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+cFluor R685,antibody,Red 640,685,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,5,R3,697,100,not detected,,0,,
+cFluor R720,antibody,Red 640,720,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,9,R4,717,100,not detected,,0,,
+cFluor R745,antibody,Red 640,745,Measured (read from Cytek viewer plots),R6,760,100,R6,760,100,R6,760,100,R6,760,100,R6,760,100,not detected,,0,R6,760,100,not detected,,0,,
+cFluor R780,antibody,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,17,R7,783,100,not detected,,0,,
+cFluor R840,antibody,Red 640,840,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,20,R8,812,100,not detected,,0,,
+cFluor UV395,antibody,UV 355,394,Measured (read from Cytek viewer plots),UV2,388,100,UV2,388,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+cFluor UV440,antibody,UV 355,440,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V3,458,30,V3,458,30,V3,458,30,V3,458,30,not detected,,0,not detected,,0,,
+cFluor UV515,antibody,UV 355,513,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V6,525,22,V6,525,22,V6,525,22,V6,525,22,B2,525,15,B2,525,15,,
+cFluor UV570,antibody,UV 355,570,"Measured (Cytek Full Spectrum Viewer, 5L)",UV9,582,100,UV9,582,100,V8,581,26,V8,581,26,V8,581,26,V8,581,26,B4,581,9,B4,581,9,,
+cFluor UV610,antibody,UV 355,609,"Measured (Cytek Full Spectrum Viewer, 5L)",UV10,613,100,UV10,613,100,V10,615,70,V10,615,70,V10,615,70,V10,615,70,B6,615,17,B6,615,17,,
+cFluor UV670,antibody,UV 355,669,"Measured (Cytek Full Spectrum Viewer, 5L)",UV11,664,100,UV11,664,100,YG5,679,78,V11,664,73,V11,664,73,V11,664,73,R2,679,67,B8,679,50,,
+cFluor UV745,antibody,UV 355,743,"Measured (Cytek Full Spectrum Viewer, 5L)",UV14,750,100,UV14,750,100,V14,750,48,V14,750,48,V14,750,48,V14,750,48,R5,738,22,not detected,,0,,
+cFluor UV790,antibody,UV 355,792,"Measured (Cytek Full Spectrum Viewer, 5L)",UV16,812,100,UV16,812,100,B14,812,23,B14,812,23,B14,812,23,B14,812,23,B14,812,23,B14,812,23,,
+cFluor V420,antibody,Violet 405,420,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+cFluor V435,antibody,Violet 405,436,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+cFluor V450,antibody,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+cFluor V475,antibody,Violet 405,479,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,,
+cFluor V505,antibody,Violet 405,505,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,,
+cFluor V515,antibody,Violet 405,516,"Measured (Cytek Full Spectrum Viewer, 5L)",V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,B2,525,7,B2,525,7,,
+cFluor V547,antibody,Violet 405,547,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,,
+cFluor V570,antibody,Violet 405,571,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,11,B4,581,11,,
+cFluor V605,antibody,Violet 405,607,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,B6,615,9,B6,615,9,,
+cFluor V610,antibody,Violet 405,610,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+cFluor V670,antibody,Violet 405,667,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,R2,679,16,B7,661,12,,
+cFluor V715,antibody,Violet 405,713,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,R4,717,18,B10,717,9,,
+cFluor V755,antibody,Violet 405,754,"Measured (Cytek Full Spectrum Viewer, 5L)",V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,R7,783,10,not detected,,0,,
+cFluor V780,antibody,Violet 405,782,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,8,B14,812,6,,
+cFluor YG584,antibody,Yellow-green 561,584,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,7,YG1,577,100,V8,581,7,V8,581,7,V8,581,7,B4,581,7,B4,581,7,,
+cFluor YG600,antibody,Yellow-green 561,600,Measured (read from Cytek viewer plots),YG3,615,100,not detected,,0,YG3,615,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+cFluor YG610,antibody,Yellow-green 561,610,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,12,YG3,615,100,V10,615,12,V10,615,12,V10,615,12,B6,615,10,B6,615,10,,
+cFluor YG780,antibody,Yellow-green 561,780,"Measured (Cytek), same dye as cFluor BYG781",YG9,780,100,B13,783,47,YG9,780,100,B13,783,47,B13,783,47,B13,783,47,B13,783,47,B13,783,47,,Cytek name is cFluor BYG781
+CFP,fp,Violet 405,477,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,B1,508,7,B1,508,7,,
+CFSE,functional,Blue 488,520,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Chromomycin A3,functional,Violet 405,542,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B3,542,52,B3,542,52,yes,
+Cy3,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,20,YG1,577,100,B4,581,20,B4,581,20,B4,581,20,B4,581,20,B4,581,20,yes,
+Cy5,antibody,Red 640,667,Computed (FPbase spectra x Aurora filters),R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+Cy5.5,antibody,Red 640,695,Computed (FPbase spectra x Aurora filters),R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,not detected,,0,R3,697,100,not detected,,0,,
+Cy7,antibody,Red 640,785,Computed (FPbase spectra x Aurora filters),R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,not detected,,0,R7,783,100,not detected,,0,,
+DAPI,viability,UV 355,460,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V3,458,36,V3,458,36,V3,458,36,V3,458,36,not detected,,0,not detected,,0,,
+DiD,antibody,Red 640,665,Measured (read from Cytek viewer plots),R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+Dil,functional,Yellow-green 561,565,Measured (read from Cytek viewer plots),YG1,577,100,B6,615,61,YG1,577,100,B6,615,61,B6,615,61,B6,615,61,B6,615,61,B6,615,61,,
+DiO,functional,Blue 488,501,Measured (read from Cytek viewer plots),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+DRAQ5,viability,Red 640,681,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,B9,697,8,R3,697,100,B9,697,8,,
+DRAQ7,viability,Red 640,697,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,B9,697,9,R3,697,100,B9,697,9,,
+DsRed,fp,Yellow-green 561,583,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B5,598,42,YG1,577,100,B5,598,42,B5,598,42,B5,598,42,B5,598,42,B5,598,42,,
+DsRed Dimer2,antibody,Yellow-green 561,579,Measured (read from Cytek viewer plots),YG2,598,100,B7,661,56,YG2,598,100,B7,661,56,B7,661,56,B7,661,56,B7,661,56,B7,661,56,,
+DsRed-Express,fp,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B5,598,29,YG1,577,100,B5,598,29,B5,598,29,B5,598,29,B5,598,29,B5,598,29,yes,
+DyLight 350,antibody,UV 355,473,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V2,443,21,V2,443,21,V2,443,21,V2,443,21,B3,542,5,B3,542,5,yes,
+DyLight 405,antibody,Violet 405,443,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,yes,
+DyLight 488,antibody,Blue 488,519,Computed (FPbase spectra x Aurora filters),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+DyLight 550,antibody,Yellow-green 561,562,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,15,YG1,577,100,B4,581,15,B4,581,15,B4,581,15,B4,581,15,B4,581,15,,
+DyLight 633,antibody,Red 640,647,Computed (FPbase spectra x Aurora filters),YG4,661,100,R1,661,88,YG4,661,100,R1,661,88,R1,661,88,not detected,,0,R1,661,88,not detected,,0,,
+DyLight 650,antibody,Red 640,665,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+DyLight 800,antibody,Red 640,810,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,33,R8,812,100,B14,812,6,,
+ECD,antibody,Yellow-green 561,613,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,56,YG3,615,100,B6,615,56,B6,615,56,B6,615,56,B6,615,56,B6,615,56,,
+eF450,antibody,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+eF506,antibody,Violet 405,506,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B1,508,10,B1,508,10,,
+eF660,antibody,Red 640,660,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+eF780,antibody,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,25,R7,783,100,not detected,,0,,
+eFluor 450,antibody,Violet 405,445,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+eFluor 455,viability,UV 355,473,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V3,458,92,V3,458,92,V3,458,92,V3,458,92,not detected,,0,not detected,,0,yes,
+eFluor 506,antibody,Violet 405,506,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B1,508,10,B1,508,10,,
+eFluor 520,viability,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+eFluor 570,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,12,YG1,577,100,B4,581,12,B4,581,12,B4,581,12,B4,581,12,B4,581,12,yes,
+eFluor 615,antibody,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,14,YG3,615,100,V10,615,14,V10,615,14,V10,615,14,B6,615,8,B6,615,8,yes,
+eFluor 660,antibody,Red 640,668,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+EGFP,fp,Blue 488,509,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,,
+eVolve 605,antibody,Violet 405,605,Measured (read from Cytek viewer plots),V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,not detected,,0,not detected,,0,,
+eVolve 655,antibody,Violet 405,655,Measured (read from Cytek viewer plots),V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,not detected,,0,not detected,,0,,
+EYFP,fp,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+FITC,antibody,Blue 488,519,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Fixable eF780,antibody,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,25,R7,783,100,not detected,,0,,
+Fixable Viability Stain 570,viability,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,10,YG1,577,100,B4,581,10,B4,581,10,B4,581,10,B4,581,10,B4,581,10,yes,
+FVS450,viability,Violet 405,448,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+FVS510,viability,Violet 405,512,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+FVS520,viability,Blue 488,521,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+FVS575V,viability,Violet 405,572,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+FVS620,viability,Yellow-green 561,617,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,51,YG4,661,100,B7,661,51,B7,661,51,B7,661,51,B7,661,51,B7,661,51,,
+FVS660,viability,Red 640,660,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+FVS700,viability,Red 640,700,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,6,R4,717,100,not detected,,0,,
+FVS780,viability,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,24,R7,783,100,not detected,,0,,
+GFP,fp,Blue 488,509,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Ghost 450 UV,viability,UV 355,450,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V3,458,87,V3,458,87,V3,458,87,V3,458,87,not detected,,0,not detected,,0,,
+Ghost 450 V,viability,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+Ghost 513 Green,viability,Blue 488,513,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Ghost 780 NIR,viability,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,29,R7,783,100,not detected,,0,,
+Ghost Dye Blue 516,viability,Blue 488,516,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Ghost Dye Red 710,viability,Red 640,710,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,7,R4,717,100,not detected,,0,,
+Ghost Dye Red 780,viability,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,29,R7,783,100,not detected,,0,,
+Ghost Dye UV 450,viability,UV 355,450,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V3,458,87,V3,458,87,V3,458,87,V3,458,87,not detected,,0,not detected,,0,,
+Ghost Dye Violet 450,viability,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+Ghost Dye Violet 510,viability,Violet 405,510,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+Ghost Dye Violet 540,viability,Violet 405,540,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+Hoechst 33342,viability,UV 355,460,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V3,458,15,V3,458,15,V3,458,15,V3,458,15,not detected,,0,not detected,,0,,
+iRFP713,fp,Red 640,713,Computed (FPbase spectra x Aurora filters),R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,not detected,,0,R4,717,100,not detected,,0,,
+Janelia Fluor 646,antibody,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V11,664,9,R2,679,100,not detected,,0,yes,
+Keima-Red,antibody,Violet 405,620,Measured (read from Cytek viewer plots),V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,B9,697,84,B9,697,84,,
+KIRAVIA Blue 520,antibody,Blue 488,520,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Krome Orange,antibody,Violet 405,541,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+Kusabira Orange,antibody,Yellow-green 561,559,Measured (read from Cytek viewer plots),YG1,577,100,B6,615,64,YG1,577,100,B6,615,64,B6,615,64,B6,615,64,B6,615,64,B6,615,64,,
+LIVE DEAD Aqua,viability,Violet 405,526,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+LIVE DEAD Blue,viability,UV 355,450,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V2,443,20,V2,443,20,V2,443,20,V2,443,20,not detected,,0,not detected,,0,,
+LIVE DEAD Far Red,viability,Red 640,665,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+LIVE DEAD Green,viability,Blue 488,520,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+LIVE DEAD NIR,viability,Red 640,775,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,28,R7,783,100,not detected,,0,,
+LIVE DEAD Red,viability,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,13,YG3,615,100,V10,615,13,V10,615,13,V10,615,13,B6,615,8,B6,615,8,,
+LIVE DEAD Violet,viability,Violet 405,451,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+LIVE DEAD Yellow,viability,Violet 405,575,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,,
+Live-or-Dye 405-452,viability,Violet 405,458,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,yes,
+Live-or-Dye 405-545,viability,Violet 405,581,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,yes,
+Live-or-Dye 488-515,viability,Blue 488,508,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,yes,
+Live-or-Dye 510-550,viability,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+Live-or-Dye 568-583,viability,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,7,B4,581,7,yes,
+Live-or-Dye 594-614,viability,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,13,YG3,615,100,V10,615,13,V10,615,13,V10,615,13,B6,615,8,B6,615,8,yes,
+Live-or-Dye 640-662,viability,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V11,664,7,R2,679,100,not detected,,0,yes,
+Live-or-Dye 665-685,viability,Red 640,697,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,5,R3,697,100,not detected,,0,yes,
+Live-or-Dye 750-777,viability,Red 640,783,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,24,R7,783,100,not detected,,0,yes,
+Live/Dead Green,viability,Blue 488,530,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+Live/Dead NIR,viability,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,28,R7,783,100,not detected,,0,,
+Live/Dead Red,viability,Yellow-green 561,620,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,13,YG3,615,100,V10,615,13,V10,615,13,V10,615,13,B6,615,8,B6,615,8,,
+Live/Dead UV,viability,UV 355,452,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V2,443,20,V2,443,20,V2,443,20,V2,443,20,not detected,,0,not detected,,0,,
+Live/Dead Violet,viability,Violet 405,452,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+LSSmOrange,fp,Violet 405,581,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,10,B4,581,10,yes,
+mApple,fp,Yellow-green 561,598,"Measured (Cytek Full Spectrum Viewer, 5L)",YG2,598,100,B5,598,13,YG2,598,100,B5,598,13,B5,598,13,B5,598,13,B5,598,13,B5,598,13,yes,
+MarinaBlue,antibody,UV 355,460,Measured (read from Cytek viewer plots),UV5,458,100,UV5,458,100,V5,508,81,V5,508,81,V5,508,81,V5,508,81,not detected,,0,not detected,,0,,
+mBanana,antibody,Yellow-green 561,553,Measured (read from Cytek viewer plots),YG1,577,100,B6,615,78,YG1,577,100,B6,615,78,B6,615,78,B6,615,78,B6,615,78,B6,615,78,,
+mCardinal,fp,Red 640,659,Computed (FPbase spectra x Aurora filters),YG4,661,100,V11,664,12,YG4,661,100,V11,664,12,V11,664,12,V11,664,12,R3,697,11,B7,661,6,,
+mCerulean3,fp,Violet 405,475,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,,
+mCherry,fp,Yellow-green 561,610,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,14,YG3,615,100,B6,615,14,B6,615,14,B6,615,14,B6,615,14,B6,615,14,,
+mCitrine,fp,Blue 488,529,Computed (FPbase spectra x Aurora filters),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+mClover3,fp,Blue 488,512,Computed (FPbase spectra x Aurora filters),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+mHoneyDew,antibody,Blue 488,561,Measured (read from Cytek viewer plots),B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,
+miRFP670,fp,Red 640,670,Computed (FPbase spectra x Aurora filters),R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,not detected,,0,R3,697,100,not detected,,0,,
+miRFP703,fp,Red 640,703,Computed (FPbase spectra x Aurora filters),R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,not detected,,0,R4,717,100,not detected,,0,,
+miRFP720,fp,Red 640,720,Computed (FPbase spectra x Aurora filters),R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,not detected,,0,R4,717,100,not detected,,0,,
+MitoSOX Red,antibody,Blue 488,580,"Measured (Cytek Full Spectrum Viewer, 5L)",B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,
+MitoSpy Orange CMTMRos,functional,Yellow-green 561,598,"Measured (Cytek Full Spectrum Viewer, 5L)",YG2,598,100,V8,581,7,YG2,598,100,V8,581,7,V8,581,7,V8,581,7,B4,581,6,B4,581,6,yes,
+MitoTracker Deep Red,functional,Red 640,665,Measured (read from Cytek viewer plots),R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+MitoTracker Green,viability,Blue 488,516,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+MitoTracker Orange,functional,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,6,B4,581,6,yes,
+MitoTracker Red,viability,Yellow-green 561,599,Computed (FPbase spectra x Aurora filters),YG2,598,100,UV10,613,10,YG2,598,100,B5,598,7,B5,598,7,B5,598,7,B5,598,7,B5,598,7,,
+mKate,antibody,Yellow-green 561,633,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,V10,615,29,YG4,661,100,V10,615,29,V10,615,29,V10,615,29,B7,661,29,B7,661,29,,
+mKate2,fp,Red 640,633,Computed (FPbase spectra x Aurora filters),YG4,661,100,UV10,613,11,YG4,661,100,B6,615,8,B6,615,8,B6,615,8,B6,615,8,B6,615,8,,
+mNeonGreen,fp,Blue 488,517,Computed (FPbase spectra x Aurora filters),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+mNeptune2,fp,Red 640,675,Computed (FPbase spectra x Aurora filters),YG4,661,100,UV11,664,14,YG4,661,100,V11,664,8,V11,664,8,V11,664,8,B7,661,7,B7,661,7,,
+Monochlorobimane,functional,Violet 405,508,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,yes,
+mOrange,antibody,Yellow-green 561,562,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,13,YG1,577,100,B4,581,13,B4,581,13,B4,581,13,B4,581,13,B4,581,13,,
+mOrange2,fp,Yellow-green 561,565,Computed (FPbase spectra x Aurora filters),YG1,577,100,B4,581,33,YG1,577,100,B4,581,33,B4,581,33,B4,581,33,B4,581,33,B4,581,33,,
+mScarlet,fp,Yellow-green 561,603,Computed (FPbase spectra x Aurora filters),YG2,598,100,B5,598,19,YG2,598,100,B5,598,19,B5,598,19,B5,598,19,B5,598,19,B5,598,19,,
+mScarlet-I,fp,Yellow-green 561,594,Computed (FPbase spectra x Aurora filters),YG2,598,100,B5,598,14,YG2,598,100,B5,598,14,B5,598,14,B5,598,14,B5,598,14,B5,598,14,,
+mTagBFP2,fp,Violet 405,457,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+mTurquoise2,fp,Violet 405,474,Computed (FPbase spectra x Aurora filters),V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,,
+mVenus,fp,Blue 488,528,Computed (FPbase spectra x Aurora filters),B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Northern Lights 493,antibody,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+Northern Lights 557,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,14,YG1,577,100,B4,581,14,B4,581,14,B4,581,14,B4,581,14,B4,581,14,yes,
+Northern Lights 637,antibody,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,B7,661,9,R2,679,100,B7,661,9,yes,
+NovaFluor Blue 510,antibody,Blue 488,510,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,,
+NovaFluor Blue 530,antibody,Blue 488,530,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+NovaFluor Blue 555,antibody,Blue 488,555,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+NovaFluor Blue 585,antibody,Blue 488,585,"Measured (Cytek Full Spectrum Viewer, 5L)",B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,,
+NovaFluor Blue 610,antibody,Blue 488,610,"Measured (Cytek Full Spectrum Viewer, 5L)",B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,
+NovaFluor Blue 610-30S,antibody,Blue 488,614,Measured (read from Cytek viewer plots),B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,,
+NovaFluor Blue 610-70S,antibody,Blue 488,614,"Measured (Cytek Full Spectrum Viewer, 5L)",B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,
+NovaFluor Blue 660,antibody,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,B7,661,85,R2,679,100,B7,661,85,yes,
+NovaFluor Blue 660-120S,antibody,Blue 488,665,"Measured (Cytek Full Spectrum Viewer, 5L)",B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,,
+NovaFluor Blue 660-40S,antibody,Blue 488,665,Measured (read from Cytek viewer plots),B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,,
+NovaFluor Red 660,antibody,Red 640,658,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V11,664,10,R2,679,100,not detected,,0,,
+NovaFluor Red 685,antibody,Red 640,685,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,7,R3,697,100,not detected,,0,,
+NovaFluor Red 700,antibody,Red 640,701,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V13,720,7,R3,697,100,not detected,,0,,
+NovaFluor Red 710,antibody,Red 640,713,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,9,R4,717,100,not detected,,0,,
+NovaFluor Yellow 570,antibody,Yellow-green 561,566,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,16,YG1,577,100,B4,581,16,B4,581,16,B4,581,16,B4,581,16,B4,581,16,,
+NovaFluor Yellow 590,antibody,Yellow-green 561,594,"Measured (Cytek Full Spectrum Viewer, 5L)",YG2,598,100,B5,598,12,YG2,598,100,B5,598,12,B5,598,12,B5,598,12,B5,598,12,B5,598,12,,
+NovaFluor Yellow 610,antibody,Yellow-green 561,614,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,22,YG3,615,100,B6,615,22,B6,615,22,B6,615,22,B6,615,22,B6,615,22,,
+NovaFluor Yellow 660,antibody,Yellow-green 561,664,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,R2,679,54,YG4,661,100,R2,679,54,R2,679,54,B7,661,26,R2,679,54,B7,661,26,,
+NovaFluor Yellow 690,antibody,Yellow-green 561,691,"Measured (Cytek Full Spectrum Viewer, 5L)",YG6,697,100,R3,697,39,YG6,697,100,R3,697,39,R3,697,39,B9,697,32,R3,697,39,B9,697,32,,
+NovaFluor Yellow 700,antibody,Yellow-green 561,701,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B9,697,25,YG7,720,100,B9,697,25,B9,697,25,B9,697,25,B9,697,25,B9,697,25,,
+NovaFluor Yellow 730,antibody,Yellow-green 561,730,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,R5,738,20,YG7,720,100,R5,738,20,R5,738,20,B11,738,19,R5,738,20,B11,738,19,,
+NucView 488,functional,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+OC515,antibody,Violet 405,542,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,B3,542,5,B3,542,5,yes,
+Pacific Blue,antibody,Violet 405,455,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+Pacific Orange,antibody,Violet 405,551,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,,
+PE,antibody,Yellow-green 561,578,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,50,YG1,577,100,B4,581,50,B4,581,50,B4,581,50,B4,581,50,B4,581,50,,
+PE-AF700,antibody,Yellow-green 561,723,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B10,717,35,YG7,720,100,B10,717,35,B10,717,35,B10,717,35,B10,717,35,B10,717,35,,
+PE-Alexa Fluor 610,antibody,Yellow-green 561,627,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,50,YG4,661,100,B7,661,50,B7,661,50,B7,661,50,B7,661,50,B7,661,50,,
+PE-Alexa Fluor 647,antibody,Yellow-green 561,666,Measured (read from Cytek viewer plots),YG6,697,100,B10,717,41,YG6,697,100,B10,717,41,B10,717,41,B10,717,41,B10,717,41,B10,717,41,,
+PE-Alexa Fluor 680,antibody,Yellow-green 561,702,Measured (read from Cytek viewer plots),YG7,720,100,B12,760,40,YG7,720,100,B12,760,40,B12,760,40,B12,760,40,B12,760,40,B12,760,40,,
+PE-Alexa Fluor 700,antibody,Yellow-green 561,720,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B10,717,35,YG7,720,100,B10,717,35,B10,717,35,B10,717,35,B10,717,35,B10,717,35,,
+PE-CF594,antibody,Yellow-green 561,612,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,58,YG3,615,100,B6,615,58,B6,615,58,B6,615,58,B6,615,58,B6,615,58,,
+PE-Cy5,antibody,Yellow-green 561,667,"Measured (Cytek Full Spectrum Viewer, 5L)",YG5,679,100,B8,679,55,YG5,679,100,B8,679,55,B8,679,55,B8,679,55,B8,679,55,B8,679,55,,
+PE-Cy5.5,antibody,Yellow-green 561,695,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B9,697,57,YG7,720,100,B9,697,57,B9,697,57,B9,697,57,B9,697,57,B9,697,57,,
+PE-Cy7,antibody,Yellow-green 561,785,"Measured (Cytek Full Spectrum Viewer, 5L)",YG9,780,100,B13,783,47,YG9,780,100,B13,783,47,B13,783,47,B13,783,47,B13,783,47,B13,783,47,,
+PE-Dazzle594,antibody,Yellow-green 561,607,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,52,YG3,615,100,B6,615,52,B6,615,52,B6,615,52,B6,615,52,B6,615,52,,
+PE-ECD,antibody,Yellow-green 561,613,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,56,YG3,615,100,B6,615,56,B6,615,56,B6,615,56,B6,615,56,B6,615,56,,
+PE-eFluor 610,antibody,Yellow-green 561,606,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,50,YG3,615,100,B6,615,50,B6,615,50,B6,615,50,B6,615,50,B6,615,50,,
+PE-Fire 640,antibody,Yellow-green 561,639,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,58,YG4,661,100,B7,661,58,B7,661,58,B7,661,58,B7,661,58,B7,661,58,,
+PE-Fire 700,antibody,Yellow-green 561,695,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B9,697,46,YG7,720,100,B9,697,46,B9,697,46,B9,697,46,B9,697,46,B9,697,46,,
+PE-Fire 810,antibody,Yellow-green 561,810,"Measured (Cytek Full Spectrum Viewer, 5L)",YG10,812,100,B14,812,85,YG10,812,100,B14,812,85,B14,812,85,B14,812,85,B14,812,85,B14,812,85,,
+PE-Texas Red,antibody,Yellow-green 561,615,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,50,YG3,615,100,B6,615,50,B6,615,50,B6,615,50,B6,615,50,B6,615,50,,
+PE-Vio615,antibody,Yellow-green 561,619,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,66,YG3,615,100,B6,615,66,B6,615,66,B6,615,66,B6,615,66,B6,615,66,,
+PE-Vio770,antibody,Yellow-green 561,775,"Measured (Cytek Full Spectrum Viewer, 5L)",YG9,780,100,B13,783,48,YG9,780,100,B13,783,48,B13,783,48,B13,783,48,B13,783,48,B13,783,48,,
+PE/Dazzle 594,antibody,Yellow-green 561,612,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,B6,615,52,YG3,615,100,B6,615,52,B6,615,52,B6,615,52,B6,615,52,B6,615,52,,
+PE/Fire 640,antibody,Yellow-green 561,640,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,58,YG4,661,100,B7,661,58,B7,661,58,B7,661,58,B7,661,58,B7,661,58,,
+PE/Fire 700,antibody,Yellow-green 561,700,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,B9,697,46,YG7,720,100,B9,697,46,B9,697,46,B9,697,46,B9,697,46,B9,697,46,,
+PE/Fire 810,antibody,Yellow-green 561,810,"Measured (Cytek Full Spectrum Viewer, 5L)",YG10,812,100,B14,812,85,YG10,812,100,B14,812,85,B14,812,85,B14,812,85,B14,812,85,B14,812,85,,
+PerCP,antibody,Blue 488,678,"Measured (Cytek Full Spectrum Viewer, 5L)",B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,,
+PerCP-Cy5.5,antibody,Blue 488,695,"Measured (Cytek Full Spectrum Viewer, 5L)",B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,,
+PerCP-eF710,antibody,Blue 488,710,"Measured (Cytek Full Spectrum Viewer, 5L)",B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,,
+PerCP-eFluor 710,antibody,Blue 488,710,"Measured (Cytek Full Spectrum Viewer, 5L)",B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,,
+PerCP-Vio700,antibody,Blue 488,704,"Measured (Cytek Full Spectrum Viewer, 5L)",B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,B10,717,100,,
+PI,viability,Blue 488,617,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,75,YG4,661,100,B7,661,75,B7,661,75,B7,661,75,B7,661,75,B7,661,75,,
+Propidium Iodide,viability,Yellow-green 561,617,"Measured (Cytek Full Spectrum Viewer, 5L)",YG4,661,100,B7,661,75,YG4,661,100,B7,661,75,B7,661,75,B7,661,75,B7,661,75,B7,661,75,,
+Qdot 525,antibody,Violet 405,525,Computed (FPbase spectra x Aurora filters),UV7,514,100,UV7,514,100,V6,525,38,V6,525,38,V6,525,38,V6,525,38,B2,525,12,B2,525,12,,
+Qdot 565,antibody,Violet 405,565,Computed (FPbase spectra x Aurora filters),UV9,582,100,UV9,582,100,V8,581,45,V8,581,45,V8,581,45,V8,581,45,B4,581,12,B4,581,12,,
+Qdot 585,antibody,Violet 405,581,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,17,B4,581,17,yes,
+Qdot 605,antibody,Violet 405,605,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,B6,615,26,B6,615,26,,
+Qdot 655,antibody,Violet 405,655,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,B7,661,45,B7,661,45,,
+Qdot 705,antibody,Violet 405,705,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,B9,697,51,B9,697,51,,
+Qdot 800,antibody,Violet 405,792,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,B14,812,65,B14,812,65,,
+R718,antibody,Red 640,718,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,7,R4,717,100,not detected,,0,,
+RB545,antibody,Blue 488,545,"Measured (Cytek), same dye as RealBlue 545",B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,,
+RB613,antibody,Blue 488,613,Measured (read from Cytek viewer plots),B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,,
+RB670,antibody,Blue 488,670,Measured (read from Cytek viewer plots),B11,738,100,B11,738,100,B11,738,100,B11,738,100,B11,738,100,B11,738,100,B11,738,100,B11,738,100,,
+RB705,antibody,Blue 488,705,Measured (read from Cytek viewer plots),B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,B12,760,100,,
+RB744,antibody,Blue 488,746,Measured (read from Cytek viewer plots),B13,783,100,B13,783,100,B13,783,100,B13,783,100,B13,783,100,B13,783,100,B13,783,100,B13,783,100,,
+RB780,antibody,Blue 488,780,"Measured (Cytek), same dye as RealBlue 780",B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,,
+RB824,antibody,Blue 488,824,Estimated (laser + emission peak),B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,,
+REAfinity APC,antibody,Red 640,660,"Measured (Cytek), same dye as APC",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,V11,664,27,R1,661,100,not detected,,0,,
+REAfinity BV421,antibody,Violet 405,421,"Measured (Cytek), same dye as BV421",V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,not detected,,0,not detected,,0,,
+REAfinity FITC,antibody,Blue 488,519,"Measured (Cytek), same dye as FITC",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+REAfinity PE,antibody,Yellow-green 561,578,"Measured (Cytek), same dye as PE",YG1,577,100,B4,581,50,YG1,577,100,B4,581,50,B4,581,50,B4,581,50,B4,581,50,B4,581,50,,
+RealBlue 545,antibody,Blue 488,545,Measured (read from Cytek viewer plots),B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,B5,598,100,,
+RealBlue 780,antibody,Blue 488,780,Measured (read from Cytek viewer plots),B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,,
+redFluor 710,viability,Red 640,717,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,6,R4,717,100,not detected,,0,yes,
+RFP,antibody,Yellow-green 561,584,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,9,YG1,577,100,B4,581,9,B4,581,9,B4,581,9,B4,581,9,B4,581,9,,
+rhod-2 AM,functional,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,16,YG1,577,100,V8,581,16,V8,581,16,V8,581,16,B5,598,7,B5,598,7,yes,
+RV828,antibody,Violet 405,828,Estimated (laser + emission peak),V16,812,100,V16,812,100,V16,812,100,V16,812,100,V16,812,100,V16,812,100,not detected,,0,not detected,,0,,
+RY703,antibody,Yellow-green 561,703,Measured (read from Cytek viewer plots),YG7,720,100,not detected,,0,YG7,720,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+RY775,antibody,Yellow-green 561,775,Measured (read from Cytek viewer plots),YG9,780,100,not detected,,0,YG9,780,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+Sapphire,antibody,Violet 405,511,"Measured (Cytek Full Spectrum Viewer, 5L)",V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,B1,508,14,B1,508,14,,
+SBY720,antibody,Yellow-green 561,720,"Measured (Cytek), same dye as StarBright Yellow 720",YG7,720,100,V13,720,32,YG7,720,100,V13,720,32,V13,720,32,V13,720,32,B10,717,28,B10,717,28,,
+Spark Blue 550,antibody,Blue 488,550,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+Spark Blue 574,antibody,Blue 488,574,Measured (read from Cytek viewer plots),B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,B7,661,100,,
+Spark NIR 685,antibody,Red 640,685,"Measured (Cytek Full Spectrum Viewer, 5L)",R3,697,100,R3,697,100,R3,697,100,R3,697,100,R3,697,100,V12,692,6,R3,697,100,not detected,,0,,
+Spark PLUS UV 395,antibody,UV 355,395,Estimated (laser + emission peak),UV2,388,100,UV2,388,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+Spark Red 718,antibody,Red 640,718,Measured (read from Cytek viewer plots),R5,738,100,R5,738,100,R5,738,100,R5,738,100,R5,738,100,not detected,,0,R5,738,100,not detected,,0,,
+Spark UV 387,antibody,UV 355,387,Measured (read from Cytek viewer plots),UV1,373,100,UV1,373,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+Spark V 423,antibody,Violet 405,423,"Measured (Cytek), same dye as Spark Violet 423",V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,not detected,,0,not detected,,0,,
+Spark Violet 423,antibody,Violet 405,415,Measured (read from Cytek viewer plots),V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,V1,428,100,not detected,,0,not detected,,0,,
+Spark Violet 538,antibody,Violet 405,538,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,not detected,,0,not detected,,0,,
+Spark YG 570,antibody,Yellow-green 561,570,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,14,YG1,577,100,B4,581,14,B4,581,14,B4,581,14,B4,581,14,B4,581,14,,
+Spark YG 581,antibody,Yellow-green 561,581,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,V8,581,8,YG1,577,100,V8,581,8,V8,581,8,V8,581,8,B4,581,7,B4,581,7,,
+Spark YG 593,antibody,Yellow-green 561,593,"Measured (Cytek Full Spectrum Viewer, 5L)",YG2,598,100,B5,598,15,YG2,598,100,B5,598,15,B5,598,15,B5,598,15,B5,598,15,B5,598,15,,
+SparkBlue 550,antibody,Blue 488,550,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+StarBright Blue 580,antibody,Blue 488,582,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,88,B4,581,88,,
+StarBright Blue 615,antibody,Blue 488,612,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,B6,615,64,B6,615,64,,
+StarBright Blue 675,antibody,Blue 488,675,"Measured (Cytek Full Spectrum Viewer, 5L)",B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,B8,679,100,,
+StarBright Blue 700,antibody,Blue 488,703,"Measured (Cytek Full Spectrum Viewer, 5L)",B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,B9,697,100,,
+StarBright Blue 765,antibody,Blue 488,764,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,B14,812,71,B14,812,71,,
+StarBright Blue 810,antibody,Blue 488,802,"Measured (Cytek Full Spectrum Viewer, 5L)",B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,B14,812,100,,
+StarBright Red 670,antibody,Red 640,666,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V11,664,48,R2,679,100,B7,661,8,,
+StarBright Red 715,antibody,Red 640,712,"Measured (Cytek Full Spectrum Viewer, 5L)",R4,717,100,R4,717,100,R4,717,100,R4,717,100,R4,717,100,V13,720,64,R4,717,100,B10,717,16,,
+StarBright Red 775,antibody,Red 640,778,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,V15,780,41,R7,783,100,B14,812,10,,
+StarBright Red 815,antibody,Red 640,812,"Measured (Cytek Full Spectrum Viewer, 5L)",R8,812,100,R8,812,100,R8,812,100,R8,812,100,R8,812,100,V16,812,58,R8,812,100,B14,812,39,yes,
+StarBright UltraViolet 400,antibody,UV 355,394,"Measured (Cytek Full Spectrum Viewer, 5L)",UV2,388,100,UV2,388,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+StarBright UltraViolet 445,antibody,UV 355,440,"Measured (Cytek Full Spectrum Viewer, 5L)",UV6,473,100,UV6,473,100,V3,458,30,V3,458,30,V3,458,30,V3,458,30,not detected,,0,not detected,,0,,
+StarBright UltraViolet 510,antibody,UV 355,513,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V6,525,22,V6,525,22,V6,525,22,V6,525,22,B2,525,15,B2,525,15,,
+StarBright UltraViolet 575,antibody,UV 355,569,"Measured (Cytek Full Spectrum Viewer, 5L)",UV9,582,100,UV9,582,100,V8,581,26,V8,581,26,V8,581,26,V8,581,26,B4,581,9,B4,581,9,,
+StarBright UltraViolet 605,antibody,UV 355,609,"Measured (Cytek Full Spectrum Viewer, 5L)",UV10,613,100,UV10,613,100,V10,615,70,V10,615,70,V10,615,70,V10,615,70,B6,615,17,B6,615,17,,
+StarBright UltraViolet 665,antibody,UV 355,669,"Measured (Cytek Full Spectrum Viewer, 5L)",UV11,664,100,UV11,664,100,YG5,679,78,V11,664,73,V11,664,73,V11,664,73,R2,679,67,B8,679,50,,
+StarBright UltraViolet 740,antibody,UV 355,743,"Measured (Cytek Full Spectrum Viewer, 5L)",UV14,750,100,UV14,750,100,V14,750,48,V14,750,48,V14,750,48,V14,750,48,R5,738,22,not detected,,0,,
+StarBright UltraViolet 795,antibody,UV 355,792,"Measured (Cytek Full Spectrum Viewer, 5L)",UV16,812,100,UV16,812,100,B14,812,23,B14,812,23,B14,812,23,B14,812,23,B14,812,23,B14,812,23,,
+StarBright Violet 440,antibody,Violet 405,436,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+StarBright Violet 475,antibody,Violet 405,479,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,not detected,,0,not detected,,0,,
+StarBright Violet 515,antibody,Violet 405,516,"Measured (Cytek Full Spectrum Viewer, 5L)",V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,V6,525,100,B2,525,7,B2,525,7,,
+StarBright Violet 570,antibody,Violet 405,571,"Measured (Cytek Full Spectrum Viewer, 5L)",V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,V8,581,100,B4,581,11,B4,581,11,,
+StarBright Violet 610,antibody,Violet 405,607,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,B6,615,9,B6,615,9,,
+StarBright Violet 670,antibody,Violet 405,667,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,R2,679,16,B7,661,12,,
+StarBright Violet 710,antibody,Violet 405,713,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,R4,717,18,B10,717,9,,
+StarBright Violet 760,antibody,Violet 405,754,"Measured (Cytek Full Spectrum Viewer, 5L)",V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,V14,750,100,R7,783,10,not detected,,0,,
+StarBright Violet 790,antibody,Violet 405,782,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,8,B14,812,6,,
+StarBright Yellow 575,antibody,Yellow-green 561,579,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,UV9,582,22,YG1,577,100,B4,581,22,B4,581,22,B4,581,22,B4,581,22,B4,581,22,,
+StarBright Yellow 605,antibody,Yellow-green 561,606,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,76,YG3,615,100,V10,615,76,V10,615,76,V10,615,76,B6,615,10,B6,615,10,,
+StarBright Yellow 665,antibody,Yellow-green 561,670,"Measured (Cytek Full Spectrum Viewer, 5L)",YG5,679,100,B8,679,45,YG5,679,100,B8,679,45,B8,679,45,B8,679,45,B8,679,45,B8,679,45,,
+StarBright Yellow 720,antibody,Yellow-green 561,719,"Measured (Cytek Full Spectrum Viewer, 5L)",YG7,720,100,V13,720,32,YG7,720,100,V13,720,32,V13,720,32,V13,720,32,B10,717,28,B10,717,28,,
+StarBright Yellow 800,antibody,Yellow-green 561,788,"Measured (Cytek Full Spectrum Viewer, 5L)",YG9,780,100,B14,812,59,YG9,780,100,B14,812,59,B14,812,59,B14,812,59,B14,812,59,B14,812,59,,
+Super Bright 436,antibody,Violet 405,436,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+Super Bright 600,antibody,Violet 405,600,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+Super Bright 645,antibody,Violet 405,645,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,R1,661,15,not detected,,0,,
+Super Bright 702,antibody,Violet 405,702,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,R4,717,51,not detected,,0,,
+Super Bright 780,antibody,Violet 405,780,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,7,not detected,,0,,
+SuperBright 436,antibody,Violet 405,436,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+SuperBright 600,antibody,Violet 405,600,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+SuperBright 645,antibody,Violet 405,645,"Measured (Cytek Full Spectrum Viewer, 5L)",V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,V11,664,100,R1,661,15,not detected,,0,,
+SuperBright 702,antibody,Violet 405,702,"Measured (Cytek Full Spectrum Viewer, 5L)",V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,V13,720,100,R4,717,51,not detected,,0,,
+SuperBright 780,antibody,Violet 405,780,"Measured (Cytek Full Spectrum Viewer, 5L)",V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,R7,783,7,not detected,,0,,
+sVio 667,antibody,Red 640,667,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+SYTOX Blue,viability,Violet 405,470,"Measured (Cytek Full Spectrum Viewer, 5L)",V4,473,100,V4,473,100,V4,473,100,V4,473,100,V4,473,100,V4,473,100,not detected,,0,not detected,,0,,
+SYTOX Deep Red,viability,Red 640,679,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,V12,692,12,R2,679,100,not detected,,0,yes,
+SYTOX Green,viability,Blue 488,523,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+SYTOX Orange,viability,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,12,YG1,577,100,B4,581,12,B4,581,12,B4,581,12,B4,581,12,B4,581,12,yes,
+Tag-It Violet,functional,Violet 405,458,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,yes,
+TAMRA,antibody,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,8,YG1,577,100,B4,581,8,B4,581,8,B4,581,8,B4,581,8,B4,581,8,yes,
+tdTomato,fp,Yellow-green 561,581,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,23,YG1,577,100,B4,581,23,B4,581,23,B4,581,23,B4,581,23,B4,581,23,,
+Thiazole Orange,functional,Blue 488,542,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,yes,
+TMRE,functional,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,7,YG1,577,100,B4,581,7,B4,581,7,B4,581,7,B4,581,7,B4,581,7,yes,
+TMRM,functional,Yellow-green 561,574,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,7,YG1,577,100,B4,581,7,B4,581,7,B4,581,7,B4,581,7,B4,581,7,,
+TO-PRO-3,viability,Red 640,660,Computed (FPbase spectra x Aurora filters),R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,not detected,,0,R1,661,100,not detected,,0,,
+UV7,antibody,Yellow-green 561,560,Measured (read from Cytek viewer plots),YG1,577,100,not detected,,0,YG1,577,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+UV7V7,antibody,Yellow-green 561,621,Measured (read from Cytek viewer plots),YG4,661,100,not detected,,0,YG4,661,100,not detected,,0,not detected,,0,not detected,,0,not detected,,0,not detected,,0,,
+V450,antibody,Violet 405,450,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+V500,antibody,Violet 405,500,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+Venus,antibody,Blue 488,528,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+vexGFP,fp,Violet 405,508,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,B1,508,6,B1,508,6,yes,
+ViaDye Red,viability,Red 640,744,"Measured (Cytek Full Spectrum Viewer, 5L)",R7,783,100,R7,783,100,R7,783,100,R7,783,100,R7,783,100,not detected,,0,R7,783,100,not detected,,0,,
+ViaDye Violet,viability,Violet 405,615,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,yes,
+ViaKrome 405,viability,Violet 405,443,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,yes,
+ViaKrome 561,viability,Yellow-green 561,577,"Measured (Cytek Full Spectrum Viewer, 5L)",YG1,577,100,B4,581,12,YG1,577,100,B4,581,12,B4,581,12,B4,581,12,B4,581,12,B4,581,12,yes,
+ViaKrome 638,viability,Red 640,661,"Measured (Cytek Full Spectrum Viewer, 5L)",R1,661,100,R1,661,100,R1,661,100,R1,661,100,R1,661,100,not detected,,0,R1,661,100,not detected,,0,yes,
+ViaKrome 808,viability,Red 640,738,"Measured (Cytek Full Spectrum Viewer, 5L)",R5,738,100,R5,738,100,R5,738,100,R5,738,100,R5,738,100,V14,750,40,R5,738,100,B14,812,10,yes,
+Vio 667,antibody,Red 640,667,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+Vio 770,antibody,Red 640,770,Estimated (laser + emission peak),V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,V15,780,100,B14,812,100,B14,812,100,,"Sold only as tandems (PE-Vio770, APC-Vio770)"
+Vio515,antibody,Blue 488,514,"Measured (Cytek Full Spectrum Viewer, 5L)",B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,B1,508,100,,
+VioBlue,antibody,Violet 405,452,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,,
+VioBright 515,antibody,Blue 488,514,Measured (read from Cytek viewer plots),B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+VioBright 667,antibody,Red 640,668,"Measured (Cytek Full Spectrum Viewer, 5L)",R2,679,100,R2,679,100,R2,679,100,R2,679,100,R2,679,100,not detected,,0,R2,679,100,not detected,,0,,
+VioBright FITC,antibody,Blue 488,522,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+VioGreen,antibody,Violet 405,530,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+violetFluor 450,viability,Violet 405,458,"Measured (Cytek Full Spectrum Viewer, 5L)",V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,V3,458,100,not detected,,0,not detected,,0,yes,
+violetFluor 500,antibody,Violet 405,508,"Measured (Cytek Full Spectrum Viewer, 5L)",V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,V5,508,100,B1,508,6,B1,508,6,yes,
+YFP,fp,Blue 488,527,"Measured (Cytek Full Spectrum Viewer, 5L)",B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,
+Zombie Aqua,viability,Violet 405,516,"Measured (Cytek Full Spectrum Viewer, 5L)",V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,V7,542,100,not detected,,0,not detected,,0,,
+Zombie Green,viability,Blue 488,526,"Measured (Cytek Full Spectrum Viewer, 5L)",B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,B2,525,100,,
+Zombie NIR,viability,Red 640,780,"Measured (Cytek Full Spectrum Viewer, 5L)",R6,760,100,R6,760,100,R6,760,100,R6,760,100,R6,760,100,V15,780,28,R6,760,100,B12,760,25,,
+Zombie Orange,viability,Yellow-green 561,582,Estimated (laser + emission peak),UV12,692,100,UV12,692,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,B6,615,100,,No such product found (BioLegend Zombie range has no Orange)
+Zombie Red,viability,Yellow-green 561,625,"Measured (Cytek Full Spectrum Viewer, 5L)",YG3,615,100,V10,615,57,YG3,615,100,V10,615,57,V10,615,57,V10,615,57,R2,679,10,not detected,,0,,
+Zombie UV,viability,UV 355,514,"Measured (Cytek Full Spectrum Viewer, 5L)",UV7,514,100,UV7,514,100,V2,443,79,V2,443,79,V2,443,79,V2,443,79,not detected,,0,not detected,,0,yes,
+Zombie Violet,viability,Violet 405,455,"Measured (Cytek Full Spectrum Viewer, 5L)",V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,V2,443,100,not detected,,0,not detected,,0,,
+Zombie Yellow,viability,Violet 405,575,"Measured (Cytek Full Spectrum Viewer, 5L)",V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,V10,615,100,not detected,,0,not detected,,0,,
+zsGreen,antibody,Blue 488,516,Measured (read from Cytek viewer plots),B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,B3,542,100,,

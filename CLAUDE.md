@@ -704,6 +704,21 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     ligne au-dessus. 844 × 390, 9 × 9 : grille entière visible, cases de 30 px (avant : rangée A coupée).
   - Barre de défilement : piste couleur papier, pouce collé au trait (plus de liseré bleu).
 
+- **v1.22 — cytomètres** (fichier de l'utilisateur : export CytoMix « pics par config », 2026-12-11, 464 fluorochromes) :
+  - `supabase/fluorochromes.csv` = ce fichier tel quel ; `node tools/fluorochromes-sql.js` → `supabase/fluorochromes.sql`
+    (supprime et recrée la table : name, category [antibody / viability / fp / functional], primary_laser, emission_nm,
+    signature, peaks jsonb, new_in_cytomix, note ; mêmes règles RLS). `peaks` = { aurora_5l, aurora_4l_uv, aurora_4l_yg,
+    aurora_3l, nl_3l, nl_2l_vb, nl_2l_br, nl_1l } → { ch, nm, pct } ; ch vide = « not detected » ; pct = % du pic de l'Aurora 5L.
+  - Réglages → « Cytometer » (`prefs.cyto`, propre à l'appareil, Aurora 5L par défaut ; liste `CYTOS` dans index.html, mêmes
+    clés que le script). `fluoInfo(txt, k)` / `peakOf(txt, k)` rendent le canal du cytomètre choisi : case fluorochrome
+    (« n.d. » si non détecté ; info-bulle : cytomètre, nm, % du pic 5L, laser principal), bande de laser des cases de boîte,
+    lasers de la légende, tri par laser de la réorganisation. CSV : `aurora_5l_peak_channel` toujours, plus
+    `<clé>_peak_channel` si un autre cytomètre est choisi.
+  - Cache `fluoros` v: 2 ([nom, catégorie, laser principal, peaks]). Table encore à l'ancien format ou absente : le CSV du
+    dépôt est lu (parseur avec guillemets, `csvParse`). Conjugués appris par la lecture : catégorie « antibody » (317 noms).
+  - Testé hors connexion (table de Supabase encore ancienne → CSV) : 40 noms courants trouvés (Biotin : rien, normal) ;
+    Northern Lights 2L V-B : PE → B4, APC → V11, AF647 et BUV395 → n.d.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

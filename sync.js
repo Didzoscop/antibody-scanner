@@ -38,14 +38,14 @@ function lib(){
 }
 
 /* ---------- Fluorochromes (table de référence, v0.85) ----------
-   Laser principal et canal du pic sur un Cytek Aurora 5L (supabase/fluorochromes.sql). Lisible sans compte ; gardée sur
-   l'appareil (store « fluoros ») : [[nom, canal, laser, longueur d'onde], …]. */
+   Canal du pic sur 8 cytomètres Cytek (supabase/fluorochromes.sql, v1.22). Lisible sans compte ; gardée sur l'appareil
+   (store « fluoros », v: 2) : [[nom, catégorie, laser principal, { aurora_5l: { ch, nm, pct }, … }], …]. */
 async function loadFluors(){
   await lib();
-  const { data, error } = await sb.from('fluorochromes').select('name, peak_channel, laser, laser_nm, category').order('name');
-  if (error) throw error;
-  const rows = (data || []).map(x => [x.name, x.peak_channel || '', x.laser || '', x.laser_nm || '', x.category || '']);
-  store.set('fluoros', { at: Date.now(), rows });
+  const { data, error } = await sb.from('fluorochromes').select('name, category, primary_laser, peaks').order('name');
+  if (error) throw error;   // ancienne table (v0.85) : colonnes absentes → l'app prend le CSV du dépôt
+  const rows = (data || []).map(x => [x.name, x.category || '', x.primary_laser || '', x.peaks || {}]);
+  if (rows.length) store.set('fluoros', { v: 2, at: Date.now(), rows });
   return rows;
 }
 

@@ -369,6 +369,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
   .ro-hist .iconbtn{width:34px;height:34px}.ro-hist > span{font-size:.72rem}
 }
 /* fiche : fiole précédente / suivante de la même boîte (v1.19) ; ordinateur : de part et d'autre de la fiche */
+.cytosel{font:inherit;font-size:.95rem;padding:.45rem .5rem;border:3px solid var(--ink);background:#fff;color:var(--ink);width:100%;max-width:420px}
 .fhead .ficnav{margin:0;min-height:0;width:36px;height:36px;padding:0;font-size:1.4rem;line-height:1;flex:none}
 .fhead #ficNext{margin-left:auto}
 html:not(.desk) .fiche .fhead .fchip{order:1}html:not(.desk) .fiche .fhead #ficNext{order:2}html:not(.desk) .fiche .fhead .fwhere{order:3}
@@ -864,6 +865,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <h3 class="group-title" data-i18n="display"></h3>
     <div class="row" id="devRow"><button class="btn sm" type="button" data-dev="auto" data-i18n="devAuto"></button><button class="btn sm" type="button" data-dev="desk" data-i18n="devDesk"></button><button class="btn sm" type="button" data-dev="phone" data-i18n="devPhone"></button></div>
     <p class="note" data-i18n="devNote"></p>
+    <!-- cytomètre (v1.22) : canal du pic montré à côté du fluorochrome, couleur des cases de boîte, tri par laser -->
+    <div class="field"><label for="cytoSel" data-i18n="cytoLbl"></label><select id="cytoSel" class="cytosel"></select></div>
+    <p class="note" data-i18n="cytoNote"></p>
     <div class="field"><label for="holder"><span data-i18n="holder2"></span> <span id="holderVal"></span></label>
       <input type="range" id="holder" min="0" max="15" step="1"></div>
     <h3 class="group-title" data-i18n="camera"></h3>
@@ -1200,12 +1204,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.21"></script>
-<script src="engine.js?v=1.21"></script>
-<script src="reader.js?v=1.21"></script>
+<script src="mascot.js?v=1.22"></script>
+<script src="engine.js?v=1.22"></script>
+<script src="reader.js?v=1.22"></script>
 <script>
 'use strict';
-const VERSION = 'v1.21';
+const VERSION = 'v1.22';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1311,7 +1315,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', holder2: 'Side margins in landscape (phone holder)',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
@@ -1391,7 +1395,7 @@ const I18N = {
     tag: "Scan des étiquettes de fioles d'anticorps", start: 'Scanner', settings: 'Paramètres', register: 'Inventaire', close: 'Fermer',
     rotate: "Tournez le téléphone : l'app fonctionne uniquement en paysage.", back: "Retour à l'accueil", lens: 'Objectif',
     camera: 'Caméra', camLater: 'Les réglages de la caméra apparaissent pendant un scan.', camFile: 'Vidéo de test : pas de réglages caméra.',
-    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.', holder2: 'Marges latérales en paysage (support du téléphone)',
+    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', cytoLbl: 'Cytomètre', cytoNote: 'Le canal du pic affiché à côté du fluorochrome (et la couleur de laser des cases de boîte) est celui de ce cytomètre. Gardé sur cet appareil seulement. Le CSV a toujours la colonne Aurora 5L, plus celle de ce cytomètre.', cytoSet: 'Canaux du pic : {s}', fluoNd: 'n.d.', fluoNdLong: 'non détecté sur ce cytomètre', fluoPct: '{n} % du pic sur l’Aurora 5L', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.', holder2: 'Marges latérales en paysage (support du téléphone)',
     zoneTitle: 'Zone de scan', resetZone: 'Réinitialiser la zone', zoneReset: 'Zone réinitialisée',
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Inventaire indisponible sur ce navigateur.',
@@ -2226,34 +2230,72 @@ function pickBoxes(count, o = {}){
     d.showModal();
   });
 }
-// Canal du pic sur un Cytek Aurora 5L (colonne « aurora_5l_peak_channel », v0.85), d'après la table « fluorochromes » de
-// Supabase (supabase/fluorochromes.sql), relue au plus une fois par jour et gardée sur l'appareil. Noms comparés sans
-// ponctuation ni casse, avec les abréviations courantes : « Alexa Fluor 647 » = « AF647 », « eFluor 450 » = « eF450 »,
-// « PE/Dazzle 594 » = « PE-Dazzle594 », « PE/Cyanine7 » = « PE-Cy7 ». Le nom normalisé par la lecture (fluorOf) est essayé
-// d'abord, puis le texte tel quel.
+// Canal du pic des fluorochromes (v1.22) : table « fluorochromes » de Supabase (export CytoMix, supabase/fluorochromes.sql),
+// canal du pic sur 8 cytomètres Cytek ; l'app montre celui du cytomètre choisi dans les Réglages (prefs.cyto, Aurora 5L par
+// défaut) : case fluorochrome, bande de couleur des cases de boîte (laser = préfixe du canal), tri par laser. Relue au plus une
+// fois par jour, gardée sur l'appareil (store « fluoros », v: 2) ; sans table (script pas lancé, pas de réseau) : copie du CSV
+// dans le dépôt. Noms comparés sans ponctuation ni casse, avec les abréviations courantes : « Alexa Fluor 647 » = « AF647 »,
+// « eFluor 450 » = « eF450 », « PE/Dazzle 594 » = « PE-Dazzle594 », « PE/Cyanine7 » = « PE-Cy7 ». Le nom normalisé par la lecture
+// (fluorOf) est essayé d'abord, puis le texte tel quel.
+// [clé dans « peaks », nom affiché, en-tête du CSV CytoMix]
+const CYTOS = [['aurora_5l', 'Cytek Aurora 5L (UV-V-B-YG-R)', 'Aurora 5L UV-V-B-YG-R'], ['aurora_4l_uv', 'Cytek Aurora 4L (UV-V-B-R)', 'Aurora 4L UV-V-B-R'],
+  ['aurora_4l_yg', 'Cytek Aurora 4L (V-B-YG-R)', 'Aurora 4L V-B-YG-R'], ['aurora_3l', 'Cytek Aurora 3L (V-B-R)', 'Aurora 3L V-B-R'],
+  ['nl_3l', 'Cytek Northern Lights 3L (V-B-R)', 'Northern Lights 3L V-B-R'], ['nl_2l_vb', 'Cytek Northern Lights 2L (V-B)', 'Northern Lights 2L V-B'],
+  ['nl_2l_br', 'Cytek Northern Lights 2L (B-R)', 'Northern Lights 2L B-R'], ['nl_1l', 'Cytek Northern Lights 1L (B)', 'Northern Lights 1L B']];
+const cyto = () => CYTOS.some(c => c[0] === prefs.cyto) ? prefs.cyto : 'aurora_5l';
+const cytoName = k => (CYTOS.find(c => c[0] === (k || cyto())) || CYTOS[0])[1];
 const fluoKey = s => String(s || '').toLowerCase().replace(/[™®©]|\((r|tm)\)/g, '').replace(/cyanine\s?/g, 'cy').replace(/alexa\s*(fluor)?/g, 'af')
   .replace(/\be\s?fluor/g, 'ef').replace(/super\s*bright/g, 'sb').replace(/[^a-z0-9.]/g, '');
+// CSV avec guillemets (la colonne Signature contient des virgules)
+function csvParse(t){
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < t.length; i++){
+    const c = t[i];
+    if (q){ if (c === '"'){ if (t[i + 1] === '"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ','){ row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r'){ if (c === '\r' && t[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
 let fluoMap = null;
 async function loadFluoros(){
   let c = store.get('fluoros', null);
-  // relue une fois par jour ; aussi si le cache date d'avant la longueur d'onde (v0.86) ou la catégorie (v0.89)
-  if ((!c || Date.now() - c.at > 864e5 || (c.rows[0] && c.rows[0].length < 5)) && window.Sync){ try { await Sync.loadFluors(); c = store.get('fluoros', null); } catch (e){} }
-  // table Supabase absente ou injoignable (script pas encore lancé, pas de réseau) : copie du fichier dans le dépôt
-  if (!c || !c.rows || !c.rows.length){ try { const txt = await (await fetch('supabase/fluorochromes.csv')).text(); c = { rows: txt.trim().split(/\r?\n/).slice(1).map(l => l.split(',')).map(x => [x[0], x[5], x[2], x[3], x[1]]) }; } catch (e){} }
-  // noms des conjugués d'anticorps : appris par la lecture (fluorOf), pour reconnaître V450, Qdot 605… (v0.89)
-  if (c && c.rows && window.LabelReader) LabelReader.setFluors(c.rows.filter(x => !x[4] || x[4] === 'Antibody conjugate').map(x => x[0]));
-  fluoMap = new Map(); for (const [name, peak, laser, nm] of (c && c.rows) || []){ const k = fluoKey(name); if (k && peak && !fluoMap.has(k)) fluoMap.set(k, { peak, laser: laser || '', nm: nm || '' }); }
+  if ((!c || c.v !== 2 || Date.now() - c.at > 864e5) && window.Sync){ try { await Sync.loadFluors(); c = store.get('fluoros', null); } catch (e){} }
+  // table absente, encore à l'ancien format (supabase/fluorochromes.sql pas relancé) ou injoignable : le CSV du dépôt
+  if (!c || c.v !== 2 || !c.rows || !c.rows.length){
+    try {
+      const all = csvParse((await (await fetch('supabase/fluorochromes.csv')).text()).replace(/^\uFEFF/, '')), H = all[0].map(h => h.trim()), col = n => H.indexOf(n);
+      c = { v: 2, rows: all.slice(1).map(r => { const peaks = {};
+        for (const [k, , lab] of CYTOS){ const ch = (r[col(lab + ': peak channel')] || '').trim(), nd = !ch || /not detected/i.test(ch); peaks[k] = { ch: nd ? '' : ch, nm: nd ? null : +r[col(lab + ': peak nm')] || null, pct: +r[col(lab + ': % of 5L peak')] || 0 }; }
+        return [r[col('Fluorochrome')].trim(), (r[col('Category')] || '').trim(), (r[col('Primary laser')] || '').trim(), peaks]; }) };
+    } catch (e){}
+  }
+  // noms des conjugués d'anticorps : appris par la lecture (fluorOf), pour reconnaître V450, Qdot 605… (v0.89) ; pas les
+  // protéines fluorescentes ni les colorants de viabilité (« anti-GFP » n'est pas un fluorochrome)
+  if (c && c.rows && window.LabelReader) LabelReader.setFluors(c.rows.filter(x => !x[1] || x[1] === 'antibody').map(x => x[0]));
+  fluoMap = new Map(); for (const [name, , laser, peaks] of (c && c.rows) || []){ const k = fluoKey(name); if (k && !fluoMap.has(k)) fluoMap.set(k, { laser: laser || '', peaks: peaks || {} }); }
   return fluoMap.size;
 }
-const fluoInfo = txt => { if (!txt || !fluoMap) return null; for (const s of [LabelReader.fluorOf(txt), txt]){ const p = fluoMap.get(fluoKey(s)); if (p) return p; } return null; };
-const peakOf = txt => (fluoInfo(txt) || {}).peak || '';
-// texte gris de la case fluorochrome : le canal du pic sur l'Aurora 5L (« V1 », v0.87)
+// canal du pic d'un fluorochrome sur un cytomètre (celui des Réglages par défaut) ; nd = pas détecté sur ce cytomètre
+const fluoInfo = (txt, k) => {
+  if (!txt || !fluoMap) return null;
+  for (const s of [LabelReader.fluorOf(txt), txt]){ const e = fluoMap.get(fluoKey(s)); if (e){ const x = e.peaks[k || cyto()] || {}; return { peak: x.ch || '', nm: x.nm || '', pct: x.pct || 0, laser: e.laser, nd: !x.ch }; } }
+  return null;
+};
+const peakOf = (txt, k) => (fluoInfo(txt, k) || {}).peak || '';
+// texte gris de la case fluorochrome : le canal du pic sur le cytomètre choisi (« V1 », « n.d. » s'il n'est pas détecté)
 function showLaser(form){
   const el = form && form.elements.fluor; if (!el) return;
   const p = fluoInfo(el.value.trim()), h = el.parentNode.querySelector('.fhint');
-  h.textContent = p ? p.peak : '';
+  h.textContent = p ? (p.nd ? t('fluoNd') : p.peak) : '';
+  h.title = p ? cytoName() + (p.nd ? ' · ' + t('fluoNdLong') : ` · ${p.peak} · ${p.nm} nm · ${t('fluoPct', { n: p.pct })}`) + (p.laser ? ' · ' + p.laser : '') : '';
   el.style.paddingRight = p ? (h.textContent.length * .5 + 1.2) + 'em' : '';
 }
+// Réglages : cytomètre, propre à l'appareil (prefs.cyto) ; tout ce qui montre un canal est redessiné
+{ const sel = $('cytoSel'); for (const [k, n] of CYTOS){ const o = document.createElement('option'); o.value = k; o.textContent = n; sel.appendChild(o); }
+  sel.value = cyto(); sel.onchange = () => { prefs.cyto = sel.value; savePrefs(); showLaser($('fields')); showLaser($('rvFields')); if ($('sheetRegister').classList.contains('open')) renderRegister(); toast(t('cytoSet', { s: cytoName() })); }; }
 for (const id of ['fields', 'rvFields']) $(id).elements.fluor.addEventListener('input', () => showLaser($(id)));
 // RRID dans la case catalogue (v1.07), en gris, non modifiable, comme le canal du fluorochrome : celui de la fiche du
 // registre (fiole confirmée, ou cochée Checked et retrouvée sans doute possible). Masqué dès que le catalogue est
@@ -2272,11 +2314,12 @@ window.addEventListener('load', () => loadFluoros().then(() => { showLaser($('fi
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
   if (!(await loadFluoros())) toast(t('fluoNone'));
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'aurora_5l_peak_channel', 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  const ck = cyto(), extra = ck !== 'aurora_5l';
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'aurora_5l_peak_channel', ...(extra ? [ck + '_peak_channel'] : []), 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, peakOf(f.fluor) || peakOf(((r.verify || {}).ref || {}).fluor), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, peakOf(f.fluor, 'aurora_5l') || peakOf(((r.verify || {}).ref || {}).fluor, 'aurora_5l'), ...(extra ? [peakOf(f.fluor, ck) || peakOf(((r.verify || {}).ref || {}).fluor, ck)] : []), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', window.Verify ? Verify.rrid(r) : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
@@ -2956,11 +2999,11 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.21"></script>
-<script src="inventory.js?v=1.21"></script>
-<script src="sync.js?v=1.21"></script>
-<script src="verify.js?v=1.21"></script>
-<script src="citations.js?v=1.21"></script>
-<script src="reorg.js?v=1.21"></script>
+<script src="boxes.js?v=1.22"></script>
+<script src="inventory.js?v=1.22"></script>
+<script src="sync.js?v=1.22"></script>
+<script src="verify.js?v=1.22"></script>
+<script src="citations.js?v=1.22"></script>
+<script src="reorg.js?v=1.22"></script>
 </body>
 </html>
