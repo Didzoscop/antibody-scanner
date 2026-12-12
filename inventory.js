@@ -67,12 +67,14 @@ async function renderBoxes(list, recs){
     bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';
     el.querySelector('div').appendChild(bar);
   };
-  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
+  // case « + Nouvelle boîte » en dernier (v1.23) : boîte vide, ou remplie tout de suite avec des anticorps d'autres boîtes (fill.js)
+  const newTile = () => { const li = document.createElement('li'); li.className = 'newbox'; const b = document.createElement('button'); b.type = 'button'; b.className = 'rrow'; b.innerHTML = ICON.box + ICON.plus + '<span></span>'; b.lastChild.textContent = t('nbTile'); b.onclick = newBox; li.appendChild(b); list.appendChild(li); };
+  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; newTile(); return; }
   // réorganisation en cours sur cet appareil (v1.19) : bandeau pour la reprendre
   const rb = window.Reorg ? Reorg.boxes() : [];
   if (rb.length){ const li = document.createElement('li'); li.className = 'roprog'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('roInProg', { s: rb.map(id => (bs.find(x => x.id === id) || {}).name || '?').join(', ') }) + ' · ' + t('roResume').replace(/^⇅ /, ''); b.onclick = () => Reorg.open(''); li.appendChild(b); list.appendChild(li); }
   const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-  if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); return; }
+  if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); newTile(); return; }
   if (!Sync.teams.length && !teamsAsked){ teamsAsked = true; Sync.loadTeams().then(renderRegister).catch(() => {}); }
   const groups = new Map(); for (const b of bs.slice().sort(byName)){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
@@ -80,6 +82,19 @@ async function renderBoxes(list, recs){
     const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = name(id); list.appendChild(li);
     for (const b of groups.get(id)) boxRow(b);
   }
+  newTile();
+}
+// ordre des boîtes de la liste (flèches ‹ › de la boîte ouverte) : par nom ; admin : par équipe puis par nom
+function boxOrder(){
+  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }), bs = Boxes.list().slice().sort(byName);
+  if (!(window.Sync && Sync.all)) return bs;
+  const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
+  return bs.sort((a, b) => name(Sync.tidOf(a)).localeCompare(name(Sync.tidOf(b))) || byName(a, b));
+}
+async function newBox(){
+  const c = await choose({ title: t('nbTitle'), text: t('nbText'), options: [{ label: t('nbFill'), value: 'fill', primary: true }, { label: t('nbEmpty'), value: 'empty' }] });
+  if (!c) return;
+  Boxes.openSetup({ onCreate: b => { if (c === 'fill' && window.Fill) Fill.open(b.id); else { openBox = b.id; renderRegister(); } } });
 }
 // point d'état en bas à droite de chaque case : rouge = lecture ratée (scan partiel ou rien lu), vert = vérifiée par
 // la personne ou confirmée par Antibody Registry, orange = vérification manuelle nécessaire ; rien sinon (pas encore lu
@@ -107,12 +122,18 @@ async function renderBox(list, recs, b){
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
     + '<button class="btn sm bv-team hidden" type="button"></button>'
     + '<div class="bv-leg"><span class="bv-gauge"><i><b></b></i><em></em></span><span class="bv-lasers"></span></div><button class="btn sm bv-reorg" type="button"></button></div>'
-    + '<div class="bv-center"><div class="bv-gwrap"><div class="bv-grid"></div><button class="btn iconbtn bv-add" type="button"></button></div></div>'
+    + '<div class="bv-center"><div class="bv-gwrap"><button class="btn bv-nav bv-prev" type="button">‹</button><div class="bv-grid"></div><button class="btn iconbtn bv-add" type="button"></button><button class="btn bv-nav bv-next" type="button">›</button></div></div>'
     + '<div class="bv-right"><button class="btn sm bv-review" type="button"></button><button class="btn sm bv-reread hidden" type="button"></button>'
     + '<button class="btn sm bv-backup" type="button"></button><button class="btn sm bv-csv" type="button"></button><span class="bv-sp"></span>'
     + '<button class="btn sm danger bv-del" type="button"></button></div>';
   document.querySelector('.rp-main').classList.add('boxopen');
-  const add = li.querySelector('.bv-add'); add.innerHTML = ICON.plus; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
+  // ‹ › : boîte précédente / suivante, dans l'ordre de la liste (en boucle) ; aussi les flèches du clavier
+  const order = boxOrder(), oi = order.findIndex(x => x.id === b.id);
+  for (const [sel, d, k] of [['.bv-prev', -1, 'bvPrev'], ['.bv-next', 1, 'bvNext']]){
+    const nb = li.querySelector(sel); nb.title = t(k); nb.setAttribute('aria-label', t(k)); nb.classList.toggle('hidden', order.length < 2);
+    nb.onclick = () => { const x = order[(oi + d + order.length) % order.length]; if (x){ openBox = x.id; moveSel = null; editBox = null; gridMode = null; renderRegister(); } };
+  }
+  const add = li.querySelector('.bv-add'); add.innerHTML = ICON.addvial; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
   add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)
   const ic = (sel, icon, txt) => { const x = li.querySelector(sel); x.innerHTML = ICON[icon] + '<span></span>'; x.lastChild.textContent = txt; return x; };   // icône + texte (v1.00)
   ic('.bv-backup', 'backup', t('backup')).onclick = () => $('btnBoxBackup').click();
@@ -187,7 +208,7 @@ async function renderBox(list, recs, b){
   // la grille prend toute la place de la colonne du milieu (moins le « + »), puis la boîte se resserre sur elle pour que
   // le « + » lui soit collé ; le tout est centré dans la hauteur disponible
   const ctr = li.querySelector('.bv-center'), avail = Math.max(26 * (b.layout.rows + .6) + 4 * b.layout.rows, list.clientHeight - (ctr.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop) - 22);
-  ctr.style.height = avail + 'px'; g.style.height = avail + 'px'; g.style.width = Math.max(200, ctr.clientWidth - 64) + 'px';
+  ctr.style.height = avail + 'px'; g.style.height = avail + 'px'; g.style.width = Math.max(200, ctr.clientWidth - 64 - (order.length < 2 ? 0 : 2 * 48)) + 'px';
   // Un appui sur une fiole ouvre sa fiche (étiquette + champs modifiables). Déplacer : appui long (téléphone), clic droit
   // (ordinateur) ou bouton « Move » de la fiche : croix de flèches ; chaque flèche pousse la fiole d'une case (échange si
   // la case est prise), un appui sur une case vide l'y envoie.

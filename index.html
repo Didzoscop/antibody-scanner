@@ -251,6 +251,40 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
   padding:1rem calc(1rem + var(--sr)) 1rem calc(1rem + var(--sl));gap:1.4rem}
 .regpage.open{display:grid}
 /* Réorganiser (v1.19) : brouillon d'une ou plusieurs boîtes ; cadre orange en pointillés = mode réorganisation */
+/* Nouvelle boîte remplie (fill.js, v1.23) : à gauche la boîte où l'on prend, à droite la nouvelle boîte (fixe) */
+.fillpg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.45rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem;outline:6px dashed #E8812F;outline-offset:-6px}
+.fillpg.open{display:flex}
+.fl-top{display:flex;align-items:center;gap:.5rem .8rem;flex-wrap:wrap;flex:none}
+.fl-body{flex:1;min-height:0;display:flex;gap:1rem}
+.fl-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:.4rem;border:3px solid var(--ink);background:var(--paper);padding:.5rem}
+.fl-new{border-color:#2E7D4F;box-shadow:inset 0 0 0 3px #CFE9D8}
+.fl-head{display:flex;align-items:center;gap:.4rem .8rem;flex-wrap:wrap;flex:none;min-height:44px}
+.fl-lbl{font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:.8rem;color:var(--muted)}
+.fl-pick{display:flex;align-items:center;gap:.4rem;flex:1;min-width:0}
+.fl-pick select{flex:1;min-width:0;max-width:none}
+.fillpg .fl-nav{position:static;flex:none}
+.fl-name{display:flex;align-items:center;gap:.45rem}.fl-name i{display:block;width:26px;height:26px}.fl-name svg{width:100%;height:100%;display:block}
+.fl-name b{font-size:1.15rem}.fl-name small{font-size:.8rem;color:var(--muted);font-weight:700}
+.fl-grid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fillpg .ro-hist{flex:none}
+.flok{max-width:min(620px,94vw)}.flok .row{justify-content:flex-end;flex-wrap:wrap}
+.fl-okgrid{display:flex;align-items:center;justify-content:center;margin:.5rem auto}
+@media (orientation:portrait){
+  .fillpg.open{overflow-y:auto}.fl-body{flex-direction:column;flex:none}.fl-side{flex:none}.fl-grid{flex:none}
+  .fl-new{order:-1}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .fillpg{gap:.3rem;padding-top:.35rem;padding-bottom:.35rem}.fl-top .ro-mode{padding:.15rem .5rem}.fl-top .ro-mode > span{display:none}
+  .fl-side{padding:.3rem;gap:.25rem}.fl-head{min-height:0}.fillpg .ro-hint{font-size:.8rem}
+  .fl-lbl{display:none}.fl-head .ro-nav{width:34px;height:34px;font-size:1.2rem}.fl-pick select{padding:.2rem .4rem}
+  .fillpg .ro-hist{position:absolute;top:.4rem;right:calc(.8rem + var(--sr, 0px))}.fillpg .ro-hist .iconbtn{width:38px;height:38px}
+  .fillpg .ro-hint{margin-top:-.2rem}
+}
+/* case « + » à la fin de la liste des boîtes (v1.23) */
+.newbox .rrow{display:flex;border-style:dashed;align-items:center;justify-content:center;gap:.6rem;min-height:72px;font-weight:700}
+.newbox .rrow svg{width:24px;height:24px;flex:none}
+/* flèches ‹ › d'une boîte à l'autre (v1.23) */
+.bv-nav{width:40px;height:40px;min-width:40px;padding:0;margin:0;flex:none;font-size:1.5rem;font-weight:700;line-height:1;align-self:center}
 .reorg{position:fixed;inset:0;z-index:160;background:var(--bg);display:none;flex-direction:column;gap:.45rem;padding:.6rem calc(.6rem + var(--sr, 0px)) .6rem .6rem;outline:6px dashed #E8812F;outline-offset:-6px}
 .reorg.open{display:flex}
 .ro-headw{display:flex;flex-direction:column;gap:.45rem;flex:none}
@@ -1098,6 +1132,27 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     </div>
   </div>
 </section>
+<!-- Nouvelle boîte remplie avec des anticorps d'autres boîtes (fill.js, v1.23) : brouillon, confirmé à la fin -->
+<section class="fillpg" id="fillPage" aria-modal="true">
+  <div class="fl-top">
+    <div class="ro-mode"><b data-i18n="flMode"></b><span data-i18n="flModeTxt"></span></div>
+    <div class="ro-acts"><button class="btn" type="button" id="flCancel" data-i18n="cancel"></button><button class="btn primary" type="button" id="flOk" data-i18n="flOk"></button></div>
+  </div>
+  <p class="ro-hint" id="flHint"></p>
+  <div class="fl-body">
+    <div class="fl-side"><div class="fl-head"><span class="fl-lbl" data-i18n="flFrom"></span>
+      <div class="fl-pick"><button class="ro-nav fl-nav" type="button" id="flPrev" data-i18n-aria="flPrevBox">‹</button><select id="flSrc" class="cytosel"></select><button class="ro-nav fl-nav" type="button" id="flNext" data-i18n-aria="flNextBox">›</button></div></div>
+      <div class="fl-grid" id="flSrcGrid"></div></div>
+    <div class="fl-side fl-new"><div class="fl-head"><span class="fl-lbl" data-i18n="flTo"></span>
+      <div class="fl-name"><i id="flBoxIc"></i><b id="flNewName"></b><small id="flNewFill"></small></div></div>
+      <div class="fl-grid" id="flNewGrid"></div></div>
+  </div>
+  <div class="ro-hist"><button class="btn iconbtn" type="button" id="flUndo" data-i18n-aria="undo"></button><button class="btn iconbtn" type="button" id="flRedo" data-i18n-aria="redo"></button><span id="flCount"></span></div>
+</section>
+<dialog class="pix flok" id="flOkDlg">
+  <h3 data-i18n="flOkTitle"></h3><p id="flOkTxt"></p><div class="fl-okgrid" id="flOkGrid"></div>
+  <div class="row"><button class="btn" type="button" id="flOkNo" data-i18n="flOkNo"></button><button class="btn primary" type="button" id="flOkYes" data-i18n="flOkYes"></button></div>
+</dialog>
 <dialog class="pix" id="roSortDlg">
   <h2 data-i18n="roSortTitle"></h2>
   <p class="small" id="roSortTxt"></p>
@@ -1204,12 +1259,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.22"></script>
-<script src="engine.js?v=1.22"></script>
-<script src="reader.js?v=1.22"></script>
+<script src="mascot.js?v=1.23"></script>
+<script src="engine.js?v=1.23"></script>
+<script src="reader.js?v=1.23"></script>
 <script>
 'use strict';
-const VERSION = 'v1.22';
+const VERSION = 'v1.23';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1218,6 +1273,29 @@ const verNewer = (a, b) => { const x = String(a).replace(/^v/, '').split('.').ma
 const appStale = () => { try { return verNewer(localStorage.getItem('abs-live') || '', VERSION); } catch (e){ return false; } };
 try { if (!appStale()) localStorage.setItem('abs-live', VERSION); } catch (e){}
 window.addEventListener('storage', e => { if (e.key === 'abs-live' && appStale()) location.reload(); });
+// Vérification de version au réveil (v1.23) : une page restée ouverte longtemps garde son ancien code. Quand l'app redevient
+// visible (et toutes les 30 min), elle lit la version publiée (index.html, sans cache) ; plus récente → rechargement, mais
+// seulement quand rien n'est en cours : pas de scan, de fiche, de fenêtre, de relecture, de remplissage de boîte, de saisie.
+// Sinon on réessaie toutes les 15 s. Les données sont déjà dans IndexedDB ; la synchronisation reprend après le chargement.
+let verWant = '';
+const quiet = () => !document.body.classList.contains('scanning') && !document.body.classList.contains('reviewing') && !document.querySelector('dialog[open]')
+  && !(window.Fill && Fill.active) && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName));
+function verReload(){
+  if (!verWant || document.hidden) return;
+  if (!quiet()){ clearTimeout(verReload.t); verReload.t = setTimeout(verReload, 15000); return; }
+  try { if (sessionStorage.getItem('verTried') === verWant) return; sessionStorage.setItem('verTried', verWant); } catch (e){}
+  toast(t('verNew', { s: verWant })); setTimeout(() => location.reload(), 900);
+}
+async function verCheck(){
+  if (document.hidden || !navigator.onLine || location.protocol === 'file:') return;
+  if (Date.now() - (verCheck.at || 0) < 60000) return; verCheck.at = Date.now();
+  try {
+    const txt = await (await fetch('index.html?vc=' + Date.now(), { cache: 'no-store' })).text(), m = txt.match(/const VERSION = '(v[\d.]+)'/);
+    if (m && verNewer(m[1], VERSION)){ verWant = m[1]; verReload(); }
+  } catch (e){}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ verCheck(); verReload(); } });
+setInterval(verCheck, 30 * 60000);
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const video = $('video'), cam = $('cam'), roiEl = $('roi');
@@ -1273,6 +1351,7 @@ const ICON = {
 ,
   // v0.84 : maison (retour à l'accueil, toit plein pour la distinguer de la pièce), plus, téléchargement, fiole
   home: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/><rect x="8" y="1" width="1" height="2"/></g></svg>',
+  addvial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="0" width="5" height="2"/><rect x="2" y="2" width="3" height="1"/><rect x="1" y="3" width="1" height="9"/><rect x="5" y="3" width="1" height="9"/><rect x="1" y="11" width="5" height="1"/><rect x="2" y="7" width="3" height="4"/><rect x="9" y="2" width="1" height="5"/><rect x="7" y="4" width="5" height="1"/></g></svg>',
   plus: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></g></svg>',
   download: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="0" width="2" height="6"/><rect x="3" y="4" width="6" height="1"/><rect x="4" y="5" width="4" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="1" y="7" width="1" height="4"/><rect x="10" y="7" width="1" height="4"/><rect x="1" y="10" width="10" height="1"/></g></svg>',
   vial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="0" width="6" height="3"/><rect x="4" y="3" width="4" height="1"/><rect x="3" y="4" width="6" height="1"/><rect x="3" y="5" width="1" height="7"/><rect x="8" y="5" width="1" height="7"/><rect x="3" y="11" width="6" height="1"/><rect x="4" y="7" width="4" height="2"/></g></svg>',
@@ -1285,7 +1364,7 @@ const ICON = {
   redo: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="10" y="4" width="1" height="1"/><rect x="9" y="3" width="1" height="3"/><rect x="8" y="2" width="1" height="5"/><rect x="3" y="4" width="5" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="3"/><rect x="2" y="9" width="1" height="1"/></g></svg>',
   swap: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="7" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="8" y="2" width="1" height="1"/><rect x="4" y="9" width="7" height="1"/><rect x="4" y="8" width="1" height="3"/><rect x="3" y="9" width="1" height="1"/></g></svg>'
 };
-try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.plus; $('btnCsv').innerHTML = ICON.download; } catch (e){}
+try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 // Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
 // clic, fermée par un clic ailleurs, Échap ou un défilement. items : [{ label, value }] ; renvoie la valeur ou null.
 function ctxMenu(at, items){
@@ -1315,7 +1394,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', flMode: 'New box · draft', flModeTxt: 'Nothing changes until you confirm.', flFrom: 'Take antibodies from', flTo: 'New box', flOk: 'Confirm…', flOkTitle: 'Is the new box organised like this?', flOkTxt: '{s}: {n} vial(s) will be moved to the positions shown. Confirm that the real box looks like this.', flOkYes: 'Yes, apply', flOkNo: 'No, back to the moves', flPrevBox: 'Previous box', flNextBox: 'Next box', flNoSrc: 'No other box in this team', flPick: 'Tap a vial to pick it up (in either box).', flDrop: '{s} (from {p}): tap a slot to put it there.', flStale: 'A box changed meanwhile (scan, move, consumed vial): check the boxes and try again.', flCancelAsk: 'Forget the moves?', flDiscard: 'Yes, forget them', flKeepTitle: 'Keep the empty box “{s}”?', flKeep: 'Keep the empty box', flDelBox: 'Delete it', nbTile: 'New box', nbTitle: 'New box', nbText: 'Start an empty box, or fill it now with antibodies from the team’s boxes.', nbEmpty: 'Empty box', nbFill: 'Fill it with antibodies from other boxes', bvPrev: 'Previous box', bvNext: 'Next box', verNew: 'New version {s}: reloading…', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
@@ -1395,7 +1474,7 @@ const I18N = {
     tag: "Scan des étiquettes de fioles d'anticorps", start: 'Scanner', settings: 'Paramètres', register: 'Inventaire', close: 'Fermer',
     rotate: "Tournez le téléphone : l'app fonctionne uniquement en paysage.", back: "Retour à l'accueil", lens: 'Objectif',
     camera: 'Caméra', camLater: 'Les réglages de la caméra apparaissent pendant un scan.', camFile: 'Vidéo de test : pas de réglages caméra.',
-    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', cytoLbl: 'Cytomètre', cytoNote: 'Le canal du pic affiché à côté du fluorochrome (et la couleur de laser des cases de boîte) est celui de ce cytomètre. Gardé sur cet appareil seulement. Le CSV a toujours la colonne Aurora 5L, plus celle de ce cytomètre.', cytoSet: 'Canaux du pic : {s}', fluoNd: 'n.d.', fluoNdLong: 'non détecté sur ce cytomètre', fluoPct: '{n} % du pic sur l’Aurora 5L', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.', holder2: 'Marges latérales en paysage (support du téléphone)',
+    holder: 'Socle', sens: 'Sensibilité de détection de la fiole', autoNext: 'Enchaîner automatiquement les fioles', display: 'Affichage', devAuto: 'Auto', devDesk: 'Ordinateur', devPhone: 'Téléphone', flMode: 'Nouvelle boîte · brouillon', flModeTxt: 'Rien ne change avant la confirmation.', flFrom: 'Prendre des anticorps dans', flTo: 'Nouvelle boîte', flOk: 'Confirmer…', flOkTitle: 'La nouvelle boîte est-elle rangée comme ceci ?', flOkTxt: '{s} : {n} fiole(s) iront aux cases affichées. Confirmez que la vraie boîte est bien rangée ainsi.', flOkYes: 'Oui, appliquer', flOkNo: 'Non, revenir aux déplacements', flPrevBox: 'Boîte précédente', flNextBox: 'Boîte suivante', flNoSrc: 'Aucune autre boîte dans cette équipe', flPick: 'Touchez une fiole pour la prendre (dans l’une ou l’autre boîte).', flDrop: '{s} (de {p}) : touchez une case pour l’y poser.', flStale: 'Une boîte a changé entre-temps (scan, déplacement, fiole consommée) : vérifiez les boîtes et réessayez.', flCancelAsk: 'Oublier les déplacements ?', flDiscard: 'Oui, les oublier', flKeepTitle: 'Garder la boîte vide « {s} » ?', flKeep: 'Garder la boîte vide', flDelBox: 'La supprimer', nbTile: 'Nouvelle boîte', nbTitle: 'Nouvelle boîte', nbText: 'Commencer une boîte vide, ou la remplir tout de suite avec des anticorps des boîtes de l’équipe.', nbEmpty: 'Boîte vide', nbFill: 'La remplir avec des anticorps d’autres boîtes', bvPrev: 'Boîte précédente', bvNext: 'Boîte suivante', verNew: 'Nouvelle version {s} : rechargement…', cytoLbl: 'Cytomètre', cytoNote: 'Le canal du pic affiché à côté du fluorochrome (et la couleur de laser des cases de boîte) est celui de ce cytomètre. Gardé sur cet appareil seulement. Le CSV a toujours la colonne Aurora 5L, plus celle de ce cytomètre.', cytoSet: 'Canaux du pic : {s}', fluoNd: 'n.d.', fluoNdLong: 'non détecté sur ce cytomètre', fluoPct: '{n} % du pic sur l’Aurora 5L', devNote: 'Ordinateur : boutons plus grands, pour la souris. Gardé sur cet appareil seulement.', holder2: 'Marges latérales en paysage (support du téléphone)',
     zoneTitle: 'Zone de scan', resetZone: 'Réinitialiser la zone', zoneReset: 'Zone réinitialisée',
     test: 'Test', testNote: "Rejoue une vidéo enregistrée comme si c'était la caméra (sans détection du socle).", testBtn: 'Tester avec une vidéo',
     regNone: "Aucun scan pour l'instant.", regFail: 'Inventaire indisponible sur ce navigateur.',
@@ -2999,11 +3078,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.22"></script>
-<script src="inventory.js?v=1.22"></script>
-<script src="sync.js?v=1.22"></script>
-<script src="verify.js?v=1.22"></script>
-<script src="citations.js?v=1.22"></script>
-<script src="reorg.js?v=1.22"></script>
+<script src="boxes.js?v=1.23"></script>
+<script src="inventory.js?v=1.23"></script>
+<script src="sync.js?v=1.23"></script>
+<script src="verify.js?v=1.23"></script>
+<script src="citations.js?v=1.23"></script>
+<script src="reorg.js?v=1.23"></script>
+<script src="fill.js?v=1.23"></script>
 </body>
 </html>

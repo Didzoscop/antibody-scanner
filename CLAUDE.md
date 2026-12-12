@@ -30,6 +30,7 @@ Cette étape n'est pas commencée : la v1 s'arrête à l'image à plat, par choi
 - `verify.js` : contrôle de cohérence en arrière-plan avec Antibody Registry ; `supabase/abcheck.sql`.
 - `inventory.js` : onglets Boîtes et Consommés du registre, mode Consumed, rappels de stock.
 - `boxes.js` : Box scan (formats de boîte, grille perso, placement de chaque fiole).
+- `fill.js` : remplir une nouvelle boîte avec des anticorps d'autres boîtes (brouillon, confirmation).
 - `reorg.js` : page Réorganiser (brouillon d'une ou plusieurs boîtes, nouveau tri, liste des mouvements, confirmation).
 - `citations.js` : onglet Citations de l'inventaire (listes d'anticorps par manip, paragraphe de citation avec RRID).
 - `reader.js` : lecture de l'étiquette à plat (code 2D + texte, voir plus bas).
@@ -718,6 +719,23 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
     dépôt est lu (parseur avec guillemets, `csvParse`). Conjugués appris par la lecture : catégorie « antibody » (317 noms).
   - Testé hors connexion (table de Supabase encore ancienne → CSV) : 40 noms courants trouvés (Biotin : rien, normal) ;
     Northern Lights 2L V-B : PE → B4, APC → V11, AF647 et BUV395 → n.d.
+
+- **v1.23** :
+  - Vérification de version au réveil (`verCheck`, index.html) : app redevenue visible (et toutes les 30 min, au plus une
+    fois par minute) → lit `index.html` sans cache, compare `VERSION` ; plus récente → rechargement, seulement quand rien
+    n'est en cours (`quiet` : pas de scan, relecture, fenêtre ouverte, remplissage de boîte, champ en saisie ; sinon nouvel
+    essai toutes les 15 s). Une fois par version et par onglet (`sessionStorage verTried`, pas de boucle).
+  - Boîte ouverte : ‹ › de part et d'autre de la grille (`.bv-nav`, ordre de la liste : nom ; admin : équipe puis nom, `boxOrder`),
+    en boucle, masquées s'il n'y a qu'une boîte.
+  - « Ajouter un anticorps » : icône fiole + « + » (`ICON.addvial`, `btnAdd` et `.bv-add`).
+  - Liste des boîtes : case « + Nouvelle boîte » en dernier (`newTile`, `newBox`) → « La remplir avec des anticorps d'autres
+    boîtes » ou « Boîte vide », puis la fenêtre de création habituelle (`Boxes.openSetup({ onCreate })`).
+  - Remplir (`fill.js`, `#fillPage`, `window.Fill`) : à droite la nouvelle boîte (fixe, cadre vert), à gauche une boîte de la même
+    équipe (menu + ‹ ›). Appui = prendre, 2e appui = poser (échange si case prise), dans les deux sens ; Undo / Redo. Brouillon en
+    mémoire seulement. « Confirm… » → fenêtre avec la grille de la nouvelle boîte : « Oui, appliquer » écrit box / boxName / pos
+    (journal move + fill-box) après avoir vérifié que rien n'a bougé entre-temps (`flStale`) ; « Non » revient aux déplacements.
+    Cancel : déplacements oubliés (confirmation), boîte encore vide → la garder ou la supprimer. Portrait : nouvelle boîte en
+    haut, la page défile ; téléphone couché : Undo / Redo en haut à droite. Testé hors connexion (1024 × 768, 375 × 812, 844 × 390).
 
 ## Inventaire (inventory.js, v0.25)
 
