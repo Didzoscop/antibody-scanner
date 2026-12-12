@@ -477,6 +477,7 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
   .rp-side{max-height:46vh}
 }
 @media (max-height:420px){.regpage .note{display:none}}
+.reglist > li.rp-notes{grid-column:1/-1;display:flex;flex-direction:column;gap:.6rem;padding:.4rem 0 .2rem}
 /* filtres de « All scanned » : sur toute la largeur de la grille */
 .sfilter{grid-column:1/-1;display:flex;flex-direction:column;gap:.5rem;padding-bottom:.2rem;border-bottom:2px dashed var(--line,#999)}
 .schips{display:flex;flex-wrap:wrap;gap:.35rem}
@@ -1261,12 +1262,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.24"></script>
-<script src="engine.js?v=1.24"></script>
-<script src="reader.js?v=1.24"></script>
+<script src="mascot.js?v=1.25"></script>
+<script src="engine.js?v=1.25"></script>
+<script src="reader.js?v=1.25"></script>
 <script>
 'use strict';
-const VERSION = 'v1.24';
+const VERSION = 'v1.25';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1679,6 +1680,18 @@ function logAct(action, r, details){ if (window.Sync) Sync.log(action, r ? descr
 function diffFields(a, b){ const d = {}; for (const k of [...FIELDS, 'boxName', 'pos']){ const x = (k in (a.fields || {}) ? (a.fields || {})[k] : a[k]) || '', y = (k in (b.fields || {}) ? (b.fields || {})[k] : b[k]) || ''; if (x !== y) d[k] = [x, y]; } return d; }
 let scanLog = new Map();   // scans qui attendent leur lecture avant d'être notés (on note alors l'anticorps lu)
 let renderLater = false;
+// Téléphone en portrait (v1.25) : les notes grises (fiabilité de lecture, stockage) passent tout en bas de la liste ; en haut,
+// elles réduisaient la zone qui défile. Ailleurs, elles restent dans la colonne de gauche.
+// les deux notes sont gardées par référence : vider la liste les détache un instant du document
+window.regNotes = [$('statNote'), $('storeNote')];
+{ const home = $('statNote').parentNode, mq = matchMedia('(orientation:portrait)'), list = $('regList');
+  const place = () => {
+    const notes = regNotes;
+    if (!mq.matches){ if (notes[0].parentNode !== home) for (const n of notes) home.appendChild(n); list.querySelectorAll(':scope > li.rp-notes').forEach(x => x.remove()); return; }
+    if (list.lastElementChild && list.lastElementChild.classList.contains('rp-notes')) return;
+    const li = document.createElement('li'); li.className = 'rp-notes'; for (const n of notes) li.appendChild(n); list.appendChild(li);
+  };
+  new MutationObserver(place).observe(list, { childList: true }); mq.addEventListener('change', place); place(); }
 async function renderRegister(){
   // liste de filtres ouverte (synchronisation en arrière-plan) : la refaire fermerait la liste déroulante sous le doigt
   const fe = document.activeElement; if (fe && fe.closest && fe.closest('.sfilter select')){ renderLater = true; return; }
@@ -1690,7 +1703,7 @@ async function renderRegister(){
   if (!$('sheetRegister').classList.contains('open')) return;
   const nc = stock.filter(isChecked).length, nr = recs.filter(r => readingIds.has(r.id)).length;
   $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
-  $('statNote').textContent = statText(recs);
+  regNotes[0].textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
   const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen', 'cite'); $('citeBar').classList.add('hidden');
@@ -2474,7 +2487,7 @@ $('restoreFile').onchange = async e => {
 async function persistStorage(){
   let ok = false;
   try { ok = await navigator.storage?.persisted?.() || await navigator.storage?.persist?.() || false; } catch (e){}
-  $('storeNote').textContent = t(ok ? 'storeOk' : 'storeRisk');
+  (window.regNotes ? regNotes[1] : $('storeNote')).textContent = t(ok ? 'storeOk' : 'storeRisk');
 }
 persistStorage();
 renderRegister();
@@ -3080,12 +3093,12 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.24"></script>
-<script src="inventory.js?v=1.24"></script>
-<script src="sync.js?v=1.24"></script>
-<script src="verify.js?v=1.24"></script>
-<script src="citations.js?v=1.24"></script>
-<script src="reorg.js?v=1.24"></script>
-<script src="fill.js?v=1.24"></script>
+<script src="boxes.js?v=1.25"></script>
+<script src="inventory.js?v=1.25"></script>
+<script src="sync.js?v=1.25"></script>
+<script src="verify.js?v=1.25"></script>
+<script src="citations.js?v=1.25"></script>
+<script src="reorg.js?v=1.25"></script>
+<script src="fill.js?v=1.25"></script>
 </body>
 </html>
