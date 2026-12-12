@@ -131,7 +131,10 @@ async function renderBox(list, recs, b){
   const order = boxOrder(), oi = order.findIndex(x => x.id === b.id);
   for (const [sel, d, k] of [['.bv-prev', -1, 'bvPrev'], ['.bv-next', 1, 'bvNext']]){
     const nb = li.querySelector(sel); nb.title = t(k); nb.setAttribute('aria-label', t(k)); nb.classList.toggle('hidden', order.length < 2);
-    nb.onclick = () => { const x = order[(oi + d + order.length) % order.length]; if (x){ openBox = x.id; moveSel = null; editBox = null; gridMode = null; renderRegister(); } };
+    nb.onclick = async () => { const x = order[(oi + d + order.length) % order.length]; if (!x) return;
+      const sc = [list, document.scrollingElement].map(e => e ? e.scrollTop : 0);   // v1.32 : on garde la position de défilement
+      openBox = x.id; moveSel = null; editBox = null; gridMode = null; await renderRegister();
+      list.scrollTop = sc[0]; if (document.scrollingElement) document.scrollingElement.scrollTop = sc[1]; };
   }
   const add = li.querySelector('.bv-add'); add.innerHTML = ICON.addvial; add.setAttribute('aria-label', t('addManual')); add.title = t('addManual');
   add.onclick = () => addInBox(b);   // ajout à la main directement dans cette boîte (choix de la case)

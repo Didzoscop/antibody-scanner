@@ -768,6 +768,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v1.31** : boîte ouverte sur téléphone debout (≤ 760 px) : « + » (ajouter un anticorps) au-dessus de la grille à droite,
   ‹ › en dessous ; la grille prend toute la largeur, hauteur calculée d'après la largeur (avant, elle était rétrécie par les
   flèches et le « + » de part et d'autre).
+- **v1.32** : boîte ouverte : ‹ › gardent la position de défilement de la liste (téléphone : on restait sur la grille).
 
 ## Inventaire (inventory.js, v0.25)
 
