@@ -53,8 +53,8 @@ police ByteBounce avec Pixelify Sans en secours. Seule différence : le fond est
 
 L'app est **en paysage uniquement** : verrouillage d'orientation en plein écran sur Android, sinon un écran
 « tournez le téléphone » couvre tout en portrait (sur écran tactile seulement). Aperçu caméra à gauche, panneau à droite.
-Langue : **anglais par défaut**, français via le drapeau en haut à droite de l'accueil (`I18N` dans index.html, `data-i18n` dans le HTML,
-`t('clé')` dans le JS ; tout nouveau texte doit exister dans les deux langues). Le bouton « Lens / Objectif » en haut
+Langue : **anglais seulement** depuis la v1.40 (le français et son drapeau ont été retirés, demande de l'utilisateur) :
+textes dans `I18N.en` (index.html), `data-i18n` dans le HTML, `t('clé')` dans le JS. Le bouton « Lens / Objectif » en haut
 à droite de l'aperçu fait défiler les caméras arrière exposées par le navigateur (choix mémorisé dans `prefs.lens`) ;
 il est masqué s'il n'y en a qu'une.
 
@@ -782,6 +782,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 - **v1.37** : « Box map » renommé « Box label » (« Étiquette de boîte ») : fichier `boxlabel.js`, `window.BoxLabel`, `store boxLabel` (l'ancien `boxMap` est encore lu), PDF `boxlabel_….pdf`, journal boxlabel. Couleurs pastel pour économiser l'encre (`LCOL` pastel, texte noir dessus) : bandes et légende des lasers, bandeau du titre (`HEAD`) ; le design blanc sur noir est remplacé par « cases pastel » (`cells` : case entière à la couleur pastel du laser).
 - **v1.38 — pièces dans l'onglet Boxes** : une couleur pastel par pièce (`roomCol` : 10 pastels distincts, `ROOM_COL` ; couleur tirée du nom, la suivante libre en cas de collision, pièces parcourues par ordre alphabétique : ne dépend que de la liste des pièces) ; boîtes groupées par pièce sous un en-tête (`roomHead` : pastille de couleur, icône, nom, nombre de boîtes ; « pas de pièce » en dernier ; admin : par équipe puis par pièce) ; icône de chaque boîte sur fond de la couleur de sa pièce ; boîte ouverte : pièce en pastille de sa couleur. Filtre en tête de liste (`roomBar` : « Toutes les pièces » + une puce par pièce avec son nombre), gardé sur l'appareil (`store roomFilter`, null = toutes) ; ‹ › de la boîte ouverte suivent le même ordre et le même filtre (`boxOrder`). Testé hors connexion (4 pièces + sans pièce), 476 px et 1280 × 800.
 - **v1.39** : icône des pièces (`ICON.room`) = épingle de carte en pixels noirs (forme de goutte avec un trou, style Google Maps, demande de l'utilisateur), partout où la pièce apparaît.
+- **v1.40** : inventaire : bouton « ⋯ » (`#regMore`, `ICON.more`) à gauche de la maison → petite liste (`ctxMenu`) Backup… / Download CSV… ; les boutons de la barre (`btnBoxBackup`, `btnCsv`) sont toujours cachés et ne servent plus qu'à porter leur code (la boîte ouverte garde ses propres boutons Backup et CSV). Onglets plus grands (1,05 rem, ≤ 600 px : .78 rem) ; titre « Inventory » en 1,6 rem. **Français retiré** : bloc `I18N.fr`, drapeau `#btnLang` et ses styles supprimés, `prefs.lang` forcé à 'en', `t()` ne lit que `I18N.en`.
 
 ## Inventaire (inventory.js, v0.25)
 
