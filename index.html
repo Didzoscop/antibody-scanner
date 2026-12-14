@@ -1325,12 +1325,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.38"></script>
-<script src="engine.js?v=1.38"></script>
-<script src="reader.js?v=1.38"></script>
+<script src="mascot.js?v=1.39"></script>
+<script src="engine.js?v=1.39"></script>
+<script src="reader.js?v=1.39"></script>
 <script>
 'use strict';
-const VERSION = 'v1.38';
+const VERSION = 'v1.39';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1414,7 +1414,7 @@ const ICON = {
   print: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="1" width="6" height="1"/><rect x="3" y="2" width="1" height="2"/><rect x="8" y="2" width="1" height="2"/><rect x="1" y="4" width="10" height="1"/><rect x="1" y="5" width="1" height="4"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="8" width="2" height="1"/><rect x="9" y="8" width="2" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="3" y="8" width="1" height="3"/><rect x="8" y="8" width="1" height="3"/><rect x="3" y="10" width="6" height="1"/></g></svg>',
   box: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor"/><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1"/><circle cx="6" cy="3.5" r="1"/><circle cx="8.5" cy="3.5" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="8.5" r="1"/><circle cx="6" cy="8.5" r="1"/><circle cx="8.5" cy="8.5" r="1"/></g></svg>',
   pen: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="8" y="1" width="2" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="2"/><rect x="5" y="7" width="1" height="1"/><rect x="3" y="9" width="2" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="1" y="10" width="2" height="1"/></g></svg>',
-  room: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/></g></svg>'
+  room: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="0" width="4" height="1"/><rect x="3" y="1" width="6" height="1"/><rect x="2" y="2" width="8" height="1"/><rect x="2" y="3" width="3" height="2"/><rect x="7" y="3" width="3" height="2"/><rect x="2" y="5" width="8" height="1"/><rect x="3" y="6" width="6" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="9" width="2" height="2"/></g></svg>'   // v1.38 : épingle de carte (pièce)
 ,
   // v0.84 : maison (retour à l'accueil, toit plein pour la distinguer de la pièce), plus, téléchargement, fiole
   home: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/><rect x="8" y="1" width="1" height="2"/></g></svg>',
@@ -3165,13 +3165,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.38"></script>
-<script src="inventory.js?v=1.38"></script>
-<script src="sync.js?v=1.38"></script>
-<script src="verify.js?v=1.38"></script>
-<script src="citations.js?v=1.38"></script>
-<script src="reorg.js?v=1.38"></script>
-<script src="fill.js?v=1.38"></script>
-<script src="boxlabel.js?v=1.38"></script>
+<script src="boxes.js?v=1.39"></script>
+<script src="inventory.js?v=1.39"></script>
+<script src="sync.js?v=1.39"></script>
+<script src="verify.js?v=1.39"></script>
+<script src="citations.js?v=1.39"></script>
+<script src="reorg.js?v=1.39"></script>
+<script src="fill.js?v=1.39"></script>
+<script src="boxlabel.js?v=1.39"></script>
 </body>
 </html>
