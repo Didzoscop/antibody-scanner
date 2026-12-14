@@ -1286,6 +1286,13 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <p class="slwhat"><span id="chText"></span></p>
   <div class="col" id="chList"></div>
 </dialog>
+<!-- export CSV (v1.50) : canal du laser pour quel cytomètre (celui des Réglages par défaut), ou tous -->
+<dialog class="pix choose" id="cyDlg">
+  <h2 data-i18n="cyTitle"></h2>
+  <p class="slwhat" data-i18n="cyText"></p>
+  <select id="cyExpSel" class="cytosel"></select>
+  <div class="col" style="margin-top:.8rem"><button class="btn primary" id="cyGo" type="button" data-i18n="cyGo"></button><button class="btn chcancel" id="cyCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
 <dialog class="pix choose" id="askDlg">
   <h2 id="askTitle"></h2>
   <form id="askForm" class="askform">
@@ -1375,12 +1382,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.49"></script>
-<script src="engine.js?v=1.49"></script>
-<script src="reader.js?v=1.49"></script>
+<script src="mascot.js?v=1.50"></script>
+<script src="engine.js?v=1.50"></script>
+<script src="reader.js?v=1.50"></script>
 <script>
 'use strict';
-const VERSION = 'v1.49';
+const VERSION = 'v1.50';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1516,7 +1523,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', flMode: 'New box · draft', flModeTxt: 'Nothing changes until you confirm.', flFrom: 'Take antibodies from', flTo: 'New box', flOk: 'Confirm…', flOkTitle: 'Is the new box organised like this?', flOkTxt: '{s}: {n} vial(s) will be moved to the positions shown. Confirm that the real box looks like this.', flOkYes: 'Yes, apply', flOkNo: 'No, back to the moves', flPrevBox: 'Previous box', flNextBox: 'Next box', flNoSrc: 'No other box in this team', flPick: 'Tap a vial to pick it up (in either box).', flDrop: '{s} (from {p}): tap a slot to put it there.', flStale: 'A box changed meanwhile (scan, move, consumed vial): check the boxes and try again.', flCancelAsk: 'Forget the moves?', flDiscard: 'Yes, forget them', flKeepTitle: 'Keep the empty box “{s}”?', flKeep: 'Keep the empty box', flDelBox: 'Delete it', nbTile: 'New box', nbTitle: 'New box', nbText: 'Start an empty box, or fill it now with antibodies from the team’s boxes.', nbEmpty: 'Empty box', nbFill: 'Fill it with antibodies from other boxes', bvPrev: 'Previous box', bvNext: 'Next box', verNew: 'New version {s}: reloading…', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', flMode: 'New box · draft', flModeTxt: 'Nothing changes until you confirm.', flFrom: 'Take antibodies from', flTo: 'New box', flOk: 'Confirm…', flOkTitle: 'Is the new box organised like this?', flOkTxt: '{s}: {n} vial(s) will be moved to the positions shown. Confirm that the real box looks like this.', flOkYes: 'Yes, apply', flOkNo: 'No, back to the moves', flPrevBox: 'Previous box', flNextBox: 'Next box', flNoSrc: 'No other box in this team', flPick: 'Tap a vial to pick it up (in either box).', flDrop: '{s} (from {p}): tap a slot to put it there.', flStale: 'A box changed meanwhile (scan, move, consumed vial): check the boxes and try again.', flCancelAsk: 'Forget the moves?', flDiscard: 'Yes, forget them', flKeepTitle: 'Keep the empty box “{s}”?', flKeep: 'Keep the empty box', flDelBox: 'Delete it', nbTile: 'New box', nbTitle: 'New box', nbText: 'Start an empty box, or fill it now with antibodies from the team’s boxes.', nbEmpty: 'Empty box', nbFill: 'Fill it with antibodies from other boxes', bvPrev: 'Previous box', bvNext: 'Next box', verNew: 'New version {s}: reloading…', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cyTitle: 'Laser channel in the CSV', cyText: 'Peak channel of each fluorochrome for which cytometer?', cyAll: 'All cytometers (one column each)', cyGo: 'Export CSV', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
@@ -2497,15 +2504,28 @@ $('fields').elements.cat.addEventListener('input', () => showRrid($('fields'), v
 $('rvFields').elements.cat.addEventListener('input', () => showRrid($('rvFields'), rvRec));
 // au démarrage (après sync.js) : table relue si besoin, puis les cases déjà affichées
 window.addEventListener('load', () => loadFluoros().then(() => { showLaser($('fields')); showLaser($('rvFields')); if ($('sheetRegister').classList.contains('open')) renderRegister(); }));
+function askCyto(){
+  return new Promise(done => {
+    const d = $('cyDlg'), sel = $('cyExpSel');
+    if (!sel.options.length){ for (const [k, n] of CYTOS){ const o = document.createElement('option'); o.value = k; o.textContent = n; sel.appendChild(o); } const o = document.createElement('option'); o.value = 'all'; o.textContent = t('cyAll'); sel.appendChild(o); }
+    sel.value = cyto();
+    let fin = false; const end = v => { if (fin) return; fin = true; if (d.open) d.close(); done(v); };
+    $('cyGo').onclick = () => end(sel.value); $('cyCancel').onclick = () => end(null);
+    d.addEventListener('close', () => end(null), { once: true });
+    d.showModal();
+  });
+}
 async function exportCsv(recs, tag){
   if (!recs.length){ toast(t('csvNone')); return; }
   if (!(await loadFluoros())) toast(t('fluoNone'));
-  const ck = cyto(), extra = ck !== 'aurora_5l';
-  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', 'aurora_5l_peak_channel', ...(extra ? [ck + '_peak_channel'] : []), 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
+  // v1.50 : une seule colonne de canal, celle du cytomètre choisi ici (celui des Réglages proposé), ou une par cytomètre
+  const pick = await askCyto(); if (!pick) return;
+  const cks = pick === 'all' ? CYTOS.map(c => c[0]) : [pick];
+  const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', ...cks.map(k => k + '_peak_channel'), 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
   const iso = d => { const x = new Date(d), p = n => String(n).padStart(2, '0'); return `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`; };
   const rows = recs.map(r => { const f = r.fields || {};
-    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, peakOf(f.fluor, 'aurora_5l') || peakOf(((r.verify || {}).ref || {}).fluor, 'aurora_5l'), ...(extra ? [peakOf(f.fluor, ck) || peakOf(((r.verify || {}).ref || {}).fluor, ck)] : []), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
+    return [r.id, iso(r.date), r.pos ? (boxById.get(r.box) || {}).room || '' : '', r.pos ? r.boxName || '' : '', r.pos || '', r.type === 'else' ? 'else' : 'antibody', f.reactivity, f.marker, f.fluor, ...cks.map(k => peakOf(f.fluor, k) || peakOf(((r.verify || {}).ref || {}).fluor, k)), f.clone, f.cat, f.lot, f.maker, f.exp, (r.code || []).join(' | '), (r.codeFmt || []).join(' | '), isChecked(r) ? 'yes' : 'no', r.partial ? 'no' : 'yes', r.manual && !r.blob ? 'manual' : 'scan',
       r.status === 'consumed' ? 'consumed' : 'in stock', r.consumedAt ? iso(r.consumedAt) : '', r.prevPos ? `${r.prevBox || ''} ${r.prevPos}`.trim() : '', r.addedBy || '', r.updatedBy || '',
       r.type === 'else' ? 'not applicable' : r.verify ? (r.verify.state === 'confirmed' ? 'confirmed' : 'manual check required') : 'not checked', window.Verify ? Verify.rrid(r) : '', r.todo ? 'yes' : ''].map(q).join(','); });
   // BOM : Excel ouvre alors le fichier en UTF-8 (µ, α, ®)
@@ -3194,13 +3214,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.49"></script>
-<script src="inventory.js?v=1.49"></script>
-<script src="sync.js?v=1.49"></script>
-<script src="verify.js?v=1.49"></script>
-<script src="citations.js?v=1.49"></script>
-<script src="reorg.js?v=1.49"></script>
-<script src="fill.js?v=1.49"></script>
-<script src="boxlabel.js?v=1.49"></script>
+<script src="boxes.js?v=1.50"></script>
+<script src="inventory.js?v=1.50"></script>
+<script src="sync.js?v=1.50"></script>
+<script src="verify.js?v=1.50"></script>
+<script src="citations.js?v=1.50"></script>
+<script src="reorg.js?v=1.50"></script>
+<script src="fill.js?v=1.50"></script>
+<script src="boxlabel.js?v=1.50"></script>
 </body>
 </html>

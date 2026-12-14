@@ -802,6 +802,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.49 — pièces communes à toutes les équipes** (demande de l'utilisateur) : table Supabase `rooms` (name clé, deleted, updated_at, updated_by ; lecture / ajout / modification pour tout compte connecté), créée par `supabase/rooms.sql` (à lancer une fois ; reprend les pièces des items 'room' et des boîtes). sync.js : `rooms` retiré de META ; `store.set('rooms')` note ajouts / retraits dans `roomQ` (`noteRooms`) ; `pushRooms` (une fois par appareil `roomsSeeded` : pièces locales et des boîtes ajoutées sans rien écraser) puis `pullRooms` (depuis `roomsTs` ; un changement local en attente l'emporte). Table absente : `roomsOff`, pièces gardées sur l'appareil. Page Rooms (admin) : liste unique (plus de groupes par équipe ni de + par équipe), « + New room… » en haut, chaque pièce avec ses boîtes (équipe en gris pour l'admin), « Move to… » par boîte (`Boxes.pickRoom` → `Boxes.setRoom`), groupe « No room » en dernier. Une pièce quittée par sa dernière boîte reste dans la liste (`setRoom` → `keepRoom(ancienne)`). Testé hors connexion ; pas testé avec la table réelle.
 
+- **v1.50** : export CSV : plus de colonne `aurora_5l_peak_channel` d'office. Avant chaque export, fenêtre `#cyDlg` (`askCyto`) : menu des 8 cytomètres + « All cytometers (one column each) », cytomètre des Réglages présélectionné (Aurora 5L par défaut, y compris pour un nouveau compte : `prefs.cyto` absent) → une colonne `<clé>_peak_channel` (ou 8). Cancel = pas d'export. Testé : 5L → YG1 pour PE, NL 2L V-B → B4, tous → 8 colonnes.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
