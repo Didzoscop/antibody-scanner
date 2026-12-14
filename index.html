@@ -286,6 +286,19 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
   .fillpg .ro-hint{margin-top:-.2rem}
 }
 /* case « + » à la fin de la liste des boîtes (v1.23) */
+/* Pièces dans l'onglet Boxes (v1.38) : en-tête par pièce, couleur de la pièce, filtre */
+.roomfilter{list-style:none;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.1rem 0 .2rem}
+.rflab{display:inline-flex;align-items:center;gap:.35rem;font-weight:700;margin-right:.2rem}.rflab svg{width:16px;height:16px}
+.rfchip{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.9rem;padding:.3rem .6rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.rfchip em{font-style:normal;font-size:.78rem;color:var(--muted)}
+.rfchip.on{background:var(--ink);color:var(--paper)}.rfchip.on em{color:#C9D3DB}
+.rsw{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);flex:none}
+.roomhead{list-style:none;grid-column:1/-1;display:flex;align-items:center;gap:.5rem;padding:.55rem 0 .15rem;margin-top:.2rem;border-bottom:2px dashed var(--ink)}
+.roomhead b{font-size:1.05rem}.roomhead em{font-style:normal;font-size:.85rem;color:var(--muted)}
+.roomhead .ric svg{width:16px;height:16px;display:block}.roomhead .rsw{width:16px;height:16px}
+.roomhead.sub{margin-left:.6rem}.roomhead.sub b{font-size:.98rem}
+.rrow.roomed .noimg.box{background:var(--rc)}
+.bv-title .bv-rm{display:inline-block;padding:.05rem .45rem;border:2px solid var(--ink);color:var(--ink)}
 .newbox{display:flex}.newbox .rrow{flex:1;display:flex;border-style:dashed;align-items:center;justify-content:center;gap:.6rem;min-height:72px;font-weight:700;font-size:1.05rem}
 .newbox .rrow svg{width:30px;height:30px;flex:none}
 /* flèches ‹ › d'une boîte à l'autre (v1.23) */
@@ -1312,12 +1325,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.37"></script>
-<script src="engine.js?v=1.37"></script>
-<script src="reader.js?v=1.37"></script>
+<script src="mascot.js?v=1.38"></script>
+<script src="engine.js?v=1.38"></script>
+<script src="reader.js?v=1.38"></script>
 <script>
 'use strict';
-const VERSION = 'v1.37';
+const VERSION = 'v1.38';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1486,7 +1499,7 @@ const I18N = {
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)', vfCands: 'Closest antibodies in Antibody Registry (most likely first). Tap one to use its values:', vfApplied: 'Values copied from Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
-    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
+    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', rfLabel: 'Rooms', rfAll: 'All rooms', roomBoxes: '{n} boxes', roomBox1: '1 box', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
     boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', f_reactivity: 'Species reactivity', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
@@ -1567,7 +1580,7 @@ const I18N = {
     vf_clone: 'clone différent (registre : {s}).', vf_vendor: 'fabricant différent (registre : {s}).', vf_tooLittle: 'trop peu de champs lus pour comparer.', vfUse: 'Utiliser Cat {s} (concorde avec le registre)', vfCands: 'Anticorps les plus proches dans Antibody Registry (le plus probable d’abord). Touchez-en un pour reprendre ses valeurs :', vfApplied: 'Valeurs reprises d’Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Reprendre une boîte', boxNew: 'Nouvelle boîte', boxCustom: 'Perso…', boxRows: 'Lignes', boxCols: 'Colonnes',
     boxSelect: 'Sélectionner plusieurs cases', boxSelecting: 'Sélection… (touchez les cases)', boxMerge: 'Fusionner', boxUnmerge: 'Défusionner', boxPresetName: 'Nom du format', boxSavePreset: 'Enregistrer le format',
-    boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', roomSaved: 'Pièce : {s}', boxEdit: 'Modifier le nom et la pièce', moveBtn: '✥ Déplacer', boxEdited: 'Boîte modifiée', act_boxrename: 'Boîte renommée', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
+    boxName: 'Nom de la boîte', boxRoom: 'Pièce', roomPh: 'ex. 2.21 Lung Lab', roomNone: 'pas de pièce', rfLabel: 'Pièces', rfAll: 'Toutes les pièces', roomBoxes: '{n} boîtes', roomBox1: '1 boîte', roomSaved: 'Pièce : {s}', boxEdit: 'Modifier le nom et la pièce', moveBtn: '✥ Déplacer', boxEdited: 'Boîte modifiée', act_boxrename: 'Boîte renommée', rereadAll: '↻ Tout relire', rereadNone: 'Rien à relire : toutes les fioles sont vérifiées ou saisies à la main.', rereadAsk: 'Relire {n} fioles de cette boîte ? Leurs champs sont remplacés par une nouvelle lecture. {k} fioles vérifiées ou saisies à la main restent telles quelles.', rereadProg: 'Lecture {i}/{n}…', rereadDone: '{n} fioles relues', act_boxroom: 'Boîte rangée dans une pièce', boxDefault: 'Antibody box {n}', boxStart: 'Lancer le box scan', boxSlot: 'Case', boxConfirm: 'Confirmer', boxSkip: 'Pas dans cette boîte',
     boxReplace: '{p} contient déjà {s}. Le remplacer ?', boxPlaced: 'Rangé en {p}', boxPresetSaved: 'Format « {s} » enregistré', boxInfo: '{name} · {n}/{t} rangés', f_box: 'Boîte', f_pos: 'Position', f_type: 'Type', f_reactivity: "Réactivité d'espèce", ty_antibody: 'Anticorps', ty_else: 'Autre (fait maison…)',
     reviewWhat: 'Que relire ?', rvAllN: 'Tout ce qui est à vérifier ({n})', rvSessionN: 'Dernière session seulement ({n})', cancel: 'Annuler',
     review: 'Relecture ({n})', reviewNone: 'Rien à relire', csvLast: 'CSV · session ({n})', prev: '◀ Retour', skip: 'Passer', okNext: 'Juste ✓ suivant',
@@ -3152,13 +3165,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.37"></script>
-<script src="inventory.js?v=1.37"></script>
-<script src="sync.js?v=1.37"></script>
-<script src="verify.js?v=1.37"></script>
-<script src="citations.js?v=1.37"></script>
-<script src="reorg.js?v=1.37"></script>
-<script src="fill.js?v=1.37"></script>
-<script src="boxlabel.js?v=1.37"></script>
+<script src="boxes.js?v=1.38"></script>
+<script src="inventory.js?v=1.38"></script>
+<script src="sync.js?v=1.38"></script>
+<script src="verify.js?v=1.38"></script>
+<script src="citations.js?v=1.38"></script>
+<script src="reorg.js?v=1.38"></script>
+<script src="fill.js?v=1.38"></script>
+<script src="boxlabel.js?v=1.38"></script>
 </body>
 </html>

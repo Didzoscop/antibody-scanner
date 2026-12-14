@@ -53,6 +53,62 @@ function row(list, title, l2, l3, onClick, img, icon = 'pen'){
   b.querySelector('b').textContent = title; b.querySelector('.l2').textContent = l2; b.querySelector('.l3').textContent = l3;
   b.onclick = onClick; li.appendChild(b); list.appendChild(li); return b;
 }
+// Pièces (v1.38) : une couleur pastel par pièce, tirée de son nom (la même partout et sur tous les appareils), un
+// en-tête par pièce dans l'onglet Boxes, et un filtre « toutes les pièces / une pièce » gardé sur l'appareil.
+const ROOM_COL = ['#F7E39A', '#C8E6B5', '#BFD9F2', '#F5C6D6', '#D9CCF2', '#F7CFA8', '#B9E2D8', '#F2B8B5', '#E0E5A6', '#E8D7BE'];   // 10 pastels bien distincts
+const roomOf = b => (b.room || '').trim();
+const roomHash = r => { let h = 2166136261; for (const c of r.toLowerCase()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % ROOM_COL.length; };
+// chaque pièce prend la couleur tirée de son nom ; si elle est déjà prise par une autre pièce, la suivante libre
+// (pièces parcourues par ordre alphabétique : le résultat ne dépend que de la liste des pièces)
+let roomMap = { key: '', map: new Map() };
+function roomCol(r){
+  if (!r) return '#E7EAED';
+  const all = [...new Set([...Boxes.rooms(), r].map(x => x.toLowerCase()))].sort(), key = all.join('\n');
+  if (roomMap.key !== key){
+    const map = new Map(), used = new Set();
+    for (const x of all){ let i = roomHash(x); for (let k = 0; k < ROOM_COL.length && used.has(i); k++) i = (i + 1) % ROOM_COL.length; used.add(i); map.set(x, ROOM_COL[i]); }
+    roomMap = { key, map };
+  }
+  return roomMap.map.get(r.toLowerCase());
+}
+const roomSort = (a, b) => !a ? (b ? 1 : 0) : !b ? -1 : a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
+const NOROOM = '\u0000';   // valeur du filtre pour « pas de pièce »
+// filtre en cours (null = toutes les pièces) ; une pièce qui n'a plus de boîte remet « toutes »
+function roomFilter(bs){
+  const f = store.get('roomFilter', null);
+  if (f == null) return null;
+  return bs.some(b => (roomOf(b) || NOROOM) === f) ? f : null;
+}
+const roomPass = (b, f) => f == null || (roomOf(b) || NOROOM) === f;
+// boîtes groupées par pièce (pièces par ordre alphabétique, « pas de pièce » en dernier), chaque groupe par nom
+function byRoom(bs){
+  const g = new Map(); for (const b of bs){ const r = roomOf(b); if (!g.has(r)) g.set(r, []); g.get(r).push(b); }
+  return [...g.keys()].sort(roomSort).map(r => [r, g.get(r).sort(byName)]);
+}
+function roomHead(list, room, n, sub){
+  const li = document.createElement('li'); li.className = 'roomhead' + (sub ? ' sub' : '');
+  li.innerHTML = '<i class="rsw"></i><span class="ric"></span><b></b><em></em>';
+  li.querySelector('.rsw').style.background = roomCol(room); li.querySelector('.ric').innerHTML = ICON.room;
+  li.querySelector('b').textContent = room || t('roomNone'); li.querySelector('em').textContent = t(n === 1 ? 'roomBox1' : 'roomBoxes', { n });
+  list.appendChild(li);
+}
+// barre de filtre : « Toutes les pièces » puis une puce par pièce (pastille de couleur, nombre de boîtes)
+function roomBar(list, bs, f){
+  const li = document.createElement('li'); li.className = 'roomfilter';
+  const lab = document.createElement('span'); lab.className = 'rflab'; lab.innerHTML = ICON.room + '<span></span>'; lab.lastChild.textContent = t('rfLabel'); li.appendChild(lab);
+  const chip = (txt, val, n, col) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'rfchip' + (val === f ? ' on' : '');
+    b.innerHTML = (col ? '<i class="rsw"></i>' : '') + '<span></span><em></em>';
+    if (col) b.querySelector('.rsw').style.background = col;
+    b.querySelector('span').textContent = txt; b.querySelector('em').textContent = n;
+    b.onclick = () => { store.set('roomFilter', val); renderRegister(); };
+    li.appendChild(b);
+  };
+  chip(t('rfAll'), null, bs.length);
+  for (const [r, arr] of byRoom(bs)) chip(r || t('roomNone'), r || NOROOM, arr.length, roomCol(r));
+  list.appendChild(li);
+}
 // Admin : sa copie locale contient toutes les équipes (sync.js, v0.64) ; les boîtes sont rangées par équipe.
 let teamsAsked = false;
 async function renderBoxes(list, recs){
@@ -62,6 +118,7 @@ async function renderBoxes(list, recs){
   const boxRow = b => {
     const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
     const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
+    el.style.setProperty('--rc', roomCol(roomOf(b))); el.classList.add('roomed');   // icône de la boîte à la couleur de sa pièce (v1.38)
     // barre de remplissage sous les lignes de la boîte (v0.89, de nouveau en v0.92) ; orange à 90 %, rouge pleine
     const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
     bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';
@@ -73,23 +130,24 @@ async function renderBoxes(list, recs){
   // réorganisation en cours sur cet appareil (v1.19) : bandeau pour la reprendre
   const rb = window.Reorg ? Reorg.boxes() : [];
   if (rb.length){ const li = document.createElement('li'); li.className = 'roprog'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('roInProg', { s: rb.map(id => (bs.find(x => x.id === id) || {}).name || '?').join(', ') }) + ' · ' + t('roResume').replace(/^⇅ /, ''); b.onclick = () => Reorg.open(''); li.appendChild(b); list.appendChild(li); }
-  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' });
-  if (!admin){ for (const b of bs.slice().sort(byName)) boxRow(b); newTile(); return; }
+  const f = roomFilter(bs); roomBar(list, bs, f);
+  if (!admin){ for (const [r, arr] of byRoom(bs.filter(b => roomPass(b, f)))){ roomHead(list, r, arr.length); arr.forEach(boxRow); } newTile(); return; }
   if (!Sync.teams.length && !teamsAsked){ teamsAsked = true; Sync.loadTeams().then(renderRegister).catch(() => {}); }
-  const groups = new Map(); for (const b of bs.slice().sort(byName)){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
+  const groups = new Map(); for (const b of bs.filter(b => roomPass(b, f)).sort(byName)){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
   const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
   for (const id of [...groups.keys()].sort((a, b) => name(a).localeCompare(name(b)))){
     const li = document.createElement('li'); li.className = 'teamhead'; li.textContent = name(id); list.appendChild(li);
-    for (const b of groups.get(id)) boxRow(b);
+    for (const [r, arr] of byRoom(groups.get(id))){ roomHead(list, r, arr.length, true); arr.forEach(boxRow); }
     newTile(id);   // « + » à la fin de chaque équipe (admin) : l'équipe est pré-remplie
   }
 }
 // ordre des boîtes de la liste (flèches ‹ › de la boîte ouverte) : par nom ; admin : par équipe puis par nom
+// v1.38 : même ordre que la liste (pièce, puis nom) et même filtre de pièce
 function boxOrder(){
-  const byName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }), bs = Boxes.list().slice().sort(byName);
+  const all = Boxes.list(), f = roomFilter(all), bs = all.filter(b => roomPass(b, f)).sort((a, b) => roomSort(roomOf(a), roomOf(b)) || byName(a, b));
   if (!(window.Sync && Sync.all)) return bs;
   const name = id => (Sync.teams.find(x => x.id === id) || {}).name || '…';
-  return bs.sort((a, b) => name(Sync.tidOf(a)).localeCompare(name(Sync.tidOf(b))) || byName(a, b));
+  return bs.sort((a, b) => name(Sync.tidOf(a)).localeCompare(name(Sync.tidOf(b))) || roomSort(roomOf(a), roomOf(b)) || byName(a, b));
 }
 async function newBox(team){
   const c = await choose({ title: t('nbTitle'), text: t('nbText'), options: [{ label: t('nbFill'), value: 'fill', primary: true }, { label: t('nbEmpty'), value: 'empty' }] });
@@ -170,7 +228,7 @@ async function renderBox(list, recs, b){
   li.querySelector('.bv-review').onclick = () => nRv ? openReview(false, b.id) : toast(t('boxReviewNone'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
-  li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room ? '· ' + b.room : '· ' + t('roomNone');
+  li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room || t('roomNone'); li.querySelector('.bv-rm').style.background = roomCol(roomOf(b));   // pièce en pastille de sa couleur (v1.38)
   li.querySelector('.bv-pen').setAttribute('aria-label', t('boxEdit'));
   ni.placeholder = t('boxName'); ri.placeholder = t('roomPh');
   form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
