@@ -560,79 +560,84 @@ $('btnBell').onclick = openReminders;
 $('bellMsg').onclick = openReminders;
 $('remClose').onclick = () => $('remPage').classList.remove('open');
 
-// ---------- Pièces (admin, Réglages → Rooms, v1.48) : créer, renommer, supprimer ----------
-// Par équipe. Une pièce = les noms de la liste « rooms » (partagée) et ceux des boîtes. Renommer change la pièce de chaque
-// boîte de l'équipe (vers une pièce existante : les deux sont réunies) ; supprimer met ses boîtes en « no room ».
-// Les fioles n'ont pas de pièce à elles : elles suivent leur boîte.
-const tidOfX = x => window.Sync ? Sync.tidOf(x) : '';
-function roomTeams(){
-  const admin = !!(window.Sync && Sync.all);
-  if (!admin) return [{ id: tidOfX({}), name: '' }];
-  const ts = Sync.teams.filter(x => !x.is_admin).map(x => ({ id: x.id, name: x.name }));
-  const adm = Sync.teams.find(x => x.is_admin);
-  if (adm && store.get('rooms', []).some(r => tidOfX(r) === adm.id)) ts.push({ id: adm.id, name: adm.name });   // pièces rangées par erreur dans l'équipe Admin
-  return ts;
-}
-function teamRooms(tid){
-  const bs = store.get('boxes', []).filter(b => tidOfX(b) === tid), n = new Map();
-  for (const r of store.get('rooms', [])) if (tidOfX(r) === tid && (r.name || '').trim()) n.set(r.name.trim(), 0);
-  for (const b of bs){ const r = roomOf(b); if (r) n.set(r, (n.get(r) || 0) + 1); }
+// ---------- Pièces (admin, Réglages → Rooms, v1.48 ; communes à toutes les équipes depuis v1.49) ----------
+// Une seule liste de pièces pour tout le monde (table Supabase « rooms »). Chaque pièce avec ses boîtes ; une boîte peut
+// changer de pièce d'ici. Renommer change la pièce de chaque boîte (vers une pièce existante : les deux sont réunies) ;
+// supprimer met ses boîtes en « no room ». Les fioles n'ont pas de pièce à elles : elles suivent leur boîte.
+function allRooms(){
+  const n = new Map();
+  for (const r of store.get('rooms', [])) if ((r.name || '').trim()) n.set(r.name.trim(), []);
+  for (const b of store.get('boxes', [])){ const r = roomOf(b); if (r){ if (!n.has(r)) n.set(r, []); n.get(r).push(b); } }
   return [...n].sort((a, b) => roomSort(a[0], b[0]));
 }
-// boîtes de l'équipe dans la pièce « from » → pièce « to » ('' = no room) ; entrée « from » retirée de la liste
-function moveRoom(tid, from, to){
+// boîtes de la pièce « from » → pièce « to » ('' = no room) ; « from » retirée de la liste des pièces
+function moveRoom(from, to){
   const bs = store.get('boxes', []); let n = 0;
-  for (const b of bs) if (tidOfX(b) === tid && roomOf(b) === from){ b.room = to; n++; }
+  for (const b of bs) if (roomOf(b) === from){ b.room = to; n++; }
   if (n) store.set('boxes', bs);
-  let rs = store.get('rooms', []).filter(r => !(tidOfX(r) === tid && (r.name || '').trim() === from));
-  if (to && !rs.some(r => tidOfX(r) === tid && r.name.trim().toLowerCase() === to.toLowerCase())) rs = [...rs, { name: to, created: Date.now(), ...(window.Sync && Sync.all ? { team_id: tid } : {}) }];
+  let rs = store.get('rooms', []).filter(r => (r.name || '').trim() !== from);
+  if (to && !rs.some(r => r.name.trim().toLowerCase() === to.toLowerCase())) rs = [...rs, { name: to, created: Date.now() }];
   store.set('rooms', rs);
   if (store.get('lastRoom', '') === from) store.set('lastRoom', to);
   if (store.get('roomFilter', null) === from) store.set('roomFilter', to || null);
   return n;
 }
 async function openRooms(){
-  if (window.Sync && Sync.all && !Sync.teams.length){ try { await Sync.loadTeams(); } catch (e){} }
+  const admin = !!(window.Sync && Sync.all);
+  if (admin && !Sync.teams.length){ try { await Sync.loadTeams(); } catch (e){} }
+  const teamName = b => admin ? (Sync.teams.find(x => x.id === Sync.tidOf(b)) || {}).name || '' : '';
   const list = $('rmList'); list.innerHTML = '';
-  const teams = roomTeams(), admin = !!(window.Sync && Sync.all);
-  for (const tm of teams){
-    if (admin){ const h = document.createElement('li'); h.className = 'teamhead'; h.textContent = tm.name; list.appendChild(h); }
-    const rooms = teamRooms(tm.id), have = rooms.map(x => x[0].toLowerCase());
-    if (!rooms.length){ const li = document.createElement('li'); li.className = 'note'; li.textContent = t('rmNone'); list.appendChild(li); }
-    for (const [name, nb] of rooms){
-      const li = document.createElement('li'); li.className = 'remrow rmrow';
-      li.innerHTML = '<div><i class="rsw"></i><b></b><span></span></div><button class="btn sm" type="button"></button><button class="btn sm danger" type="button"></button>';
-      li.querySelector('.rsw').style.background = roomCol(name); li.querySelector('b').textContent = name;
-      li.querySelector('span').textContent = t(nb === 1 ? 'roomBox1' : 'roomBoxes', { n: nb });
-      const [bRen, bDel] = li.querySelectorAll('.btn'); bRen.textContent = t('tmRename'); bDel.textContent = t('remDelete');
+  const rooms = allRooms(), none = store.get('boxes', []).filter(b => !roomOf(b)).sort(byName);
+  const boxLine = (ul, b) => {
+    const li = document.createElement('li'); li.className = 'rmbox';
+    li.innerHTML = '<span class="ric"></span><b></b><em></em><button class="btn sm" type="button"></button>';
+    li.querySelector('.ric').innerHTML = ICON.box; li.querySelector('b').textContent = b.name; li.querySelector('em').textContent = teamName(b);
+    const mv = li.querySelector('.btn'); mv.textContent = t('rmMoveBox');
+    mv.onclick = async () => {
+      const r = mv.getBoundingClientRect(), v = await Boxes.pickRoom({ x: r.left, y: r.bottom + 2 }, roomOf(b));
+      if (v == null || v === roomOf(b)) return;
+      Boxes.setRoom(b.id, v); toast(t('rmBoxMoved', { b: b.name, s: v || t('roomNone') })); openRooms(); renderRegister();
+    };
+    ul.appendChild(li);
+  };
+  const group = (name, boxes) => {
+    const li = document.createElement('li'); li.className = 'rmroom';
+    li.innerHTML = '<div class="rmhead"><i class="rsw"></i><span class="ric"></span><b></b><span class="rmn"></span></div><ul></ul>';
+    li.querySelector('.rsw').style.background = roomCol(name); li.querySelector('.ric').innerHTML = ICON.room;
+    li.querySelector('b').textContent = name || t('roomNoneItem');
+    li.querySelector('.rmn').textContent = t(boxes.length === 1 ? 'roomBox1' : 'roomBoxes', { n: boxes.length });
+    if (name){
+      const head = li.querySelector('.rmhead');
+      const bRen = document.createElement('button'), bDel = document.createElement('button');
+      bRen.type = bDel.type = 'button'; bRen.className = 'btn sm'; bDel.className = 'btn sm danger'; bRen.textContent = t('tmRename'); bDel.textContent = t('remDelete');
+      head.append(bRen, bDel);
       bRen.onclick = async () => {
         const v = ((await ask({ title: name, text: t('rmRenAsk'), value: name })) || '').trim(); if (!v || v === name) return;
         const ex = rooms.find(x => x[0].toLowerCase() === v.toLowerCase() && x[0] !== name);
         if (ex && !confirm(t('rmMerge', { s: name, d: ex[0] }))) return;
-        const to = ex ? ex[0] : v, n = moveRoom(tm.id, name, to);
-        if (window.Sync) Sync.log('room-rename', name, { to, boxes: n, ...(admin ? { team: tm.name } : {}) });
+        const to = ex ? ex[0] : v, n = moveRoom(name, to);
+        if (window.Sync) Sync.log('room-rename', name, { to, boxes: n });
         toast(t('rmRenamed', { s: to })); openRooms(); renderRegister();
       };
       bDel.onclick = async () => {
-        if (!confirm(nb ? t('rmDelHas', { s: name, n: nb }) : t('rmDelAsk', { s: name }))) return;
-        const n = moveRoom(tm.id, name, '');
-        if (window.Sync) Sync.log('room-delete', name, { boxes: n, ...(admin ? { team: tm.name } : {}) });
+        if (!confirm(boxes.length ? t('rmDelHas', { s: name, n: boxes.length }) : t('rmDelAsk', { s: name }))) return;
+        const n = moveRoom(name, '');
+        if (window.Sync) Sync.log('room-delete', name, { boxes: n });
         toast(t('rmDeleted', { s: name })); openRooms(); renderRegister();
       };
-      list.appendChild(li);
     }
-    const li = document.createElement('li'); li.className = 'rmadd'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm';
-    b.innerHTML = ICON.plus + '<span></span>'; b.lastChild.textContent = t('nrItem'); li.appendChild(b); list.appendChild(li);
-    b.onclick = async () => {
-      const v = ((await ask({ title: t('nrTitle'), text: t('nrText') })) || '').trim(); if (!v) return;
-      if (have.includes(v.toLowerCase())){ toast(t('nrExists', { s: v })); return; }
-      store.set('rooms', [...store.get('rooms', []), { name: v, created: Date.now(), ...(admin ? { team_id: tm.id } : {}) }]);
-      if (window.Sync) Sync.log('room-add', v, admin ? { team: tm.name } : {});
-      toast(t('nrAdded', { s: v })); openRooms(); renderRegister();
-    };
-  }
+    const ul = li.querySelector('ul');
+    if (!boxes.length){ const e = document.createElement('li'); e.className = 'note'; e.textContent = t('rmNoBox'); ul.appendChild(e); }
+    for (const b of boxes.sort(byName)) boxLine(ul, b);
+    list.appendChild(li);
+  };
+  if (!rooms.length){ const li = document.createElement('li'); li.className = 'note'; li.textContent = t('rmNone'); list.appendChild(li); }
+  for (const [name, boxes] of rooms) group(name, boxes);
+  if (none.length) group('', none);
   $('roomsPage').classList.add('open');
 }
+$('rmAdd').innerHTML = ICON.plus + '<span></span>'; $('rmAdd').lastChild.textContent = t('nrItem');
+$('rmAdd').onclick = async () => { if (await Boxes.newRoom()){ openRooms(); renderRegister(); } };
 $('accRooms').onclick = () => { closeSheets(); openRooms(); };
 $('rmClose').onclick = () => $('roomsPage').classList.remove('open');
 

@@ -731,8 +731,15 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 html:not(.desk) .workfor{display:none}
 html.desk .viewbtn{display:none}
 .viewbtn{background:#FFF1E2}.viewbtn.asteam{background:#DCEBD6}
-.rmrow>div:first-child{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.rmrow .rsw{width:1rem;height:1rem;border:2px solid var(--ink);flex:none}.rmrow span{color:var(--muted);font-size:.85rem}
-.rmadd{list-style:none;grid-column:1/-1}.rmadd .btn{display:inline-flex;align-items:center;gap:.4rem}.rmadd svg{width:.9em;height:.9em}
+.rmlist{list-style:none;margin:0;padding:1rem;display:flex;flex-direction:column;gap:.9rem;overflow:auto}
+.rmroom{border:var(--b) solid var(--ink);background:var(--paper);box-shadow:4px 4px 0 var(--ink)}
+.rmhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;padding:.6rem .8rem;border-bottom:2px solid var(--ink)}
+.rmhead b{font-size:1.1rem}.rmhead .rmn{color:var(--muted);font-size:.85rem;margin-right:auto}
+.rmroom .rsw{width:1rem;height:1rem;border:2px solid var(--ink);flex:none}.rmroom .ric svg,.rmbox .ric svg{width:1rem;height:1rem;display:block}
+.rmroom ul{list-style:none;margin:0;padding:.3rem .8rem .5rem}.rmroom ul .note{padding:.3rem 0}
+.rmbox{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px dashed #B8C4CE}.rmbox:last-child{border-bottom:0}
+.rmbox b{font-weight:400}.rmbox em{font-style:normal;color:var(--muted);font-size:.8rem;margin-right:auto}.rmbox b+em:empty{margin-right:auto}
+#rmAdd{display:inline-flex;align-items:center;gap:.45rem}#rmAdd svg{width:.9em;height:.9em}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
 .remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
@@ -1341,8 +1348,9 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="manageRooms"></h2><button class="btn sm" id="rmClose" type="button" data-i18n="close"></button></div>
     <p class="note" data-i18n="rmHelp"></p>
+    <button class="btn primary" id="rmAdd" type="button"></button>
   </div>
-  <ul class="reglist remlist" id="rmList"></ul>
+  <ul class="reglist rmlist" id="rmList"></ul>
 </section>
 <!-- équipes (Admin) -->
 <section class="regpage" id="teamsPage">
@@ -1367,12 +1375,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.48"></script>
-<script src="engine.js?v=1.48"></script>
-<script src="reader.js?v=1.48"></script>
+<script src="mascot.js?v=1.49"></script>
+<script src="engine.js?v=1.49"></script>
+<script src="reader.js?v=1.49"></script>
 <script>
 'use strict';
-const VERSION = 'v1.48';
+const VERSION = 'v1.49';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1522,7 +1530,7 @@ const I18N = {
     reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
     remSetBtn: 'Reminder…', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
     onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
-    account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', manageRooms: 'Rooms', rmHelp: 'Create, rename or delete the rooms of each team. Renaming a room moves its boxes with it; renaming it to an existing room merges the two. Deleting a room puts its boxes (and their antibodies) in "no room".', rmNone: 'No room yet.', rmRenAsk: 'New name of the room', rmMerge: '{d} already exists: move the boxes of {s} into {d} and remove {s}?', rmRenamed: 'Room renamed: {s}', rmDelAsk: 'Delete the room {s}?', rmDelHas: 'Delete the room {s}? Its {n} box(es) and their antibodies will be in "no room".', rmDeleted: 'Room deleted: {s}', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
+    account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', manageRooms: 'Rooms', rmHelp: 'Rooms are shared by all teams. Rename or delete a room, or move a box to another room. Renaming a room to an existing one merges the two. Deleting a room puts its boxes (and their antibodies) in "no room".', rmNone: 'No room yet.', rmNoBox: 'No box in this room.', rmMoveBox: 'Move to…', rmBoxMoved: '{b} moved to {s}', rmRenAsk: 'New name of the room', rmMerge: '{d} already exists: move the boxes of {s} into {d} and remove {s}?', rmRenamed: 'Room renamed: {s}', rmDelAsk: 'Delete the room {s}?', rmDelHas: 'Delete the room {s}? Its {n} box(es) and their antibodies will be in "no room".', rmDeleted: 'Room deleted: {s}', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
     accLocal: 'Sign in to share the inventory with your team.', syncBusy: 'Syncing…', syncOffline: 'No network: changes will be sent later.', syncErr: 'Sync failed: {s}', syncOk: 'Synced {d}',
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
@@ -3186,13 +3194,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.48"></script>
-<script src="inventory.js?v=1.48"></script>
-<script src="sync.js?v=1.48"></script>
-<script src="verify.js?v=1.48"></script>
-<script src="citations.js?v=1.48"></script>
-<script src="reorg.js?v=1.48"></script>
-<script src="fill.js?v=1.48"></script>
-<script src="boxlabel.js?v=1.48"></script>
+<script src="boxes.js?v=1.49"></script>
+<script src="inventory.js?v=1.49"></script>
+<script src="sync.js?v=1.49"></script>
+<script src="verify.js?v=1.49"></script>
+<script src="citations.js?v=1.49"></script>
+<script src="reorg.js?v=1.49"></script>
+<script src="fill.js?v=1.49"></script>
+<script src="boxlabel.js?v=1.49"></script>
 </body>
 </html>

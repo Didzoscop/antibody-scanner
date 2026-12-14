@@ -35,10 +35,10 @@ const vboxes = () => boxes().filter(b => typeof inView !== 'function' || inView(
 // Pièce où est rangée une boîte (« 2.21 Lung Lab ») : une pièce tapée une fois est gardée dans la liste « rooms »
 // (partagée avec l'équipe par la synchronisation) et proposée à tout le monde ensuite, même sans boîte dedans.
 const rooms = () => [...new Set([...store.get('rooms', []).map(r => r.name), ...vboxes().map(b => b.room)].map(r => (r || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-// tid : équipe de la pièce (admin, v1.48) ; sans elle, une pièce créée par l'admin partait dans l'équipe Admin
+// pièces communes à toutes les équipes (v1.49) : tid n'est plus utilisé
 function keepRoom(room, tid){
   room = (room || '').trim(); const list = store.get('rooms', []);
-  if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now(), ...(tid && window.Sync && Sync.all ? { team_id: tid } : {}) }]);
+  if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
 }
 // Nouvelle pièce (v1.46) : toujours par une fenêtre dédiée, jamais en tapant dans un champ (la pièce était enregistrée
 // sans que ce soit clair). Une pièce qui existe déjà (casse ignorée) est reprise telle quelle.
@@ -72,6 +72,7 @@ async function rename(id, name){
 function setRoom(id, room){
   const bs = boxes(), b = bs.find(x => x.id === id); if (!b) return;
   room = room.trim(); if ((b.room || '') === room) return;
+  keepRoom(b.room);   // v1.49 : la pièce quittée reste dans la liste même vide
   b.room = room; saveBoxes(bs); keepRoom(room, window.Sync && Sync.tidOf(b)); if (current && current.id === id) current.room = room;
   if (window.Sync) Sync.log('boxroom', b.name, { room });
   fillRooms();

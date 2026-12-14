@@ -102,7 +102,7 @@ async function signOut(){
 }
 async function wipeLocal(){
   for (const r of await DB.allRaw()) await DB.delRaw(r.id);
-  for (const k of ['boxes', 'boxPresets', 'reminders', 'rooms', 'citations', 'citeFormats', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
+  for (const k of ['roomsTs', 'roomQ', 'boxes', 'boxPresets', 'reminders', 'rooms', 'citations', 'citeFormats', 'metaTs', 'pendingDel', 'pullTs']) rawSet(k, null);
 }
 $('lgGo').onclick = signIn;
 $('lgPass').onkeydown = e => { if (e.key === 'Enter') signIn(); };
@@ -116,12 +116,13 @@ $('lgOffline').onclick = () => {
 // boîtes, formats et rappels vivent dans localStorage : on note quand chaque élément change, et ce qui est supprimé
 const META = { boxes: { kind: 'box', id: b => b.id, list: v => v || [] }, boxPresets: { kind: 'preset', id: p => p.id || p.name, list: v => v || [] },
   reminders: { kind: 'reminder', id: null, list: v => Object.entries(v || {}).map(([k, x]) => ({ ...x, _key: k })) },
-  rooms: { kind: 'room', id: r => r.name, list: v => v || [] },   // pièces des boîtes (v0.46)
+  // pièces : plus ici depuis v1.49 (communes à toutes les équipes : table « rooms », pushRooms / pullRooms)
   citations: { kind: 'citation', id: c => c.id, list: v => v || [] },   // listes de citation (v1.07)
   citeFormats: { kind: 'citefmt', id: f => f.id, list: v => v || [] } };   // formats de citation enregistrés (v1.07)
 const keyOf = (m, x) => m.id ? m.id(x) : x._key;
 const rawSet = store.set.bind(store);
 store.set = (k, v) => {
+  if (k === 'rooms') noteRooms(store.get('rooms', []) || [], v || []);
   const m = META[k];
   if (m){
     const old = new Map(m.list(store.get(k, null)).map(x => [keyOf(m, x), x])), before = new Map([...old].map(([id, x]) => [id, JSON.stringify(x)])), after = m.list(v), ts = store.get('metaTs', {}), now = Date.now();
@@ -131,6 +132,53 @@ store.set = (k, v) => {
   }
   return rawSet(k, v);
 };
+// Pièces communes (v1.49) : table « rooms » (name, deleted, updated_at, updated_by), lisible par tous les comptes.
+// Chaque ajout / retrait local est noté dans roomQ, envoyé au prochain tour ; ce qui a changé depuis roomsTs est reçu.
+// Table absente (supabase/rooms.sql pas lancé) : rien n'est envoyé ni reçu, les pièces restent sur l'appareil.
+let roomsOff = false;
+const nm = r => (r && r.name || '').trim();
+function noteRooms(a, b){
+  const A = new Set(a.map(nm).filter(Boolean)), B = new Set(b.map(nm).filter(Boolean)), q = store.get('roomQ', {}), now = Date.now();
+  let ch = false;
+  for (const x of B) if (!A.has(x)){ q[x] = { deleted: false, at: now }; ch = true; }
+  for (const x of A) if (!B.has(x)){ q[x] = { deleted: true, at: now }; ch = true; }
+  if (ch){ rawSet('roomQ', q); later(); }
+}
+const roomsMissing = e => e && (e.code === 'PGRST205' || e.code === '42P01' || /rooms/.test(e.message || '') && /exist|schema cache/.test(e.message || ''));
+async function pushRooms(){
+  if (roomsOff) return;
+  // une fois par appareil : les pièces connues ici (liste et boîtes) sont ajoutées à la table, sans rien écraser
+  if (!store.get('roomsSeeded', false)){
+    const names = [...new Set([...(store.get('rooms', []) || []).map(nm), ...(store.get('boxes', []) || []).map(b => (b.room || '').trim())].filter(Boolean))];
+    if (names.length){
+      const { error } = await sb.from('rooms').upsert(names.map(name => ({ name, deleted: false, updated_at: iso(1), updated_by: user })), { onConflict: 'name', ignoreDuplicates: true });
+      if (error){ if (roomsMissing(error)){ roomsOff = true; return; } throw error; }
+    }
+    rawSet('roomsSeeded', true);
+  }
+  const q = store.get('roomQ', {}), rows = Object.entries(q).map(([name, x]) => ({ name, deleted: !!x.deleted, updated_at: iso(x.at), updated_by: user }));
+  if (!rows.length) return;
+  const { error } = await sb.from('rooms').upsert(rows, { onConflict: 'name' });
+  if (error){ if (roomsMissing(error)){ roomsOff = true; return; } throw error; }
+  const q2 = store.get('roomQ', {}); for (const [name, x] of Object.entries(q)) if (q2[name] && q2[name].at === x.at) delete q2[name]; rawSet('roomQ', q2);
+}
+async function pullRooms(){
+  if (roomsOff) return;
+  const since = store.get('roomsTs', iso(0));
+  const { data, error } = await sb.from('rooms').select('name,deleted,updated_at').gt('updated_at', since).order('updated_at').limit(2000);
+  if (error){ if (roomsMissing(error)){ roomsOff = true; return; } throw error; }
+  if (!data.length) return;
+  const q = store.get('roomQ', {}); let v = [...(store.get('rooms', []) || [])], last = since, ch = false;
+  for (const row of data){
+    if (row.updated_at > last) last = row.updated_at;
+    const name = (row.name || '').trim(); if (!name || q[name]) continue;   // changement local pas encore envoyé : il l'emporte
+    const has = v.some(r => nm(r) === name);
+    if (row.deleted && has){ v = v.filter(r => nm(r) !== name); ch = true; }
+    else if (!row.deleted && !has){ v.push({ name, created: toMs(row.updated_at) }); ch = true; }
+  }
+  if (ch){ rawSet('rooms', v); renderRegister(); }
+  rawSet('roomsTs', last);
+}
 function queueDel(kind, id, tid){ const p = store.get('pendingDel', []); p.push({ kind, id, tid: tid || '', at: Date.now(), by: user }); rawSet('pendingDel', p); later(); }
 const add0 = DB.add.bind(DB), put0 = DB.put.bind(DB), del0 = DB.del.bind(DB);
 DB.add = async rec => { const r = await add0(rec); later(); return r; };
@@ -157,7 +205,7 @@ async function syncNow(){
     await lib();
     const { data: { session } } = await sb.auth.getSession();
     if (!session){ team = null; store.set('team', null); renderAccount(); showLogin(); return; }
-    await pushDeletes(); await pushVials(); await pushMeta(); await pushLogs(); await pull(); await pullImages(); await cleanOrphans(); await refreshTeam();
+    await pushDeletes(); await pushVials(); await pushMeta(); await pushRooms(); await pushLogs(); await pull(); await pullRooms(); await pullImages(); await cleanOrphans(); await refreshTeam();
     store.set('lastSync', Date.now()); setSyncNote('ok');
   } catch (e){ setSyncNote('err', e.message || String(e)); }
   finally { syncing = false; if (again){ again = false; setTimeout(syncNow, 500); } }
