@@ -731,6 +731,8 @@ body.reviewing .rotate,body.loggingin .rotate{display:none!important}
 html:not(.desk) .workfor{display:none}
 html.desk .viewbtn{display:none}
 .viewbtn{background:#FFF1E2}.viewbtn.asteam{background:#DCEBD6}
+.rmrow>div:first-child{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.rmrow .rsw{width:1rem;height:1rem;border:2px solid var(--ink);flex:none}.rmrow span{color:var(--muted);font-size:.85rem}
+.rmadd{list-style:none;grid-column:1/-1}.rmadd .btn{display:inline-flex;align-items:center;gap:.4rem}.rmadd svg{width:.9em;height:.9em}
 .teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
 .remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
@@ -973,7 +975,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="note" id="accTeam"></p>
     <p class="note" id="syncNote"></p>
     <div class="row"><button class="btn" id="accSync" type="button" data-i18n="syncNow"></button><button class="btn" id="accIn" type="button" data-i18n="signIn"></button><button class="btn" id="accOut" type="button" data-i18n="signOut"></button></div>
-    <div class="row"><button class="btn" id="accLogs" type="button" data-i18n="logs"></button><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button></div>
+    <div class="row"><button class="btn" id="accLogs" type="button" data-i18n="logs"></button><button class="btn hidden" id="accTeams" type="button" data-i18n="manageTeams"></button><button class="btn hidden" id="accRooms" type="button" data-i18n="manageRooms"></button></div>
     <!-- admin : l'équipe dont on voit et modifie l'inventaire -->
     <div class="row hidden" id="accActRow"><button class="btn" id="accActAs" type="button"></button><button class="btn" id="accReload" type="button" data-i18n="reloadAll"></button></div>
     <h3 class="group-title" data-i18n="display"></h3>
@@ -1334,6 +1336,14 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <ul class="reglist remlist" id="lgList"></ul>
 </section>
+<!-- pièces (Admin, v1.48) : créer, renommer, supprimer -->
+<section class="regpage" id="roomsPage">
+  <div class="rp-side">
+    <div class="rp-title"><h2 data-i18n="manageRooms"></h2><button class="btn sm" id="rmClose" type="button" data-i18n="close"></button></div>
+    <p class="note" data-i18n="rmHelp"></p>
+  </div>
+  <ul class="reglist remlist" id="rmList"></ul>
+</section>
 <!-- équipes (Admin) -->
 <section class="regpage" id="teamsPage">
   <div class="rp-side">
@@ -1357,12 +1367,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.47"></script>
-<script src="engine.js?v=1.47"></script>
-<script src="reader.js?v=1.47"></script>
+<script src="mascot.js?v=1.48"></script>
+<script src="engine.js?v=1.48"></script>
+<script src="reader.js?v=1.48"></script>
 <script>
 'use strict';
-const VERSION = 'v1.47';
+const VERSION = 'v1.48';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1512,7 +1522,7 @@ const I18N = {
     reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
     remSetBtn: 'Reminder…', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
     onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
-    account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
+    account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', manageRooms: 'Rooms', rmHelp: 'Create, rename or delete the rooms of each team. Renaming a room moves its boxes with it; renaming it to an existing room merges the two. Deleting a room puts its boxes (and their antibodies) in "no room".', rmNone: 'No room yet.', rmRenAsk: 'New name of the room', rmMerge: '{d} already exists: move the boxes of {s} into {d} and remove {s}?', rmRenamed: 'Room renamed: {s}', rmDelAsk: 'Delete the room {s}?', rmDelHas: 'Delete the room {s}? Its {n} box(es) and their antibodies will be in "no room".', rmDeleted: 'Room deleted: {s}', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
     accLocal: 'Sign in to share the inventory with your team.', syncBusy: 'Syncing…', syncOffline: 'No network: changes will be sent later.', syncErr: 'Sync failed: {s}', syncOk: 'Synced {d}',
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
@@ -3176,13 +3186,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.47"></script>
-<script src="inventory.js?v=1.47"></script>
-<script src="sync.js?v=1.47"></script>
-<script src="verify.js?v=1.47"></script>
-<script src="citations.js?v=1.47"></script>
-<script src="reorg.js?v=1.47"></script>
-<script src="fill.js?v=1.47"></script>
-<script src="boxlabel.js?v=1.47"></script>
+<script src="boxes.js?v=1.48"></script>
+<script src="inventory.js?v=1.48"></script>
+<script src="sync.js?v=1.48"></script>
+<script src="verify.js?v=1.48"></script>
+<script src="citations.js?v=1.48"></script>
+<script src="reorg.js?v=1.48"></script>
+<script src="fill.js?v=1.48"></script>
+<script src="boxlabel.js?v=1.48"></script>
 </body>
 </html>

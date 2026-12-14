@@ -35,30 +35,31 @@ const vboxes = () => boxes().filter(b => typeof inView !== 'function' || inView(
 // Pièce où est rangée une boîte (« 2.21 Lung Lab ») : une pièce tapée une fois est gardée dans la liste « rooms »
 // (partagée avec l'équipe par la synchronisation) et proposée à tout le monde ensuite, même sans boîte dedans.
 const rooms = () => [...new Set([...store.get('rooms', []).map(r => r.name), ...vboxes().map(b => b.room)].map(r => (r || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-function keepRoom(room){
+// tid : équipe de la pièce (admin, v1.48) ; sans elle, une pièce créée par l'admin partait dans l'équipe Admin
+function keepRoom(room, tid){
   room = (room || '').trim(); const list = store.get('rooms', []);
-  if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
+  if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now(), ...(tid && window.Sync && Sync.all ? { team_id: tid } : {}) }]);
 }
 // Nouvelle pièce (v1.46) : toujours par une fenêtre dédiée, jamais en tapant dans un champ (la pièce était enregistrée
 // sans que ce soit clair). Une pièce qui existe déjà (casse ignorée) est reprise telle quelle.
-async function newRoom(){
+async function newRoom(tid){
   const v = await ask({ title: t('nrTitle'), text: t('nrText') }); const name = (v || '').trim(); if (!name) return null;
   const ex = rooms().find(r => r.toLowerCase() === name.toLowerCase());
   if (ex){ toast(t('nrExists', { s: ex })); return ex; }
-  keepRoom(name); fillRooms(); if (window.Sync) Sync.log('room-add', name); toast(t('nrAdded', { s: name })); return name;
+  keepRoom(name, tid); fillRooms(); if (window.Sync) Sync.log('room-add', name); toast(t('nrAdded', { s: name })); return name;
 }
 // choix d'une pièce dans un menu (comme le menu ⋯) : pièces existantes, « No room », « + New room… » ; null = rien choisi
-async function pickRoom(at, cur){
+async function pickRoom(at, cur, tid){
   const items = rooms().map(r => ({ label: r, value: { r }, on: r === cur }));
   items.push({ label: t('roomNoneItem'), value: { r: '' }, on: !cur }, { label: '+ ' + t('nrItem'), value: 'new' });
   const c = await ctxMenu(at, items); if (c == null) return null;
-  return c === 'new' ? newRoom() : c.r;
+  return c === 'new' ? newRoom(tid) : c.r;
 }
 // bouton qui montre la pièce choisie (épingle, nom ou « Choose a room… », ▾)
 function paintRoomBtn(btn, v){ btn.innerHTML = ICON.room + '<span></span><i>▾</i>'; btn.querySelector('span').textContent = v || t('roomChoose'); btn.classList.toggle('empty', !v); }
-function bindRoomBtn(btn, inp){
+function bindRoomBtn(btn, inp, tidFn){
   paintRoomBtn(btn, inp.value);
-  btn.onclick = async () => { const r = btn.getBoundingClientRect(), v = await pickRoom({ x: r.left, y: r.bottom + 2 }, inp.value); if (v != null){ inp.value = v; paintRoomBtn(btn, v); } };
+  btn.onclick = async () => { const r = btn.getBoundingClientRect(), v = await pickRoom({ x: r.left, y: r.bottom + 2 }, inp.value, tidFn && tidFn()); if (v != null){ inp.value = v; paintRoomBtn(btn, v); } };
 }
 function fillRooms(){ const dl = $('roomList'); dl.innerHTML = ''; for (const r of rooms()){ const o = document.createElement('option'); o.value = r; dl.appendChild(o); } }
 // renommer une boîte : chaque fiole garde aussi le nom de sa boîte (boxName, pour le CSV et la fiche) : mis à jour
@@ -71,7 +72,7 @@ async function rename(id, name){
 function setRoom(id, room){
   const bs = boxes(), b = bs.find(x => x.id === id); if (!b) return;
   room = room.trim(); if ((b.room || '') === room) return;
-  b.room = room; saveBoxes(bs); keepRoom(room); if (current && current.id === id) current.room = room;
+  b.room = room; saveBoxes(bs); keepRoom(room, window.Sync && Sync.tidOf(b)); if (current && current.id === id) current.room = room;
   if (window.Sync) Sync.log('boxroom', b.name, { room });
   fillRooms();
 }
@@ -144,7 +145,7 @@ async function openBoxSetup(opts = {}){
   editing = false; selMode = false; sel.clear();
   usePreset(presets()[0]);
   $('bsName').value = t('boxDefault', { n: boxes().length + 1 });
-  fillRooms(); $('bsRoom').value = store.get('lastRoom', ''); bindRoomBtn($('bsRoomBtn'), $('bsRoom'));
+  fillRooms(); $('bsRoom').value = store.get('lastRoom', ''); bindRoomBtn($('bsRoomBtn'), $('bsRoom'), () => window.Sync && Sync.all ? $('bsTeam').value : '');
   // équipe : celle de la personne, sans choix ; l'admin choisit (l'équipe Admin n'a pas d'inventaire)
   const admin = !!(window.Sync && Sync.all); $('bsTeamRow').classList.toggle('hidden', !admin);
   if (admin){
@@ -320,7 +321,7 @@ $('bsStart').onclick = async () => {
   if (window.Sync && Sync.all){ teamId = $('bsTeam').value; if (!teamId){ toast(t('boxTeamNeed')); $('bsTeam').focus(); return; } }
   else if (typeof viewAs === 'function' && viewAs()) teamId = viewAs();   // vue d'équipe : la boîte va à cette équipe
   const name = $('bsName').value.trim() || t('boxDefault', { n: boxes().length + 1 });
-  const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room);
+  const room = $('bsRoom').value.trim(); store.set('lastRoom', room); keepRoom(room, teamId);
   const b = { id: 'b' + Date.now(), name, room, ...(teamId ? { team_id: teamId } : {}), layout: { rows: layout.rows, cols: layout.cols, merges: layout.merges, preset: layoutName }, created: Date.now() };
   saveBoxes([...boxes(), b]); closeBoxSetup();
   if (createCb){ const cb = createCb; createCb = null; cb(b); return; }

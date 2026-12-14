@@ -421,7 +421,7 @@ function setSyncNote(st, msg){
 function renderAccount(){
   $('accTeam').textContent = (team ? t('accTeam', { s: team.name }) : t('accNone')) + (user ? ' · ' + user + DOMAIN : '');
   $('accIn').classList.toggle('hidden', !!team); $('accOut').classList.toggle('hidden', !team); $('accSync').classList.toggle('hidden', !team);
-  $('accTeams').classList.toggle('hidden', !(team && team.is_admin));
+  $('accTeams').classList.toggle('hidden', !(team && team.is_admin)); $('accRooms').classList.toggle('hidden', !(team && team.is_admin));
   $('accActRow').classList.toggle('hidden', !(team && team.is_admin)); $('accActAs').classList.add('hidden');   // v0.64 : plus de « Working for »
   if (team && team.is_admin) $('accActAs').textContent = t('actAs', { s: team.name });
   $('workFor').classList.toggle('hidden', !(team && team.is_admin));

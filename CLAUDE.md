@@ -798,6 +798,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.47** : boutons cloche / ⋯ / maison en haut de l'inventaire carrés (46 px sur ordinateur, 36 px sur téléphone, `.rp-title .btn.iconbtn` : `html.desk .btn.iconbtn` leur donnait 52 px de large).
 
+- **v1.48 — gestion des pièces (admin)** : Réglages → « Rooms » (`#accRooms`, visible comme « Teams » pour l'équipe Admin) → page `#roomsPage` (`openRooms`, inventory.js) : par équipe (admin ; l'équipe Admin seulement si des pièces y ont été rangées par erreur), chaque pièce avec sa couleur et son nombre de boîtes, Rename / Delete, « + New room… ». Renommer (`moveRoom`) change la pièce de chaque boîte de l'équipe ; vers une pièce existante : confirmation, les deux sont réunies. Supprimer : boîtes en « no room » (les fioles suivent leur boîte : pas de pièce à elles). Journal : room-add / room-rename / room-delete. Une pièce créée par l'admin porte maintenant `team_id` (`keepRoom(room, tid)` : équipe choisie dans la création de boîte, équipe de la boîte au crayon) ; avant elle partait dans l'équipe Admin. Testé hors connexion (sans équipes) ; pas testé connecté.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
