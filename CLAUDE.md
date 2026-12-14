@@ -791,6 +791,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Réglage « Auto-approve the vials I scan… » (`prefs.autoApprove`, propre à l'appareil, coché par défaut) : décoché → chaque nouveau scan porte `forceReview: true` et va en relecture, quoi qu'il arrive.
   - Points des boîtes : vert = approuvée, orange = à relire ou vérification manuelle. Filtre « Approved ».
   - Colonne de gauche (PC) : « INVENTORY » en grand sur sa ligne avec un trait, puis cloche (`#regBell`, ouvre les rappels, point rouge comme la cloche de l'accueil) · ⋯ · maison ; bandeau admin ; comptes en barre (par la personne · seule · à relire, `.sbar`, légende `.sleg` ; sur téléphone légende sur une ligne) ; Review ; recherche ; notes.
+- **v1.44** : fiole confirmée par le registre mais « to review » : encadré orange sous la ligne du registre (`.vwhy`, créé par `showVerify` après `#verifyNote` et `#rvVerify`) « To review: Antibody Registry confirms this antibody, but check: » + une ligne par point (`reviewWhy(r)`, index.html) : relecture forcée par le réglage, champ non lu, corrigé par le registre (valeur lue → nouvelle), rempli par le registre, différent du registre (valeur de l'étiquette et du registre, `verify.m` / `verify.ref`), pas comparable, lu avec doute (dont le lot), vérifiée avant la comparaison champ par champ. Les champs en cause sont entourés d'orange (`.why`) dans la fiche et la relecture.
 
 ## Inventaire (inventory.js, v0.25)
 

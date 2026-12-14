@@ -318,6 +318,11 @@ function showVerify(r){
     else { el.textContent = verifyText(r); el.className = 'vnote ' + (v ? v.state : ''); }
     showCands(box, form, needs(r) ? null : v);   // champs changés depuis : l'ancienne liste ne vaut plus
     if (typeof showRrid === 'function') showRrid(form, r);   // RRID en gris dans la case catalogue (v1.07)
+    // v1.44 : fiole confirmée mais à relire : ce qui n'a pas concordé, en clair, et les champs en cause entourés d'orange
+    let wb = el.nextElementSibling; if (!wb || !wb.classList.contains('vwhy')){ wb = document.createElement('div'); wb.className = 'vwhy'; el.after(wb); }
+    const why = typeof reviewWhy === 'function' && !busyNow ? reviewWhy(r) : [];
+    wb.textContent = ''; if (why.length){ const h = document.createElement('b'); h.textContent = t('whyHead'); const ul = document.createElement('ul'); for (const w of why){ const li = document.createElement('li'); li.textContent = w.msg; ul.append(li); } wb.append(h, ul); }
+    if (form) for (const k of ['marker', 'fluor', 'cat', 'clone', 'lot']){ const e = form.elements[k]; if (e) e.classList.toggle('why', why.some(w => w.k === k)); }
   }
 }
 const state = r => r.verify && r.type !== 'else' ? r.verify.state : '';

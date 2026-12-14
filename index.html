@@ -647,6 +647,10 @@ button.locol{cursor:pointer}button.locol:hover{background:#333}button.locol:acti
 .vcand{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:.35rem .55rem;border:2px solid var(--line,#1a1a1a);background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
 .vcand b{font-size:.85rem}.vcand small{font-size:.72rem;color:var(--muted)}
 .fields input.unsure{border-color:#E8812F;background:#FFF1E2}
+/* v1.44 : ce qui retient une fiole en relecture */
+.fields input.why,.fields select.why{border-color:#E8812F;background:#FFF1E2;box-shadow:0 0 0 2px #E8812F}
+.vwhy{margin:.2rem 0 0;padding:.4rem .55rem;background:#FFF1E2;border:2px solid #E8812F;font-size:.8rem;line-height:1.35}.vwhy:empty{display:none}
+.vwhy b{display:block;margin-bottom:.15rem}.vwhy ul{margin:0;padding-left:1.1rem}.vwhy li{margin:.1rem 0}
 .fields input.missing{border-style:dashed;border-color:var(--muted)}
 .fields label.q > span:first-child::after{content:' ?';color:#E8812F;font-weight:700}
 /* relecture : plein écran, en colonne en portrait, côte à côte en paysage */
@@ -1340,12 +1344,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.43"></script>
-<script src="engine.js?v=1.43"></script>
-<script src="reader.js?v=1.43"></script>
+<script src="mascot.js?v=1.44"></script>
+<script src="engine.js?v=1.44"></script>
+<script src="reader.js?v=1.44"></script>
 <script>
 'use strict';
-const VERSION = 'v1.43';
+const VERSION = 'v1.44';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1513,7 +1517,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the inventory? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_auto: 'approved', st_handTip: 'Approved by a person', st_autoTip: 'Approved automatically: marker, fluorochrome, catalogue no. and clone all match Antibody Registry', statBy: '{n} by you', statAuto: '{n} auto', statRev: '{n} to review', statTot: '{n} scans', autoApprove: 'Auto-approve the vials I scan when they match Antibody Registry (otherwise everything I scan goes to Review)', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfErr: 'Antibody Registry could not be reached for this vial: new try in a few minutes.', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_auto: 'approved', whyHead: 'To review: Antibody Registry confirms this antibody, but check:', why_force: 'Scanned with auto-approve turned off: check every field.', why_empty: '{f}: not read on the label.', why_fixed: '{f}: corrected by Antibody Registry (label read {a}, now {b}).', why_filled: '{f}: {b} filled in from Antibody Registry, not read on the label.', why_diff: '{f}: label {a}, Antibody Registry {b}.', why_diff0: '{f}: label {a} does not match Antibody Registry.', why_nocmp: '{f}: could not be compared with Antibody Registry.', why_unsure: '{f}: {a} read with doubt.', why_old: 'Checked before field-by-field comparison: will be compared again shortly.', st_handTip: 'Approved by a person', st_autoTip: 'Approved automatically: marker, fluorochrome, catalogue no. and clone all match Antibody Registry', statBy: '{n} by you', statAuto: '{n} auto', statRev: '{n} to review', statTot: '{n} scans', autoApprove: 'Auto-approve the vials I scan when they match Antibody Registry (otherwise everything I scan goes to Review)', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfErr: 'Antibody Registry could not be reached for this vial: new try in a few minutes.', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)', vfCands: 'Closest antibodies in Antibody Registry (most likely first). Tap one to use its values:', vfApplied: 'Values copied from Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -1922,6 +1926,28 @@ function statusOf(r){
   const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : autoOk(r) ? 'st_auto' : vs === 'check' ? 'st_manual' : (r.read || r.manual) ? 'st_todo' : '';
   return { sk, cls: { st_part: 'bad', st_ok: 'ok', st_auto: 'ok', st_manual: 'bad', st_list: 'list', st_todo: 'todo', st_used: '' }[sk] ?? 'todo',
     icon: sk === 'st_ok' ? ICON.hand : sk === 'st_auto' ? ICON.check : '', tip: sk === 'st_ok' ? t('st_handTip') : sk === 'st_auto' ? t('st_autoTip') : '' };
+}
+// v1.44 : pourquoi une fiole confirmée par le registre reste « to review » : une ligne par point à vérifier, avec les
+// valeurs en cause ; keys = champs à entourer dans la fiche et la relecture
+function reviewWhy(r){
+  const v = r && r.verify, out = [];
+  if (!v || v.state !== 'confirmed' || settled(r) || r.type === 'else' || r.partial) return out;
+  const f = r.fields || {}, c = r.conf || {}, fx = r.autofix || {}, ref = v.ref || {}, m = v.m || {};
+  const reg = { marker: ref.target || ref.name, fluor: ref.fluor, cat: '', clone: ref.clone };
+  const F = k => t('f_' + k), q = s => '“' + s + '”';
+  if (r.forceReview) out.push({ msg: t('why_force') });
+  for (const k of AUTO_K){
+    if (!f[k]) out.push({ k, msg: t('why_empty', { f: F(k) }) });
+    else if (fx[k] && !fx[k].ren) out.push({ k, msg: t('why_fixed', { f: F(k), a: q(fx[k].from || '—'), b: q(f[k]) }) });
+    else if (c[k] === 'registry' && !(fx[k] && fx[k].ren)) out.push({ k, msg: t('why_filled', { f: F(k), b: q(f[k]) }) });
+    else if (v.exact === undefined) continue;
+    else if (m[k] === false) out.push({ k, msg: reg[k] ? t('why_diff', { f: F(k), a: q(f[k]), b: q(reg[k]) }) : t('why_diff0', { f: F(k), a: q(f[k]) }) });
+    else if (m[k] !== true) out.push({ k, msg: t('why_nocmp', { f: F(k) }) });
+    if (f[k] && c[k] === 'unsure') out.push({ k, msg: t('why_unsure', { f: F(k), a: q(f[k]) }) });
+  }
+  if (c.lot === 'unsure') out.push({ k: 'lot', msg: t('why_unsure', { f: F('lot'), a: q(f.lot || '') }) });
+  if (v.exact === undefined && !out.length) out.push({ msg: t('why_old') });
+  return out;
 }
 function paintStatus(el, s){ el.innerHTML = s.icon; el.appendChild(document.createTextNode(s.sk ? t(s.sk) : '')); el.title = s.tip; }
 function markConf(form, r){
@@ -3134,13 +3160,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.43"></script>
-<script src="inventory.js?v=1.43"></script>
-<script src="sync.js?v=1.43"></script>
-<script src="verify.js?v=1.43"></script>
-<script src="citations.js?v=1.43"></script>
-<script src="reorg.js?v=1.43"></script>
-<script src="fill.js?v=1.43"></script>
-<script src="boxlabel.js?v=1.43"></script>
+<script src="boxes.js?v=1.44"></script>
+<script src="inventory.js?v=1.44"></script>
+<script src="sync.js?v=1.44"></script>
+<script src="verify.js?v=1.44"></script>
+<script src="citations.js?v=1.44"></script>
+<script src="reorg.js?v=1.44"></script>
+<script src="fill.js?v=1.44"></script>
+<script src="boxlabel.js?v=1.44"></script>
 </body>
 </html>
