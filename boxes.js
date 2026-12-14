@@ -39,6 +39,27 @@ function keepRoom(room){
   room = (room || '').trim(); const list = store.get('rooms', []);
   if (room && !list.some(r => r.name.toLowerCase() === room.toLowerCase())) store.set('rooms', [...list, { name: room, created: Date.now() }]);
 }
+// Nouvelle pièce (v1.46) : toujours par une fenêtre dédiée, jamais en tapant dans un champ (la pièce était enregistrée
+// sans que ce soit clair). Une pièce qui existe déjà (casse ignorée) est reprise telle quelle.
+async function newRoom(){
+  const v = await ask({ title: t('nrTitle'), text: t('nrText') }); const name = (v || '').trim(); if (!name) return null;
+  const ex = rooms().find(r => r.toLowerCase() === name.toLowerCase());
+  if (ex){ toast(t('nrExists', { s: ex })); return ex; }
+  keepRoom(name); fillRooms(); if (window.Sync) Sync.log('room-add', name); toast(t('nrAdded', { s: name })); return name;
+}
+// choix d'une pièce dans un menu (comme le menu ⋯) : pièces existantes, « No room », « + New room… » ; null = rien choisi
+async function pickRoom(at, cur){
+  const items = rooms().map(r => ({ label: r, value: { r }, on: r === cur }));
+  items.push({ label: t('roomNoneItem'), value: { r: '' }, on: !cur }, { label: '+ ' + t('nrItem'), value: 'new' });
+  const c = await ctxMenu(at, items); if (c == null) return null;
+  return c === 'new' ? newRoom() : c.r;
+}
+// bouton qui montre la pièce choisie (épingle, nom ou « Choose a room… », ▾)
+function paintRoomBtn(btn, v){ btn.innerHTML = ICON.room + '<span></span><i>▾</i>'; btn.querySelector('span').textContent = v || t('roomChoose'); btn.classList.toggle('empty', !v); }
+function bindRoomBtn(btn, inp){
+  paintRoomBtn(btn, inp.value);
+  btn.onclick = async () => { const r = btn.getBoundingClientRect(), v = await pickRoom({ x: r.left, y: r.bottom + 2 }, inp.value); if (v != null){ inp.value = v; paintRoomBtn(btn, v); } };
+}
 function fillRooms(){ const dl = $('roomList'); dl.innerHTML = ''; for (const r of rooms()){ const o = document.createElement('option'); o.value = r; dl.appendChild(o); } }
 // renommer une boîte : chaque fiole garde aussi le nom de sa boîte (boxName, pour le CSV et la fiche) : mis à jour
 async function rename(id, name){
@@ -123,7 +144,7 @@ async function openBoxSetup(opts = {}){
   editing = false; selMode = false; sel.clear();
   usePreset(presets()[0]);
   $('bsName').value = t('boxDefault', { n: boxes().length + 1 });
-  fillRooms(); $('bsRoom').value = store.get('lastRoom', '');
+  fillRooms(); $('bsRoom').value = store.get('lastRoom', ''); bindRoomBtn($('bsRoomBtn'), $('bsRoom'));
   // équipe : celle de la personne, sans choix ; l'admin choisit (l'équipe Admin n'a pas d'inventaire)
   const admin = !!(window.Sync && Sync.all); $('bsTeamRow').classList.toggle('hidden', !admin);
   if (admin){
@@ -464,7 +485,7 @@ async function unmergeSlot(id, label){
 }
 
 window.Boxes = {
-  openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: vboxes, rooms, fillRooms, setRoom, rename,
+  openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: vboxes, rooms, fillRooms, setRoom, rename, newRoom, pickRoom, bindRoomBtn,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },
   exportData: () => ({ boxes: boxes(), boxPresets: store.get('boxPresets', []) }),

@@ -78,7 +78,7 @@ const NOROOM = '\u0000';   // valeur du filtre pour « pas de pièce »
 function roomFilter(bs){
   const f = store.get('roomFilter', null);
   if (f == null) return null;
-  return bs.some(b => (roomOf(b) || NOROOM) === f) ? f : null;
+  return bs.some(b => (roomOf(b) || NOROOM) === f) || Boxes.rooms().includes(f) ? f : null;   // v1.46 : une pièce sans boîte reste choisissable
 }
 const roomPass = (b, f) => f == null || (roomOf(b) || NOROOM) === f;
 // boîtes groupées par pièce (pièces par ordre alphabétique, « pas de pièce » en dernier), chaque groupe par nom
@@ -107,6 +107,12 @@ function roomBar(list, bs, f){
   };
   chip(t('rfAll'), null, bs.length);
   for (const [r, arr] of byRoom(bs)) chip(r || t('roomNone'), r || NOROOM, arr.length, roomCol(r));
+  // pièces sans boîte (créées avec le « + », ou vidées) : puce à 0
+  for (const r of Boxes.rooms()) if (!bs.some(b => roomOf(b) === r)) chip(r, r, 0, roomCol(r));
+  // « + » : nouvelle pièce, dans une fenêtre dédiée (v1.46)
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'rfadd'; add.innerHTML = ICON.plus; add.title = t('nrTitle'); add.setAttribute('aria-label', t('nrTitle'));
+  add.onclick = async () => { const r = await Boxes.newRoom(); if (r){ store.set('roomFilter', r); renderRegister(); } };
+  li.appendChild(add);
   list.appendChild(li);
 }
 // Admin : sa copie locale contient toutes les équipes (sync.js, v0.64) ; les boîtes sont rangées par équipe.
@@ -133,6 +139,7 @@ async function renderBoxes(list, recs){
   const rb = window.Reorg ? Reorg.boxes() : [];
   if (rb.length){ const li = document.createElement('li'); li.className = 'roprog'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('roInProg', { s: rb.map(id => (bs.find(x => x.id === id) || {}).name || '?').join(', ') }) + ' · ' + t('roResume').replace(/^⇅ /, ''); b.onclick = () => Reorg.open(''); li.appendChild(b); list.appendChild(li); }
   const f = roomFilter(bs); roomBar(list, bs, f);
+  if (f != null && !bs.some(b => roomPass(b, f))){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = t('roomEmpty'); list.appendChild(li); return; }
   if (!admin){ for (const [r, arr] of byRoom(bs.filter(b => roomPass(b, f)))){ roomHead(list, r, arr.length); arr.forEach(boxRow); } newTile(); return; }
   if (!Sync.teams.length && !teamsAsked){ teamsAsked = true; Sync.loadTeams().then(renderRegister).catch(() => {}); }
   const groups = new Map(); for (const b of bs.filter(b => roomPass(b, f)).sort(byName)){ const k = Sync.tidOf(b); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(b); }
@@ -177,7 +184,7 @@ async function renderBox(list, recs, b){
   // droite de la grille. Les boutons + / Backup / CSV de la barre de l'inventaire sont masqués pendant ce temps.
   li.innerHTML = '<div class="bv-left"><button class="btn sm bv-back" type="button"></button>'
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
-    + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input class="bv-roomin" list="roomList" autocomplete="off">'
+    + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input type="hidden" class="bv-roomin"><button class="btn sm roompick bv-roompick" type="button"></button>'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
     + '<button class="btn sm bv-team hidden" type="button"></button>'
@@ -236,7 +243,7 @@ async function renderBox(list, recs, b){
   form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
   // crayon : nom, pièce, et en haut Merge / Unmerge pour les cases (le mode reste ouvert d'un rendu à l'autre)
   const tools = li.querySelector('.bv-tools'), hint = li.querySelector('.bv-hint'), mgok = li.querySelector('.bv-mgok');
-  const openEdit = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
+  const openEdit = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); Boxes.bindRoomBtn(li.querySelector('.bv-roompick'), ri); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
   li.querySelector('.bv-pen').onclick = () => { editBox = b.id; gridMode = null; openEdit(); ni.focus(); };
   li.querySelector('.bv-cancel').onclick = () => { editBox = null; gridMode = null; renderRegister(); };
   li.querySelector('.bv-merge').textContent = t('mgMerge'); li.querySelector('.bv-unmerge').textContent = t('mgUnmerge');

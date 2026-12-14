@@ -286,6 +286,13 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .roomfilter{list-style:none;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;padding:.1rem 0 .2rem}
 .rflab{display:inline-flex;align-items:center;gap:.35rem;font-weight:700;margin-right:.2rem}.rflab svg{width:16px;height:16px}
 .rfchip{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.9rem;padding:.3rem .6rem;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.ctxmenu button.on{font-weight:700;background:#EEF3F8}
+.rfadd{display:inline-flex;align-items:center;justify-content:center;width:2.1rem;height:2.1rem;padding:0;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.rfadd svg{width:1rem;height:1rem}
+.roompick{display:inline-flex;align-items:center;gap:.45rem;text-align:left;font-size:16px;min-width:11rem;justify-content:flex-start}
+.roompick svg{width:1em;height:1em;flex:none}.roompick span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.roompick i{font-style:normal}
+.roompick.empty span{color:var(--muted)}
+.bv-left .bv-edit .roompick{width:100%}
 .rfchip em{font-style:normal;font-size:.78rem;color:var(--muted)}
 .rfchip.on{background:var(--ink);color:var(--paper)}.rfchip.on em{color:#C9D3DB}
 .rsw{display:inline-block;width:14px;height:14px;border:2px solid var(--ink);flex:none}
@@ -448,7 +455,7 @@ html.desk .fiche #ficNext{right:max(6px, calc(50vw - min(calc(50vw - 75px), 550p
 .movepad .iconbtn svg,#mpBox svg{width:18px;height:18px}#mpBox{gap:.45rem}
 .bv-right .btn{gap:.45rem}.bv-right .btn svg{width:16px;height:16px;flex:none}
 .bgrid .slot.blocked{opacity:.3;filter:grayscale(1);cursor:not-allowed}
-.ctxmenu{position:fixed;z-index:200;min-width:150px;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
+.ctxmenu{position:fixed;z-index:200;min-width:150px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #9AA4AE;box-shadow:2px 3px 8px rgba(0,0,0,.25);padding:3px;display:flex;flex-direction:column}
 .ctxmenu button{font:inherit;font-size:1rem;text-align:left;background:none;border:0;padding:.45rem .9rem;color:var(--ink);cursor:default}
 .choose .btn.chcancel{background:#FFE3C7;min-height:0;padding:.45rem 1rem;font-size:.85rem;align-self:center;min-width:50%;margin-top:.3rem}
 .ctxmenu button:hover,.ctxmenu button:focus{background:#DCE9F7;outline:none}
@@ -1107,8 +1114,8 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     </div>
     <label class="bp-name"><span data-i18n="boxName"></span><input id="bsName" autocomplete="off"></label>
     <label class="bp-name hidden" id="bsTeamRow"><span data-i18n="boxTeam"></span><select id="bsTeam"></select></label>
-    <label class="bp-name"><span data-i18n="boxRoom"></span><input id="bsRoom" list="roomList" autocomplete="off" data-i18n-ph="roomPh"></label>
-    <!-- pièces déjà utilisées par les boîtes de l'équipe : on en choisit une ou on en tape une nouvelle -->
+    <div class="bp-name"><span data-i18n="boxRoom"></span><input type="hidden" id="bsRoom"><button class="btn roompick" id="bsRoomBtn" type="button"></button></div>
+    <!-- v1.46 : pièce choisie dans un menu (pièces existantes, No room, + New room… qui ouvre une fenêtre) -->
     <datalist id="roomList"></datalist>
     <div class="bp-actions"><button class="btn" id="bsCancel" type="button" data-i18n="cancel"></button><button class="btn primary" id="bsStart" type="button" data-i18n="boxStart"></button></div>
   </div>
@@ -1350,12 +1357,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.45"></script>
-<script src="engine.js?v=1.45"></script>
-<script src="reader.js?v=1.45"></script>
+<script src="mascot.js?v=1.46"></script>
+<script src="engine.js?v=1.46"></script>
+<script src="reader.js?v=1.46"></script>
 <script>
 'use strict';
-const VERSION = 'v1.45';
+const VERSION = 'v1.46';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1470,13 +1477,13 @@ function ctxMenu(at, items){
     const m = document.createElement('div'); m.className = 'ctxmenu'; m.setAttribute('role', 'menu');
     let finished = false;
     const end = v => { if (finished) return; finished = true; m.remove(); off(); done(v); };
-    for (const it of items){ const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = it.label; b.onclick = e => { e.stopPropagation(); end(it.value); }; m.appendChild(b); }
+    for (const it of items){ const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.textContent = it.label; if (it.on) b.classList.add('on'); b.onclick = e => { e.stopPropagation(); end(it.value); }; m.appendChild(b); }
     document.body.appendChild(m);
     const x = Math.min((at && at.x) || innerWidth / 2, innerWidth - m.offsetWidth - 6), y = Math.min((at && at.y) || innerHeight / 2, innerHeight - m.offsetHeight - 6);
     m.style.left = Math.max(6, x) + 'px'; m.style.top = Math.max(6, y) + 'px';
     const out = e => { if (!m.contains(e.target)) end(null); }, key = e => { if (e.key === 'Escape') end(null); };
     const off = () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', key); window.removeEventListener('scroll', out2, true); document.removeEventListener('contextmenu', out, true); };
-    const out2 = () => end(null);
+    const out2 = e => { if (!m.contains(e.target)) end(null); };
     setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('contextmenu', out, true); document.addEventListener('keydown', key); window.addEventListener('scroll', out2, true); }, 0);
     m.querySelector('button').focus();
   });
@@ -1528,7 +1535,7 @@ const I18N = {
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)', vfCands: 'Closest antibodies in Antibody Registry (most likely first). Tap one to use its values:', vfApplied: 'Values copied from Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
     boxSelect: 'Select multiple slots', boxSelecting: 'Selecting… (tap slots)', boxMerge: 'Merge', boxUnmerge: 'Unmerge', boxPresetName: 'Preset name', boxSavePreset: 'Save preset',
-    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', rfLabel: 'Rooms', rfAll: 'All rooms', roomBoxes: '{n} boxes', roomBox1: '1 box', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
+    boxName: 'Box name', boxRoom: 'Room', roomPh: 'e.g. 2.21 Lung Lab', roomNone: 'no room', roomNoneItem: 'No room', roomChoose: 'Choose a room…', nrItem: 'New room…', nrTitle: 'New room', nrText: 'Name of the new room (e.g. 2.21 Lung Lab). It is added to the list of rooms of your team.', nrAdded: 'Room added: {s}', nrExists: '{s} already exists', roomEmpty: 'No box in this room yet. Create one with New box and choose this room.', rfLabel: 'Rooms', rfAll: 'All rooms', roomBoxes: '{n} boxes', roomBox1: '1 box', roomSaved: 'Room: {s}', boxEdit: 'Edit name and room', moveBtn: '✥ Move in box', boxEdited: 'Box updated', act_boxrename: 'Box renamed', rereadAll: '↻ Read all again', rereadNone: 'Nothing to read again: every vial here is checked or typed by hand.', rereadAsk: 'Read {n} vials of this box again? Their fields are replaced by a new reading. {k} checked or hand-typed vials are left as they are.', rereadProg: 'Reading {i}/{n}…', rereadDone: '{n} vials read again', act_boxroom: 'Box moved to a room', boxDefault: 'Antibody box {n}', boxStart: 'Start box scan', boxSlot: 'Slot', boxConfirm: 'Confirm', boxSkip: 'Not in this box',
     boxReplace: '{p} already holds {s}. Replace it?', boxPlaced: 'Placed in {p}', boxPresetSaved: 'Preset “{s}” saved', boxInfo: '{name} · {n}/{t} placed', f_box: 'Box', f_pos: 'Position', f_type: 'Type', f_reactivity: 'Species reactivity', ty_antibody: 'Antibody', ty_else: 'Else (home-made, other…)',
     reviewWhat: 'What to review?', rvAllN: 'Everything to check ({n})', rvSessionN: 'Last session only ({n})', cancel: 'Cancel',
     review: 'Review ({n})', reviewNone: 'Nothing to review', csvLast: 'CSV · session ({n})', prev: '◀ Back', skip: 'Skip', okNext: 'Correct ✓ next',
@@ -3169,13 +3176,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.45"></script>
-<script src="inventory.js?v=1.45"></script>
-<script src="sync.js?v=1.45"></script>
-<script src="verify.js?v=1.45"></script>
-<script src="citations.js?v=1.45"></script>
-<script src="reorg.js?v=1.45"></script>
-<script src="fill.js?v=1.45"></script>
-<script src="boxlabel.js?v=1.45"></script>
+<script src="boxes.js?v=1.46"></script>
+<script src="inventory.js?v=1.46"></script>
+<script src="sync.js?v=1.46"></script>
+<script src="verify.js?v=1.46"></script>
+<script src="citations.js?v=1.46"></script>
+<script src="reorg.js?v=1.46"></script>
+<script src="fill.js?v=1.46"></script>
+<script src="boxlabel.js?v=1.46"></script>
 </body>
 </html>
