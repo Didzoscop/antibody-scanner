@@ -483,6 +483,7 @@ html.desk .flag{min-width:52px;min-height:52px}
 .rp-tools{display:flex;align-items:center;gap:.6rem;padding:.8rem var(--b) .8rem 0;flex:none}
 .rp-tools .fsp{flex:1}
 #btnNewBox{display:flex;align-items:center;gap:.45rem;font-weight:700}#btnNewBox svg{width:20px;height:20px;flex:none}#btnNewBox.hidden{display:none}
+#btnReviewP.hidden{display:none!important}
 #btnCsv{display:none}
 .btn.iconbtn{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:.3rem}
 .btn.iconbtn svg{width:22px;height:22px;display:block}
@@ -986,7 +987,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <p class="regstat" id="regStat"></p>
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
-      <button class="btn sm primary" id="btnReview" type="button"></button>
+      <button class="btn sm primary desk-only" id="btnReview" type="button"></button>
       <input type="file" id="restoreFile" accept=".json,application/json,.zip,application/zip" hidden>
     </div>
     <p class="note" id="statNote"></p>
@@ -995,7 +996,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
   <div class="rp-main">
     <div class="rp-tabs" role="tablist"><button type="button" role="tab" data-tab="scans" class="on" data-i18n="tabScans"></button><button type="button" role="tab" data-tab="boxes" data-i18n="tabBoxes"></button><button type="button" role="tab" data-tab="consumed" data-i18n="tabConsumed"></button><button type="button" role="tab" data-tab="todo" data-i18n="tabTodo"></button><button type="button" role="tab" data-tab="cite" data-i18n="tabCite"></button></div>
-    <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><button class="btn hidden" id="btnNewBox" type="button"></button><span class="fsp"></span><button class="btn hidden" id="btnBoxBackup" type="button" data-i18n="backup"></button><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
+    <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><button class="btn hidden" id="btnNewBox" type="button"></button><button class="btn primary phone-only hidden" id="btnReviewP" type="button"></button><span class="fsp"></span><button class="btn hidden" id="btnBoxBackup" type="button" data-i18n="backup"></button><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
     <ul class="reglist" id="regList"></ul>
     <!-- liste de citation ouverte : « Generate citation » en bas à droite (v1.07) -->
     <div class="citebar hidden" id="citeBar"><span class="small" id="citeCount"></span><button class="btn primary" type="button" id="btnCite" data-i18n="citeGen"></button></div>
@@ -1326,12 +1327,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.41"></script>
-<script src="engine.js?v=1.41"></script>
-<script src="reader.js?v=1.41"></script>
+<script src="mascot.js?v=1.42"></script>
+<script src="engine.js?v=1.42"></script>
+<script src="reader.js?v=1.42"></script>
 <script>
 'use strict';
-const VERSION = 'v1.41';
+const VERSION = 'v1.42';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1692,10 +1693,12 @@ async function renderRegister(){
   $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
   regNotes[0].textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
+  $('btnReviewP').textContent = $('btnReview').textContent; $('btnReviewP').disabled = !nrv;   // v1.42 : téléphone, à droite du « + » de All scanned
   urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
   const list = $('regList'); list.innerHTML = ''; list.closest('.rp-main').classList.remove('boxopen', 'cite'); $('citeBar').classList.add('hidden');
   const q = regSearch.trim().toLowerCase();
   $('btnBoxBackup').classList.add('hidden'); $('btnCsv').classList.add('hidden');   // v1.40 : dans le menu ⋯ (regMore)
+  $('btnReviewP').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.tab === 'scans') || !!q);
   $('btnNewBox').classList.toggle('hidden', !(typeof Inventory !== 'undefined' && Inventory.tab === 'boxes') || !!q);   // v1.41 : « + New box » en haut de l'onglet Boxes
   if (q) return renderSearch(list, recs, q);   // la recherche vaut pour tous les onglets
   if (typeof Inventory !== 'undefined' && await Inventory.renderTab(list, recs)) return;   // onglets Boxes, Consumed, Checklist
@@ -2187,7 +2190,7 @@ async function closeReview(){
   renderRegister();
 }
 $('rvClose').onclick = closeReview;
-$('btnReview').onclick = askReview;
+$('btnReview').onclick = askReview; $('btnReviewP').onclick = askReview;
 // Ajout à la main, sans scan : une fiche vide, enregistrée tout de suite (marquée « saisie manuelle » ; « Scanner cette
 // fiole » peut lui ajouter une image plus tard). Une fiche laissée entièrement vide est supprimée à la fermeture.
 // v0.84 : on choisit d'abord où la fiole est rangée (liste des boîtes, puis sa grille ; une case libre seulement), ou
@@ -3093,13 +3096,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.41"></script>
-<script src="inventory.js?v=1.41"></script>
-<script src="sync.js?v=1.41"></script>
-<script src="verify.js?v=1.41"></script>
-<script src="citations.js?v=1.41"></script>
-<script src="reorg.js?v=1.41"></script>
-<script src="fill.js?v=1.41"></script>
-<script src="boxlabel.js?v=1.41"></script>
+<script src="boxes.js?v=1.42"></script>
+<script src="inventory.js?v=1.42"></script>
+<script src="sync.js?v=1.42"></script>
+<script src="verify.js?v=1.42"></script>
+<script src="citations.js?v=1.42"></script>
+<script src="reorg.js?v=1.42"></script>
+<script src="fill.js?v=1.42"></script>
+<script src="boxlabel.js?v=1.42"></script>
 </body>
 </html>
