@@ -796,6 +796,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.46 — pièces** : plus de pièce créée en la tapant dans un champ (elle s'enregistrait sans le dire). Onglet Boxes : « + » carré au bout de la barre des pièces (`.rfadd`) → fenêtre « New room » (`Boxes.newRoom`, `ask`) ; une pièce qui existe déjà (casse ignorée) est reprise, toast « Room added: X », journal room-add ; la nouvelle pièce est sélectionnée dans le filtre. Pièces sans boîte : puce à 0 (`roomFilter` les accepte) et message « No box in this room yet ». Création de boîte et crayon d'une boîte : bouton de pièce (`.roompick`, `Boxes.bindRoomBtn`, champ caché `#bsRoom` / `.bv-roomin`) → menu `ctxMenu` (`pickRoom` : pièces, « No room », « + New room… »), élément en cours en gras (`it.on`). `ctxMenu` : 70vh au plus, défile sans se fermer.
 
+- **v1.47** : boutons cloche / ⋯ / maison en haut de l'inventaire carrés (46 px sur ordinateur, 36 px sur téléphone, `.rp-title .btn.iconbtn` : `html.desk .btn.iconbtn` leur donnait 52 px de large).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
