@@ -125,8 +125,10 @@ async function renderBoxes(list, recs){
     el.querySelector('div').appendChild(bar);
   };
   // case « + Nouvelle boîte » en dernier (v1.23) : boîte vide, ou remplie tout de suite avec des anticorps d'autres boîtes (fill.js)
-  const newTile = team => { const li = document.createElement('li'); li.className = 'newbox'; const b = document.createElement('button'); b.type = 'button'; b.className = 'rrow'; b.innerHTML = ICON.box + ICON.plus + '<span></span>'; b.lastChild.textContent = t('nbTile'); b.onclick = () => newBox(team); li.appendChild(b); list.appendChild(li); };
-  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; newTile(); return; }
+  // v1.41 : plus de case « + » dans la liste (elle semblait appartenir à la dernière pièce) : bouton unique en haut (#btnNewBox)
+  const newTile = () => {};
+  const newTile0 = team => { const li = document.createElement('li'); li.className = 'newbox'; const b = document.createElement('button'); b.type = 'button'; b.className = 'rrow'; b.innerHTML = ICON.box + ICON.plus + '<span></span>'; b.lastChild.textContent = t('nbTile'); b.onclick = () => newBox(team); li.appendChild(b); list.appendChild(li); };
+  if (!bs.length){ list.innerHTML = `<li class="empty">${t('noBoxes')}</li>`; return; }
   // réorganisation en cours sur cet appareil (v1.19) : bandeau pour la reprendre
   const rb = window.Reorg ? Reorg.boxes() : [];
   if (rb.length){ const li = document.createElement('li'); li.className = 'roprog'; const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = t('roInProg', { s: rb.map(id => (bs.find(x => x.id === id) || {}).name || '?').join(', ') }) + ' · ' + t('roResume').replace(/^⇅ /, ''); b.onclick = () => Reorg.open(''); li.appendChild(b); list.appendChild(li); }
@@ -228,7 +230,7 @@ async function renderBox(list, recs, b){
   li.querySelector('.bv-review').onclick = () => nRv ? openReview(false, b.id) : toast(t('boxReviewNone'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
-  li.querySelector('b').textContent = b.name; li.querySelector('.bv-rm').textContent = b.room || t('roomNone'); li.querySelector('.bv-rm').style.background = roomCol(roomOf(b));   // pièce en pastille de sa couleur (v1.38)
+  li.querySelector('b').textContent = b.name; li.querySelector('b').title = b.name; li.querySelector('.bv-rm').textContent = b.room || t('roomNone'); li.querySelector('.bv-rm').style.background = roomCol(roomOf(b));   // pièce en pastille de sa couleur (v1.38)
   li.querySelector('.bv-pen').setAttribute('aria-label', t('boxEdit'));
   ni.placeholder = t('boxName'); ri.placeholder = t('roomPh');
   form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
@@ -555,6 +557,7 @@ window.Inventory = {
   renderTab, keyOf, inStock, consume, startMove, dotOf,
   // pour la recherche (index.html) : une ligne de boîte, et ouvrir une boîte
   boxRow(list, b, cnt, go){ const L = b.layout; row(list, b.name, t('boxFill', { n: cnt, t: Boxes.slotsOf(L).length }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), go, '', 'box'); },
+  newBox: () => newBox(),   // bouton « + New box » en haut de l'onglet Boxes (v1.41)
   openBoxView(id){ tab = 'boxes'; openBox = id; markTab('boxes'); renderRegister(); },
   // la case reste entourée de rouge ~5 s puis s'efface (la grille est dessinée après le rendu : on l'attend)
   async showInBox(id, pos){
