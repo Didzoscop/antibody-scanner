@@ -114,7 +114,9 @@ function judge(f, items, keep = {}){
     // parle d'une seule voix. Jamais le catalogue, le lot ni la date ; jamais un champ tapé à la main.
     const fix = {}, want = { marker: best.marker === true ? regName(it) : '', clone: regClone, fluor: best.regF || '', maker: best.vendor === true ? it.vendor || '' : '' };
     for (const [k, v] of Object.entries(want)) if (v && f[k] && v !== f[k] && !keep[k]) fix[k] = v;
-    return { state: 'confirmed', n: best.n, ref, ...(Object.keys(fix).length ? { fix } : {}) };
+    // v1.43 : les 4 champs lus concordent tous (avant correction) → la fiole peut être approuvée seule (autoOk)
+    const exact = ['marker', 'fluor', 'cat', 'clone'].every(k => best[k] === true);
+    return { state: 'confirmed', n: best.n, ref, exact, m: { marker: best.marker, fluor: best.fluor, cat: best.cat, clone: best.clone }, ...(Object.keys(fix).length ? { fix } : {}) };
   }
   const reasons = [];
   // catalogue introuvable : les différences avec une autre fiche ne veulent rien dire, la liste des candidats suffit
@@ -164,7 +166,7 @@ async function checkOne(r){
         if (alt.state !== 'confirmed') continue;
         // 6 ↔ 8 seulement, et le marqueur ET le fluorochrome concordent : on corrige le catalogue et on confirme
         const c = merge(got).map(it => score({ ...f, cat: v }, it)).sort((a, b) => rank(b) - rank(a))[0];
-        if (only68(cat, v0) && c && c.marker === true && c.fluor === true && !keep.cat){ res = { ...alt, fix: { ...(alt.fix || {}), cat: v } }; pool = null; }
+        if (only68(cat, v0) && c && c.marker === true && c.fluor === true && !keep.cat){ res = { ...alt, exact: false, fix: { ...(alt.fix || {}), cat: v } }; pool = null; }
         break;
       }
     }
@@ -184,7 +186,7 @@ async function checkOne(r){
     const ids = [...new Set(ok.map(c => c.it.rrid))];
     res.man = 1; if (ids.length === 1) res.rrid = ids[0];
   }
-  return { ...res, sig: sig(f), at: Date.now(), ver: 5 };
+  return { ...res, sig: sig(f), at: Date.now(), ver: 6 };
 }
 // RRID d'une fiole, sous sa forme citable « RRID:AB_2562537 » : celui de la fiche du registre si la fiole est confirmée,
 // sinon celui trouvé pour une fiole cochée Checked. Rien tant que les champs ont changé depuis la vérification.
@@ -211,7 +213,7 @@ function fill(r){
 // v1.02 : toutes, une fois, avec la règle des 3 critères sur 4
 // v1.07 : une fiole cochée Checked mais pas confirmée est recherchée une fois de plus pour son RRID (verify.man)
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
-  || (r.verify.ver || 0) < 5 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
+  || (r.verify.ver || 0) < 6 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
 let again = false;
 async function run(){
   if (busy){ again = true; return; }   // demandé pendant un lot : relancé juste après (fiche ouverte entre-temps)
@@ -232,20 +234,20 @@ async function run(){
       }
       const r = await DB.get(r0.id); if (!r || !r.fields || sig(r.fields) !== v.sig) continue;   // modifiée entre-temps : au prochain tour
       // écrit sans changer « modifié par » ; updatedAt avancé pour que le résultat parte vers l'équipe
-      const before = r.verify ? JSON.stringify([r.verify.state, (r.verify.ref || {}).rrid, r.verify.rrid, r.verify.reasons, r.verify.cands]) : '';
+      const before = r.verify ? JSON.stringify([r.verify.state, (r.verify.ref || {}).rrid, r.verify.rrid, r.verify.reasons, r.verify.cands, !!r.verify.exact]) : '';
       r.verify = v; const done = [];
       if (v.state === 'confirmed' && v.fix){   // corrections sûres : appliquées, l'ancienne valeur est gardée et notée au journal
         r.autofix = r.autofix || {};
         // un champ remis à la main après une correction n'est plus touché (la personne a le dernier mot)
         for (const k of Object.keys(v.fix)) if ((r.autofix[k] && r.fields[k] !== r.autofix[k].to) || keepOf(r)[k]) delete v.fix[k];
-        for (const [k, val] of Object.entries(v.fix)){ r.autofix[k] = { from: r.fields[k], to: val }; r.fields[k] = val; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
+        for (const [k, val] of Object.entries(v.fix)){ r.autofix[k] = { from: r.fields[k], to: val, ...(v.m && v.m[k] === true ? { ren: 1 } : {}) }; r.fields[k] = val; (r.conf = r.conf || {})[k] = 'registry'; done.push(k); }
         if (done.length && typeof logAct === 'function') logAct('autofix', r, Object.fromEntries(done.map(k => [k, [r.autofix[k].from, r.fields[k]]])));
         v.sig = sig(r.fields);
       }
       if (fillable(r)) done.push(...fill(r));
       // résultat identique à l'ancien (revérification) : écrit sur cet appareil sans dater la fiole « modifiée », pour ne
       // pas écraser une modification faite ailleurs entre-temps
-      if (done.length || before !== JSON.stringify([v.state, (v.ref || {}).rrid, v.rrid, v.reasons, v.cands])) r.updatedAt = Date.now();
+      if (done.length || before !== JSON.stringify([v.state, (v.ref || {}).rrid, v.rrid, v.reasons, v.cands, !!v.exact])) r.updatedAt = Date.now();
       await DB.putRaw(r); shown(r, done);
       await new Promise(ok => setTimeout(ok, 150));
     }

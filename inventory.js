@@ -163,8 +163,8 @@ function dotOf(r){
   const f = r.fields || {};
   if (r.todo) return 'list';   // dans la checklist : violet, quel que soit le reste
   if (r.partial || (r.read && !r.manual && !['marker', 'cat', 'lot', 'fluor'].some(k => f[k]))) return 'bad';
-  if (isChecked(r) || (window.Verify && Verify.state(r) === 'confirmed')) return 'ok';
-  if (window.Verify && Verify.state(r) === 'check') return 'warn';
+  if (settled(r)) return 'ok';   // v1.43 : approuvée (par la personne ou seule)
+  if (window.Verify && ['check', 'confirmed'].includes(Verify.state(r))) return 'warn';   // à relire
   // pas vérifiable par le registre (pas de catalogue, type « else ») : vérification manuelle → orange (v0.78 ; avant,
   // aucune pastille) ; vérification pas encore faite (en attente du réseau) : gris
   if (r.type === 'else' || String(f.cat || '').replace(/[^A-Za-z0-9]/g, '').length < 4) return 'warn';
@@ -519,7 +519,7 @@ async function alerts(){
 }
 async function refreshBell(){
   const low = (await alerts()).filter(a => a.low);
-  $('bellDot').classList.toggle('hidden', !low.length);
+  $('bellDot').classList.toggle('hidden', !low.length); const rb = document.querySelector('#regBell .rbdot'); if (rb) rb.classList.toggle('hidden', !low.length);
   $('bellMsg').classList.toggle('hidden', !low.length);
   if (low.length) $('bellMsg').textContent = low.length > 1 ? t('manyLow', { n: low.length }) : low[0].count ? t('onlyLeft', { n: low[0].count, s: low[0].label }) : t('noneLeft', { s: low[0].label });
 }

@@ -466,7 +466,19 @@ html.desk .flag{min-width:52px;min-height:52px}
 .btn.sm{min-height:30px;padding:.1rem .45rem;font-size:.72rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:2px 2px 0 var(--ink)}
 .rp-actions{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .rp-actions .primary{grid-column:1/-1}
-.regstat{margin:0;font-weight:600;font-size:.8rem}
+.regstat{margin:0;font-weight:600;font-size:.8rem;display:flex;flex-direction:column;gap:.35rem}
+/* v1.43 : comptes en barre (personne · seule · à relire) */
+.sbar{display:flex;height:14px;border:2px solid var(--ink);background:var(--paper)}.sbar i{display:block}
+.bm{background:#2E8B57}.ba{background:#9FD3B4}.bt{background:#F2B26B}
+.sleg{display:flex;flex-direction:column;gap:.2rem}.sleg>span{display:flex;align-items:center;gap:.35rem}.sleg i{width:10px;height:10px;border:2px solid var(--ink);flex:none}.sleg svg{width:13px;height:13px;flex:none}
+.stot{color:var(--muted);font-weight:400}
+html:not(.desk) .sleg{flex-direction:row;flex-wrap:wrap;column-gap:.8rem}
+.badge svg,.fchip svg{width:.95em;height:.95em;display:inline-block;vertical-align:-.1em;margin-right:.25em}
+/* v1.43 : colonne de gauche (PC) : titre en grand sur sa ligne, trait, puis cloche · ⋯ · maison */
+html.desk .rp-title{flex-wrap:wrap;gap:.6rem}
+html.desk .rp-title h2{flex:0 0 100%;font-size:2.1rem;border-bottom:var(--b) solid var(--ink);padding-bottom:.35rem;margin:0}
+html.desk .rp-title .iconbtn{min-width:46px;min-height:46px}html.desk .rp-title .iconbtn svg{width:22px;height:22px}
+#regBell{position:relative}#regBell .rbdot{position:absolute;top:-7px;right:-7px;width:14px;height:14px;background:var(--err);border:2px solid var(--ink)}
 .regpage input[type=search]{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
 .regpage .note{margin:0;font-size:.72rem;color:var(--muted);line-height:1.3}
 /* v0.84 : partie droite = onglets, barre d'outils (+ à gauche, téléchargement à droite), liste */
@@ -962,6 +974,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="field"><label for="sens"><span data-i18n="sens"></span> <span id="sensVal"></span></label>
       <input type="range" id="sens" min="10" max="60" step="1"></div>
     <label class="check"><input type="checkbox" id="autoNext"> <span data-i18n="autoNext"></span></label>
+    <label class="check"><input type="checkbox" id="autoApprove"> <span data-i18n="autoApprove"></span></label>
     <h3 class="group-title" data-i18n="zoneTitle"></h3>
     <div class="row"><button class="btn" id="btnResetZone" type="button" data-i18n="resetZone"></button></div>
     <h3 class="group-title" data-i18n="test"></h3>
@@ -981,15 +994,15 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
-    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
+    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn desk-only" type="button" id="regBell" data-i18n-aria="reminders"></button><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
     <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
     <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
-    <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <div class="rp-actions">
       <button class="btn sm primary desk-only" id="btnReview" type="button"></button>
       <input type="file" id="restoreFile" accept=".json,application/json,.zip,application/zip" hidden>
     </div>
+    <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <p class="note" id="statNote"></p>
     <p class="note" id="storeNote"></p>
   </div>
@@ -1327,12 +1340,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.42"></script>
-<script src="engine.js?v=1.42"></script>
-<script src="reader.js?v=1.42"></script>
+<script src="mascot.js?v=1.43"></script>
+<script src="engine.js?v=1.43"></script>
+<script src="reader.js?v=1.43"></script>
 <script>
 'use strict';
-const VERSION = 'v1.42';
+const VERSION = 'v1.43';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1413,6 +1426,9 @@ function choose({ title = '', text = '', options = [] } = {}){
 // Icônes en pixels (SVG) : identiques sur tous les appareils, contrairement aux caractères ▦ ✎ ⌂ que chaque système
 // dessinait à sa façon (v0.83). Boîte : bouchons de fioles vus d'en haut (proposition 4 retenue).
 const ICON = {
+  hand: '<svg viewBox="0 0 14 15" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="2" height="5"/><rect x="4" y="1" width="2" height="8"/><rect x="7" y="1" width="2" height="8"/><rect x="10" y="3" width="2" height="6"/><rect x="12" y="7" width="2" height="2"/><rect x="11" y="9" width="2" height="2"/><rect x="1" y="8" width="11" height="4"/><rect x="2" y="12" width="9" height="2"/></g></svg>',   // v1.43 : approuvée par une personne
+  check: '<svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="6" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="5" y="10" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/></g></svg>',   // v1.43 : approuvée seule
+  bell: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>',
   more: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/></g></svg>',   // v1.40 : menu ⋯ de l'inventaire
   print: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="1" width="6" height="1"/><rect x="3" y="2" width="1" height="2"/><rect x="8" y="2" width="1" height="2"/><rect x="1" y="4" width="10" height="1"/><rect x="1" y="5" width="1" height="4"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="8" width="2" height="1"/><rect x="9" y="8" width="2" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="3" y="8" width="1" height="3"/><rect x="8" y="8" width="1" height="3"/><rect x="3" y="10" width="6" height="1"/></g></svg>',
   box: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor"/><g fill="currentColor"><circle cx="3.5" cy="3.5" r="1"/><circle cx="6" cy="3.5" r="1"/><circle cx="8.5" cy="3.5" r="1"/><circle cx="3.5" cy="6" r="1"/><circle cx="6" cy="6" r="1"/><circle cx="8.5" cy="6" r="1"/><circle cx="3.5" cy="8.5" r="1"/><circle cx="6" cy="8.5" r="1"/><circle cx="8.5" cy="8.5" r="1"/></g></svg>',
@@ -1435,7 +1451,7 @@ const ICON = {
   eye: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="2" height="1"/><rect x="8" y="4" width="2" height="1"/><rect x="1" y="5" width="1" height="2"/><rect x="10" y="5" width="1" height="2"/><rect x="2" y="7" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="4" width="2" height="4"/><rect x="4" y="5" width="4" height="2"/></g></svg>',
   swap: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="7" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="8" y="2" width="1" height="1"/><rect x="4" y="9" width="7" height="1"/><rect x="4" y="8" width="1" height="3"/><rect x="3" y="9" width="1" height="1"/></g></svg>'
 };
-try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('btnNewBox').innerHTML = ICON.box + ICON.plus + '<span></span>'; $('regMore').innerHTML = ICON.more; $('viewBtn').innerHTML = ICON.eye; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
+try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('regBell').innerHTML = ICON.bell + '<i class="rbdot hidden"></i>'; $('regBell').onclick = () => $('btnBell').click(); $('btnNewBox').innerHTML = ICON.box + ICON.plus + '<span></span>'; $('regMore').innerHTML = ICON.more; $('viewBtn').innerHTML = ICON.eye; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 // Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
 // clic, fermée par un clic ailleurs, Échap ou un défilement. items : [{ label, value }] ; renvoie la valeur ou null.
 function ctxMenu(at, items){
@@ -1470,7 +1486,7 @@ const I18N = {
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
-    tabScans: 'All scanned', sf_all: 'All', sf_review: 'To review', sf_manual: 'Manual check', sf_ok: 'Checked / confirmed', sf_nobox: 'Not in a box', sf_partial: 'Partial / hammer', sfMaker: 'Manufacturer', sfFluor: 'Fluorochrome', sfSort: 'Order', sfAny: 'All', sfClear: 'Clear filters', sfNone: 'No vial matches these filters.', so_newest: 'Newest first', so_oldest: 'Oldest first', so_marker: 'Marker A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Manufacturer A–Z', so_box: 'Box and slot', so_exp: 'Expiry (soonest first)', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
+    tabScans: 'All scanned', sf_all: 'All', sf_review: 'To review', sf_manual: 'Manual check', sf_ok: 'Approved', sf_nobox: 'Not in a box', sf_partial: 'Partial / hammer', sfMaker: 'Manufacturer', sfFluor: 'Fluorochrome', sfSort: 'Order', sfAny: 'All', sfClear: 'Clear filters', sfNone: 'No vial matches these filters.', so_newest: 'Newest first', so_oldest: 'Oldest first', so_marker: 'Marker A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Manufacturer A–Z', so_box: 'Box and slot', so_exp: 'Expiry (soonest first)', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
     consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabCite: 'Citations', citeGen: 'Generate citation', cgAdv: 'Advanced: edit the template', cpBox: 'Box', cpAnyBox: 'All boxes', cpNoBox: 'Not in a box', cpAll: 'Tick all {n}', citePick: 'Antibodies used', cpStock: 'Show all', cpSel: 'Selected only', cpOk: 'Save ({n} selected)', cgFormat: 'Format', cgSep: 'Between antibodies', cgSemi: 'semicolon ( ; )', cgComma: 'comma ( , )', cgLine: 'new line', cgTpl: 'Template', cgHelp: 'Fields: {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp}. Text inside [ ] is left out when one of its fields is empty. One mention per antibody (same catalogue number = same antibody, lots grouped).', cgSave: 'Save this format…', cgSaveAsk: 'Name of the format (shared with your team)', cgSaved: 'Format saved', cgDel: 'Delete this format', cgCopy: 'Copy', cgCopied: 'Citation copied', cgPresets: 'Formats', cgMine: 'Saved formats', cgCustom: 'Custom (edit the template)', cf_journal: 'Journal: anti-mouse CD4 BV421 (clone, maker, Cat#, RRID)', cf_markfluo: 'Short: CD4-BV421 (RRID)', cf_rridonly: 'List: CD4 BV421: RRID (one per line)', cf_table: 'Table for Excel / Word (tab-separated)', cgNoRrid: '{n} of {t} antibodies have no RRID yet (not confirmed by Antibody Registry, or not checked).', citeNew: '+ New list', citeIntro: 'One list per experiment: choose the antibodies used, then generate the citation for the methods section.', citeNone: 'No citation list yet.', citeUntitled: 'Untitled list', citeBy: '{d} · by {s}', citeN: '{n} antibodies', citeBack: '‹ Lists', citeRename: 'Rename the list', citeAdd: '+ Antibodies', citeDelete: 'Delete the list', citeDelAsk: 'Delete “{s}”? The antibodies stay in the inventory.', citeMeta: 'Created {d} by {s}', citeEmpty: 'No antibody in this list yet: “+ Antibodies” to choose them.', citeGone: 'Removed from the inventory', citeGoneTip: 'This vial was deleted; ✕ takes it off the list.', citeNoRrid: 'no RRID', citeUsed: 'consumed', citeRemove: 'Take off the list', citeCount: '{n} vials · {a} antibodies', citeNameAsk: 'Name of the experiment', citeDefName: 'Experiment {d}', 'act_citation-new': 'Citation list created', 'act_citation-rename': 'Citation list renamed', 'act_citation-delete': 'Citation list deleted', 'act_citation-edit': 'Citation list changed', 'act_citation-copy': 'Citation copied', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
@@ -1497,7 +1513,7 @@ const I18N = {
     boxDelete: 'Delete box', boxDeleteAsk: 'Delete {s}?', boxDeleteHas: 'It holds {n} antibodies. What should happen to them?', boxDeleteEmpty: 'The box is empty.',
     bdKeep: 'Keep them (no location)', bdConsume: 'Mark them consumed', bdDel: 'Delete them', bdDelSure: 'Delete these {n} antibodies from the inventory? This cannot be undone.', boxDeleted: 'Box {s} deleted',
     'act_box-delete': 'Box deleted',
-    st_conf: 'confirmed', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfErr: 'Antibody Registry could not be reached for this vial: new try in a few minutes.', vfCheck: '⚠ Manual check required: {s}',
+    st_conf: 'confirmed', st_auto: 'approved', st_handTip: 'Approved by a person', st_autoTip: 'Approved automatically: marker, fluorochrome, catalogue no. and clone all match Antibody Registry', statBy: '{n} by you', statAuto: '{n} auto', statRev: '{n} to review', statTot: '{n} scans', autoApprove: 'Auto-approve the vials I scan when they match Antibody Registry (otherwise everything I scan goes to Review)', st_list: 'in checklist', st_used: 'consumed', searchNone: 'Nothing matches “{s}”.', srAb: 'Antibodies ({n})', srBox: 'Boxes ({n})', srRoom: 'Rooms ({n})', srRoomN: '{n} boxes', st_manual: 'manual check required', vfOk: '✓ Confirmed by Antibody Registry: {s} ({r})', vfBusy: 'Checking Antibody Registry…', vfErr: 'Antibody Registry could not be reached for this vial: new try in a few minutes.', vfCheck: '⚠ Manual check required: {s}',
     vf_notFound: 'catalogue number not found in Antibody Registry.', vf_fluor: 'fluorochrome differs (registry: {s}).', vf_marker: 'marker differs (registry: {s}).',
     vf_clone: 'clone differs (registry: {s}).', vf_vendor: 'manufacturer differs (registry: {s}).', vf_tooLittle: 'not enough read to compare.', vfUse: 'Use Cat {s} (matches the registry)', vfCands: 'Closest antibodies in Antibody Registry (most likely first). Tap one to use its values:', vfApplied: 'Values copied from Antibody Registry',
     batchScan: 'Batch scan', boxScan: 'Box scan', boxContinue: 'Continue a box', boxNew: 'New box', boxCustom: 'Custom…', boxRows: 'Rows', boxCols: 'Columns',
@@ -1512,7 +1528,7 @@ const I18N = {
     addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
-    regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'checked', st_todo: 'to check', st_part: 'incomplete',
+    regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'approved', st_todo: 'to review', st_part: 'incomplete',
     markChecked: 'Checked', openBox: '▦ Open box', moveShort: '✥ Move', placeIt: 'Put in a box…', plBoxT: 'Which box?', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', wipePending: '{n} changes are not sent to the database yet (no network or a sync error). Erase them from this device anyway?', rescanBig: 'Rescan', rescanBusy: 'A series is running: press Stop first, then Rescan.', rescanTag: 'Rescan: the next scan replaces {s}', scanShort: 'Scan', firstBig: 'Scan', firstOn: 'Scan the vial “{s}”: its label will be added to this entry.', firstTag: 'Scanning: {s}', firstDone: 'Label added', forceSave: 'Save this image as it is and go on', forceNone: 'Nothing to save yet: turn the vial a little', forced: 'Image saved as it is', partialSaved: 'Scan interrupted: the raw panorama is in the inventory', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
     csvNone: 'No scans to export.', backupDone: 'Backup ready', restored: '{n} scans restored ({d} already there)', restoreFail: 'Could not restore: ',
@@ -1583,6 +1599,8 @@ $('holder').oninput = e => { prefs.holder = +e.target.value; savePrefs(); applyH
 applyHolder();
 $('autoNext').checked = prefs.autoNext;
 $('autoNext').onchange = e => { prefs.autoNext = e.target.checked; savePrefs(); };
+$('autoApprove').checked = prefs.autoApprove !== false;   // v1.43 : propre à l'appareil ; décoché → les fioles scannées ici vont toutes en relecture
+$('autoApprove').onchange = e => { prefs.autoApprove = e.target.checked; savePrefs(); };
 
 /* ---------- Panneaux ---------- */
 function openSheet(id){
@@ -1690,7 +1708,10 @@ async function renderRegister(){
   if (typeof Inventory !== 'undefined') Inventory.refreshBell();
   if (!$('sheetRegister').classList.contains('open')) return;
   const nc = stock.filter(isChecked).length, nr = recs.filter(r => readingIds.has(r.id)).length;
-  $('regStat').textContent = t('regStat', { n: stock.length, c: nc, t: stock.length - nc }) + (nr ? t('regStatRead', { r: nr }) : '');
+  { const na = stock.filter(r => !isChecked(r) && autoOk(r)).length, nt = stock.length - nc - na, w = n => 'flex:' + n;
+    $('regStat').innerHTML = '<span class="sbar"><i class="bm" style="' + w(nc) + '"></i><i class="ba" style="' + w(na) + '"></i><i class="bt" style="' + w(nt) + '"></i></span>'
+      + '<span class="sleg"><span><i class="bm"></i>' + ICON.hand + t('statBy', { n: nc }) + '</span><span><i class="ba"></i>' + ICON.check + t('statAuto', { n: na }) + '</span><span><i class="bt"></i>' + t('statRev', { n: nt }) + '</span></span>'
+      + '<span class="stot">' + t('statTot', { n: stock.length }) + (nr ? t('regStatRead', { r: nr }) : '') + '</span>'; }
   regNotes[0].textContent = statText(recs);
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   $('btnReviewP').textContent = $('btnReview').textContent; $('btnReviewP').disabled = !nrv;   // v1.42 : téléphone, à droite du « + » de All scanned
@@ -1778,9 +1799,8 @@ function scanRow(list, r){
   if (!settled(r) && r.conf && FIELDS.some(k => r.conf[k] === 'unsure')) b.querySelector('b').textContent += ' ?';
   const vs = window.Verify ? Verify.state(r) : '';
   // dans la checklist : violet, quel que soit le statut de lecture ; consommée : gris
-  const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : 'st_todo';
-  const st = document.createElement('i'); st.className = 'badge ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list', st_used: '' }[sk] ?? 'todo');
-  const stb = b.querySelector('.stb'); st.textContent = t(sk); stb.appendChild(st);
+  const ss = statusOf(r), st = document.createElement('i'); st.className = 'badge ' + ss.cls;
+  const stb = b.querySelector('.stb'); paintStatus(st, ss.sk ? ss : { ...ss, sk: 'st_todo' }); stb.appendChild(st);
   if (r.manual && !r.blob){ const m = document.createElement('i'); m.className = 'badge'; m.textContent = t('manual'); stb.appendChild(m); }
   if (f.maker) l3.appendChild(mk); l3.appendChild(when);
   // RRID sous le statut et la date (v1.08), seulement s'il est connu
@@ -1883,7 +1903,27 @@ function blobCanvas(blob){
 // orange : lu sans certitude ; pointillés : champ clé vide. Plus rien une fois le scan vérifié.
 const KEY = ['marker', 'fluor', 'cat', 'lot'];
 // vérifiée par la personne ou confirmée par Antibody Registry : plus de « ? » (champs incertains) nulle part
-const settled = r => isChecked(r) || !!(window.Verify && Verify.state(r) === 'confirmed');
+/* Approuvée seule (v1.43) : confirmée par Antibody Registry ET marqueur, fluorochrome, catalogue et clone LUS sur l'étiquette
+   concordent tous (verify.exact, calculé avant toute correction) ; aucun de ces champs incertain, rempli ou corrigé par le
+   registre (un simple changement de nom d'un champ qui concordait, autofix[k].ren, est toléré) ; lot pas incertain ; et la
+   personne qui a scanné n'a pas demandé une relecture de tout (rec.forceReview, réglage « Auto-approve »). */
+const AUTO_K = ['marker', 'fluor', 'cat', 'clone'];
+const autoOk = r => {
+  const v = r && r.verify, f = (r && r.fields) || {}, c = r.conf || {}, fx = r.autofix || {};
+  if (!v || v.state !== 'confirmed' || !v.exact || r.forceReview || r.type === 'else' || r.partial || c.lot === 'unsure') return false;
+  if (window.Verify && Verify.state(r) !== 'confirmed') return false;   // champs changés depuis la vérification
+  return AUTO_K.every(k => f[k] && c[k] !== 'unsure' && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
+};
+// approuvée : par la personne (Checked) ou seule ; plus de « ? » (champs incertains) nulle part
+const settled = r => isChecked(r) || autoOk(r);
+// pastille d'état commune aux cartes et à la fiche : approved + main (personne) ou coche (seule)
+function statusOf(r){
+  const vs = window.Verify ? Verify.state(r) : '';
+  const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : autoOk(r) ? 'st_auto' : vs === 'check' ? 'st_manual' : (r.read || r.manual) ? 'st_todo' : '';
+  return { sk, cls: { st_part: 'bad', st_ok: 'ok', st_auto: 'ok', st_manual: 'bad', st_list: 'list', st_todo: 'todo', st_used: '' }[sk] ?? 'todo',
+    icon: sk === 'st_ok' ? ICON.hand : sk === 'st_auto' ? ICON.check : '', tip: sk === 'st_ok' ? t('st_handTip') : sk === 'st_auto' ? t('st_autoTip') : '' };
+}
+function paintStatus(el, s){ el.innerHTML = s.icon; el.appendChild(document.createTextNode(s.sk ? t(s.sk) : '')); el.title = s.tip; }
 function markConf(form, r){
   const c = r.conf || {}, done = settled(r);
   for (const k of FIELDS){
@@ -1895,7 +1935,7 @@ function markConf(form, r){
 // scan dont tous les champs clés présents sont sûrs (ou lus dans le code) : la relecture peut les valider d'un coup
 const allSure = r => r.conf && KEY.every(k => r.conf[k] === 'sure' || r.conf[k] === 'code') ;
 const needsReview = r => !isChecked(r) && !r.partial && (r.read || r.manual) && r.status !== 'consumed'
-  && !(r.verify && r.verify.state === 'confirmed' && !(r.conf && r.conf.lot === 'unsure') && !(r.autofix && r.autofix.cat));
+  && !autoOk(r);   // v1.43 : seules les fioles approuvées seules sortent de la relecture
 /* Fiabilité mesurée sur les scans vérifiés : un champ dont la valeur lue n'a pas été corrigée était juste. Séparément
    pour les champs que l'app jugeait sûrs et ceux qu'elle jugeait incertains. */
 function readingStats(recs){
@@ -1993,9 +2033,7 @@ function showLoc(r){
 // en-tête de la fiche : nom de l'anticorps, pastille d'état (comme dans la liste), emplacement et date du scan
 function ficheHead(r){
   $('viewTitle').textContent = label(r) || (r.manual && !r.blob ? t('newEntry') : t('viewTitle', { d: fmtDate(r.date) }));
-  const vs = window.Verify ? Verify.state(r) : '';
-  const sk = r.status === 'consumed' ? 'st_used' : r.todo ? 'st_list' : r.partial ? 'st_part' : isChecked(r) ? 'st_ok' : vs === 'confirmed' ? 'st_conf' : vs === 'check' ? 'st_manual' : r.read ? 'st_todo' : '';
-  $('viewChip').textContent = sk ? t(sk) : ''; $('viewChip').className = 'fchip ' + ({ st_part: 'bad', st_ok: 'ok', st_conf: 'ok', st_manual: 'bad', st_list: 'list', st_todo: 'todo' }[sk] || '');
+  const ss = statusOf(r); paintStatus($('viewChip'), ss); $('viewChip').className = 'fchip ' + ss.cls;
   $('viewWhere').textContent = [r.pos ? whereOf(r) : '', fmtDate(r.date)].filter(Boolean).join(' · ');
 }
 // où trouver la fiole (pièce · boîte · case), pour la checklist
@@ -3015,7 +3053,7 @@ async function saveScan(canvas, junction, opt = {}){
       if (old){ id = old.id; await DB.put({ ...old, date: Date.now(), blob, imgUp: false, w: canvas.width, h: canvas.height, junction, partial: false, fields: old.manual ? old.fields : null, userSet: old.manual ? old.userSet : null, autofix: old.manual ? old.autofix : null, code: [], read: false, checked: old.manual ? old.checked : false, edited: false }); toast(t(old.blob ? 'rescanDone' : 'firstDone')); }
       rescanId = null; rescanned = id; showRescanTag();
     }
-    if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction, ...(opt.forced ? { forced: true } : {}) }); toast(opt.forced ? t('forced') : junction ? t('saved') : t('savedNoJ')); scanLog.set(id, 'scan'); }
+    if (id === null){ id = await DB.add({ date: Date.now(), blob, w: canvas.width, h: canvas.height, junction, ...(opt.forced ? { forced: true } : {}), ...(prefs.autoApprove === false ? { forceReview: true } : {}) }); toast(opt.forced ? t('forced') : junction ? t('saved') : t('savedNoJ')); scanLog.set(id, 'scan'); }
     else scanLog.set(id, 'rescan');
     renderRegister(); readInto(id, canvas, liveCodes.slice());
     // box scan : la boîte s'affiche, on choisit la case ; le scan suivant attend
@@ -3096,13 +3134,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.42"></script>
-<script src="inventory.js?v=1.42"></script>
-<script src="sync.js?v=1.42"></script>
-<script src="verify.js?v=1.42"></script>
-<script src="citations.js?v=1.42"></script>
-<script src="reorg.js?v=1.42"></script>
-<script src="fill.js?v=1.42"></script>
-<script src="boxlabel.js?v=1.42"></script>
+<script src="boxes.js?v=1.43"></script>
+<script src="inventory.js?v=1.43"></script>
+<script src="sync.js?v=1.43"></script>
+<script src="verify.js?v=1.43"></script>
+<script src="citations.js?v=1.43"></script>
+<script src="reorg.js?v=1.43"></script>
+<script src="fill.js?v=1.43"></script>
+<script src="boxlabel.js?v=1.43"></script>
 </body>
 </html>
