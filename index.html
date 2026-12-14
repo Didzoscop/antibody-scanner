@@ -1291,7 +1291,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   <h2 data-i18n="cyTitle"></h2>
   <p class="slwhat" data-i18n="cyText"></p>
   <select id="cyExpSel" class="cytosel"></select>
-  <div class="col" style="margin-top:.8rem"><button class="btn primary" id="cyGo" type="button" data-i18n="cyGo"></button><button class="btn chcancel" id="cyCancel" type="button" data-i18n="cancel"></button></div>
+  <div class="col" style="margin-top:.8rem"><button class="btn primary" id="cyGo" type="button" data-i18n="cyGo"></button><button class="btn" id="cyBack" type="button" data-i18n="cyBack"></button><button class="btn chcancel" id="cyCancel" type="button" data-i18n="cancel"></button></div>
 </dialog>
 <dialog class="pix choose" id="askDlg">
   <h2 id="askTitle"></h2>
@@ -1382,12 +1382,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.50"></script>
-<script src="engine.js?v=1.50"></script>
-<script src="reader.js?v=1.50"></script>
+<script src="mascot.js?v=1.51"></script>
+<script src="engine.js?v=1.51"></script>
+<script src="reader.js?v=1.51"></script>
 <script>
 'use strict';
-const VERSION = 'v1.50';
+const VERSION = 'v1.51';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1523,7 +1523,7 @@ const I18N = {
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
-    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', flMode: 'New box · draft', flModeTxt: 'Nothing changes until you confirm.', flFrom: 'Take antibodies from', flTo: 'New box', flOk: 'Confirm…', flOkTitle: 'Is the new box organised like this?', flOkTxt: '{s}: {n} vial(s) will be moved to the positions shown. Confirm that the real box looks like this.', flOkYes: 'Yes, apply', flOkNo: 'No, back to the moves', flPrevBox: 'Previous box', flNextBox: 'Next box', flNoSrc: 'No other box in this team', flPick: 'Tap a vial to pick it up (in either box).', flDrop: '{s} (from {p}): tap a slot to put it there.', flStale: 'A box changed meanwhile (scan, move, consumed vial): check the boxes and try again.', flCancelAsk: 'Forget the moves?', flDiscard: 'Yes, forget them', flKeepTitle: 'Keep the empty box “{s}”?', flKeep: 'Keep the empty box', flDelBox: 'Delete it', nbTile: 'New box', nbTitle: 'New box', nbText: 'Start an empty box, or fill it now with antibodies from the team’s boxes.', nbEmpty: 'Empty box', nbFill: 'Fill it with antibodies from other boxes', bvPrev: 'Previous box', bvNext: 'Next box', verNew: 'New version {s}: reloading…', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cyTitle: 'Laser channel in the CSV', cyText: 'Peak channel of each fluorochrome for which cytometer?', cyAll: 'All cytometers (one column each)', cyGo: 'Export CSV', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
+    holder: 'Vial holder', sens: 'Vial detection sensitivity', autoNext: 'Chain vials automatically', display: 'Display', devAuto: 'Auto', devDesk: 'Computer', devPhone: 'Phone', flMode: 'New box · draft', flModeTxt: 'Nothing changes until you confirm.', flFrom: 'Take antibodies from', flTo: 'New box', flOk: 'Confirm…', flOkTitle: 'Is the new box organised like this?', flOkTxt: '{s}: {n} vial(s) will be moved to the positions shown. Confirm that the real box looks like this.', flOkYes: 'Yes, apply', flOkNo: 'No, back to the moves', flPrevBox: 'Previous box', flNextBox: 'Next box', flNoSrc: 'No other box in this team', flPick: 'Tap a vial to pick it up (in either box).', flDrop: '{s} (from {p}): tap a slot to put it there.', flStale: 'A box changed meanwhile (scan, move, consumed vial): check the boxes and try again.', flCancelAsk: 'Forget the moves?', flDiscard: 'Yes, forget them', flKeepTitle: 'Keep the empty box “{s}”?', flKeep: 'Keep the empty box', flDelBox: 'Delete it', nbTile: 'New box', nbTitle: 'New box', nbText: 'Start an empty box, or fill it now with antibodies from the team’s boxes.', nbEmpty: 'Empty box', nbFill: 'Fill it with antibodies from other boxes', bvPrev: 'Previous box', bvNext: 'Next box', verNew: 'New version {s}: reloading…', devNote: 'Computer: bigger buttons for a mouse. Kept on this device only.', cytoLbl: 'Cytometer', cyTitle: 'Export as CSV · 2/2: laser channel', cyText: 'Peak channel of each fluorochrome for which cytometer?', cyAll: 'All cytometers (one column each)', cyGo: 'Export CSV', cytoNote: 'The peak channel shown next to the fluorochrome (and the laser colour of the box slots) is the one of this cytometer. Kept on this device only. The CSV always has the Aurora 5L column, plus this cytometer’s.', cytoSet: 'Peak channels: {s}', fluoNd: 'n.d.', fluoNdLong: 'not detected on this cytometer', fluoPct: '{n} % of the Aurora 5L peak', holder2: 'Side margins in landscape (phone holder)',
     zoneTitle: 'Scan zone', resetZone: 'Reset zone', zoneReset: 'Zone reset',
     test: 'Test', testNote: 'Replays a recorded video as if it were the camera (no holder detection).', testBtn: 'Test with a video',
     regNone: 'No scans yet.', regFail: 'Inventory unavailable in this browser.',
@@ -1569,7 +1569,7 @@ const I18N = {
     lastReading: 'Reading…',
     addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
-    search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
+    search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV · 1/2: what to export', pkNext: 'Next ({n} box(es)) ›', cyBack: '‹ Back', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'approved', st_todo: 'to review', st_part: 'incomplete',
     markChecked: 'Checked', openBox: '▦ Open box', moveShort: '✥ Move', placeIt: 'Put in a box…', plBoxT: 'Which box?', mgMerge: '⊞ Merge', mgUnmerge: '⊟ Unmerge', mgHint: 'Tap the slots to merge ({n} chosen), then Merge them.', mgOk: 'Merge them', unmgHint: 'Tap a merged slot to split it.', mgDone: 'Merged: {s}', unmgDone: '{s} split', unmgAsk: 'Split {s} back into single slots? Its vial goes to the top-left slot.', unmgNot: 'This slot is not merged', mgTwo: 'Choose at least 2 slots', mgRect: 'The slots must form a full rectangle', mgOverlap: 'This would cut through another merged slot', mgVials: '{n} vials are in these slots: move them first (one at most)', mgNone: 'Box not found', 'act_box-merge': 'Slots merged', 'act_box-unmerge': 'Slot split', notInBox2: 'Not in a box', secAb: 'Antibody', secRef: 'Reference', secLoc: 'Location', moreTitle: 'More', rescan: 'Rescan', rescanOn: 'Rescan: the next scan replaces “{s}”.', rescanDone: 'Scan replaced', wipePending: '{n} changes are not sent to the database yet (no network or a sync error). Erase them from this device anyway?', rescanBig: 'Rescan', rescanBusy: 'A series is running: press Stop first, then Rescan.', rescanTag: 'Rescan: the next scan replaces {s}', scanShort: 'Scan', firstBig: 'Scan', firstOn: 'Scan the vial “{s}”: its label will be added to this entry.', firstTag: 'Scanning: {s}', firstDone: 'Label added', forceSave: 'Save this image as it is and go on', forceNone: 'Nothing to save yet: turn the vial a little', forced: 'Image saved as it is', partialSaved: 'Scan interrupted: the raw panorama is in the inventory', rescanRetry: 'Full turn not recognised: press Run scan and turn the vial again (the rescan is still waiting)', rescanCancelled: 'Rescan cancelled: the next scan will be a new vial', firstCancelled: 'Label scan cancelled: the next scan will be a new vial', last: 'Last: {s}',
     storeOk: 'Scans are saved on this phone after each vial; the browser will not clear them.', storeRisk: 'Scans are saved on this phone after each vial. Make a Backup from time to time: the browser may clear its data if storage runs low.',
@@ -2384,12 +2384,14 @@ $('btnCsv').onclick = async () => {
   const k = await choose({ title: t('csvTitle'), options: [
     { label: t('csvAllN', { n: all.length }), value: 'all' }, { label: t('csvLast', { n: sess.length }), value: 'sess', disabled: !sess.length },
     { label: t('csvBoxes'), value: 'box', disabled: !Boxes.list().length }] });
-  if (k === 'all') return exportCsv(all, '');
-  if (k === 'sess') return exportCsv(sess, '_session');
+  // v1.51 : étape 1 = quoi exporter (bouton Next), étape 2 = cytomètre (Back revient ici, Export CSV exporte)
+  const back = () => $('btnCsv').onclick();
+  if (k === 'all') return exportCsv(all, '', back);
+  if (k === 'sess') return exportCsv(sess, '_session', back);
   if (k !== 'box') return;
-  const ids = await pickBoxes(id => inBox(id).length, { title: t('pkTitle'), ok: 'pkOk' }); if (!ids || !ids.size) return;
+  const ids = await pickBoxes(id => inBox(id).length, { title: t('pkTitle'), ok: 'pkNext' }); if (!ids || !ids.size) return;
   const bs = Boxes.list().filter(b => ids.has(b.id)), recs = all.filter(r => Inventory.inStock(r) && r.pos && ids.has(r.box));
-  exportCsv(recs, bs.length === 1 ? '_' + bs[0].name.replace(/[^A-Za-z0-9]+/g, '-') : '_' + bs.length + '-boxes');
+  exportCsv(recs, bs.length === 1 ? '_' + bs[0].name.replace(/[^A-Za-z0-9]+/g, '-') : '_' + bs.length + '-boxes', back);
 };
 // Cases à cocher : les boîtes que la personne voit (son équipe ; l'admin : toutes, rangées par équipe). La boîte ouverte
 // est cochée d'office. count(id) : nombre de fioles affiché à droite ; o.title, o.ok (clé du texte du bouton, avec {n}).
@@ -2504,22 +2506,23 @@ $('fields').elements.cat.addEventListener('input', () => showRrid($('fields'), v
 $('rvFields').elements.cat.addEventListener('input', () => showRrid($('rvFields'), rvRec));
 // au démarrage (après sync.js) : table relue si besoin, puis les cases déjà affichées
 window.addEventListener('load', () => loadFluoros().then(() => { showLaser($('fields')); showLaser($('rvFields')); if ($('sheetRegister').classList.contains('open')) renderRegister(); }));
-function askCyto(){
+function askCyto(canBack){
   return new Promise(done => {
     const d = $('cyDlg'), sel = $('cyExpSel');
     if (!sel.options.length){ for (const [k, n] of CYTOS){ const o = document.createElement('option'); o.value = k; o.textContent = n; sel.appendChild(o); } const o = document.createElement('option'); o.value = 'all'; o.textContent = t('cyAll'); sel.appendChild(o); }
     sel.value = cyto();
     let fin = false; const end = v => { if (fin) return; fin = true; if (d.open) d.close(); done(v); };
     $('cyGo').onclick = () => end(sel.value); $('cyCancel').onclick = () => end(null);
+    $('cyBack').classList.toggle('hidden', !canBack); $('cyBack').onclick = () => end('back');
     d.addEventListener('close', () => end(null), { once: true });
     d.showModal();
   });
 }
-async function exportCsv(recs, tag){
+async function exportCsv(recs, tag, back){
   if (!recs.length){ toast(t('csvNone')); return; }
   if (!(await loadFluoros())) toast(t('fluoNone'));
   // v1.50 : une seule colonne de canal, celle du cytomètre choisi ici (celui des Réglages proposé), ou une par cytomètre
-  const pick = await askCyto(); if (!pick) return;
+  const pick = await askCyto(!!back); if (!pick) return; if (pick === 'back') return back();
   const cks = pick === 'all' ? CYTOS.map(c => c[0]) : [pick];
   const cols = ['id', 'date', 'room', 'box', 'position', 'type', 'species_reactivity', 'marker', 'fluorochrome', ...cks.map(k => k + '_peak_channel'), 'clone', 'catalogue', 'lot', 'manufacturer', 'expiry', 'barcode_info', 'barcode_type', 'checked', 'complete_scan', 'source', 'status', 'consumed_date', 'previous_location', 'added_by', 'last_modified_by', 'verification', 'rrid', 'checklist'];
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"', boxById = new Map(Boxes.list().map(b => [b.id, b]));
@@ -3214,13 +3217,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.50"></script>
-<script src="inventory.js?v=1.50"></script>
-<script src="sync.js?v=1.50"></script>
-<script src="verify.js?v=1.50"></script>
-<script src="citations.js?v=1.50"></script>
-<script src="reorg.js?v=1.50"></script>
-<script src="fill.js?v=1.50"></script>
-<script src="boxlabel.js?v=1.50"></script>
+<script src="boxes.js?v=1.51"></script>
+<script src="inventory.js?v=1.51"></script>
+<script src="sync.js?v=1.51"></script>
+<script src="verify.js?v=1.51"></script>
+<script src="citations.js?v=1.51"></script>
+<script src="reorg.js?v=1.51"></script>
+<script src="fill.js?v=1.51"></script>
+<script src="boxlabel.js?v=1.51"></script>
 </body>
 </html>

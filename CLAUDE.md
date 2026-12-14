@@ -804,6 +804,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.50** : export CSV : plus de colonne `aurora_5l_peak_channel` d'office. Avant chaque export, fenêtre `#cyDlg` (`askCyto`) : menu des 8 cytomètres + « All cytometers (one column each) », cytomètre des Réglages présélectionné (Aurora 5L par défaut, y compris pour un nouveau compte : `prefs.cyto` absent) → une colonne `<clé>_peak_channel` (ou 8). Cancel = pas d'export. Testé : 5L → YG1 pour PE, NL 2L V-B → B4, tous → 8 colonnes.
 
+- **v1.51** : export CSV en deux fenêtres : 1/2 « what to export » (Everything / session / Choose boxes… ; le bouton des boîtes cochées devient « Next (n box(es)) › », clé `pkNext`), puis 2/2 « laser channel » (`#cyDlg` : cytomètre, Export CSV, « ‹ Back » revient à l'étape 1 : `exportCsv(recs, tag, back)`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
