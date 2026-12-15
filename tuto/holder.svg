@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 336" role="img" aria-label="How to put the phone in the holder: screen towards you, back camera towards the vial slot">
+<!-- Schéma de pose (v1.56), d'après le STL du support : vue de côté et vue de dessus, pas à l'échelle exacte.
+     Inséré dans la page (fetch) pour prendre la police de l'app. -->
+<style>
+  .k{stroke:#1A1A1A;stroke-width:3;stroke-linejoin:miter}
+  .h{fill:#C9D3DB}.p{fill:#1A1A1A}.lens{fill:#E8812F;stroke:#1A1A1A;stroke-width:2}
+  .sight{stroke:#E8812F;stroke-width:3;stroke-dasharray:8 6;fill:none}
+  .lab{font-family:ByteBounce,'Pixelify Sans',monospace;font-size:20px;fill:#1A1A1A}
+  .ttl{font-family:ByteBounce,'Pixelify Sans',monospace;font-size:22px;fill:#1A1A1A;letter-spacing:.08em}
+  .ok{font-family:ByteBounce,'Pixelify Sans',monospace;font-size:19px;fill:#2E8B57}
+  .ar{stroke:#1A1A1A;stroke-width:2;fill:none}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1A1A1A"/></marker></defs>
+
+<!-- ======== vue de côté ======== -->
+<text class="ttl" x="20" y="28">SIDE VIEW</text>
+<!-- socle -->
+<rect class="k h" x="40" y="252" width="372" height="14"/>
+<!-- pince : rebord avant et butée arrière basse -->
+<rect class="k h" x="34" y="176" width="12" height="76"/>
+<rect class="k h" x="78" y="232" width="10" height="20"/>
+<!-- téléphone debout (paysage) -->
+<rect class="k p" x="50" y="84" width="24" height="168"/>
+<rect x="46" y="96" width="4" height="144" fill="#7FB3DA" stroke="#1A1A1A" stroke-width="2"/>
+<!-- objectif, côté fiole -->
+<rect class="lens" x="74" y="206" width="9" height="18"/>
+<!-- ligne de visée -->
+<path class="sight" d="M86 215 L352 215"/>
+<!-- slot de la fiole -->
+<rect class="k h" x="352" y="176" width="10" height="76"/>
+<rect class="k h" x="394" y="176" width="10" height="76"/>
+<rect class="k" x="362" y="150" width="32" height="102" fill="#2A2440"/>
+<rect x="364" y="176" width="28" height="60" fill="#F1F7FB" stroke="#1A1A1A" stroke-width="1.5"/>
+<rect class="k" x="358" y="128" width="40" height="22" fill="#C9B6E4"/>
+<!-- étiquettes -->
+<path class="ar" d="M44 66 L44 90" marker-end="url(#ah)" transform="translate(0,0)"/>
+<text class="lab" x="10" y="58">screen: towards you</text>
+<path class="ar" d="M150 158 L88 206" marker-end="url(#ah)"/>
+<text class="lab" x="112" y="150">back camera lenses</text>
+<text class="lab" x="326" y="112">vial slot</text>
+<text class="lab" x="170" y="296">holder arm</text>
+<text class="ok" x="104" y="204">camera looks at the vial</text>
+
+<!-- ======== vue de dessus ======== -->
+<text class="ttl" x="470" y="28">TOP VIEW</text>
+<!-- bras et bout arrondi avec le slot -->
+<path class="k h" d="M720 252 L720 92 A45 45 0 0 1 810 92 L810 252 Z"/>
+<!-- barre de la pince -->
+<rect class="k h" x="470" y="252" width="390" height="34"/>
+<rect class="k h" x="470" y="244" width="30" height="50"/>
+<rect class="k h" x="830" y="244" width="30" height="50"/>
+<!-- téléphone vu de dessus -->
+<rect class="k p" x="486" y="262" width="358" height="14"/>
+<rect x="490" y="276" width="350" height="5" fill="#7FB3DA" stroke="#1A1A1A" stroke-width="1.5"/>
+<!-- objectif sur la face du côté du bras -->
+<rect class="lens" x="753" y="253" width="24" height="9"/>
+<path class="sight" d="M765 250 L765 120"/>
+<!-- fiole dans le slot -->
+<circle cx="765" cy="96" r="17" fill="#C9B6E4" stroke="#1A1A1A" stroke-width="3"/>
+<rect class="k h" x="736" y="84" width="9" height="26"/>
+<rect class="k h" x="785" y="84" width="9" height="26"/>
+<!-- étiquettes -->
+<text class="lab" x="500" y="322">screen side: you stand here</text>
+<path class="ar" d="M660 192 L748 252" marker-end="url(#ah)"/>
+<text class="lab" x="474" y="182">lenses on the arm side</text>
+<text class="lab" x="818" y="76">vial</text>
+</svg>

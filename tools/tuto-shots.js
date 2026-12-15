@@ -1,5 +1,5 @@
 // Captures du tutoriel (v1.55) : Edge sans fenêtre piloté par le protocole DevTools, profil jetable, données de test.
-// Lancer le serveur (node serve.js) puis : node tools/tuto-shots.js [all|pc|phone|scan]  → images dans tuto/
+// Lancer le serveur (node serve.js) puis : node tools/tuto-shots.js  → tuto/pc_box.jpg, pc_review.jpg, pc_label.jpg (1280 × 800)
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const OUT = path.join(__dirname, '..', 'tuto') + '/';
@@ -64,32 +64,11 @@ const rect = sel => `(() => { const r = document.querySelector(${JSON.stringify(
   await go('?device=computer');
   console.log(await ev(SEED));
   await go('?device=computer');
-  await ev(openInv('scans')); await shot('pc_inventory.jpg');
+  await ev(openInv('scans')); // pc_inventory.jpg : capture de l'utilisateur (vraies fioles), pas refaite ici
   await ev(openBox); await shot('pc_box.jpg');
   await ev(openSig); await shot('pc_review.jpg');
   await ev(closeDlg); await ev(openLabel); await shot('pc_label.jpg');
   await ev(closeDlg);
-
-  }
-  if (ONLY === "all" || ONLY === "phone"){
-  await view(390, 844, 2, true);
-  await go('?device=phone');
-  await ev(openInv('scans')); await shot('ph_inventory.jpg', { x: 0, y: 0, width: 390, height: 700 });
-  await ev(openBox);
-  await ev(`(async () => { document.querySelector('.boxview').scrollIntoView(); await ${W(300)}; return 1; })()`);
-  const bv = await ev(rect('.boxview')); await shot('ph_box.jpg', { x: 0, y: Math.max(0, bv.y), width: 390, height: Math.min(560, 844 - Math.max(0, bv.y)) });
-  await ev(openSig); const dl = await ev(rect('#viewDlg')); await shot('ph_review.jpg', { x: dl.x, y: dl.y, width: dl.width, height: Math.min(640, dl.height) });
-  await ev(closeDlg); await ev(openLabel); const ld = await ev(rect('dialog[open]')); await shot('ph_label.jpg', { x: ld.x, y: ld.y, width: ld.width, height: Math.min(520, ld.height) });
-  await ev(closeDlg);
-
-  }
-  if (ONLY === "all" || ONLY === "scan"){
-  await view(844, 390, 2, true);
-  console.log('scan: nav'); await go('?device=phone&video=test/fiole_siglec-f.mp4&roi=0.4792,0.2778,0.0307,0.2917');
-  await ev(`(async () => { closeSheets(); $('btnStart').click(); await ${W(3000)}; return document.body.className; })()`);
-  console.log('scan: started'); await shot('ph_frame.jpg');
-  await ev(`(async () => { const b = [...document.querySelectorAll('button')].find(x => x.offsetParent && /^batch scan$/i.test(x.textContent.trim())); b.click(); await ${W(12000)}; return 1; })()`);
-  await shot('ph_scan.jpg');
   }
 
   ws.close(); edge.kill(); process.exit(0);
