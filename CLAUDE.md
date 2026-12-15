@@ -808,6 +808,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.52** : titre INVENTORY de l'inventaire = image en pixels (`paintTitle`, `#rtWord`, maquette `mockups/inventory.html`, variante I serrée choisie) : fiole au bouchon orange et liquide bleu à la place du I, épaules à la hauteur des lettres, bouchon qui dépasse de 2 pixels comme le point d'un i ; « NVENTORY » recopié pixel par pixel de ByteBounce, 1 colonne entre les lettres (2 dans la police). Image et non texte : la police et une icône étaient arrondies chacune de leur côté et la fiole se décalait selon la fenêtre. Pixel du dessin = nombre entier de pixels d'écran (3 ordinateur, 2 téléphone, `devicePixelRatio` compris), redessiné par `applyDevice` et au redimensionnement. À côté : « © AbScanner vX » (`#rtVer`, VERSION), en bas à droite du trait sur ordinateur.
 
+- **v1.53 — tutoriel** : bouton « Tutorial » sur l'accueil (`#btnTuto`, à côté de Settings) → page `#tutoPage` (`.regpage.tutopage`) : 8 cartes numérotées avec icône pixel (`TUTO_ICONS`), textes `tu1t`/`tu1b`… dans I18N.en (mots clés en <b>, HTML écrit par nous) : support, cadre, Batch / Box scan, tourner la fiole, fiole suivante, lecture automatique + approbation, Review, inventaire. « Start scan » en bas de la colonne lance un scan. Portrait : une colonne, la page défile.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
