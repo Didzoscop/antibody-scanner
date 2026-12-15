@@ -277,7 +277,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .tulist img{display:block;max-width:100%;height:auto;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--bg)}
 .tulist .tufig{position:relative;display:inline-block;max-width:min(100%,560px)}.tulist .tufig img{max-width:100%}
 .tulist .tufig svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);pointer-events:none}
-.tulist .tudraw{max-width:820px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);padding:.4rem}.tulist .tudraw svg{display:block;width:100%;height:auto}
+.tulist .tudraw{max-width:540px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);padding:.4rem}.tulist .tudraw svg{display:block;width:100%;height:auto}
 @media (orientation:portrait){
   .tutopage{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
   .tutopage .tuart{overflow:visible}.tutopage .tutoc{display:none}
@@ -1439,12 +1439,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.58"></script>
-<script src="engine.js?v=1.58"></script>
-<script src="reader.js?v=1.58"></script>
+<script src="mascot.js?v=1.59"></script>
+<script src="engine.js?v=1.59"></script>
+<script src="reader.js?v=1.59"></script>
 <script>
 'use strict';
-const VERSION = 'v1.58';
+const VERSION = 'v1.59';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3354,13 +3354,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.58"></script>
-<script src="inventory.js?v=1.58"></script>
-<script src="sync.js?v=1.58"></script>
-<script src="verify.js?v=1.58"></script>
-<script src="citations.js?v=1.58"></script>
-<script src="reorg.js?v=1.58"></script>
-<script src="fill.js?v=1.58"></script>
-<script src="boxlabel.js?v=1.58"></script>
+<script src="boxes.js?v=1.59"></script>
+<script src="inventory.js?v=1.59"></script>
+<script src="sync.js?v=1.59"></script>
+<script src="verify.js?v=1.59"></script>
+<script src="citations.js?v=1.59"></script>
+<script src="reorg.js?v=1.59"></script>
+<script src="fill.js?v=1.59"></script>
+<script src="boxlabel.js?v=1.59"></script>
 </body>
 </html>

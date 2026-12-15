@@ -820,6 +820,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.58** : tutoriel : noms de boutons en gras (plus d'encadré), suivis de l'icône de l'app en petit entre parenthèses (`tuIcons` : `{more}`, `{box+plus}` = icônes `ICON`, `{=⇅}` = caractère tel quel). Maquettes `mockups/schema3d.html` : variantes pixel art « propres » C1–C4 (isométrie 2:1, rendu au pixel par z-buffer, escaliers réguliers ; trait seul, aplats, contour épais, orange).
 
+- **v1.59** : tutoriel, étape 1 : schéma pixel art C4 (isométrie 2:1 tirée du STL, aplats, contour épais, ligne de visée orange, bouchon lavande) à la place du schéma 2D ; `tuto/holder.svg` est produit par le script de maquette (mêmes réglages que C4 de `mockups/schema3d.html` : bord doublé fusionné, repères au pixel partant du coin du texte). Cadre du schéma 540 px au plus.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
