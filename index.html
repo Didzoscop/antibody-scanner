@@ -256,7 +256,12 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .tulist h3{margin:0;font-size:1rem;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:.45rem}
 .tulist h3 svg{width:18px;height:18px;flex:none}
 .tulist p{grid-column:1 / -1;margin:0;font-size:.85rem;line-height:1.4}
-.tulist p b{background:var(--bg);padding:0 .2em}
+.tulist p b,.tudev b{background:var(--bg);padding:0 .2em}
+.tulist img{grid-column:1 / -1;width:100%;max-height:420px;object-fit:contain;display:block;border:2px solid var(--ink);margin-top:.35rem;background:var(--bg)}
+.tutopage .tuintro{margin:0;font-size:.85rem;line-height:1.45}
+.tutopage .tudev{margin:0;font-size:.8rem;line-height:1.4;border:2px solid var(--ink);background:var(--paper);padding:.5rem .6rem}
+.tutopage .tudev b{background:#FCE3CC}
+.tutopage .tubtns{display:flex;flex-direction:column;gap:.6rem}.tutopage .tubtns .btn{width:100%}
 @media (orientation:portrait){.tutopage{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}.tutopage .tulist{overflow:visible;grid-template-columns:1fr}}
 /* Réorganiser (v1.19) : brouillon d'une ou plusieurs boîtes ; cadre orange en pointillés = mode réorganisation */
 /* Nouvelle boîte remplie (fill.js, v1.23) : à gauche la boîte où l'on prend, à droite la nouvelle boîte (fixe) */
@@ -534,7 +539,11 @@ html.desk .btn.iconbtn{min-width:52px;padding:.3rem}
   .regpage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .rp-actions{grid-template-columns:repeat(3,1fr)}
   .rp-side{max-height:46vh}
+  html:not(.desk) .regpage{row-gap:.55rem}
+  html:not(.desk) .rp-side{gap:.55rem}
 }
+/* téléphone : la rangée d'actions ne contient que Review (ordinateur seulement) → ne pas garder sa place vide */
+html:not(.desk) .rp-actions{display:none}
 @media (max-height:420px){.regpage .note{display:none}}
 .reglist > li.rp-notes{grid-column:1/-1;display:flex;flex-direction:column;gap:.6rem;padding:.4rem 0 .2rem}
 /* filtres de « All scanned » : sur toute la largeur de la grille */
@@ -1034,7 +1043,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
-    <div class="rp-title"><h2 id="regTitle" aria-label="Inventory"><span class="rtword" id="rtWord"></span><small class="rtver" id="rtVer"></small></h2><button class="btn sm iconbtn desk-only" type="button" id="regBell" data-i18n-aria="reminders"></button><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
+    <div class="rp-title"><h2 id="regTitle" aria-label="Inventory"><span class="rtword" id="rtWord"></span><small class="rtver" id="rtVer"></small></h2><button class="btn sm iconbtn phone-only" type="button" id="regScan" data-i18n-aria="start"></button><button class="btn sm iconbtn desk-only" type="button" id="regBell" data-i18n-aria="reminders"></button><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
     <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
     <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
@@ -1369,8 +1378,10 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <section class="regpage tutopage" id="tutoPage">
   <div class="rp-side">
     <div class="rp-title"><h2 data-i18n="tutoTitle"></h2><button class="btn sm" id="tuClose" type="button" data-i18n="close"></button></div>
-    <p class="note" data-i18n="tutoIntro"></p>
-    <button class="btn primary" id="tuStart" type="button" data-i18n="start"></button>
+    <p class="tuintro" data-i18n="tutoIntro"></p>
+    <p class="tudev" id="tuDev"></p>
+    <p class="note" id="tuCount"></p>
+    <div class="tubtns"><button class="btn primary" id="tuStart" type="button" data-i18n="start"></button><button class="btn" id="tuInv" type="button" data-i18n="register"></button></div>
   </div>
   <ol class="tulist" id="tuList"></ol>
 </section>
@@ -1405,12 +1416,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.53"></script>
-<script src="engine.js?v=1.53"></script>
-<script src="reader.js?v=1.53"></script>
+<script src="mascot.js?v=1.54"></script>
+<script src="engine.js?v=1.54"></script>
+<script src="reader.js?v=1.54"></script>
 <script>
 'use strict';
-const VERSION = 'v1.53';
+const VERSION = 'v1.54';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1501,6 +1512,8 @@ const ICON = {
   room: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="0" width="4" height="1"/><rect x="3" y="1" width="6" height="1"/><rect x="2" y="2" width="8" height="1"/><rect x="2" y="3" width="3" height="2"/><rect x="7" y="3" width="3" height="2"/><rect x="2" y="5" width="8" height="1"/><rect x="3" y="6" width="6" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="9" width="2" height="2"/></g></svg>'   // v1.38 : épingle de carte (pièce)
 ,
   // v0.84 : maison (retour à l'accueil, toit plein pour la distinguer de la pièce), plus, téléchargement, fiole
+  // scan (v1.54) : crochets d'un viseur et barres d'un code
+  scan: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="0" y="1" width="1" height="10"/><rect x="1" y="1" width="2" height="1"/><rect x="1" y="10" width="2" height="1"/><rect x="11" y="1" width="1" height="10"/><rect x="9" y="1" width="2" height="1"/><rect x="9" y="10" width="2" height="1"/><rect x="3" y="3" width="1" height="6"/><rect x="5" y="3" width="2" height="6"/><rect x="8" y="3" width="1" height="6"/></g></svg>',
   home: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="1"/><rect x="4" y="2" width="4" height="1"/><rect x="3" y="3" width="6" height="1"/><rect x="2" y="4" width="8" height="1"/><rect x="1" y="5" width="10" height="1"/><rect x="2" y="6" width="1" height="5"/><rect x="9" y="6" width="1" height="5"/><rect x="2" y="10" width="8" height="1"/><rect x="5" y="7" width="2" height="3"/><rect x="8" y="1" width="1" height="2"/></g></svg>',
   addvial: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="0" width="5" height="2"/><rect x="2" y="2" width="3" height="1"/><rect x="1" y="3" width="1" height="9"/><rect x="5" y="3" width="1" height="9"/><rect x="1" y="11" width="5" height="1"/><rect x="2" y="7" width="3" height="4"/><rect x="9" y="2" width="1" height="5"/><rect x="7" y="4" width="5" height="1"/></g></svg>',
   plus: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/></g></svg>',
@@ -1516,7 +1529,7 @@ const ICON = {
   eye: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="4" y="3" width="4" height="1"/><rect x="2" y="4" width="2" height="1"/><rect x="8" y="4" width="2" height="1"/><rect x="1" y="5" width="1" height="2"/><rect x="10" y="5" width="1" height="2"/><rect x="2" y="7" width="2" height="1"/><rect x="8" y="7" width="2" height="1"/><rect x="4" y="8" width="4" height="1"/><rect x="5" y="4" width="2" height="4"/><rect x="4" y="5" width="4" height="2"/></g></svg>',
   swap: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="2" width="7" height="1"/><rect x="7" y="1" width="1" height="3"/><rect x="8" y="2" width="1" height="1"/><rect x="4" y="9" width="7" height="1"/><rect x="4" y="8" width="1" height="3"/><rect x="3" y="9" width="1" height="1"/></g></svg>'
 };
-try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('regBell').innerHTML = ICON.bell + '<i class="rbdot hidden"></i>'; $('regBell').onclick = () => $('btnBell').click(); $('btnNewBox').innerHTML = ICON.box + ICON.plus + '<span></span>'; $('regMore').innerHTML = ICON.more; $('viewBtn').innerHTML = ICON.eye; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
+try { $('rvNoImg').innerHTML = ICON.pen; $('regHome').innerHTML = ICON.home; $('regScan').innerHTML = ICON.scan; $('regScan').onclick = () => { closeSheets(); $('btnStart').click(); }; $('regBell').innerHTML = ICON.bell + '<i class="rbdot hidden"></i>'; $('regBell').onclick = () => $('btnBell').click(); $('btnNewBox').innerHTML = ICON.box + ICON.plus + '<span></span>'; $('regMore').innerHTML = ICON.more; $('viewBtn').innerHTML = ICON.eye; $('btnAdd').innerHTML = ICON.addvial; $('btnCsv').innerHTML = ICON.download; } catch (e){}
 // Menu contextuel classique (clic droit, comme « Nouveau dossier » sous Windows ; v0.99) : petite liste à l'endroit du
 // clic, fermée par un clic ailleurs, Échap ou un défilement. items : [{ label, value }] ; renvoie la valeur ou null.
 function ctxMenu(at, items){
@@ -1543,15 +1556,21 @@ function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add(
 /* ---------- Textes de l'interface : anglais seulement (le français a été retiré en v1.40, demande de l'utilisateur) ---------- */
 const I18N = {
   en: {
-    tuto: 'Tutorial', tutoTitle: 'Tutorial', tutoIntro: 'Eight steps to scan your first vials and find them again. Nothing is sent anywhere except your team\'s shared inventory.',
-    tu1t: "Set up the holder", tu1b: "Put the phone in the 3D-printed holder, screen facing you, in landscape. Leave the vial slot empty for now. Good, even light helps a lot.",
+    tuto: 'Tutorial', tutoTitle: 'Tutorial',
+    tutoIntro: 'AbScanner makes antibody inventory and stock keeping easy: scan each vial once, and the app reads its label, checks it, and keeps track of where it is. It is built to be resilient (every scan is saved on the device straight away, and works offline) and to scale to many boxes, rooms and teams.',
+    tutoDevices: 'Everything works on a phone and on a computer. Advice: use a <b>phone</b> (in the holder) to <b>scan</b>, and a <b>computer</b> to <b>review and manage the stock</b>.',
+    tutoSteps: '{n} steps, from your first scan to a labelled box.',
+    tu1t: "Set up the holder", tu1b: "Put the phone in the 3D-printed holder, in landscape, with the <b>back camera facing the vial slot</b>. Leave the slot empty for now. Good, even light helps a lot.",
     tu2t: "Frame the window", tu2b: "Tap <b>Start scan</b>. Drag the frame over the narrow window where the vial will stand: drag to move it, pull a corner or pinch to resize. The app remembers it.",
     tu3t: "Batch scan or Box scan", tu3b: "<b>Batch scan</b>: vials one after the other. <b>Box scan</b>: after each vial, the box opens and you tap the slot where it goes (the next free slot is already selected).",
-    tu4t: "Turn the vial", tu4b: "Tap <b>Run scan</b> with the holder still empty, then put a vial in. Turn it slowly by hand, about one and a half turns. Back-and-forth is fine. If the frame flashes red (<b>Too fast!</b>), slow down.",
+    tu4t: "Turn the vial", tu4b: "Tap <b>Run scan</b> with the slot still empty, then put a vial in. Turn it slowly by hand, about one and a half turns. Back-and-forth is fine. If the frame flashes red (<b>Too fast!</b>), slow down.",
     tu5t: "Next vial", tu5b: "When the bar is full, the label is saved. Take the vial out, put the next one in: the scan starts again by itself. Tap <b>Stop</b> when you are done.",
     tu6t: "Automatic reading", tu6b: "In the background, the app reads the barcode and the text (marker, fluorochrome, clone, catalogue, lot, expiry) and checks them against Antibody Registry. A vial that matches on every key field is <b>approved</b> on its own.",
-    tu7t: "Review", tu7b: "Vials that are not sure go to <b>to review</b> (orange). Open <b>Inventory → Review</b>: compare the orange fields with the label picture, fix what is wrong, then tap <b>Checked</b>.",
-    tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room; tap a vial to open it, long press or right-click to move it), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with the ⋯ button.",
+    tu7t: "Review", tu7b: "Vials that are not sure go to <b>to review</b> (orange), with the reason written in clear. Open <b>Inventory → Review</b>: compare the orange fields with the label picture, fix what is wrong, then tap <b>Checked</b>.",
+    tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with the ⋯ button.",
+    tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>+ New box</b> can be filled with vials from other boxes.",
+    tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>.",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1716,13 +1735,17 @@ $('scrim').onclick = closeSheets;
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
 $('btnSettings').onclick = () => openSheet('sheetSettings');
 // tutoriel (v1.53) : textes dans I18N.en (tu1t / tu1b …), mots clés en gras (HTML écrit par nous, pas de saisie)
-const TUTO_ICONS = ["box","vial","review","reread","swap","check","hand","home"];
+// [icône, image] par étape (v1.54) ; captures faites avec des données de test, dans tuto/
+const TUTO = [["box",""],["vial","tuto/frame.jpg"],["review",""],["reread","tuto/scan.jpg"],["swap",""],["check","tuto/flat.png"],["hand","tuto/review.png"],["home","tuto/inventory.png"],["box","tuto/box.png"],["swap",""],["print","tuto/label.png"]];
 $('btnTuto').onclick = () => {
-  $('tuList').innerHTML = TUTO_ICONS.map((ic, i) => '<li><span class="tun">' + (i + 1) + '</span><h3>' + (ICON[ic] || '') + '<span>' + t('tu' + (i + 1) + 't') + '</span></h3><p>' + t('tu' + (i + 1) + 'b') + '</p></li>').join('');
+  $('tuList').innerHTML = TUTO.map(([ic, img], i) => '<li' + (img ? ' class="withimg"' : '') + '><span class="tun">' + (i + 1) + '</span><h3>' + (ICON[ic] || '') + '<span>' + t('tu' + (i + 1) + 't') + '</span></h3><p>' + t('tu' + (i + 1) + 'b') + '</p>'
+    + (img ? '<img src="' + img + '?v=' + VERSION + '" alt="" loading="lazy">' : '') + '</li>').join('');
+  $('tuDev').innerHTML = t('tutoDevices'); $('tuCount').textContent = t('tutoSteps').replace('{n}', TUTO.length);
   $('tutoPage').classList.add('open'); $('tuList').scrollTop = 0;
 };
 $('tuClose').onclick = () => $('tutoPage').classList.remove('open');
 $('tuStart').onclick = () => { $('tutoPage').classList.remove('open'); $('btnStart').click(); };
+$('tuInv').onclick = () => { $('tutoPage').classList.remove('open'); $('btnRegister').click(); };
 $('btnGear').onclick = () => openSheet('sheetSettings');
 $('btnRegister').onclick = () => openSheet('sheetRegister');
 
@@ -3285,13 +3308,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.53"></script>
-<script src="inventory.js?v=1.53"></script>
-<script src="sync.js?v=1.53"></script>
-<script src="verify.js?v=1.53"></script>
-<script src="citations.js?v=1.53"></script>
-<script src="reorg.js?v=1.53"></script>
-<script src="fill.js?v=1.53"></script>
-<script src="boxlabel.js?v=1.53"></script>
+<script src="boxes.js?v=1.54"></script>
+<script src="inventory.js?v=1.54"></script>
+<script src="sync.js?v=1.54"></script>
+<script src="verify.js?v=1.54"></script>
+<script src="citations.js?v=1.54"></script>
+<script src="reorg.js?v=1.54"></script>
+<script src="fill.js?v=1.54"></script>
+<script src="boxlabel.js?v=1.54"></script>
 </body>
 </html>

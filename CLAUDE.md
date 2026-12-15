@@ -810,6 +810,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.53 — tutoriel** : bouton « Tutorial » sur l'accueil (`#btnTuto`, à côté de Settings) → page `#tutoPage` (`.regpage.tutopage`) : 8 cartes numérotées avec icône pixel (`TUTO_ICONS`), textes `tu1t`/`tu1b`… dans I18N.en (mots clés en <b>, HTML écrit par nous) : support, cadre, Batch / Box scan, tourner la fiole, fiole suivante, lecture automatique + approbation, Review, inventaire. « Start scan » en bas de la colonne lance un scan. Portrait : une colonne, la page défile.
 
+- **v1.54** : tutoriel enrichi : colonne de gauche = but de l'app (`tutoIntro`), encadré « téléphone pour scanner, ordinateur pour relire et gérer le stock » (`tutoDevices`), Start scan puis Inventory de même largeur (`#tuInv`) ; 11 étapes (`TUTO` = [icône, image]) dont caméra arrière face au slot, organiser les boîtes, Reorganise, Box label. Captures dans `tuto/` (frame.jpg, scan.jpg, flat.png = étiquette de la vidéo de test, review.png, inventory.png, box.png, label.png), faites avec des données de test effacées ensuite ; à refaire si l'interface change beaucoup. Téléphone : bouton scan dans l'en-tête de l'inventaire (`#regScan`, `ICON.scan`, phone-only) ; espaces resserrés entre le compte des scans, la recherche et les onglets (`.rp-actions` masquée sur téléphone, elle ne contenait que Review, ordinateur seulement).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
