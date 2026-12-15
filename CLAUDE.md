@@ -824,6 +824,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.60** : tutoriel, étape 1 : deux schémas côte à côte (`svg:a|b` dans `TUTO`, `.tudraws`) : bonne pose avec une coche verte (`tuto/holder.svg`) et téléphone tourné de 180° dans son plan (écran toujours vers soi, objectifs à l'autre bout, ils ratent la fiole), avec une croix rouge (`tuto/holder_wrong.svg`, même script avec WRONG=1 ; v1.61, en v1.60 le téléphone était montré de dos par erreur).
 
+- **v1.62** : tutoriel : étape 13 « Citations » (capture `tuto/pc_citegen.jpg` : liste de 6 anticorps avec RRID et fenêtre Generate citation ; faite par `tools/tuto-shots.js`). Cadre de scan : conseil « Make it tall » (du bas du bouchon au bas du slot, sinon une grande étiquette peut être coupée) dans l'étape 2 et dans le message de l'état zone de l'écran de scan ; cadre de l'exemple (photo du slot) agrandi en hauteur.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

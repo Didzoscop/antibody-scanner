@@ -1440,12 +1440,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.61"></script>
-<script src="engine.js?v=1.61"></script>
-<script src="reader.js?v=1.61"></script>
+<script src="mascot.js?v=1.62"></script>
+<script src="engine.js?v=1.62"></script>
+<script src="reader.js?v=1.62"></script>
 <script>
 'use strict';
-const VERSION = 'v1.61';
+const VERSION = 'v1.62';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1584,7 +1584,7 @@ const I18N = {
     tutoIntro: 'AbScanner makes antibody inventory and stock keeping easy: scan each vial once, and the app reads its label, checks it, and keeps track of where it is. It is built to be resilient (every scan is saved on the device straight away, and works offline) and to scale to many boxes, rooms and teams.',
     tutoDevices: 'Everything works on a phone and on a computer. Advice: use a <b>phone</b> (in the holder) to <b>scan</b>, and a <b>computer</b> to <b>review and manage the stock</b>.',
     tu1t: "Set up the holder", tu1b: "Stand the phone in landscape in the 3D-printed holder: <b>screen towards you</b>, <b>back camera lenses towards the vial slot</b> at the end of the arm, not the other way round. Leave the slot empty for now. Good, even light helps a lot.",
-    tu2t: "Frame the window", tu2b: "Tap <b>Start scan</b>. Drag the frame over the narrow window where the vial will stand: drag to move it, pull a corner or pinch to resize. The app remembers it.",
+    tu2t: "Frame the window", tu2b: "Tap <b>Start scan</b>. Drag the frame over the narrow window where the vial will stand: drag to move it, pull a corner or pinch to resize. The app remembers it. <b>Make it tall</b>: cover the whole window, from just under the cap down to the bottom of the slot, with a little margin. A short frame can cut the top or bottom of a large label.",
     tu3t: "Batch scan or Box scan", tu3b: "<b>Batch scan</b>: vials one after the other. <b>Box scan</b>: after each vial, the box opens and you tap the slot where it goes (the next free slot is already selected).",
     tu4t: "Turn the vial", tu4b: "Tap <b>Run scan</b> with the slot still empty, then put a vial in. Turn it slowly by hand, about one and a half turns. Back-and-forth is fine. If the frame flashes red (<b>Too fast!</b>), slow down.",
     tu5t: "Next vial", tu5b: "When the bar is full, the label is saved. Take the vial out, put the next one in: the scan starts again by itself. Tap <b>Stop</b> when you are done.",
@@ -1593,7 +1593,7 @@ const I18N = {
     tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with <b>More</b> {more} → <b>Download CSV…</b>.",
     tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>New box</b> {box+plus} can be filled with vials from other boxes; <b>Add an antibody</b> {addvial} adds one by hand.",
     tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> {=⇅} works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
-    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.", tu13t: "Citations", tu13b: "In the <b>Citations</b> tab, <b>+ New list</b> makes a list for an experiment or a paper; <b>+ Antibodies</b> adds vials (tick them, or pick a box). Each one shows its <b>RRID</b> from Antibody Registry. <b>Generate citation</b> writes the sentence for your Methods (journal, short or table format), ready to <b>Copy</b>.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1652,7 +1652,7 @@ const I18N = {
     readDone: 'Read: {s}', fromCode: 'read from a barcode', fromReg: 'filled in from Antibody Registry', fixedReg: 'corrected by Antibody Registry (read: {s})', checkFields: 'Automatic reading: check before relying on it.',
     viewTitle: 'Scan of {d}', save: 'Save', del: 'Delete', delAsk: 'Delete this scan?', alt: 'Unrolled label', file: 'label',
     run: 'Run scan', stop: 'Stop', starting: 'Starting…', camFail: 'Camera unavailable', https: ' (the page must be opened over https)',
-    zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
+    zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. Make it tall: from just under the cap to the bottom of the slot, so large labels are not cut. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
     wait: ['Insert a vial', 'The scan starts as soon as a vial is detected in the holder.'],
     focus: ['Don’t move the vial', 'Focusing… (only for the first vial of the series)'], focusOk: 'Focus locked: turn the vial',
     scan: ['Turn the vial', 'Slowly, either way, until the bar is full.'],
@@ -1761,11 +1761,11 @@ $('btnSettings').onclick = () => openSheet('sheetSettings');
 // [icône, image, surimpression] par étape (v1.56) : captures d'ordinateur seulement (tools/tuto-shots.js ; pc_inventory.jpg
 // et slot.jpg = captures de l'utilisateur), schéma de pose tuto/holder.svg inséré dans la page (police de l'app)
 const TUTO = [['box', 'svg:tuto/holder.svg|tuto/holder_wrong.svg'], ['vial', 'tuto/slot.jpg', 'frame'], ['review', ''], ['reread', 'tuto/slot.jpg', 'turn'],
-  ['swap', ''], ['check', 'tuto/flat.png'], ['hand', 'tuto/pc_review.jpg'], ['home', 'tuto/pc_inventory.jpg'], ['box', 'tuto/pc_box.jpg'], ['swap', 'tuto/pc_fill.jpg'], ['print', 'tuto/pc_label.jpg'], ['bell', 'tuto/pc_reminders.jpg']];
+  ['swap', ''], ['check', 'tuto/flat.png'], ['hand', 'tuto/pc_review.jpg'], ['home', 'tuto/pc_inventory.jpg'], ['box', 'tuto/pc_box.jpg'], ['swap', 'tuto/pc_fill.jpg'], ['print', 'tuto/pc_label.jpg'], ['bell', 'tuto/pc_reminders.jpg'], ['review', 'tuto/pc_citegen.jpg']];
 // surimpressions sur la photo du socle (900 × 769) : cadre sur la fenêtre, flèches de rotation
 const TUTO_OVER = {
-  frame: '<rect x="362" y="200" width="90" height="252" fill="none" stroke="#E8812F" stroke-width="7" stroke-dasharray="18 10"/>'
-    + [[362, 200], [452, 200], [362, 452], [452, 452]].map(([x, y]) => '<rect x="' + (x - 11) + '" y="' + (y - 11) + '" width="22" height="22" fill="#F1F7FB" stroke="#1A1A1A" stroke-width="5"/>').join('')
+  frame: '<rect x="364" y="108" width="88" height="356" fill="none" stroke="#E8812F" stroke-width="7" stroke-dasharray="18 10"/>'
+    + [[364, 108], [452, 108], [364, 464], [452, 464]].map(([x, y]) => '<rect x="' + (x - 11) + '" y="' + (y - 11) + '" width="22" height="22" fill="#F1F7FB" stroke="#1A1A1A" stroke-width="5"/>').join('')
     + '<rect x="476" y="300" width="150" height="46" fill="#1A1A1A"/><text x="551" y="332" text-anchor="middle" font-family="ByteBounce,monospace" font-size="28" fill="#F1F7FB">frame</text>',
   turn: [[1, 'M330 250 C 250 270, 250 350, 330 368'], [-1, 'M484 368 C 564 350, 564 270, 484 250']].map(([d, p]) =>
       '<path d="' + p + '" fill="none" stroke="#1A1A1A" stroke-width="22" stroke-linecap="round"/><path d="' + p + '" fill="none" stroke="#F1F7FB" stroke-width="12" stroke-linecap="round"/>').join('')
@@ -3355,13 +3355,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.61"></script>
-<script src="inventory.js?v=1.61"></script>
-<script src="sync.js?v=1.61"></script>
-<script src="verify.js?v=1.61"></script>
-<script src="citations.js?v=1.61"></script>
-<script src="reorg.js?v=1.61"></script>
-<script src="fill.js?v=1.61"></script>
-<script src="boxlabel.js?v=1.61"></script>
+<script src="boxes.js?v=1.62"></script>
+<script src="inventory.js?v=1.62"></script>
+<script src="sync.js?v=1.62"></script>
+<script src="verify.js?v=1.62"></script>
+<script src="citations.js?v=1.62"></script>
+<script src="reorg.js?v=1.62"></script>
+<script src="fill.js?v=1.62"></script>
+<script src="boxlabel.js?v=1.62"></script>
 </body>
 </html>

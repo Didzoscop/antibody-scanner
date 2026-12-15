@@ -75,6 +75,14 @@ const rect = sel => `(() => { const r = document.querySelector(${JSON.stringify(
     return 1; })()`); await shot('pc_fill.jpg');
   await ev(`(async () => { $('fillPage').classList.remove('open'); $('btnBell').click(); await ${W(800)}; return 1; })()`); await shot('pc_reminders.jpg', { x: 0, y: 0, width: 1440, height: 290 });
   await ev(`(async () => { $('remPage').classList.remove('open'); closeSheets(); openSheet('sheetRegister'); await ${W(400)}; return 1; })()`);
+  // Citations : une liste de 6 anticorps de Box 1, puis la citation générée (format article)
+  await ev(`(async () => { const rs = (await DB.all()).filter(r => r.box === 'TB1' && r.verify).slice(0, 6);
+    store.set('citations', [{ id: 'TC1', name: 'Lung ILC2 panel (paper 2026)', date: Date.now() - 864e5, by: 'demo', ids: rs.map(r => r.uid) }]);
+    document.querySelector('[data-tab=cite]').click(); await ${W(400)};
+    const row = document.querySelector('#regList .rrow'); if (row) row.click(); await ${W(700)}; return rs.length; })()`);
+
+  await ev(`(async () => { $('btnCite').click(); await ${W(900)}; return 1; })()`); await shot('pc_citegen.jpg');
+  await ev(closeDlg);
   await ev(openSig); await shot('pc_review.jpg');
   await ev(closeDlg); await ev(openLabel); await shot('pc_label.jpg');
   await ev(closeDlg);
