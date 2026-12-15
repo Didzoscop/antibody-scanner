@@ -822,7 +822,7 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.59** : tutoriel, étape 1 : schéma pixel art C4 (isométrie 2:1 tirée du STL, aplats, contour épais, ligne de visée orange, bouchon lavande) à la place du schéma 2D ; `tuto/holder.svg` est produit par le script de maquette (mêmes réglages que C4 de `mockups/schema3d.html` : bord doublé fusionné, repères au pixel partant du coin du texte). Cadre du schéma 540 px au plus.
 
-- **v1.60** : tutoriel, étape 1 : deux schémas côte à côte (`svg:a|b` dans `TUTO`, `.tudraws`) : bonne pose avec une coche verte (`tuto/holder.svg`) et téléphone retourné, écran face à la fiole, avec une croix rouge (`tuto/holder_wrong.svg`, même script avec WRONG=1).
+- **v1.60** : tutoriel, étape 1 : deux schémas côte à côte (`svg:a|b` dans `TUTO`, `.tudraws`) : bonne pose avec une coche verte (`tuto/holder.svg`) et téléphone tourné de 180° dans son plan (écran toujours vers soi, objectifs à l'autre bout, ils ratent la fiole), avec une croix rouge (`tuto/holder_wrong.svg`, même script avec WRONG=1 ; v1.61, en v1.60 le téléphone était montré de dos par erreur).
 
 ## Inventaire (inventory.js, v0.25)
 
