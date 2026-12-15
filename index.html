@@ -261,7 +261,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .tuart{min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
 .tuin{max-width:920px;margin:0 auto}
 .tuhead{text-align:center;padding:.6rem 1rem 1.4rem;border-bottom:var(--b) solid var(--ink)}
-.tuhead h2{margin:0 0 .8rem;font-size:1.8rem;text-transform:uppercase;letter-spacing:.06em}
+.tuhead h2{margin:0 0 .8rem;font-size:3rem;text-transform:uppercase;letter-spacing:.06em}
 .tuhead .tuintro{margin:0 auto;max-width:760px;font-size:1.25rem;line-height:1.6}
 .tuhead .tudev{margin:1.1rem auto 0;max-width:720px;font-size:1.12rem;line-height:1.5;border:2px solid var(--ink);background:var(--paper);padding:.6rem .8rem}
 .tuhead .tudev b{background:#FCE3CC;padding:0 .2em}
@@ -283,7 +283,7 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
   .tutopage{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
   .tutopage .tuart{overflow:visible}.tutopage .tutoc{display:none}
   .tutopage .tubtns{flex-direction:row}.tutopage .tubtns .btn{flex:1}
-  .tuhead{padding:.4rem .2rem 1.1rem}.tulist li{grid-template-columns:2rem 1fr;gap:.2rem .6rem}.tulist .tun{width:1.9rem;height:1.9rem;font-size:1rem}
+  .tuhead{padding:.4rem .2rem 1.1rem}.tuhead h2{font-size:2.2rem}.tulist li{grid-template-columns:2rem 1fr;gap:.2rem .6rem}.tulist .tun{width:1.9rem;height:1.9rem;font-size:1rem}
   .tulist p{font-size:.95rem}.tulist h3{font-size:1.05rem}.tuhead .tuintro{font-size:.98rem}.tuhead .tudev{font-size:.9rem}
 }
 /* Réorganiser (v1.19) : brouillon d'une ou plusieurs boîtes ; cadre orange en pointillés = mode réorganisation */
@@ -785,7 +785,7 @@ html.desk .viewbtn{display:none}
 .rmbox{display:flex;align-items:center;gap:.5rem;padding:.3rem 0;border-bottom:1px dashed #B8C4CE}.rmbox:last-child{border-bottom:0}
 .rmbox b{font-weight:400}.rmbox em{font-style:normal;color:var(--muted);font-size:.8rem;margin-right:auto}.rmbox b+em:empty{margin-right:auto}
 #rmAdd{display:inline-flex;align-items:center;gap:.45rem}#rmAdd svg{width:.9em;height:.9em}
-.teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.05rem;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
+.teamhead{list-style:none;grid-column:1/-1;font-weight:700;font-size:1.5rem;letter-spacing:.04em;border-bottom:var(--b) solid var(--ink);padding:.6rem 0 .2rem;margin-top:.4rem}
 /* .remrow.tmrow : plus précis que .remrow (grille), sinon la liste des personnes passait à droite */
 .remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
 .tmwho{flex-basis:100%;list-style:none;margin:.3rem 0 0;padding:.5rem 0 0;border-top:2px dashed var(--muted);display:flex;flex-direction:column;gap:.35rem}
@@ -1440,12 +1440,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.62"></script>
-<script src="engine.js?v=1.62"></script>
-<script src="reader.js?v=1.62"></script>
+<script src="mascot.js?v=1.63"></script>
+<script src="engine.js?v=1.63"></script>
+<script src="reader.js?v=1.63"></script>
 <script>
 'use strict';
-const VERSION = 'v1.62';
+const VERSION = 'v1.63';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3355,13 +3355,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.62"></script>
-<script src="inventory.js?v=1.62"></script>
-<script src="sync.js?v=1.62"></script>
-<script src="verify.js?v=1.62"></script>
-<script src="citations.js?v=1.62"></script>
-<script src="reorg.js?v=1.62"></script>
-<script src="fill.js?v=1.62"></script>
-<script src="boxlabel.js?v=1.62"></script>
+<script src="boxes.js?v=1.63"></script>
+<script src="inventory.js?v=1.63"></script>
+<script src="sync.js?v=1.63"></script>
+<script src="verify.js?v=1.63"></script>
+<script src="citations.js?v=1.63"></script>
+<script src="reorg.js?v=1.63"></script>
+<script src="fill.js?v=1.63"></script>
+<script src="boxlabel.js?v=1.63"></script>
 </body>
 </html>
