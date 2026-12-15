@@ -271,7 +271,8 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .tulist h3{margin:.3rem 0 .3rem;font-size:1.4rem;text-transform:uppercase;letter-spacing:.05em;display:flex;align-items:center;gap:.5rem}
 .tulist h3 svg{width:22px;height:22px;flex:none}
 .tulist p{margin:0;font-size:1.2rem;line-height:1.6;max-width:800px}
-.tulist p b{background:var(--paper);border:1px solid var(--ink);padding:0 .25em}
+.tulist p b{font-weight:700;text-shadow:.04em 0 0 currentColor}
+.tuic{display:inline-flex;align-items:center;gap:1px;vertical-align:-.12em}.tuic svg{width:.95em;height:.95em}.tuic i{font-style:normal}
 .tulist figure{margin:.7rem 0 0;display:block}
 .tulist img{display:block;max-width:100%;height:auto;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--bg)}
 .tulist .tufig{position:relative;display:inline-block;max-width:min(100%,560px)}.tulist .tufig img{max-width:100%}
@@ -1438,12 +1439,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.57"></script>
-<script src="engine.js?v=1.57"></script>
-<script src="reader.js?v=1.57"></script>
+<script src="mascot.js?v=1.58"></script>
+<script src="engine.js?v=1.58"></script>
+<script src="reader.js?v=1.58"></script>
 <script>
 'use strict';
-const VERSION = 'v1.57';
+const VERSION = 'v1.58';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1587,11 +1588,11 @@ const I18N = {
     tu4t: "Turn the vial", tu4b: "Tap <b>Run scan</b> with the slot still empty, then put a vial in. Turn it slowly by hand, about one and a half turns. Back-and-forth is fine. If the frame flashes red (<b>Too fast!</b>), slow down.",
     tu5t: "Next vial", tu5b: "When the bar is full, the label is saved. Take the vial out, put the next one in: the scan starts again by itself. Tap <b>Stop</b> when you are done.",
     tu6t: "Automatic reading", tu6b: "In the background, the app reads the barcode and the text (marker, fluorochrome, clone, catalogue, lot, expiry) and checks them against Antibody Registry. A vial that matches on every key field is <b>approved</b> on its own.",
-    tu7t: "Review", tu7b: "Vials that are not sure go to <b>to review</b> (orange), with the reason written in clear. Open <b>Inventory → Review</b>: compare the orange fields with the label picture, fix what is wrong, then tap <b>Checked</b>.",
-    tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with the ⋯ button.",
-    tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>+ New box</b> can be filled with vials from other boxes.",
-    tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
-    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>bell</b> (home screen and Inventory) gets a red dot and the <b>Reminders</b> page lists it in red, so you reorder in time.",
+    tu7t: "Review", tu7b: "Vials that are not sure go to <b>to review</b> (orange), with the reason written in clear. Open <b>Inventory → Review</b>: compare the orange fields with the label picture, fix what is wrong, then tap <b>Checked</b> {=☐}.",
+    tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with <b>More</b> {more} → <b>Download CSV…</b>.",
+    tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>New box</b> {box+plus} can be filled with vials from other boxes; <b>Add an antibody</b> {addvial} adds one by hand.",
+    tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> {=⇅} works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1769,6 +1770,7 @@ const TUTO_OVER = {
       '<path d="' + p + '" fill="none" stroke="#1A1A1A" stroke-width="22" stroke-linecap="round"/><path d="' + p + '" fill="none" stroke="#F1F7FB" stroke-width="12" stroke-linecap="round"/>').join('')
     + '<path d="M318 354 L352 372 L322 396 Z" fill="#F1F7FB" stroke="#1A1A1A" stroke-width="5"/><path d="M496 264 L462 246 L492 222 Z" fill="#F1F7FB" stroke="#1A1A1A" stroke-width="5"/>'
 };
+const tuIcons = txt => txt.replace(/ ?\{(=?)([^}]+)\}/g, (m, lit, k) => ' (<span class="tuic">' + (lit ? '<i>' + k + '</i>' : k.split('+').map(x => ICON[x] || '').join('')) + '</span>)');
 let tutoSvg = {};
 function drawTuto(){
   $('tuList').innerHTML = TUTO.map(([ic, img, over], i) => {
@@ -1776,7 +1778,7 @@ function drawTuto(){
     if (img.startsWith('svg:')) fig = '<figure><div class="tudraw" data-svg="' + img.slice(4) + '">' + (tutoSvg[img.slice(4)] || '') + '</div></figure>';
     else if (img && over) fig = '<figure><div class="tufig"><img src="' + img + '?v=' + VERSION + '" alt="" loading="lazy"><svg viewBox="0 0 900 769" preserveAspectRatio="none">' + TUTO_OVER[over] + '</svg></div></figure>';
     else if (img) fig = '<figure><img src="' + img + '?v=' + VERSION + '" alt="" loading="lazy"></figure>';
-    return '<li id="tuS' + (i + 1) + '"><span class="tun">' + (i + 1) + '</span><h3>' + (ICON[ic] || '') + '<span>' + t('tu' + (i + 1) + 't') + '</span></h3><p>' + t('tu' + (i + 1) + 'b') + '</p>' + fig + '</li>';
+    return '<li id="tuS' + (i + 1) + '"><span class="tun">' + (i + 1) + '</span><h3>' + (ICON[ic] || '') + '<span>' + t('tu' + (i + 1) + 't') + '</span></h3><p>' + tuIcons(t('tu' + (i + 1) + 'b')) + '</p>' + fig + '</li>';
   }).join('');
   $('tuList').querySelectorAll('[data-svg]').forEach(async el => {
     const u = el.dataset.svg; if (tutoSvg[u]) return;
@@ -3352,13 +3354,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.57"></script>
-<script src="inventory.js?v=1.57"></script>
-<script src="sync.js?v=1.57"></script>
-<script src="verify.js?v=1.57"></script>
-<script src="citations.js?v=1.57"></script>
-<script src="reorg.js?v=1.57"></script>
-<script src="fill.js?v=1.57"></script>
-<script src="boxlabel.js?v=1.57"></script>
+<script src="boxes.js?v=1.58"></script>
+<script src="inventory.js?v=1.58"></script>
+<script src="sync.js?v=1.58"></script>
+<script src="verify.js?v=1.58"></script>
+<script src="citations.js?v=1.58"></script>
+<script src="reorg.js?v=1.58"></script>
+<script src="fill.js?v=1.58"></script>
+<script src="boxlabel.js?v=1.58"></script>
 </body>
 </html>

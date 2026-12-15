@@ -818,6 +818,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.57** : tutoriel : 12 étapes (12 = Reminders, capture `tuto/pc_reminders.jpg`) ; étape 10 : page à deux boîtes (`tuto/pc_fill.jpg`, remplissage d'une New box depuis Box 1) ; `pc_box.jpg` refaite en 1920 × 960 (la grille se règle sur la largeur de la colonne du milieu : en 1280 elle paraissait toute petite). `tools/tuto-shots.js` crée aussi une boîte vide, des rappels et fait ces captures. Maquettes du schéma 3D au trait : `mockups/schema3d.html` (vues tirées du STL du support, lignes cachées retirées par z-buffer ; B = depuis la fiole, variantes pixel art B2–B4).
 
+- **v1.58** : tutoriel : noms de boutons en gras (plus d'encadré), suivis de l'icône de l'app en petit entre parenthèses (`tuIcons` : `{more}`, `{box+plus}` = icônes `ICON`, `{=⇅}` = caractère tel quel). Maquettes `mockups/schema3d.html` : variantes pixel art « propres » C1–C4 (isométrie 2:1, rendu au pixel par z-buffer, escaliers réguliers ; trait seul, aplats, contour épais, orange).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
