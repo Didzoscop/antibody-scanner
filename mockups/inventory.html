@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquettes · titre INVENTORY</title>
+<style>
+@font-face{font-family:"ByteBounce";src:url("../fonts/ByteBounce.ttf") format("truetype")}
+:root{--ink:#1A1A1A;--bg:#CFE4F2;--paper:#F1F7FB;--muted:#5B6670;--b:3px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"ByteBounce",monospace;padding:24px}
+h1{font-size:1.5rem;letter-spacing:.06em;margin:0 0 .3rem}
+.intro{max-width:900px;font-size:.95rem;line-height:1.4;margin:0 0 1.4rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:22px}
+.card{background:var(--paper);border:var(--b) solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:16px}
+.card > b.v{display:inline-block;background:var(--ink);color:var(--paper);padding:.15rem .5rem;font-size:.9rem;margin-bottom:.3rem}
+.card p.d{font-size:.82rem;color:var(--muted);margin:.2rem 0 .9rem;line-height:1.35}
+/* colonne de gauche de l'inventaire (PC), comme dans l'app */
+.side{background:var(--bg);border:2px dashed #9DB3C4;padding:14px;width:330px}
+.ttl{margin:0;padding-top:.15em;font-size:2.1rem;text-transform:uppercase;letter-spacing:.06em;border-bottom:var(--b) solid var(--ink);padding-bottom:.35rem;line-height:1;white-space:nowrap}
+.ttl svg{display:inline-block;vertical-align:baseline}
+.btns{display:flex;gap:.6rem;margin-top:.6rem}
+.btns i{width:46px;height:46px;border:var(--b) solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink);display:block}
+/* en-tête téléphone */
+.phone{margin-top:14px;width:340px;background:var(--bg);border:2px dashed #9DB3C4;padding:10px;display:flex;align-items:center;gap:.5rem}
+.phone .ttl{font-size:1.6rem;border:0;padding:0;margin-right:auto}
+.sz{display:flex;gap:6px;margin:0 0 1rem}.sz button{font:inherit;border:2px solid var(--ink);background:var(--paper);padding:.2rem .6rem;cursor:pointer}.sz button.on{background:var(--ink);color:var(--paper)}
+.phone .btns{margin:0}.phone .btns i{width:36px;height:36px;box-shadow:2px 2px 0 var(--ink)}
+.ttl.zoom{font-size:60px;border:0;padding:0;letter-spacing:.06em}
+.lbl{font-size:.75rem;color:var(--muted);margin:.7rem 0 .2rem}
+</style></head><body>
+<h1>INVENTORY · maquettes du titre</h1>
+<p class="intro">Le titre entier devient une image en pixels : les lettres de ByteBounce recopiées pixel par pixel et la fiole sur la même grille. Un pixel du dessin = 3 pixels d'écran sur PC, 2 sur téléphone (5 en grand), arrondi à la densité de l'écran : la fiole ne peut plus se décaler, quelle que soit la taille de la fenêtre.</p>
+<div class="grid" id="grid"></div>
+<script>
+// fioles dessinées pixel par pixel : # encre, o couleur d'accent, w blanc (étiquette), . vide
+// 6 lignes = hauteur des capitales de ByteBounce : même taille de pixel que les lettres
+const V = {
+  A: { d: 'Fiole simple à l\'encre : bouchon, col, liquide noir. La plus sobre.', px: ['####','.##.','#..#','####','####','####'] },
+  B: { d: 'Liquide bleu pastel : la fiole ressort, le titre reste noir.', acc: '#7FB3DA', px: ['####','.##.','#..#','#oo#','#oo#','####'] },
+  C: { d: 'Fiole avec son étiquette blanche, comme les vraies.', px: ['####','.##.','####','#ww#','#ww#','####'] },
+  D: { d: 'Petit anticorps en Y blanc dans le liquide bleu (fiole un peu plus large pour qu\'il tienne).', acc: '#7FB3DA', px: ['#####','.###.','#...#','#wow#','#owo#','#####'] },
+  E: { d: 'Fiole étroite, de la largeur d\'un I épais.', acc: '#7FB3DA', px: ['###','.#.','#.#','#o#','#o#','###'] },
+  F: { d: 'Bouchon orange (couleur d\'accent de l\'app) et liquide bleu : la plus colorée.', acc: '#7FB3DA', cap: '#E8812F', px: ['cccc','.##.','#..#','#oo#','#oo#','####'] },
+  G: { d: 'Épaules à la hauteur des lettres, col et bouchon au-dessus (dépassent de 2 pixels). Liquide bleu.', acc: '#7FB3DA', px: ['####','.##.','#..#','#..#','#oo#','#oo#','#oo#','####'] },
+  H: { d: 'Bouchon détaché au-dessus, comme le point d\'un i (bouchon, vide, puis la fiole ouverte). Liquide bleu.', acc: '#7FB3DA', px: ['####','####','....','#..#','#..#','#oo#','#oo#','#oo#','####'] },
+  I: { d: 'Comme G, avec le bouchon orange : on voit d\'abord le « point ».', acc: '#7FB3DA', cap: '#E8812F', px: ['cccc','.##.','#..#','#..#','#oo#','#oo#','#oo#','####'] },
+  J: { d: 'Comme H (point détaché) avec le bouchon orange.', acc: '#7FB3DA', cap: '#E8812F', px: ['cccc','cccc','....','#..#','#..#','#oo#','#oo#','#oo#','####'] },
+  K: { d: 'Comme G avec le petit anticorps en Y blanc (fiole plus large).', acc: '#7FB3DA', px: ['#####','.###.','#...#','#...#','#wow#','#owo#','#owo#','#####'] },
+};
+function vial(v, h){
+  const rows = v.px, H = rows.length, W = rows[0].length, s = h / H;
+  let r = '';
+  rows.forEach((row, y) => [...row].forEach((c, x) => {
+    const f = c === '#' ? '#1A1A1A' : c === 'o' ? v.acc : c === 'w' ? '#FFFFFF' : c === 'c' ? v.cap : null;
+    if (f) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${f}"/>`;
+  }));
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W * s}" height="${H * s}" shape-rendering="crispEdges" style="margin:0 .08em ${0}px">${r}</svg>`;
+}
+// Mesure des lettres de ByteBounce, au pixel près, à la taille du titre : hauteur des capitales (encre de « N »),
+// espace entre deux lettres (encre à encre dans « NN », avec l'espacement du titre .06em), marge gauche du « I » et du « N ».
+function metrics(px){
+  const W = Math.ceil(px * 6), H = Math.ceil(px * 2), base = Math.round(px * 1.4);
+  const ink = txt => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+    c.font = px + 'px ByteBounce'; c.fillText(txt, 0, base); const d = c.getImageData(0, 0, W, H).data, cols = new Array(W).fill(false);
+    let top = H, bot = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 128){ cols[x] = true; if (y < top) top = y; if (y > bot) bot = y; }
+    return { cols, top, bot }; };
+  const nn = ink('NN'), runs = [];
+  nn.cols.forEach((on, x) => { if (on && !nn.cols[x - 1]) runs.push([x, x]); if (on) runs[runs.length - 1][1] = x; });
+  const ls = .06 * px, gap = (runs.length > 1 ? runs[1][0] - runs[0][1] - 1 : 0) + ls;
+  const I = ink('I');
+  return { cap: nn.bot - nn.top + 1, lift: base - nn.bot - 1, gap, lbN: runs.length ? runs[0][0] : 0, lbI: Math.max(0, I.cols.indexOf(true)) };
+}
+// Le mot entier est une image en pixels : « NVENTORY » recopié pixel par pixel de ByteBounce (6 lignes),
+// fiole et lettres sur la même grille. Taille d'un pixel = nombre entier de pixels de l'ÉCRAN (devicePixelRatio
+// compris) : plus aucun arrondi ne peut décaler la fiole par rapport aux lettres, quelle que soit la fenêtre.
+const LETTERS = [
+  '##..##..##..##..######..##..##..######...####...#####...##..##',
+  '###.##..##..##..##......###.##....##....##..##..##..##..##..##',
+  '######..##..##..####....######....##....##..##..##..##..##..##',
+  '##.###..##..##..##......##.###....##....##..##..#####....####.',
+  '##..##...####...##......##..##....##....##..##..##.##.....##..',
+  '##..##....##....######..##..##....##.....####...##..##....##..'];
+// espace entre lettres : 2 colonnes vides dans la police, réduit à SP (1 = serré)
+function tight(rows, sp){ const W = rows[0].length, keep = []; let run = 0;
+  for (let x = 0; x < W; x++){ const empty = rows.every(r => r[x] === '.'); run = empty ? run + 1 : 0; if (!empty || run <= sp) keep.push(x); }
+  return rows.map(r => keep.map(x => r[x]).join('')); }
+function word(v, unit, sp = 1){
+  const dpr = window.devicePixelRatio || 1, u = Math.max(1, Math.round(unit * dpr)) / dpr;
+  const vp = v.px, H = Math.max(vp.length, 6), VW = vp[0].length, GAP = sp, L = tight(LETTERS, sp), W = VW + GAP + L[0].length;
+  let r = '';
+  const put = (x, y, fill) => { r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + fill + '"/>'; };
+  vp.forEach((row, y) => [...row].forEach((c, x) => { const f = c === '#' ? '#1A1A1A' : c === 'o' ? v.acc : c === 'w' ? '#FFFFFF' : c === 'c' ? v.cap : null; if (f) put(x, H - vp.length + y, f); }));
+  L.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') put(VW + GAP + x, H - 6 + y, '#1A1A1A'); }));
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * u + '" height="' + H * u + '" shape-rendering="crispEdges" role="img" aria-label="Inventory" style="display:block">' + r + '</svg>';
+}
+function draw(){ document.getElementById('grid').innerHTML = '';
+  for (const [k, v, sp] of [['I · serré (1 colonne)', V.I, 1], ['I · actuel (2 colonnes)', V.I, 2]]){
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<b class="v">' + k + '</b><p class="d">' + v.d + '</p>'
+      + '<div class="lbl">Agrandi (pour juger le dessin)</div><h2 class="ttl zoom">' + word(v, 5, sp) + '</h2>'
+      + '<div class="lbl">PC · colonne de gauche</div><div class="side"><h2 class="ttl">' + word(v, 3, sp) + '</h2><div class="btns"><i></i><i></i><i></i></div></div>'
+      + '<div class="lbl">Téléphone · en-tête</div><div class="phone"><h2 class="ttl">' + word(v, 2, sp) + '</h2><div class="btns"><i></i><i></i></div></div>';
+    document.getElementById('grid').appendChild(c);
+  }
+}
+draw();
+matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)').addEventListener('change', () => location.reload());
+</script>
+</body></html>

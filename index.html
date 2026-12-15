@@ -464,7 +464,10 @@ html.desk .fiche #ficNext{right:max(6px, calc(50vw - min(calc(50vw - 75px), 550p
 .mpgrid #mpInfo{font-size:.75rem}
 .rp-side{display:flex;flex-direction:column;gap:.85rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
 .rp-title{display:flex;align-items:center;gap:.5rem}
-.rp-title h2{margin:0 auto 0 0;font-size:1.6rem;text-transform:uppercase;letter-spacing:.06em}
+.rp-title h2{margin:0 auto 0 0;font-size:1.6rem;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:flex-end;gap:.5rem;flex-wrap:wrap}
+/* titre en image pixel (v1.52) + mention « © AbScanner vX » */
+.rp-title .rtword{display:block;line-height:0}.rp-title .rtword svg{display:block}
+.rp-title .rtver{font-size:.62rem;letter-spacing:.02em;text-transform:none;color:var(--muted,#5B6670);white-space:nowrap;line-height:1}
 /* ordinateur (souris, grand écran) : boutons plus grands ; le téléphone garde ses tailles */
 /* pas de condition de largeur : un portable affiché à 150 % fait moins de 1000 px CSS ; un téléphone n'a jamais de souris */
 /* mode ordinateur : classe « desk » sur <html>, choisie dans les Réglages (Auto / Computer / Phone) ; en Auto, posée
@@ -489,7 +492,8 @@ html:not(.desk) .sleg{flex-direction:row;flex-wrap:wrap;column-gap:.8rem}
 .badge svg,.fchip svg{width:.95em;height:.95em;display:inline-block;vertical-align:-.1em;margin-right:.25em}
 /* v1.43 : colonne de gauche (PC) : titre en grand sur sa ligne, trait, puis cloche · ⋯ · maison */
 html.desk .rp-title{flex-wrap:wrap;gap:.6rem}
-html.desk .rp-title h2{flex:0 0 100%;font-size:2.1rem;border-bottom:var(--b) solid var(--ink);padding-bottom:.35rem;margin:0}
+html.desk .rp-title h2{flex:0 0 100%;font-size:2.1rem;border-bottom:var(--b) solid var(--ink);padding-bottom:.45rem;margin:0;justify-content:space-between}
+html.desk .rp-title .rtver{font-size:.75rem}
 html.desk .rp-title .btn.iconbtn{box-sizing:border-box;width:46px;height:46px;min-width:46px;min-height:46px;padding:0;justify-content:center}html.desk .rp-title .iconbtn svg{width:22px;height:22px}
 #regBell{position:relative}#regBell .rbdot{position:absolute;top:-7px;right:-7px;width:14px;height:14px;background:var(--err);border:2px solid var(--ink)}
 .regpage input[type=search]{border:2px solid var(--ink);background:var(--paper);padding:.25rem .5rem;font-size:16px;border-radius:0;width:100%}
@@ -1020,7 +1024,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <div class="rp-side">
     <!-- maison : retour à l'accueil (v0.84, remplace Close) -->
-    <div class="rp-title"><h2 data-i18n="register"></h2><button class="btn sm iconbtn desk-only" type="button" id="regBell" data-i18n-aria="reminders"></button><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
+    <div class="rp-title"><h2 id="regTitle" aria-label="Inventory"><span class="rtword" id="rtWord"></span><small class="rtver" id="rtVer"></small></h2><button class="btn sm iconbtn desk-only" type="button" id="regBell" data-i18n-aria="reminders"></button><button class="btn sm iconbtn viewbtn hidden" type="button" id="viewBtn" data-i18n-aria="viewPick"></button><button class="btn sm iconbtn" type="button" id="regMore" data-i18n-aria="moreMenu"></button><button class="btn sm iconbtn" type="button" data-close id="regHome" data-i18n-aria="home"></button></div>
     <!-- admin : l'équipe dont l'inventaire est affiché, toujours visible (on changeait d'équipe sans s'en rendre compte) -->
     <div class="workfor hidden" id="workFor"><span id="workForTxt"></span><button class="btn sm" type="button" id="workForBtn" data-i18n="change"></button></div>
     <p class="regstat" id="regStat"></p>
@@ -1382,12 +1386,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.51"></script>
-<script src="engine.js?v=1.51"></script>
-<script src="reader.js?v=1.51"></script>
+<script src="mascot.js?v=1.52"></script>
+<script src="engine.js?v=1.52"></script>
+<script src="reader.js?v=1.52"></script>
 <script>
 'use strict';
-const VERSION = 'v1.51';
+const VERSION = 'v1.52';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1628,9 +1632,37 @@ $('sens').oninput = e => { prefs.sens = +e.target.value; $('sensVal').textConten
 // affichage ordinateur / téléphone : réglage propre à l'appareil (prefs, localStorage) ; aussi par l'adresse,
 // ?device=computer ou ?device=phone (pratique en favori)
 { const q = params.get('device'); if (q === 'computer' || q === 'desk'){ prefs.device = 'desk'; savePrefs(); } else if (q === 'phone'){ prefs.device = 'phone'; savePrefs(); } }
+// Titre INVENTORY (v1.52, maquette mockups/inventory.html, variante I serrée) : une image en pixels, fiole au bouchon orange
+// à la place du I, puis « NVENTORY » recopié pixel par pixel de ByteBounce (1 colonne entre les lettres). Un pixel du dessin =
+// un nombre entier de pixels d'écran (3 sur ordinateur, 2 sur téléphone, densité de l'écran comprise) : rien ne peut se décaler.
+function paintTitle(){
+  const el = $('rtWord'); if (!el) return;
+  const V = ['cccc', '.##.', '#..#', '#..#', '#oo#', '#oo#', '#oo#', '####'];
+  const F = ['##..##..##..##..######..##..##..######...####...#####...##..##',
+             '###.##..##..##..##......###.##....##....##..##..##..##..##..##',
+             '######..##..##..####....######....##....##..##..##..##..##..##',
+             '##.###..##..##..##......##.###....##....##..##..#####....####.',
+             '##..##...####...##......##..##....##....##..##..##.##.....##..',
+             '##..##....##....######..##..##....##.....####...##..##....##..'];
+  // colonnes vides entre les lettres : 2 dans la police, 1 ici
+  const keep = []; let run = 0;
+  for (let x = 0; x < F[0].length; x++){ const e = F.every(t => t[x] === '.'); run = e ? run + 1 : 0; if (!e || run <= 1) keep.push(x); }
+  const L = F.map(t => keep.map(x => t[x]).join(''));
+  const H = V.length, W = V[0].length + 1 + L[0].length, dpr = window.devicePixelRatio || 1;
+  const u = Math.max(1, Math.round((document.documentElement.classList.contains('desk') ? 3 : 2) * dpr)) / dpr;
+  const col = { '#': '#1A1A1A', o: '#7FB3DA', c: '#E8812F' };
+  let r = '';
+  V.forEach((row, y) => [...row].forEach((ch, x) => { if (col[ch]) r += '<rect x="' + x + '" y="' + y + '" width="1" height="1" fill="' + col[ch] + '"/>'; }));
+  L.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') r += '<rect x="' + (V[0].length + 1 + x) + '" y="' + (H - 6 + y) + '" width="1" height="1" fill="#1A1A1A"/>'; }));
+  el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * u + '" height="' + H * u + '" shape-rendering="crispEdges" aria-hidden="true">' + r + '</svg>';
+  const v = $('rtVer'); if (v) v.textContent = '© AbScanner ' + VERSION;
+}
+// la densité change (zoom du navigateur, fenêtre passée sur un autre écran) : redessiner
+addEventListener('resize', () => paintTitle());
 function applyDevice(){
   const d = prefs.device || 'auto', desk = d === 'desk' || (d === 'auto' && matchMedia('(hover:hover) and (pointer:fine)').matches);
   document.documentElement.classList.toggle('desk', desk);
+  paintTitle();
   document.querySelectorAll('#devRow [data-dev]').forEach(b => b.classList.toggle('primary', b.dataset.dev === d));
 }
 document.querySelectorAll('#devRow [data-dev]').forEach(b => b.onclick = () => { prefs.device = b.dataset.dev; savePrefs(); applyDevice(); });
@@ -3217,13 +3249,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.51"></script>
-<script src="inventory.js?v=1.51"></script>
-<script src="sync.js?v=1.51"></script>
-<script src="verify.js?v=1.51"></script>
-<script src="citations.js?v=1.51"></script>
-<script src="reorg.js?v=1.51"></script>
-<script src="fill.js?v=1.51"></script>
-<script src="boxlabel.js?v=1.51"></script>
+<script src="boxes.js?v=1.52"></script>
+<script src="inventory.js?v=1.52"></script>
+<script src="sync.js?v=1.52"></script>
+<script src="verify.js?v=1.52"></script>
+<script src="citations.js?v=1.52"></script>
+<script src="reorg.js?v=1.52"></script>
+<script src="fill.js?v=1.52"></script>
+<script src="boxlabel.js?v=1.52"></script>
 </body>
 </html>
