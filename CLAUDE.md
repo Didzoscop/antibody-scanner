@@ -816,6 +816,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.56** : tutoriel : plus de bascule PC / téléphone (captures d'ordinateur seulement ; `tuto/ph_*` supprimées), texte et sommaire plus grands. Étape 1 : schéma de pose `tuto/holder.svg` (vue de côté et de dessus d'après le STL du support : téléphone debout en paysage dans la pince, écran vers soi, objectifs du côté du bras, vers le slot ; inséré par fetch pour prendre la police). Étapes 2 et 4 : photo réelle de la fiole dans le slot (`tuto/slot.jpg`, photo de l'utilisateur recadrée) avec surimpression SVG (`TUTO_OVER` : cadre pointillé et coins ; flèches de rotation). `tuto/pc_inventory.jpg` = capture de l'inventaire réel de l'utilisateur (n'est plus refaite par `tools/tuto-shots.js`, qui ne fait plus que pc_box, pc_review, pc_label).
 
+- **v1.57** : tutoriel : 12 étapes (12 = Reminders, capture `tuto/pc_reminders.jpg`) ; étape 10 : page à deux boîtes (`tuto/pc_fill.jpg`, remplissage d'une New box depuis Box 1) ; `pc_box.jpg` refaite en 1920 × 960 (la grille se règle sur la largeur de la colonne du milieu : en 1280 elle paraissait toute petite). `tools/tuto-shots.js` crée aussi une boîte vide, des rappels et fait ces captures. Maquettes du schéma 3D au trait : `mockups/schema3d.html` (vues tirées du STL du support, lignes cachées retirées par z-buffer ; B = depuis la fiole, variantes pixel art B2–B4).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

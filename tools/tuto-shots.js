@@ -21,6 +21,7 @@ const SEED = String.raw`(async () => {
   store.set('rooms', [{ name: '2.21 Lung Lab' }, { name: '2.24 GC Lab' }]);
   store.set('boxes', [{ id: 'TB1', name: 'Box 1', room: '2.21 Lung Lab', layout: { rows: 9, cols: 9, merges: [], preset: '9 × 9' }, created: Date.now() },
     { id: 'TB2', name: 'Box 2', room: '2.21 Lung Lab', layout: { rows: 9, cols: 9, merges: [], preset: '9 × 9' }, created: Date.now() },
+    { id: 'TB4', name: 'New box', room: '2.24 GC Lab', layout: { rows: 9, cols: 9, merges: [], preset: '9 × 9' }, created: Date.now() },
     { id: 'TB3', name: 'Cold box', room: '2.24 GC Lab', layout: { rows: 9, cols: 9, merges: [], preset: '9 × 9' }, created: Date.now() }]);
   const sure = { reactivity: 'sure', marker: 'sure', fluor: 'sure', clone: 'sure', cat: 'sure', lot: 'sure', maker: 'sure', exp: 'sure' };
   const V = [['CD4','BV421','GK1.5','100443','BioLegend'],['CD8a','BV510','53-6.7','100752','BioLegend'],['CD3e','FITC','145-2C11','553061','BD'],['CD19','PE','6D5','115508','BioLegend'],
@@ -41,6 +42,8 @@ const SEED = String.raw`(async () => {
   const f = { reactivity: 'Mouse', marker: 'Siglec-F', fluor: 'Alexa Fluor 647', clone: 'E50-2440', cat: '562680', lot: '6089689', maker: 'BD', exp: '2020-04-30' };
   await DB.add({ date: Date.now(), read: true, blob, fields: f, auto: { ...f }, conf: { ...sure, lot: 'unsure' }, box: 'TB1', boxName: 'Box 1', pos: 'C3', sig1: 1,
     verify: { state: 'confirmed', exact: true, sig: sig(f), at: Date.now(), ver: 6, ref: { rrid: 'AB_2737836', name: 'BD Alexa Fluor 647 Rat Anti-Mouse Siglec-F', vendor: 'BD Biosciences', cat: '562680', target: 'Siglec-F', conj: 'Alexa Fluor 647', clone: 'E50-2440' }, m: { marker: true, fluor: true, cat: true, clone: true } } });
+  const all = await DB.allRaw(), key = m => Inventory.keyOf(all.find(r => r.fields.marker === m));
+  store.set('reminders', { [key('CD4')]: { threshold: 0, label: 'CD4 · BV421' }, [key('CD19')]: { threshold: 1, label: 'CD19 · PE' }, [key('Foxp3')]: { threshold: 3, label: 'Foxp3 · PE' } });
   return 'seeded';
 })()`;
 const W = ms => 'new Promise(r => setTimeout(r, ' + ms + '))';
@@ -60,12 +63,18 @@ const rect = sel => `(() => { const r = document.querySelector(${JSON.stringify(
   await send('Page.enable'); await send('Runtime.enable');
 
   if (ONLY === "all" || ONLY === "pc"){
-  await view(1280, 800, 1, false);
+  await view(1440, 860, 1, false);
   await go('?device=computer');
   console.log(await ev(SEED));
   await go('?device=computer');
   await ev(openInv('scans')); // pc_inventory.jpg : capture de l'utilisateur (vraies fioles), pas refaite ici
-  await ev(openBox); await shot('pc_box.jpg');
+  await view(1920, 960, 1, false); await ev(openBox); await ev(`(async () => { dispatchEvent(new Event('resize')); await ${W(800)}; return 1; })()`); await shot('pc_box.jpg'); await view(1440, 860, 1, false);
+  await ev(`(async () => { closeSheets(); openSheet('sheetRegister'); await ${W(300)}; await Fill.open('TB4'); await ${W(700)};
+    const pick = (side, pos) => document.querySelector('#' + side + ' [data-pos="' + pos + '"]');
+    for (const [a, b] of [['A1', 'A1'], ['A2', 'A2'], ['B3', 'A3'], ['B1', 'A4']]){ const x = pick('flSrcGrid', a), y = pick('flNewGrid', b); if (x && y){ x.click(); await ${W(200)}; y.click(); await ${W(250)}; } }
+    return 1; })()`); await shot('pc_fill.jpg');
+  await ev(`(async () => { $('fillPage').classList.remove('open'); $('btnBell').click(); await ${W(800)}; return 1; })()`); await shot('pc_reminders.jpg', { x: 0, y: 0, width: 1440, height: 290 });
+  await ev(`(async () => { $('remPage').classList.remove('open'); closeSheets(); openSheet('sheetRegister'); await ${W(400)}; return 1; })()`);
   await ev(openSig); await shot('pc_review.jpg');
   await ev(closeDlg); await ev(openLabel); await shot('pc_label.jpg');
   await ev(closeDlg);

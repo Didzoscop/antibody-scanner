@@ -1438,12 +1438,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.56"></script>
-<script src="engine.js?v=1.56"></script>
-<script src="reader.js?v=1.56"></script>
+<script src="mascot.js?v=1.57"></script>
+<script src="engine.js?v=1.57"></script>
+<script src="reader.js?v=1.57"></script>
 <script>
 'use strict';
-const VERSION = 'v1.56';
+const VERSION = 'v1.57';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1590,8 +1590,8 @@ const I18N = {
     tu7t: "Review", tu7b: "Vials that are not sure go to <b>to review</b> (orange), with the reason written in clear. Open <b>Inventory → Review</b>: compare the orange fields with the label picture, fix what is wrong, then tap <b>Checked</b>.",
     tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with the ⋯ button.",
     tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>+ New box</b> can be filled with vials from other boxes.",
-    tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>.",
-    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.",
+    tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>bell</b> (home screen and Inventory) gets a red dot and the <b>Reminders</b> page lists it in red, so you reorder in time.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1759,7 +1759,7 @@ $('btnSettings').onclick = () => openSheet('sheetSettings');
 // [icône, image, surimpression] par étape (v1.56) : captures d'ordinateur seulement (tools/tuto-shots.js ; pc_inventory.jpg
 // et slot.jpg = captures de l'utilisateur), schéma de pose tuto/holder.svg inséré dans la page (police de l'app)
 const TUTO = [['box', 'svg:tuto/holder.svg'], ['vial', 'tuto/slot.jpg', 'frame'], ['review', ''], ['reread', 'tuto/slot.jpg', 'turn'],
-  ['swap', ''], ['check', 'tuto/flat.png'], ['hand', 'tuto/pc_review.jpg'], ['home', 'tuto/pc_inventory.jpg'], ['box', 'tuto/pc_box.jpg'], ['swap', ''], ['print', 'tuto/pc_label.jpg']];
+  ['swap', ''], ['check', 'tuto/flat.png'], ['hand', 'tuto/pc_review.jpg'], ['home', 'tuto/pc_inventory.jpg'], ['box', 'tuto/pc_box.jpg'], ['swap', 'tuto/pc_fill.jpg'], ['print', 'tuto/pc_label.jpg'], ['bell', 'tuto/pc_reminders.jpg']];
 // surimpressions sur la photo du socle (900 × 769) : cadre sur la fenêtre, flèches de rotation
 const TUTO_OVER = {
   frame: '<rect x="362" y="200" width="90" height="252" fill="none" stroke="#E8812F" stroke-width="7" stroke-dasharray="18 10"/>'
@@ -3352,13 +3352,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.56"></script>
-<script src="inventory.js?v=1.56"></script>
-<script src="sync.js?v=1.56"></script>
-<script src="verify.js?v=1.56"></script>
-<script src="citations.js?v=1.56"></script>
-<script src="reorg.js?v=1.56"></script>
-<script src="fill.js?v=1.56"></script>
-<script src="boxlabel.js?v=1.56"></script>
+<script src="boxes.js?v=1.57"></script>
+<script src="inventory.js?v=1.57"></script>
+<script src="sync.js?v=1.57"></script>
+<script src="verify.js?v=1.57"></script>
+<script src="citations.js?v=1.57"></script>
+<script src="reorg.js?v=1.57"></script>
+<script src="fill.js?v=1.57"></script>
+<script src="boxlabel.js?v=1.57"></script>
 </body>
 </html>
