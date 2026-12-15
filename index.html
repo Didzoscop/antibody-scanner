@@ -277,7 +277,8 @@ html:not(.desk) .fiche .fbar .fsp{display:none}
 .tulist img{display:block;max-width:100%;height:auto;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--bg)}
 .tulist .tufig{position:relative;display:inline-block;max-width:min(100%,560px)}.tulist .tufig img{max-width:100%}
 .tulist .tufig svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);pointer-events:none}
-.tulist .tudraw{max-width:540px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);padding:.4rem}.tulist .tudraw svg{display:block;width:100%;height:auto}
+.tulist .tudraws{display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-start}.tudraws .tudraw{flex:1 1 300px}
+.tudraw{max-width:540px;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--paper);padding:.4rem}.tulist .tudraw svg{display:block;width:100%;height:auto}
 @media (orientation:portrait){
   .tutopage{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow:auto}
   .tutopage .tuart{overflow:visible}.tutopage .tutoc{display:none}
@@ -1439,12 +1440,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.59"></script>
-<script src="engine.js?v=1.59"></script>
-<script src="reader.js?v=1.59"></script>
+<script src="mascot.js?v=1.60"></script>
+<script src="engine.js?v=1.60"></script>
+<script src="reader.js?v=1.60"></script>
 <script>
 'use strict';
-const VERSION = 'v1.59';
+const VERSION = 'v1.60';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1759,7 +1760,7 @@ $('btnSettings').onclick = () => openSheet('sheetSettings');
 // tutoriel (v1.53) : textes dans I18N.en (tu1t / tu1b …), mots clés en gras (HTML écrit par nous, pas de saisie)
 // [icône, image, surimpression] par étape (v1.56) : captures d'ordinateur seulement (tools/tuto-shots.js ; pc_inventory.jpg
 // et slot.jpg = captures de l'utilisateur), schéma de pose tuto/holder.svg inséré dans la page (police de l'app)
-const TUTO = [['box', 'svg:tuto/holder.svg'], ['vial', 'tuto/slot.jpg', 'frame'], ['review', ''], ['reread', 'tuto/slot.jpg', 'turn'],
+const TUTO = [['box', 'svg:tuto/holder.svg|tuto/holder_wrong.svg'], ['vial', 'tuto/slot.jpg', 'frame'], ['review', ''], ['reread', 'tuto/slot.jpg', 'turn'],
   ['swap', ''], ['check', 'tuto/flat.png'], ['hand', 'tuto/pc_review.jpg'], ['home', 'tuto/pc_inventory.jpg'], ['box', 'tuto/pc_box.jpg'], ['swap', 'tuto/pc_fill.jpg'], ['print', 'tuto/pc_label.jpg'], ['bell', 'tuto/pc_reminders.jpg']];
 // surimpressions sur la photo du socle (900 × 769) : cadre sur la fenêtre, flèches de rotation
 const TUTO_OVER = {
@@ -1775,7 +1776,7 @@ let tutoSvg = {};
 function drawTuto(){
   $('tuList').innerHTML = TUTO.map(([ic, img, over], i) => {
     let fig = '';
-    if (img.startsWith('svg:')) fig = '<figure><div class="tudraw" data-svg="' + img.slice(4) + '">' + (tutoSvg[img.slice(4)] || '') + '</div></figure>';
+    if (img.startsWith('svg:')) fig = '<figure class="tudraws">' + img.slice(4).split('|').map(u => '<div class="tudraw" data-svg="' + u + '">' + (tutoSvg[u] || '') + '</div>').join('') + '</figure>';
     else if (img && over) fig = '<figure><div class="tufig"><img src="' + img + '?v=' + VERSION + '" alt="" loading="lazy"><svg viewBox="0 0 900 769" preserveAspectRatio="none">' + TUTO_OVER[over] + '</svg></div></figure>';
     else if (img) fig = '<figure><img src="' + img + '?v=' + VERSION + '" alt="" loading="lazy"></figure>';
     return '<li id="tuS' + (i + 1) + '"><span class="tun">' + (i + 1) + '</span><h3>' + (ICON[ic] || '') + '<span>' + t('tu' + (i + 1) + 't') + '</span></h3><p>' + tuIcons(t('tu' + (i + 1) + 'b')) + '</p>' + fig + '</li>';
@@ -3354,13 +3355,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.59"></script>
-<script src="inventory.js?v=1.59"></script>
-<script src="sync.js?v=1.59"></script>
-<script src="verify.js?v=1.59"></script>
-<script src="citations.js?v=1.59"></script>
-<script src="reorg.js?v=1.59"></script>
-<script src="fill.js?v=1.59"></script>
-<script src="boxlabel.js?v=1.59"></script>
+<script src="boxes.js?v=1.60"></script>
+<script src="inventory.js?v=1.60"></script>
+<script src="sync.js?v=1.60"></script>
+<script src="verify.js?v=1.60"></script>
+<script src="citations.js?v=1.60"></script>
+<script src="reorg.js?v=1.60"></script>
+<script src="fill.js?v=1.60"></script>
+<script src="boxlabel.js?v=1.60"></script>
 </body>
 </html>
