@@ -875,6 +875,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.70** : fenêtre Cytomix : le bouton du fichier .cytomix s'appelle simplement « Open in Cytomix » (`cmFile`).
 
+- **v1.71** : couleurs des boîtes : 12 pastels distincts (`BOX_COL` : rose, pêche, beurre, citron vert, menthe, eau, pervenche, lavande, orchidée, sable, sauge, ardoise ; pas de bleu proche du fond) ; le choix ne propose que les couleurs qu'aucune autre boîte de l'équipe n'a déjà (toutes si elles sont toutes prises ; la couleur actuelle de la boîte reste proposée).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

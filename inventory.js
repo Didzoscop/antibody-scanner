@@ -55,7 +55,8 @@ function row(list, title, l2, l3, onClick, img, icon = 'pen'){
 }
 // Pièces (v1.38) : une couleur pastel par pièce, tirée de son nom (la même partout et sur tous les appareils), un
 // en-tête par pièce dans l'onglet Boxes, et un filtre « toutes les pièces / une pièce » gardé sur l'appareil.
-const BOX_COL = ['#F7E39A', '#C8E6B5', '#BFD9F2', '#F5C6D6', '#D9CCF2', '#F7CFA8', '#B9E2D8', '#F2B8B5', '#E0E5A6', '#E8D7BE', '#9FC5E8', '#E8A0A0'];   // couleurs des boîtes (v1.64)
+// couleurs des boîtes (v1.64 ; v1.71 : 12 pastels bien distincts, tour du cercle des couleurs, aucun proche du bleu du fond)
+const BOX_COL = ['#F9D3D0', '#FBDDBF', '#FDF0B5', '#E4F1BF', '#C8EBCF', '#BDE7E1', '#CCD6F7', '#DED0F6', '#F3CCEA', '#EBDCC6', '#D5E3CF', '#D9DEE6'];
 const ROOM_COL = ['#F7E39A', '#C8E6B5', '#BFD9F2', '#F5C6D6', '#D9CCF2', '#F7CFA8', '#B9E2D8', '#F2B8B5', '#E0E5A6', '#E8D7BE'];   // 10 pastels bien distincts
 const roomOf = b => (b.room || '').trim();
 const roomHash = r => { let h = 2166136261; for (const c of r.toLowerCase()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % ROOM_COL.length; };
@@ -247,7 +248,11 @@ async function renderBox(list, recs, b){
   const tools = li.querySelector('.bv-tools'), hint = li.querySelector('.bv-hint'), mgok = li.querySelector('.bv-mgok');
   let pickCol = b.color || '';
   const paintCols = () => { const w = li.querySelector('.bv-colors'); w.innerHTML = '<span class="bvc-l"></span>'; w.firstChild.textContent = t('boxColor');
-    for (const c of ['', ...BOX_COL]){ const k = document.createElement('button'); k.type = 'button'; k.className = 'bvc' + (c === pickCol ? ' on' : '') + (c ? '' : ' none');
+    // v1.71 : seulement les couleurs qu'aucune autre boîte de l'équipe n'a (toutes si elles sont toutes prises)
+    const tid = window.Sync ? Sync.tidOf(b) : '', taken = new Set(Boxes.list().filter(x => x.id !== b.id && x.color && (!window.Sync || Sync.tidOf(x) === tid)).map(x => x.color.toUpperCase()));
+    const free = BOX_COL.filter(c => !taken.has(c) || c === pickCol), shown = free.length ? free : BOX_COL;
+    if (pickCol && !shown.includes(pickCol)) shown.push(pickCol);
+    for (const c of ['', ...shown]){ const k = document.createElement('button'); k.type = 'button'; k.className = 'bvc' + (c === pickCol ? ' on' : '') + (c ? '' : ' none');
       if (c) k.style.background = c; k.title = k.ariaLabel = c || t('boxColorNone'); k.onclick = () => { pickCol = c; paintCols(); }; w.append(k); } };
   const openEdit = () => { pickCol = b.color || ''; paintCols(); ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); Boxes.bindRoomBtn(li.querySelector('.bv-roompick'), ri, () => window.Sync && Sync.tidOf(b)); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
   li.querySelector('.bv-pen').onclick = () => { editBox = b.id; gridMode = null; openEdit(); ni.focus(); };
