@@ -20,8 +20,14 @@ h1{font-size:1.6rem;margin:0 0 18px;letter-spacing:.08em}
 .facts{display:flex;justify-content:space-between;margin-top:10px;border:2px solid var(--ink);background:var(--paper);padding:6px 8px;font-size:.75rem}
 .facts b{font-size:1.1rem;display:block}
 .card{border:2px solid var(--ink);background:var(--paper);padding:8px 6px 6px}
+.quad{gap:8px}.q{border:2px solid var(--ink);background:var(--paper);padding:6px 2px 6px;display:flex;flex-direction:column;align-items:center}
+.q .sub{font-size:.62rem;color:var(--muted);margin-top:3px;text-align:center;display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.dot{width:8px;height:8px;display:inline-block;border:1.5px solid var(--ink)}
+.fav{display:grid;grid-template-columns:22px auto 1fr auto;gap:6px;align-items:center;border:2px solid var(--ink);background:var(--paper);padding:5px 8px;margin-top:8px;font-size:.75rem}
+.fav .ic{font-size:1rem;text-align:center}.fav b{font-size:.95rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fav em{font-style:normal;color:var(--muted)}
+.sq{width:14px;height:14px;display:inline-block;border:2px solid var(--ink);vertical-align:middle}
 </style></head><body>
-<h1>STATISTICS : 4 COMPTEURS (colonne de 300 px)</h1>
+<h1>STATISTICS (colonne de 300 px)</h1>
 <div class="wrap" id="wrap"></div>
 <script>
 // jauge en arc de 240° (compteur) : zones de couleur facultatives, aiguille, graduations
@@ -52,14 +58,18 @@ const mk = [
  ['C · Quatre compteurs à aiguille', '2 × 2 petits compteurs à aiguille et zones de couleur, comme un tableau de bord.',
   `<h4>Statistics</h4><div class="grid2">${G(.62, 140, '62 %', 'box space', { zones: RYG, needle: true, ticks: true })}${G(.94, 140, '94 %', 'approved', { zones: [[0, .7, '#D64545'], [.7, .9, '#F2B640'], [.9, 1, '#5BBF6A']], needle: true, ticks: true })}${G(.86, 140, '86 %', 'in date', { zones: [[0, .7, '#D64545'], [.7, .9, '#F2B640'], [.9, 1, '#5BBF6A']], needle: true, ticks: true })}${G(.25, 140, '2 / 8', 'reminders low', { zones: [[0, .2, '#5BBF6A'], [.2, .5, '#F2B640'], [.5, 1, '#D64545']], needle: true, ticks: true })}</div>`]
 ];
-const C = [
- [.62, '62 %', '1 · box space', '#1A1A1A'], [.94, '94 %', '2 · approved', '#5BBF6A'], [.86, '86 %', '3 · in date', '#4F86C6'], [.75, '6 / 8', '4 · reminders OK', '#E8812F'],
- [.71, '71 %', '5 · with RRID', '#8E6CC9'], [.40, '40 %', '6 · used this year', '#D64545'], [.88, '88 %', '7 · in a box', '#2E9C8F'], [.55, '55 %', '8 · lasers covered', '#6B4FB8']];
-mk.unshift(['A4 · Quatre compteurs', 'La proposition : 1 à 4 de la liste ci-contre, sur une ligne.',
-  '<h4>Statistics</h4><div class="row4">' + C.slice(0, 4).map(c => G(c[0], 72, c[1], c[2].replace(/^\d · /, ''), { col: c[3] })).join('') + '</div>']);
-mk.splice(1, 0, ['Idées (8)', 'Chaque compteur possible, numéroté. On en garde 4.',
-  '<h4>Candidates</h4><div class="row4">' + C.map(c => G(c[0], 120, c[1], c[2], { col: c[3] })).join('') + '</div>']);
-mk.length = 2;
-document.getElementById('wrap').innerHTML = mk.map(([t, d, h], i) => `<div class="mk${i ? ' cands' : ''}"><h2>${t}</h2><p>${d}</p><div class="side">${h}</div></div>`).join('');
+// v2 : 4 jauges en carré + 2 lignes (fournisseur et laser favoris)
+const sub = (txt, col) => '<div class="sub"' + (col ? ' style="color:' + col + '"' : '') + '>' + txt + '</div>';
+const Q = (pct, val, lab, o, extra) => '<div class="q">' + G(pct, 128, val, lab, o) + (extra || '') + '</div>';
+const dot = c => '<i class="dot" style="background:' + c + '"></i>';
+const quad = '<div class="grid2 quad">'
+  + Q(.86, '86 %', 'in date', { zones: [[0, .06, '#D64545'], [.06, .92, '#5BBF6A'], [.92, 1, '#B7C0C8']] }, sub(dot('#D64545') + '14 expired ' + dot('#B7C0C8') + '19 no date'))
+  + Q(.05, '18', 'consumed in 2026', { col: '#E8812F' }, sub('5 % of the stock'))
+  + Q(.75, '6 / 8', 'reminders OK', { col: '#5BBF6A' }, sub('2 to reorder', '#D64545'))
+  + Q(.88, '128', 'antibodies', { col: '#4F86C6' }, sub('112 in stock · 320 vials'))
+  + '</div>'
+  + '<div class="fav"><span class="ic">★</span><span>Favourite supplier</span><b>BioLegend</b><em>42 %</em></div>'
+  + '<div class="fav"><span class="ic"><i class="sq" style="background:#3D5BD9"></i></span><span>Favourite laser</span><b>Violet</b><em>31 %</em></div>';
+document.getElementById('wrap').innerHTML = '<div class="mk"><h2>4 jauges en carré + 2 lignes</h2><p>Colonne de gauche de l’inventaire, sous la recherche. Survol d’une jauge : le détail.</p><div class="side"><h4>Statistics</h4>' + quad + '</div></div>';
 </script>
 </body></html>
