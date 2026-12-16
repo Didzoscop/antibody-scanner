@@ -873,6 +873,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.69** : panels : équipe affichée (« Team: X », `.ctteam`, `teamName` d'après `Sync.tidOf` et `Sync.teams`) dans la liste et sur la page du panel, pour tout le monde (rien hors connexion). Les panels sont propres à l'équipe (kind 'citation' dans META), comme les boîtes. Admin : « Change team… » (`changeTeam` → `Sync.movePanel` : ligne écrite dans la nouvelle équipe, supprimée dans l'ancienne ; les fioles ne bougent pas ; journal panel-team). Testé avec des équipes simulées ; pas testé connecté.
 
+- **v1.70** : fenêtre Cytomix : le bouton du fichier .cytomix s'appelle simplement « Open in Cytomix » (`cmFile`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
