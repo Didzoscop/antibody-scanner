@@ -586,6 +586,21 @@ async function moveBox(boxId, toId){
   return true;
 }
 
+// Déplacer un panel vers une autre équipe (admin, v1.69) : ligne écrite dans la nouvelle équipe, suppression notée dans
+// l'ancienne (ses appareils le retirent à leur synchronisation). Les fioles du panel ne bougent pas.
+async function movePanel(id, toId){
+  if (!ALL() || !toId) return false;
+  await flush();
+  const c = (store.get('citations', []) || []).find(x => x.id === id); if (!c) return false;
+  const from = tidOf(c); if (from === toId) return false;
+  const at = iso(Date.now()), data = { ...c, team_id: toId };
+  await upsert([{ team_id: toId, kind: 'citation', id, data, deleted: false, updated_at: at, updated_by: user }]);
+  await upsert([{ team_id: from, kind: 'citation', id, data: {}, deleted: true, updated_at: at, updated_by: user }]);
+  rawSet('citations', (store.get('citations', []) || []).map(x => x.id === id ? data : x));
+  log('panel-team', c.name, { to: (teams.find(x => x.id === toId) || {}).name || toId });
+  return true;
+}
+
 /* ---------- Équipes (Admin) ---------- */
 // Un compte se crée avec un client à part (sans session), pour que l'admin reste connecté. Changer un mot de passe =
 // nouveau compte relié à la même équipe (l'app n'a pas la clé de service qui permettrait de le modifier directement).
@@ -825,7 +840,7 @@ $('tmClose').onclick = () => $('teamsPage').classList.remove('open');
 /* ---------- Démarrage ---------- */
 // appel d'une fonction de la base (verify.js : ab_lookup)
 async function rpc(name, args){ await lib(); const { data, error } = await sb.rpc(name, args); if (error) throw error; return data || []; }
-window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, backupAll, switchTeam, moveBox, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL() && !store.get('viewAs', ''); }, get realAll(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
+window.Sync = { syncNow, log, rpc, fetchImage, loadFluors, backupAll, switchTeam, moveBox, movePanel, loadTeams, allBoxes, restoreAll, retag, tidOf, get all(){ return ALL() && !store.get('viewAs', ''); }, get realAll(){ return ALL(); }, get teams(){ return teams; }, get team(){ return team; }, get user(){ return user; } };
 renderAccount();
 if (!team && !store.get('offline', false)) showLogin();
 // v0.66 : réparation unique — le démarrage de la v0.64 a pu effacer des fioles juste reçues en notant pourtant « tout

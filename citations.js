@@ -23,6 +23,7 @@ let openId = null, lastOpen = null, verAsked = null;
 let draft = null, shownN = null;
 const verOf = (c, n) => (c.versions || []).find(v => v.n === n);
 const idsShown = c => draft && draft.id === c.id ? draft.ids : shownN != null && verOf(c, shownN) ? verOf(c, shownN).ids || [] : c.ids || [];
+const teamName = c => { if (!window.Sync || !Sync.teams) return ''; const id = Sync.tidOf(c); return (Sync.teams.find(x => x.id === id) || {}).name || ''; };   // v1.69
 const curN = c => (c.versions || []).reduce((m, v) => Math.max(m, v.n), 0) + 1;   // numéro de la version en cours
 
 /* ---------- Onglet : listes, puis une liste ---------- */
@@ -42,7 +43,8 @@ function render(list, recs){
     const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'rrow';
     b.innerHTML = '<i class="noimg" aria-hidden="true">' + ICON.review + '</i><div><b></b><span class="l2"></span><span class="l3"></span></div>';
     b.querySelector('b').textContent = x.name || t('citeUntitled');
-    b.querySelector('.l2').textContent = t('citeBy', { d: dateOnly(x.date || Date.now()), s: x.by || '?' }) + (admin && tname(Sync.tidOf(x)) ? ' · ' + tname(Sync.tidOf(x)) : '');
+    b.querySelector('.l2').textContent = t('citeBy', { d: dateOnly(x.date || Date.now()), s: x.by || '?' }); void admin; void tname;
+    const tn = teamName(x); if (tn){ const tg = document.createElement('span'); tg.className = 'ctteam'; tg.textContent = t('pnTeam', { s: tn }); b.querySelector('div').append(tg); }
     b.querySelector('.l3').textContent = t('citeN', { n: (x.ids || []).length });
     b.onclick = () => { openId = x.id; renderRegister(); };
     li.append(b); list.append(li);
@@ -63,6 +65,11 @@ function renderList(list, recs, c){
   const del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm iconbtn danger'; del.innerHTML = ICON.trash; del.title = del.ariaLabel = t('citeDelete'); del.onclick = () => remove(c.id);
   const meta = document.createElement('p'); meta.className = 'ctmeta';
   meta.innerHTML = t('citeMeta', { d: '<b></b>', s: '<b></b>' }); const bb = meta.querySelectorAll('b'); bb[0].textContent = dateOnly(c.date || Date.now()); bb[1].textContent = c.by || '?';
+  const tn = teamName(c);
+  if (tn){ const tg = document.createElement('span'); tg.className = 'ctteam'; tg.textContent = t('pnTeam', { s: tn }); meta.append(' ', tg); }
+  if (window.Sync && Sync.all && Sync.teams && Sync.teams.length > 1){
+    const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'btn sm'; tb.textContent = t('pnTeamChange'); tb.onclick = () => changeTeam(c.id); meta.append(' ', tb);
+  }
   // versions (v1.64) : « Save version » garde la liste telle quelle ; choisir une version la rétablit (la liste en cours
   // est d'abord gardée comme version, rien n'est perdu)
   const vers = (c.versions || []).slice().sort((a, b) => b.n - a.n);
@@ -143,6 +150,16 @@ async function rename(id){
 }
 // Confirm (v1.67) : nom et liste écrits ensemble ; si la liste a changé (et n'était pas vide), on demande nouvelle version
 // (nom facultatif) ou mise à jour de la version en cours
+// Admin (v1.69) : changer l'équipe d'un panel
+async function changeTeam(id){
+  const c = lists().find(x => x.id === id); if (!c || !window.Sync || !Sync.all) return;
+  const cur = Sync.tidOf(c);
+  const to = await choose({ title: t('pnTeamChange'), text: t('pnTeamAsk', { s: c.name || t('citeUntitled') }),
+    options: Sync.teams.filter(x => !x.is_admin || x.id === cur).map(x => ({ label: x.name + (x.id === cur ? ' ✓' : ''), value: x.id, primary: x.id === cur })) });
+  if (!to || to === cur) return;
+  try { if (await Sync.movePanel(id, to)){ toast(t('pnTeamDone', { s: (Sync.teams.find(x => x.id === to) || {}).name || '' })); renderRegister(); } }
+  catch (e){ toast(t('pnTeamErr')); }
+}
 async function confirmEdit(id){
   const c = lists().find(x => x.id === id); if (!c || !draft || draft.id !== id) return;
   const name = draft.name.trim() || c.name || t('citeUntitled'), ids = draft.ids, old = c.ids || [];
