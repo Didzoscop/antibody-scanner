@@ -847,6 +847,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   - Testé hors connexion : 2 boîtes partagées 9 × 9, panel de 6 fioles → PDF carré de 2 pages ; xlsx ouvert dans Excel ; versions ;
     couleur de boîte. Pas testé connecté.
 
+- **v1.65 — fichier .cytomix** : le bouton Cytomix demande le format (`store cmxFmt`) : **.cytomix** (défaut) = fichier de sauvegarde de
+  Cytomix (JSON `cmx_version` 2 : `save_name`, `instrument` = cytomètre des Réglages, mêmes clés qu'AbScanner, `rows` [{marker, fluoro}],
+  le reste = valeurs d'une sauvegarde vide ; `cmxFile`) ou Excel. Fluorochrome sous son nom Cytomix (`fluoInfo(…).name` = nom de la table
+  des fluorochromes, qui vient de Cytomix : Alexa Fluor 647 → AF647, PE/Cyanine7 → PE-Cy7). Cytomix est ouvert avec le panel dans l'adresse :
+  `#cmx=<base64url du JSON réduit {cmx_version, save_name, instrument, rows}>` (UTF-8). Cytomix ne le lit pas encore (à faire côté
+  Atlascope, demandé à l'utilisateur) ; le # survit à la redirection vers la connexion (auth.getatlascope.com).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

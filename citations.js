@@ -386,16 +386,46 @@ function cytomixRows(groups){
   return [head, ...groups.map(g => { const f = g.f || {}, p = typeof fluoInfo === 'function' && f.fluor ? fluoInfo(f.fluor) : null, ch = p && p.peak || '';
     return [f.marker || '', f.fluor || '', (ch.match(/^[A-Z]+/) || [''])[0], ch, f.clone || '', f.maker || '', f.cat || '']; })];
 }
+// fichier de sauvegarde de Cytomix (.cytomix, JSON, cmx_version 2) : panel (marqueur + fluorochrome sous son nom Cytomix, tiré de
+// la table des fluorochromes qui vient de Cytomix) et cytomètre des Réglages (mêmes clés : aurora_5l…) ; le reste = valeurs par défaut
+// d'une sauvegarde vide de Cytomix
+function cmxFile(name, groups){
+  const tit = () => ({ ab: '', clone: '', startDil: '50', factor: '2', points: '6', volPerWell: '100', deadVolUL: '10', mode: 'dilution', stockUgMl: '200', chosen: null, kind: 'serial', custom: '', reps: '1', spareUL: '0', minPipUL: '1' });
+  return {
+    cmx_version: 2, save_name: name, instrument: (typeof cyto === 'function' && cyto()) || 'aurora_5l',
+    rows: groups.map(g => { const f = g.f || {}, p = f.fluor && typeof fluoInfo === 'function' ? fluoInfo(f.fluor) : null; return { marker: f.marker || '', fluoro: (p && p.name) || f.fluor || '' }; }),
+    mix: { tests: '8', volTest: '100', surplusPct: '0', rows: [], fixed: [], fmoTests: '1', bsbDismissed: false, minPipUL: '0.5', preK: '10',
+      tubes: [{ id: 1, name: 'Master mix', tests: '', volTest: '' }], steps: [{ k: 'mix' }, { k: 'fmoAside' }, { k: 'fmoBack' }, { k: 'separate' }, { k: 'ss' }],
+      sheetCols: {}, ssTests: '1', ssVolTest: '', fmoNames: {}, fmoFromMix: false, sheetSort: 'laser', diluentFirst: true, activeTube: 1 },
+    titration: { ...tit(), archive: [] }, titrations: [tit()], titActive: 0, titArchive: [], titFormat: 'plate', titPos: {},
+    titSheetShow: { tables: true, drawn: true, plan: true },
+    gating: { species: 'Human', study: 'human_phenotyping', steps: [], sel: -1, origin: 'template', note: '', intent: '', stream: '', dropped: [], added: [], unreach: [], selU: null, view: 'plot', readouts: [], fig: {} },
+    report: { title: '', author: '', notes: '', secs: { panel: true, spectra: true, similarity: true, quality: true, gating: true, mix: true, titration: true } }
+  };
+}
 async function cytomix(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r]));
   const groups = cited((c.ids || []).map(u => byUid.get(u)).filter(Boolean)); if (!groups.length){ toast(t('citeEmpty')); return; }
-  const win = window.open('about:blank', '_blank');   // ouvert tout de suite (sinon le navigateur bloque la fenêtre après l'attente)
-  let blob; try { blob = await xlsxBlob(cytomixRows(groups)); } catch (e){ if (win) win.close(); toast(t('pfErr')); return; }
-  await giveFile(blob, (c.name || 'Untitled').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) + ' panel.xlsx');
-  if (win) win.location = CYTOMIX; else window.open(CYTOMIX, '_blank');
-  toast(t('cmDone')); log('panel-cytomix', c.name, { n: groups.length });
+  const cy = cytoName();
+  const last = store.get('cmxFmt', 'cmx');
+  const fmt = await choose({ title: t('cmBtn'), text: t('cmAsk'), options: [
+    { label: t('cmFile', { s: cy }), value: 'cmx', primary: last === 'cmx' }, { label: t('cmXlsx'), value: 'xlsx', primary: last === 'xlsx' }] });
+  if (!fmt) return; store.set('cmxFmt', fmt);
+  const win = window.open('about:blank', '_blank');   // tout de suite après le clic (sinon le navigateur bloque la fenêtre après l'attente)
+  const base = (c.name || 'Untitled').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60);
+  let blob; try {
+    blob = fmt === 'cmx' ? new Blob([JSON.stringify(cmxFile(c.name || 'Untitled panel', groups), null, 1)], { type: 'application/json' }) : await xlsxBlob(cytomixRows(groups));
+  } catch (e){ if (win) win.close(); toast(t('pfErr')); return; }
+  await giveFile(blob, base + (fmt === 'cmx' ? '.cytomix' : ' panel.xlsx'));
+  // le panel voyage aussi dans l'adresse (#cmx=…, base64url du JSON réduit : cmx_version, save_name, instrument, rows) : après le # rien
+  // n'est envoyé au serveur ; Cytomix l'ignore tant qu'il ne sait pas le lire, et l'ouvrira tout seul le jour où il le saura
+  const cf = cmxFile(c.name || 'Untitled panel', groups), mini = { cmx_version: cf.cmx_version, save_name: cf.save_name, instrument: cf.instrument, rows: cf.rows };
+  const b64 = btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(mini)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const url = CYTOMIX + '#cmx=' + b64;
+  if (win) win.location = url; else window.open(url, '_blank');
+  toast(t(fmt === 'cmx' ? 'cmDoneF' : 'cmDone')); log('panel-cytomix', c.name, { n: groups.length });
 }
 
-window.Citations = { render, cytomixRows, xlsxBlob, home(){ openId = null; }, cited, fill, text, PRESETS };
+window.Citations = { render, cytomixRows, xlsxBlob, cmxFile, home(){ openId = null; }, cited, fill, text, PRESETS };
 })();
