@@ -591,7 +591,7 @@ html:not(.desk) .fhint.rrid{top:calc(100% + 1px);right:0;transform:none;font-siz
 .ctold{grid-column:1/-1;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;border:2px solid var(--ink);background:#FFF1C9;padding:.5rem .7rem;font-size:.9rem}
 .ctren{display:inline-flex;align-items:center;gap:.4rem}.ctren svg{width:1.1rem;height:1.1rem;display:block}
 .ctvers{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;width:100%;margin-top:.3rem}.ctvers select{border:2px solid var(--ink);background:var(--paper);padding:.2rem .3rem;font:inherit;max-width:100%}
-.cthead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.cthead{margin-top:.8rem;grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .cthead h3{margin:0;font-size:1.15rem;text-transform:uppercase;letter-spacing:.05em;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .cthead .ctmeta{flex-basis:100%;margin:0;font-size:.8rem;color:var(--muted)}
 .cthead .ctmeta b{color:var(--ink)}
@@ -1452,12 +1452,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.67"></script>
-<script src="engine.js?v=1.67"></script>
-<script src="reader.js?v=1.67"></script>
+<script src="mascot.js?v=1.68"></script>
+<script src="engine.js?v=1.68"></script>
+<script src="reader.js?v=1.68"></script>
 <script>
 'use strict';
-const VERSION = 'v1.67';
+const VERSION = 'v1.68';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -3367,13 +3367,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.67"></script>
-<script src="inventory.js?v=1.67"></script>
-<script src="sync.js?v=1.67"></script>
-<script src="verify.js?v=1.67"></script>
-<script src="citations.js?v=1.67"></script>
-<script src="reorg.js?v=1.67"></script>
-<script src="fill.js?v=1.67"></script>
-<script src="boxlabel.js?v=1.67"></script>
+<script src="boxes.js?v=1.68"></script>
+<script src="inventory.js?v=1.68"></script>
+<script src="sync.js?v=1.68"></script>
+<script src="verify.js?v=1.68"></script>
+<script src="citations.js?v=1.68"></script>
+<script src="reorg.js?v=1.68"></script>
+<script src="fill.js?v=1.68"></script>
+<script src="boxlabel.js?v=1.68"></script>
 </body>
 </html>
