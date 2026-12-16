@@ -125,10 +125,12 @@ async function renderBoxes(list, recs){
   const bs = Boxes.list(), admin = !!(window.Sync && Sync.all);
   if (openBox){ const b = bs.find(x => x.id === openBox); if (b) return renderBox(list, recs, b); openBox = null; }
   const n = new Map(); for (const r of recs) if (inStock(r) && r.box && r.pos) n.set(r.box, (n.get(r.box) || 0) + 1);
+  const low = lowBoxes(recs);
   const boxRow = b => {
     const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
     const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
     el.style.setProperty('--rc', roomCol(roomOf(b))); el.classList.add('roomed');
+    const lw = low.get(b.id); if (lw){ const be = document.createElement('span'); be.className = 'pbell low boxbell'; be.innerHTML = ICON.bellf + '<i></i>'; be.title = be.ariaLabel = t('boxLowTip', { s: [...lw].join(', ') }); el.appendChild(be); }   // v1.74
     if (b.color){ el.style.setProperty('--bc', b.color); el.style.setProperty('--bd', shade(b.color, .86)); el.classList.add('boxcol'); }   // v1.72 : icône un ton plus foncé que le fond   // couleur choisie pour la boîte (v1.64)   // icône de la boîte à la couleur de sa pièce (v1.38)
     // barre de remplissage sous les lignes de la boîte (v0.89, de nouveau en v0.92) ; orange à 90 %, rouge pleine
     const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
@@ -546,9 +548,27 @@ function alertsFrom(all){
   });
 }
 async function alerts(){ return alertsFrom(await DB.all()); }
+// v1.74 : index des rappels (clé → alerte), refait à chaque rendu de l'inventaire (remIndex) et à chaque refreshBell
+let remIdx = new Map();
+function remIndex(all){ remIdx = new Map(alertsFrom(all).map(a => [a.key, a])); return remIdx; }
+const remOf = r => { const k = keyOf(r); return k ? remIdx.get(k) || null : null; };
+// pastille « fiole + seuil » en haut à droite d'une carte d'anticorps (rouge si le seuil est atteint) ; null sans rappel
+function remTag(r){
+  const a = remOf(r); if (!a) return null;
+  const e = document.createElement('i'); e.className = 'remtag' + (a.low ? ' low' : ''); e.innerHTML = ICON.vial + '<b></b>';
+  e.querySelector('b').textContent = a.threshold; e.title = t(a.low ? 'remTagLow' : 'remTagTip', { n: a.threshold, c: a.count }); return e;
+}
+// boîtes (comptées par le rappel) qui contiennent un anticorps à son seuil : id de boîte → [noms]
+function lowBoxes(all){
+  const m = new Map();
+  for (const r of all){ if (!inStock(r) || !r.box) continue; const a = remOf(r); if (!a || !a.low || (a.ignore || []).includes(r.box)) continue;
+    if (!m.has(r.box)) m.set(r.box, new Set()); m.get(r.box).add(a.label); }
+  return m;
+}
+function paintRemBtn(r){ const b = $('btnRemind'); if (!b) return; const on = !!(keyOf(r) && reminders()[keyOf(r)]); b.innerHTML = '<span></span>' + (on ? ICON.check : ''); b.firstChild.textContent = t('remSetBtn'); b.classList.toggle('remon', on); }
 const elseTxt = a => a.elsewhere.length ? t('remElse', { s: a.elsewhere.map(e => t('remElseOne', { n: e.n, b: e.box + (e.room ? ' · ' + e.room : '') })).join(', ') }) : '';
 async function refreshBell(){
-  const low = (await alerts()).filter(a => a.low);
+  const al = alertsFrom(await DB.all()); remIdx = new Map(al.map(a => [a.key, a])); const low = al.filter(a => a.low);
   $('bellDot').classList.toggle('hidden', !low.length); const rb = document.querySelector('#regBell .rbdot'); if (rb) rb.classList.toggle('hidden', !low.length);
   $('bellMsg').classList.toggle('hidden', !low.length);
   if (low.length){ const a = low[0], e = elseTxt(a); $('bellMsg').textContent = low.length > 1 ? t('manyLow', { n: low.length }) : (a.count ? t('onlyLeft', { n: a.count, s: a.label }) : t('noneLeft', { s: a.label })) + (e ? ' · ' + e : ''); }
@@ -601,7 +621,7 @@ async function setReminder(r){
   const rs = reminders(), cur = rs[k] || {};
   const v = await remDialog({ title: t('remTitle', { s: nameOf(r) }), text: t('remAskShort'), value: cur.threshold != null ? cur.threshold : 1, ignore: cur.ignore || [], keys: [k] }); if (!v) return;
   const rs2 = reminders(); rs2[k] = { ...(rs2[k] || {}), threshold: v.threshold, ignore: v.ignore, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs2);
-  logAct('reminder', r, { threshold: v.threshold, ignored: v.ignore.length }); toast(t('remSet', { s: nameOf(r), n: v.threshold })); refreshBell();
+  logAct('reminder', r, { threshold: v.threshold, ignored: v.ignore.length }); toast(t('remSet', { s: nameOf(r), n: v.threshold })); await refreshBell(); paintRemBtn(r); renderRegister();
 }
 // Tous les anticorps d'un panel d'un coup (citations.js) : recs = fioles du panel. Renvoie le nombre de rappels posés.
 async function setReminders(recs, title){
@@ -616,7 +636,15 @@ async function setReminders(recs, title){
   for (const [k, r] of by) rs2[k] = { ...(rs2[k] || {}), threshold: v.threshold, ignore: v.ignore, label: nameOf(r), cat: (r.fields || {}).cat || '' };
   store.set('reminders', rs2);
   if (window.Sync) Sync.log('panel-reminders', title, { n: by.size, threshold: v.threshold, ignored: v.ignore.length });
-  toast(t('remSetMany', { n: by.size, t: v.threshold })); refreshBell(); return by.size;
+  toast(t('remSetMany', { n: by.size, t: v.threshold })); await refreshBell(); return by.size;
+}
+// retirer les rappels de tous les anticorps d'un panel (v1.74)
+async function clearReminders(recs, title){
+  const rs = reminders(), ks = [...new Set(recs.map(keyOf).filter(k => k && rs[k]))]; if (!ks.length) return 0;
+  const ok = await choose({ title: t('pnRemOffT', { s: title }), text: t('pnRemOffX', { n: ks.length }), options: [{ label: t('pnRemOffGo', { n: ks.length }), value: 1, primary: true }] }); if (!ok) return 0;
+  const rs2 = reminders(); for (const k of ks) delete rs2[k]; store.set('reminders', rs2);
+  if (window.Sync) Sync.log('panel-reminders-off', title, { n: ks.length });
+  toast(t('pnRemOffDone', { n: ks.length })); await refreshBell(); return ks.length;
 }
 // État de la cloche d'un panel : null (rien à suivre), 'off' (un anticorps sans rappel), 'ok', 'low' (seuil atteint). Synchrone.
 function bellOf(recs, all){
@@ -755,7 +783,7 @@ window.Inventory = {
     }
   },
   dropPick(){ moveSel = null; renderRegister(); },
-  home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, setReminders, bellOf, refreshBell,
+  home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, setReminders, clearReminders, bellOf, remIndex, remTag, paintRemBtn, refreshBell,
   get tab(){ return tab; }, setTab, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

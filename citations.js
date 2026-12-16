@@ -25,7 +25,7 @@ const verOf = (c, n) => (c.versions || []).find(v => v.n === n);
 const idsShown = c => draft && draft.id === c.id ? draft.ids : shownN != null && verOf(c, shownN) ? verOf(c, shownN).ids || [] : c.ids || [];
 const teamName = c => { if (!window.Sync || !Sync.teams) return ''; const id = Sync.tidOf(c); return (Sync.teams.find(x => x.id === id) || {}).name || ''; };   // v1.69
 // v1.73 : cloche du panel (Inventory.bellOf) : contour vide = un anticorps sans rappel, vert = tous suivis, rouge + point = seuil atteint
-const BELL = '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bf" d="M3 2h5v5H3z"/><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>';
+const BELL = ICON.bellf || '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bf" d="M3 2h5v5H3z"/><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>';
 function bellEl(recs, all){
   const st = window.Inventory && Inventory.bellOf ? Inventory.bellOf(recs, all) : null; if (!st) return null;
   const e = document.createElement('span'); e.className = 'pbell ' + st.st; e.innerHTML = BELL + (st.st === 'low' ? '<i></i>' : '');
@@ -105,7 +105,10 @@ function renderList(list, recs, c){
     const mine = idsShown(c).map(u => byUid.get(u)).filter(Boolean), rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn sm ctbellbtn';
     const be = bellEl(mine, recs); if (be) rb.append(be); rb.append(t('pnRem')); rb.disabled = !mine.length;
     rb.onclick = async () => { if (await Inventory.setReminders(mine, c.name || t('citeUntitled'))) renderRegister(); };
-    head.append(back, h, pen, rb, sp, del, meta, vrow); list.append(head);
+    const rx = document.createElement('button'); rx.type = 'button'; rx.className = 'btn sm'; rx.textContent = t('pnRemOff');
+    const rsNow = store.get('reminders', {}); rx.classList.toggle('hidden', !mine.some(r => rsNow[Inventory.keyOf(r)]));
+    rx.onclick = async () => { if (await Inventory.clearReminders(mine, c.name || t('citeUntitled'))) renderRegister(); };
+    head.append(back, h, pen, rb, rx, sp, del, meta, vrow); list.append(head);
     if (shownN != null){
       const v = verOf(c, shownN), ban = document.createElement('li'); ban.className = 'ctold';
       const p = document.createElement('span'); p.textContent = t('pnOld', { v: v.n, s: v.name ? ' · ' + v.name : '', d: dateOnly(v.date) });
@@ -130,6 +133,7 @@ function renderList(list, recs, c){
       else loc.textContent = t('locNone');
       b.querySelector('.sub').textContent = [f.clone && 'clone ' + f.clone, f.maker, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot].filter(Boolean).join(' · ');
       b.onclick = () => openScan(r, thumbUrl(r));
+      const rt = Inventory.remTag && Inventory.remTag(r); if (rt) b.append(rt);   // v1.74 : fiole + seuil
     }
     li.append(b);
     if (editing){

@@ -801,10 +801,37 @@ html.desk .viewbtn{display:none}
 .remrow.low{border-color:var(--err);background:#FBE3DF}
 @media (max-width:600px){.remrow:not(.tmrow){grid-template-columns:1fr auto auto}.remrow:not(.tmrow)>div{grid-column:1/-1}}
 .remrow div span.relse{color:var(--ink);font-weight:600}
-.remdlg{max-width:min(34rem,94vw)}.remdlg .rdh{margin:.9rem 0 .1rem;font-size:1rem}.remdlg .askrow{margin:.4rem 0}
+.remdlg{max-width:min(34rem,94vw)}.remdlg .rdh{margin:.9rem 0 .1rem;font-size:1rem}.remdlg .askrow{margin:.4rem 0;justify-content:center}.remdlg .askrow input{flex:none;width:5rem}
 .pklist .rdroom{font-size:.78rem;color:var(--muted);font-weight:700;margin-top:.3rem;text-transform:uppercase;letter-spacing:.06em}
 .pklist label.has small{color:var(--ink);font-weight:700}
 /* cloche des panels (v1.73) : vert = tous les anticorps ont un rappel ; contour vide = pas sécurisé ; rouge + point = seuil atteint */
+.remtag{position:absolute;top:.4rem;right:.45rem;display:inline-flex;align-items:center;gap:2px;border:2px solid var(--ink);background:var(--paper);padding:1px 4px 1px 2px;font-style:normal;color:var(--ink);line-height:1;z-index:1}
+.remtag svg{width:14px;height:14px;display:block}.remtag b{font-size:.85rem;margin:0}
+.remtag.low{background:#FBE3DF;border-color:var(--err);color:var(--err)}
+.rrow.ab .remtag{top:.3rem;right:.35rem}li.withloc > .rrow .remtag{right:calc(var(--locw) + .35rem)}
+.rrow.ab.hasrem > b.ttl{padding-right:3.2rem}
+li.ctab:has(.ctx) .remtag{right:2.8rem}
+.rrow .boxbell{position:absolute;top:.35rem;right:.4rem;width:24px;height:24px}.rrow .boxbell svg{width:20px;height:20px}
+#btnRemind{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}#btnRemind svg{width:16px;height:16px}
+.rstats{display:flex;flex-direction:column;gap:.85rem;border-top:3px solid var(--ink);padding-top:.7rem;margin-top:.2rem}
+.rstats h4{margin:0 0 .35rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.rs-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.rs-tile{border:2px solid var(--ink);background:var(--paper);padding:.35rem .45rem;display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.rs-tile b{font-size:1.35rem;line-height:1}.rs-tile span{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-tile.warn{background:#FBE3DF;border-color:var(--err)}.rs-tile.warn b{color:var(--err)}
+.rs-months{display:flex;align-items:flex-end;gap:.4rem;height:78px;border-bottom:2px solid var(--ink);padding:0 .2rem}
+.rs-m{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
+.rs-m i{width:42%;background:var(--ink);display:block;min-height:1px}.rs-m i.c{background:#E8812F}
+.rs-mlab{display:flex;gap:.4rem;padding:0 .2rem}.rs-mlab span{flex:1;text-align:center;font-size:.65rem;color:var(--muted)}
+.rs-stack{display:flex;height:16px;border:2px solid var(--ink);background:var(--paper)}
+.rs-stack i{display:block;height:100%;background:var(--lc,#9AA4AE)}
+.rs-leg{display:flex;flex-wrap:wrap;gap:.2rem .65rem;font-size:.7rem;margin-top:.35rem}.rs-leg span{display:inline-flex;align-items:center;gap:.25rem}
+.rs-leg i{width:10px;height:10px;border:1.5px solid var(--ink);display:inline-block;background:var(--lc,#9AA4AE)}
+.rs-bar{display:grid;grid-template-columns:minmax(0,7.5rem) 1fr 2rem;gap:.4rem;align-items:center;font-size:.72rem;margin-bottom:.2rem}
+.rs-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-bar i{display:block;height:10px;background:var(--ink)}.rs-bar em{font-style:normal;text-align:right;font-weight:700}
+.rs-gauge{height:12px;border:2px solid var(--ink);background:var(--paper)}.rs-gauge i{display:block;height:100%;background:#5BBF6A}
+.rs-note{font-size:.72rem;margin:.3rem 0 0}
+@media (orientation:portrait){.rstats{display:none!important}}
 .pbell{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
 .pbell svg{width:26px;height:26px;display:block}.pbell .bf{fill:transparent}
 .pbell.ok .bf{fill:#5BBF6A}.pbell.low .bf{fill:var(--err)}
@@ -1102,6 +1129,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <p class="note" id="statNote"></p>
     <p class="note" id="storeNote"></p>
+    <div class="rstats desk-only" id="regStats"></div>
   </div>
   <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
   <div class="rp-main">
@@ -1475,12 +1503,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.73"></script>
-<script src="engine.js?v=1.73"></script>
-<script src="reader.js?v=1.73"></script>
+<script src="mascot.js?v=1.74"></script>
+<script src="engine.js?v=1.74"></script>
+<script src="reader.js?v=1.74"></script>
 <script>
 'use strict';
-const VERSION = 'v1.73';
+const VERSION = 'v1.74';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1563,6 +1591,7 @@ function choose({ title = '', text = '', options = [] } = {}){
 const ICON = {
   hand: '<svg viewBox="0 0 14 15" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="4" width="2" height="5"/><rect x="4" y="1" width="2" height="8"/><rect x="7" y="1" width="2" height="8"/><rect x="10" y="3" width="2" height="6"/><rect x="12" y="7" width="2" height="2"/><rect x="11" y="9" width="2" height="2"/><rect x="1" y="8" width="11" height="4"/><rect x="2" y="12" width="9" height="2"/></g></svg>',   // v1.43 : approuvée par une personne
   check: '<svg viewBox="0 0 14 14" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="6" width="2" height="2"/><rect x="3" y="8" width="2" height="2"/><rect x="5" y="10" width="2" height="2"/><rect x="7" y="8" width="2" height="2"/><rect x="9" y="6" width="2" height="2"/><rect x="11" y="4" width="2" height="2"/><rect x="12" y="2" width="2" height="2"/></g></svg>',   // v1.43 : approuvée seule
+  bellf: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bf" d="M3 2h5v5H3z"/><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>',
   bell: '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>',
   more: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="1" y="5" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/></g></svg>',   // v1.40 : menu ⋯ de l'inventaire
   print: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><g fill="currentColor"><rect x="3" y="1" width="6" height="1"/><rect x="3" y="2" width="1" height="2"/><rect x="8" y="2" width="1" height="2"/><rect x="1" y="4" width="10" height="1"/><rect x="1" y="5" width="1" height="4"/><rect x="10" y="5" width="1" height="4"/><rect x="1" y="8" width="2" height="1"/><rect x="9" y="8" width="2" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="3" y="7" width="6" height="1"/><rect x="3" y="8" width="1" height="3"/><rect x="8" y="8" width="1" height="3"/><rect x="3" y="10" width="6" height="1"/></g></svg>',
@@ -1644,7 +1673,7 @@ const I18N = {
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
     reminders: 'Reminders', remHelp: 'A reminder warns you when an antibody falls to its threshold or below. Set one from an antibody’s card (Reminder…).',
-    remSetBtn: 'Reminder…', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
+    remSetBtn: 'Reminder', remAsk: 'Warn me when {s} has this many vials left, or fewer:', remSet: 'Reminder: {s} at {n} or fewer', remNoKey: 'No catalogue or marker to follow.',
     onlyLeft: 'Only {n} {s} left', noneLeft: 'No {s} left', manyLow: '{n} antibodies running low', noReminders: 'No reminders yet.', inStock: '{n} in stock', remWhen: 'warn at', remDelete: 'Delete',
     account: 'Account', syncNow: 'Sync now', signIn: 'Sign in', signOut: 'Sign out', manageTeams: 'Teams', manageRooms: 'Rooms', rmHelp: 'Rooms are shared by all teams. Rename or delete a room, or move a box to another room. Renaming a room to an existing one merges the two. Deleting a room puts its boxes (and their antibodies) in "no room".', rmNone: 'No room yet.', rmNoBox: 'No box in this room.', rmMoveBox: 'Move to…', rmBoxMoved: '{b} moved to {s}', rmRenAsk: 'New name of the room', rmMerge: '{d} already exists: move the boxes of {s} into {d} and remove {s}?', rmRenamed: 'Room renamed: {s}', rmDelAsk: 'Delete the room {s}?', rmDelHas: 'Delete the room {s}? Its {n} box(es) and their antibodies will be in "no room".', rmDeleted: 'Room deleted: {s}', accTeam: 'Team: {s}', accNone: 'Not signed in: scans stay on this phone.',
     accLocal: 'Sign in to share the inventory with your team.', syncBusy: 'Syncing…', syncOffline: 'No network: changes will be sent later.', syncErr: 'Sync failed: {s}', syncOk: 'Synced {d}',
@@ -1679,6 +1708,8 @@ const I18N = {
     addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
     remBoxesT: 'Which boxes count?', remBoxesX: 'Untick a box to ignore it (for example a box kept in another room): its vials are not counted, but the warning still says where they are. New boxes count.', remNoBox: 'Not in a box', remHas: '{n} here', remBoxesBtn: 'Boxes…', remAllBoxes: 'all boxes count', remIgnoring: '{n} box(es) ignored', remElse: 'also {s} (not counted)', remElseOne: '{n} in {b}', remSetMany: 'Reminders set for {n} antibodies (at {t} or fewer)', remNoRoom: 'No room',
     pnRem: 'Reminders for all', pnRemT: 'Reminders: {s}', pnRemX: 'Warn me when any of the {n} antibodies of this panel has this many vials left, or fewer (their current reminders are replaced):', pnRemNone: 'No antibody with a catalogue or marker in this panel.', pnBellOk: 'Secured: every antibody of this panel has a reminder', pnBellOff: 'Not secured: {n} antibody(ies) without a reminder', pnBellLow: 'Secured, but {n} antibody(ies) at or below the threshold', 'act_panel-reminders': 'Panel reminders set',
+    remTagTip: 'Reminder: warn at {n} or fewer ({c} counted in stock)', remTagLow: 'Running low: {c} counted in stock, reminder at {n}', boxLowTip: 'Running low (reminder reached): {s}', pnRemOff: 'Remove reminders', pnRemOffT: 'Remove reminders: {s}', pnRemOffX: 'The reminders of the {n} antibodies of this panel will be deleted (also for the other panels that use them).', pnRemOffGo: 'Remove {n} reminder(s)', pnRemOffDone: '{n} reminder(s) removed', 'act_panel-reminders-off': 'Panel reminders removed',
+    stTitle: 'Statistics', stStock: 'vials in stock', stAbs: 'antibodies', stBoxes: 'boxes', stPanels: 'panels', stUsed: 'consumed', stLow: 'running low', stMonths: 'Last 6 months', stScanned: 'scanned', stConsumed: 'consumed', stLaser: 'Stock by laser ({s})', stNoLaser: 'no laser', stMakers: 'Top manufacturers', stExp: 'Expiry', stExpired: 'expired', stSoon: '< 3 months', stLater: 'later', stUnknown: 'unknown', stSpace: 'Box space: {n} / {t} slots used', stMonthTip: '{m}: {a} scanned, {c} consumed',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV · 1/2: what to export', pkNext: 'Next ({n} box(es)) ›', cyBack: '‹ Back', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'approved', st_todo: 'to review', st_part: 'incomplete',
@@ -1930,6 +1961,7 @@ async function renderRegister(){
       + '<span class="sleg"><span><i class="bm"></i>' + ICON.hand + t('statBy', { n: nc }) + '</span><span><i class="ba"></i>' + ICON.check + t('statAuto', { n: na }) + '</span><span><i class="bt"></i>' + t('statRev', { n: nt }) + '</span></span>'
       + '<span class="stot">' + t('statTot', { n: stock.length }) + (nr ? t('regStatRead', { r: nr }) : '') + '</span>'; }
   regNotes[0].textContent = statText(recs);
+  if (typeof Inventory !== 'undefined'){ Inventory.remIndex(recs); renderStats(recs); }   // v1.74 : rappels (pastilles) et statistiques
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   $('btnReviewP').textContent = $('btnReview').textContent; $('btnReviewP').disabled = !nrv;   // v1.42 : téléphone, à droite du « + » de All scanned
   urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
@@ -2023,6 +2055,7 @@ function scanRow(list, r){
   // RRID sous le statut et la date (v1.08), seulement s'il est connu
   const rr = b.querySelector('.rr'), rx = window.Verify ? Verify.rrid(r) : ''; rr.textContent = rx; rr.classList.toggle('hidden', !rx);
   b.onclick = () => openScan(r, u);
+  const rt = typeof Inventory !== 'undefined' && Inventory.remTag(r); if (rt){ b.querySelector('.vialic').replaceWith(rt); b.classList.add('hasrem'); }   // v1.74 : fiole + seuil du rappel
   li.appendChild(b);
   // Colonne d'emplacement à droite de la carte (v0.91, maquette B) : la case en grand, la boîte, « open › ». Un appui ouvre
   // la boîte, la case entourée de rouge quelques secondes. Posée sur la carte, pas dedans (un bouton ne peut pas en
@@ -2188,6 +2221,51 @@ function readingStats(recs){
   }
   return st;
 }
+// Statistiques de la colonne de gauche (v1.74, ordinateur) : chiffres clés, scannées / consommées par mois, stock par laser
+// (cytomètre des Réglages), fabricants, péremption, place dans les boîtes. Tout est calculé sur la copie locale (vue en cours).
+function renderStats(recs){
+  const el = $('regStats'); if (!el || !document.documentElement.classList.contains('desk')) return;
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const stock = recs.filter(r => r.status !== 'consumed' && !r.partial), used = recs.filter(r => r.status === 'consumed');
+  const keys = new Set(stock.map(Inventory.keyOf).filter(Boolean)), bxs = Boxes.list();
+  const pans = (store.get('citations', []) || []).filter(c => typeof inView !== 'function' || !window.Sync || inView(c));
+  const low = [...Inventory.remIndex(recs).values()].filter(a => a.low).length;
+  const tile = (n, k, warn) => '<div class="rs-tile' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + esc(t(k)) + '</span></div>';
+  let h = '<h4>' + esc(t('stTitle')) + '</h4><div class="rs-tiles">' + tile(stock.length, 'stStock') + tile(keys.size, 'stAbs') + tile(bxs.length, 'stBoxes')
+    + tile(pans.length, 'stPanels') + tile(used.length, 'stUsed') + tile(low, 'stLow', low > 0) + '</div>';
+  // 6 derniers mois
+  const now = new Date(), ms = [];
+  for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push({ y: d.getFullYear(), m: d.getMonth(), a: 0, c: 0, lab: d.toLocaleDateString('en-GB', { month: 'short' }) }); }
+  const mi = ts => { if (!ts) return null; const d = new Date(ts); return ms.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); };
+  for (const r of recs){ const a = mi(r.date); if (a) a.a++; if (r.status === 'consumed'){ const c = mi(r.consumedAt); if (c) c.c++; } }
+  const mx = Math.max(1, ...ms.map(x => Math.max(x.a, x.c)));
+  h += '<div><h4>' + esc(t('stMonths')) + '</h4><div class="rs-months">' + ms.map(x => '<div class="rs-m" title="' + esc(t('stMonthTip', { m: x.lab, a: x.a, c: x.c })) + '"><i style="height:' + (100 * x.a / mx) + '%"></i><i class="c" style="height:' + (100 * x.c / mx) + '%"></i></div>').join('')
+    + '</div><div class="rs-mlab">' + ms.map(x => '<span>' + esc(x.lab) + '</span>').join('') + '</div><div class="rs-leg"><span><i style="background:var(--ink)"></i>' + esc(t('stScanned')) + '</span><span><i style="background:#E8812F"></i>' + esc(t('stConsumed')) + '</span></div></div>';
+  // stock par laser
+  if (stock.length){
+    const L = ['UV', 'V', 'B', 'YG', 'R', ''], n = new Map(L.map(k => [k, 0]));
+    for (const r of stock){ const p = fluoInfo((r.fields || {}).fluor); const k = p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; n.set(L.includes(k) ? k : '', (n.get(L.includes(k) ? k : '') || 0) + 1); }
+    const seg = L.filter(k => n.get(k));
+    h += '<div><h4>' + esc(t('stLaser', { s: cytoName().replace(/^Cytek /, '').replace(/ \(.*/, '') })) + '</h4><div class="rs-stack">' + seg.map(k => '<i class="l-' + (k || 'none') + '" style="width:' + (100 * n.get(k) / stock.length) + '%" title="' + esc((k || t('stNoLaser')) + ': ' + n.get(k)) + '"></i>').join('')
+      + '</div><div class="rs-leg">' + seg.map(k => '<span class="l-' + (k || 'none') + '"><i></i>' + esc(k || t('stNoLaser')) + ' ' + n.get(k) + '</span>').join('') + '</div></div>';
+    // fabricants
+    const mk = new Map(); for (const r of stock){ const m = ((r.fields || {}).maker || '').trim(); if (m) mk.set(m, (mk.get(m) || 0) + 1); }
+    const top = [...mk].sort((a, b) => b[1] - a[1]).slice(0, 5), tm = top.length ? top[0][1] : 1;
+    if (top.length) h += '<div><h4>' + esc(t('stMakers')) + '</h4>' + top.map(([m, k]) => '<div class="rs-bar"><span title="' + esc(m) + '">' + esc(m) + '</span><i style="width:' + (100 * k / tm) + '%"></i><em>' + k + '</em></div>').join('') + '</div>';
+    // péremption
+    const e = { x: 0, s: 0, l: 0, u: 0 }, cut = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+    for (const r of stock){ const s = String((r.fields || {}).exp || ''), y = s.match(/(?:19|20)\d\d/); if (!y){ e.u++; continue; }
+      const mo = (s.replace(y[0], ' ').match(/\b(0?[1-9]|1[0-2])\b/) || [])[1] || 12, end = new Date(+y[0], +mo, 0);
+      if (end < now) e.x++; else if (end < cut) e.s++; else e.l++; }
+    const E = [['x', '#D64545', 'stExpired'], ['s', '#E8812F', 'stSoon'], ['l', '#5BBF6A', 'stLater'], ['u', '#9AA4AE', 'stUnknown']].filter(z => e[z[0]]);
+    h += '<div><h4>' + esc(t('stExp')) + '</h4><div class="rs-stack">' + E.map(z => '<i style="--lc:' + z[1] + ';width:' + (100 * e[z[0]] / stock.length) + '%" title="' + esc(t(z[2]) + ': ' + e[z[0]]) + '"></i>').join('')
+      + '</div><div class="rs-leg">' + E.map(z => '<span style="--lc:' + z[1] + '"><i></i>' + esc(t(z[2])) + ' ' + e[z[0]] + '</span>').join('') + '</div></div>';
+  }
+  // place dans les boîtes
+  const tot = bxs.reduce((s, b) => s + Boxes.slotsOf(b.layout).length, 0), ids = new Set(bxs.map(b => b.id)), pl = stock.filter(r => r.box && r.pos && ids.has(r.box)).length;
+  if (tot) h += '<div><h4>' + esc(t('stSpace', { n: pl, t: tot })) + '</h4><div class="rs-gauge"><i style="width:' + Math.min(100, 100 * pl / tot) + '%"></i></div></div>';
+  el.innerHTML = h;
+}
 function statText(recs){
   const st = readingStats(recs), p = a => Math.round(100 * a[0] / a[1]);
   if (!st.sure[1] && !st.unsure[1] && !st.code[1]) return t('statNone');
@@ -2295,7 +2373,7 @@ function openScan(r, u){
     if (!back && !confirm(t('consumeAsk', { s: label(r) || '?', p: r.pos ? `${r.boxName} ${r.pos}` : '—' }))) return;
     await closeFiche(); back ? await Inventory.restore(id) : await Inventory.consume(id);
   };
-  $('btnRemind').onclick = () => Inventory.setReminder(r);
+  $('btnRemind').onclick = () => Inventory.setReminder(r); Inventory.paintRemBtn(r);   // v1.74 : ✓ si l'anticorps a un rappel
   showTodo(r);
   // checklist : fioles à revoir au labo (étiquette difficile, scan raté) ; retirée quand on la marque « Checked »
   $('btnTodo').onclick = async () => {
@@ -2318,7 +2396,7 @@ function openScan(r, u){
   $('btnRescanP').onclick = () => $('btnRescan').click(); $('btnRescanP').textContent = t(u ? 'rescan' : 'scanShort');
   $('btnMoreF').onclick = async () => {
     const k = await choose({ title: t('moreTitle'), options: [
-      ...(u ? [{ label: t('reread'), value: 'reread' }] : []), { label: $('btnConsumed').textContent, value: 'cons' }, { label: t('remSetBtn'), value: 'rem' },
+      ...(u ? [{ label: t('reread'), value: 'reread' }] : []), { label: $('btnConsumed').textContent, value: 'cons' }, { label: t('remSetBtn') + ($('btnRemind').classList.contains('remon') ? ' ✓' : ''), value: 'rem' },
       ...(u ? [{ label: t('save'), value: 'dl' }] : []), { label: t('del'), value: 'del' }] });
     const id = { reread: 'btnReread', cons: 'btnConsumed', rem: 'btnRemind', dl: 'viewDl', del: 'viewDel' }[k]; if (id) $(id).click();
   }; $('viewImg').src = u || ''; $('viewDl').href = u || '#'; $('viewDl').download = fileName(r.date);
@@ -3392,13 +3470,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.73"></script>
-<script src="inventory.js?v=1.73"></script>
-<script src="sync.js?v=1.73"></script>
-<script src="verify.js?v=1.73"></script>
-<script src="citations.js?v=1.73"></script>
-<script src="reorg.js?v=1.73"></script>
-<script src="fill.js?v=1.73"></script>
-<script src="boxlabel.js?v=1.73"></script>
+<script src="boxes.js?v=1.74"></script>
+<script src="inventory.js?v=1.74"></script>
+<script src="sync.js?v=1.74"></script>
+<script src="verify.js?v=1.74"></script>
+<script src="citations.js?v=1.74"></script>
+<script src="reorg.js?v=1.74"></script>
+<script src="fill.js?v=1.74"></script>
+<script src="boxlabel.js?v=1.74"></script>
 </body>
 </html>

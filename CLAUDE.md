@@ -888,6 +888,16 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   journal panel-reminders) ; cloche sur la carte du panel et sur le bouton (`Inventory.bellOf`) : contour vide = un anticorps
   sans rappel, verte = tous suivis, rouge + point = au moins un au seuil. Testé hors connexion.
 
+- **v1.74** : cartes d'anticorps (All scanned, recherche, panel) : pastille « fiole + seuil » en haut à droite si l'anticorps a un
+  rappel (`Inventory.remTag`, index `remIdx` refait par `remIndex(recs)` à chaque `renderRegister` et par `refreshBell`), rouge
+  quand le seuil est atteint ; elle remplace la petite fiole de la carte. Liste des boîtes : cloche rouge à point (`.boxbell`) sur
+  une boîte comptée qui contient un anticorps au seuil (`lowBoxes`). Fiche : bouton « Reminder » (plus de « … ») avec une coche
+  si un rappel existe (`paintRemBtn`). Fenêtre du rappel : champ du seuil réduit (5 rem). Panel : « Remove reminders »
+  (`Inventory.clearReminders`, confirmation ; journal panel-reminders-off), visible si un anticorps du panel a un rappel.
+  Colonne de gauche (ordinateur, paysage) : statistiques `#regStats` (`renderStats`) : fioles en stock, anticorps, boîtes,
+  panels, consommées, au seuil ; scannées / consommées sur 6 mois ; stock par laser (cytomètre des Réglages) ; 5 premiers
+  fabricants ; péremption (dépassée, < 3 mois, plus tard, inconnue) ; place dans les boîtes. Masquées en portrait.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
