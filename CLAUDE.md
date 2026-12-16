@@ -861,6 +861,14 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   « Save version » retiré. Rétablir une version : la version en cours est gardée avec son nom. `ICON.pen` redessiné (crayon plein,
   gomme séparée), partout où il sert.
 
+- **v1.67 — panel : modification en brouillon** (remplace la question à chaque changement de la v1.66) : bouton « Edit » (crayon)
+  → `draft` {id, name, ids} : cadre en pointillés, étiquette « Editing », champ du nom, « + Antibodies » (le choix écrit dans le
+  brouillon), ✕ sur les cartes (seulement en modification), Cancel (confirmation si changé) / Confirm (`confirmEdit`). Confirm : nom
+  seul changé → renommé sans question ; liste changée (et pas vide avant) → « New version vN… » (nom facultatif) ou « No, update vN-1 ».
+  Nouveau panel : ouvert en modification. « Versions » → **Displayed version** : choisir une ancienne version l'affiche (`shownN`,
+  bandeau jaune « You are looking at vN… » + « Make it the current version ») sans rien changer ; les boutons du bas (citation,
+  Position finder, Cytomix) prennent la version affichée (`idsShown`).
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

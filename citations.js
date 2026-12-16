@@ -18,6 +18,11 @@ const nameOf = r => { const f = r.fields || {}; return [f.marker, f.fluor].filte
 const dateOnly = d => new Date(d).toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const log = (a, name, d) => { if (window.Sync) Sync.log(a, name, d || {}); };
 let openId = null, lastOpen = null, verAsked = null;
+// v1.67 : modification en brouillon (bouton Edit : nom + liste, Confirm / Cancel) et version affichée (une ancienne version se
+// consulte sans rien changer ; les boutons du bas s'appliquent à la version affichée)
+let draft = null, shownN = null;
+const verOf = (c, n) => (c.versions || []).find(v => v.n === n);
+const idsShown = c => draft && draft.id === c.id ? draft.ids : shownN != null && verOf(c, shownN) ? verOf(c, shownN).ids || [] : c.ids || [];
 const curN = c => (c.versions || []).reduce((m, v) => Math.max(m, v.n), 0) + 1;   // numéro de la version en cours
 
 /* ---------- Onglet : listes, puis une liste ---------- */
@@ -47,10 +52,14 @@ function renderList(list, recs, c){
   const byUid = new Map(recs.map(r => [r.uid, r])), bs = new Map(Boxes.list().map(b => [b.id, b]));
   const head = document.createElement('li'); head.className = 'cthead';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'btn sm'; back.textContent = t('citeBack'); back.onclick = () => { openId = null; renderRegister(); };
+  if (lastOpen !== c.id){ lastOpen = c.id; verAsked = null; draft = null; shownN = null; }   // autre panel : brouillon et version affichée oubliés
+  if (shownN != null && !verOf(c, shownN)) shownN = null;
+  const editing = !!(draft && draft.id === c.id);
   const h = document.createElement('h3'); h.textContent = c.name || t('citeUntitled');
-  const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'btn sm ctren'; pen.innerHTML = ICON.pen + '<span></span>'; pen.querySelector('span').textContent = t('pnRen'); pen.title = pen.ariaLabel = t('citeRename'); pen.onclick = () => rename(c.id);
+  const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'btn sm ctren'; pen.innerHTML = ICON.pen + '<span></span>'; pen.querySelector('span').textContent = t('pnEdit'); pen.title = pen.ariaLabel = t('pnEditTip');
+  pen.onclick = () => { draft = { id: c.id, name: c.name || '', ids: [...(c.ids || [])] }; shownN = null; renderRegister(); };
   const sp = document.createElement('span'); sp.className = 'fsp';
-  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn primary'; add.textContent = t('citeAdd'); add.onclick = () => pick(c.id);
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn'; add.textContent = t('citeAdd'); add.onclick = () => pick(c.id);
   const del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm iconbtn danger'; del.innerHTML = ICON.trash; del.title = del.ariaLabel = t('citeDelete'); del.onclick = () => remove(c.id);
   const meta = document.createElement('p'); meta.className = 'ctmeta';
   meta.innerHTML = t('citeMeta', { d: '<b></b>', s: '<b></b>' }); const bb = meta.querySelectorAll('b'); bb[0].textContent = dateOnly(c.date || Date.now()); bb[1].textContent = c.by || '?';
@@ -58,17 +67,34 @@ function renderList(list, recs, c){
   // est d'abord gardée comme version, rien n'est perdu)
   const vers = (c.versions || []).slice().sort((a, b) => b.n - a.n);
   const vrow = document.createElement('div'); vrow.className = 'ctvers';
-  const vsel = document.createElement('select'); vsel.className = 'ctvsel'; vsel.title = vsel.ariaLabel = t('pnVersions');
+  const vsel = document.createElement('select'); vsel.className = 'ctvsel'; vsel.title = vsel.ariaLabel = t('pnDisp');
   const vo = (v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; vsel.append(o); };
   vo('', t('pnCurrent', { n: (c.ids || []).length, v: curN(c), s: c.verName ? ' · ' + c.verName : '' }));
   for (const v of vers) vo(v.n, t('pnVersion', { v: v.n, d: dateOnly(v.date), s: v.by || '?', n: (v.ids || []).length }) + (v.name ? ' · ' + v.name : ''));
-  vsel.onchange = () => { const v = vers.find(x => String(x.n) === vsel.value); vsel.value = ''; if (v) restoreVersion(c.id, v); };
+  vsel.value = shownN != null ? String(shownN) : '';
+  vsel.onchange = () => { shownN = vsel.value ? Number(vsel.value) : null; renderRegister(); };
   const vsave = document.createElement('button'); vsave.type = 'button'; vsave.className = 'btn sm'; vsave.textContent = t('pnSaveVer'); vsave.onclick = () => saveVersion(c.id);
-  const vl = document.createElement('span'); vl.className = 'small'; vl.textContent = t('pnVersions');
+  const vl = document.createElement('span'); vl.className = 'small'; vl.textContent = t('pnDisp');
   vrow.append(vl, vsel); void vsave;
-  if (lastOpen !== c.id){ lastOpen = c.id; verAsked = null; }   // nouvelle visite du panel : on redemandera
-  head.append(back, h, pen, sp, add, del, meta, vrow); list.append(head);
-  const ids = c.ids || [];
+  if (editing){
+    // mode modification : nom, « + Antibodies », ✕ sur les cartes, Cancel / Confirm
+    head.classList.add('editing');
+    const nm = document.createElement('input'); nm.type = 'text'; nm.className = 'ctname'; nm.value = draft.name; nm.maxLength = 120; nm.ariaLabel = t('pnNameLbl'); nm.placeholder = t('citeUntitled');
+    nm.oninput = () => { draft.name = nm.value; };
+    const tag = document.createElement('span'); tag.className = 'cteditag'; tag.textContent = t('pnEditing');
+    const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = t('pnCancel'); cancel.onclick = () => cancelEdit(c.id);
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary'; ok.textContent = t('pnConfirm'); ok.onclick = () => confirmEdit(c.id);
+    head.append(tag, nm, add, sp, cancel, ok); list.append(head);
+  } else {
+    head.append(back, h, pen, sp, del, meta, vrow); list.append(head);
+    if (shownN != null){
+      const v = verOf(c, shownN), ban = document.createElement('li'); ban.className = 'ctold';
+      const p = document.createElement('span'); p.textContent = t('pnOld', { v: v.n, s: v.name ? ' · ' + v.name : '', d: dateOnly(v.date) });
+      const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn sm'; rb.textContent = t('pnMakeCur'); rb.onclick = () => restoreVersion(c.id, v);
+      ban.append(p, rb); list.append(ban);
+    }
+  }
+  const ids = idsShown(c);
   if (!ids.length){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = t('citeEmpty'); list.append(e); }
   for (const uid of ids){
     const r = byUid.get(uid), li = document.createElement('li'); li.className = 'ctab';
@@ -86,9 +112,13 @@ function renderList(list, recs, c){
       b.querySelector('.sub').textContent = [f.clone && 'clone ' + f.clone, f.maker, f.cat && 'Cat ' + f.cat, f.lot && 'Lot ' + f.lot].filter(Boolean).join(' · ');
       b.onclick = () => openScan(r, thumbUrl(r));
     }
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'ctx'; x.textContent = '✕'; x.title = x.ariaLabel = t('citeRemove');
-    x.onclick = () => setIds(c.id, (lists().find(y => y.id === c.id) || {}).ids.filter(u => u !== uid));
-    li.append(b, x); list.append(li);
+    li.append(b);
+    if (editing){
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'ctx'; x.textContent = '✕'; x.title = x.ariaLabel = t('citeRemove');
+      x.onclick = () => { draft.ids = draft.ids.filter(u => u !== uid); renderRegister(); };
+      li.append(x);
+    }
+    list.append(li);
   }
   const n = cited(ids.map(u => byUid.get(u)).filter(Boolean)).length;
   $('citeCount').textContent = ids.length ? t('citeCount', { n: ids.length, a: n }) : '';
@@ -96,7 +126,7 @@ function renderList(list, recs, c){
   $('btnFinder').disabled = !ids.length; $('btnFinder').onclick = () => finder(c.id);
   $('btnCytomix').querySelector('.cmic').innerHTML = CMIC; $('btnCytomix').title = CYTOMIX;
   $('btnCytomix').disabled = !n; $('btnCytomix').onclick = () => cytomix(c.id);
-  $('citeBar').classList.remove('hidden');
+  $('citeBar').classList.toggle('hidden', editing);
 }
 
 /* ---------- Créer, renommer, supprimer, choisir ---------- */
@@ -104,12 +134,41 @@ async function create(){
   const name = await ask({ title: t('citeNew'), text: t('citeNameAsk'), value: t('citeDefName', { d: dateOnly(Date.now()) }) });
   if (name == null) return;
   const c = { id: crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random(), name: name.trim() || t('citeUntitled'), date: Date.now(), by: me(), ids: [] };
-  saveLists([...lists(), c]); log('citation-new', c.name); openId = c.id; await renderRegister(); pick(c.id);
+  saveLists([...lists(), c]); log('citation-new', c.name); openId = c.id; lastOpen = c.id; shownN = null; draft = { id: c.id, name: c.name, ids: [] }; await renderRegister(); pick(c.id);
 }
 async function rename(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const name = await ask({ title: t('citeRename'), value: c.name || '' }); if (name == null || !name.trim() || name.trim() === c.name) return;
   saveLists(lists().map(x => x.id === id ? { ...x, name: name.trim() } : x)); log('citation-rename', name.trim(), { from: c.name }); renderRegister();
+}
+// Confirm (v1.67) : nom et liste écrits ensemble ; si la liste a changé (et n'était pas vide), on demande nouvelle version
+// (nom facultatif) ou mise à jour de la version en cours
+async function confirmEdit(id){
+  const c = lists().find(x => x.id === id); if (!c || !draft || draft.id !== id) return;
+  const name = draft.name.trim() || c.name || t('citeUntitled'), ids = draft.ids, old = c.ids || [];
+  const listCh = JSON.stringify(old) !== JSON.stringify(ids), nameCh = name !== c.name;
+  if (!listCh && !nameCh){ draft = null; renderRegister(); return; }
+  let upd = { name, ids };
+  if (listCh && old.length){
+    const o = curN(c), v = o + 1;
+    const ch = await choose({ title: t('pnChTitle'), text: t('pnChAsk', { o }), options: [{ label: t('pnChNew', { v }), value: 'new', primary: true }, { label: t('pnChKeep', { o }), value: 'keep' }] });
+    if (!ch) return;                                   // retour à la modification
+    if (ch === 'new'){
+      const vn = await ask({ title: t('pnNewName', { v }), text: t('pnVerAsk'), value: '' }); if (vn == null) return;
+      upd = { ...upd, versions: snapshot(c, c.verName || ''), verName: vn.trim() };
+      log('panel-version', name, { v, name: vn.trim() }); toast(t('pnNewDone', { v }));
+    }
+  }
+  saveLists(lists().map(x => x.id === id ? { ...x, ...upd } : x));
+  if (nameCh) log('citation-rename', name, { from: c.name });
+  if (listCh) log('citation-edit', name, { n: ids.length });
+  draft = null; renderRegister();
+}
+async function cancelEdit(id){
+  const c = lists().find(x => x.id === id);
+  const changed = c && draft && (JSON.stringify(c.ids || []) !== JSON.stringify(draft.ids) || draft.name.trim() !== (c.name || ''));
+  if (changed){ const ok = await choose({ title: t('pnDiscard'), options: [{ label: t('pnDiscardOk'), value: 1, primary: true }] }); if (!ok) return; }
+  draft = null; renderRegister();
 }
 async function remove(id){
   const c = lists().find(x => x.id === id); if (!c) return;
@@ -144,7 +203,7 @@ async function setIds(id, ids){
 async function pick(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const recs = (await DB.all()).filter(r => r.uid && (r.fields || r.manual));
-  const sel = new Set(c.ids || []), d = $('citePickDlg'), list = $('cpList');
+  const inDraft = !!(draft && draft.id === id), sel = new Set(inDraft ? draft.ids : c.ids || []), d = $('citePickDlg'), list = $('cpList');
   const bs = new Map(Boxes.list().map(b => [b.id, b]));
   const where = r => r.status === 'consumed' ? t('citeUsed') : r.pos ? [r.pos, r.boxName, (bs.get(r.box) || {}).room].filter(Boolean).join(' · ') : t('locNone');
   const hay = r => [...Object.values(r.fields || {}), r.boxName, r.pos, rridOf(r)].join(' ').toLowerCase();
@@ -184,9 +243,9 @@ async function pick(id){
   let finished = false;
   const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); if (v){
     // ordre gardé : celles déjà dans la liste d'abord, les nouvelles ensuite dans l'ordre affiché
-    const cur = (lists().find(x => x.id === id) || {}).ids || [];
+    const cur = inDraft ? draft.ids : (lists().find(x => x.id === id) || {}).ids || [];
     const ids = [...cur.filter(u => sel.has(u)), ...recs.map(r => r.uid).filter(u => sel.has(u) && !cur.includes(u))];
-    setIds(id, ids); log('citation-edit', c.name, { n: ids.length });
+    if (inDraft && draft && draft.id === id){ draft.ids = ids; renderRegister(); } else { setIds(id, ids); log('citation-edit', c.name, { n: ids.length }); }
   } };
   const onClose = () => { if (!d.open) end(false); };
   $('cpOk').onclick = () => end(true); $('cpCancel').onclick = () => end(false);
@@ -242,7 +301,7 @@ function text(groups, tpl, sep){
 async function generate(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r]));
-  const groups = cited((c.ids || []).map(u => byUid.get(u)).filter(Boolean));
+  const groups = cited(idsShown(c).map(u => byUid.get(u)).filter(Boolean));
   if (!groups.length){ toast(t('citeEmpty')); return; }
   const d = $('citeGenDlg'), sel = $('cgFmt'), tpl = $('cgTpl'), sepEl = $('cgSep'), out = $('cgOut');
   const last = { fmt: 'journal', ...store.get('citeFmt', {}) };
@@ -303,7 +362,7 @@ async function restoreVersion(id, v){
   if (!ok) return;
   const same = JSON.stringify(c.ids || []) === JSON.stringify(v.ids || []);
   const versions = same ? (c.versions || []) : snapshot(c, c.verName || t('pnAuto'));
-  saveLists(lists().map(x => x.id === id ? { ...x, ids: [...(v.ids || [])], versions, verName: v.name || '' } : x)); verAsked = id; log('panel-restore', c.name, { v: v.n });
+  saveLists(lists().map(x => x.id === id ? { ...x, ids: [...(v.ids || [])], versions, verName: v.name || '' } : x)); verAsked = id; shownN = null; log('panel-restore', c.name, { v: v.n });
   toast(t('pnRestored', { v: v.n })); renderRegister();
 }
 
@@ -316,7 +375,7 @@ const FORMATS = { a4: [210, 297], a5: [148, 210], sq: [148, 148] };
 async function finder(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r])), bs = new Map(Boxes.list().map(b => [b.id, b]));
-  const mine = (c.ids || []).map(u => byUid.get(u)).filter(Boolean);
+  const mine = idsShown(c).map(u => byUid.get(u)).filter(Boolean);
   const placed = mine.filter(r => r.status !== 'consumed' && r.box && r.pos && bs.has(r.box)), loose = mine.filter(r => !placed.includes(r));
   if (!placed.length){ toast(t('pfNone')); return; }
   const last = store.get('finderFmt', 'sq');
@@ -428,7 +487,7 @@ function cmxFile(name, groups){
 async function cytomix(id){
   const c = lists().find(x => x.id === id); if (!c) return;
   const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r]));
-  const groups = cited((c.ids || []).map(u => byUid.get(u)).filter(Boolean)); if (!groups.length){ toast(t('citeEmpty')); return; }
+  const groups = cited(idsShown(c).map(u => byUid.get(u)).filter(Boolean)); if (!groups.length){ toast(t('citeEmpty')); return; }
   const cy = cytoName();
   const last = store.get('cmxFmt', 'cmx');
   const fmt = await choose({ title: t('cmBtn'), text: t('cmAsk'), options: [
