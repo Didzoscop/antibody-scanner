@@ -17,14 +17,15 @@ const rridOf = r => (window.Verify && Verify.rrid(r)) || '';
 const nameOf = r => { const f = r.fields || {}; return [f.marker, f.fluor].filter(Boolean).join(' · ') || (f.cat ? 'Cat ' + f.cat : '?'); };
 const dateOnly = d => new Date(d).toLocaleDateString(prefs.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const log = (a, name, d) => { if (window.Sync) Sync.log(a, name, d || {}); };
-let openId = null;
+let openId = null, lastOpen = null, verAsked = null;
+const curN = c => (c.versions || []).reduce((m, v) => Math.max(m, v.n), 0) + 1;   // numéro de la version en cours
 
 /* ---------- Onglet : listes, puis une liste ---------- */
 function render(list, recs){
   const main = list.closest('.rp-main'); main.classList.add('cite');
   const c = openId && lists().find(x => x.id === openId);
   if (c) return renderList(list, recs, c);
-  openId = null;
+  openId = null; lastOpen = null;
   const head = document.createElement('li'); head.className = 'cthead';
   const add = document.createElement('button'); add.type = 'button'; add.className = 'btn primary'; add.textContent = t('citeNew'); add.onclick = create;
   const p = document.createElement('p'); p.className = 'ctmeta'; p.textContent = t('citeIntro');
@@ -47,7 +48,7 @@ function renderList(list, recs, c){
   const head = document.createElement('li'); head.className = 'cthead';
   const back = document.createElement('button'); back.type = 'button'; back.className = 'btn sm'; back.textContent = t('citeBack'); back.onclick = () => { openId = null; renderRegister(); };
   const h = document.createElement('h3'); h.textContent = c.name || t('citeUntitled');
-  const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'btn sm iconbtn'; pen.innerHTML = ICON.pen; pen.title = pen.ariaLabel = t('citeRename'); pen.onclick = () => rename(c.id);
+  const pen = document.createElement('button'); pen.type = 'button'; pen.className = 'btn sm ctren'; pen.innerHTML = ICON.pen + '<span></span>'; pen.querySelector('span').textContent = t('pnRen'); pen.title = pen.ariaLabel = t('citeRename'); pen.onclick = () => rename(c.id);
   const sp = document.createElement('span'); sp.className = 'fsp';
   const add = document.createElement('button'); add.type = 'button'; add.className = 'btn primary'; add.textContent = t('citeAdd'); add.onclick = () => pick(c.id);
   const del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm iconbtn danger'; del.innerHTML = ICON.trash; del.title = del.ariaLabel = t('citeDelete'); del.onclick = () => remove(c.id);
@@ -59,12 +60,13 @@ function renderList(list, recs, c){
   const vrow = document.createElement('div'); vrow.className = 'ctvers';
   const vsel = document.createElement('select'); vsel.className = 'ctvsel'; vsel.title = vsel.ariaLabel = t('pnVersions');
   const vo = (v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; vsel.append(o); };
-  vo('', t('pnCurrent', { n: (c.ids || []).length, v: vers.length ? vers[0].n + 1 : 1 }));
+  vo('', t('pnCurrent', { n: (c.ids || []).length, v: curN(c), s: c.verName ? ' · ' + c.verName : '' }));
   for (const v of vers) vo(v.n, t('pnVersion', { v: v.n, d: dateOnly(v.date), s: v.by || '?', n: (v.ids || []).length }) + (v.name ? ' · ' + v.name : ''));
   vsel.onchange = () => { const v = vers.find(x => String(x.n) === vsel.value); vsel.value = ''; if (v) restoreVersion(c.id, v); };
   const vsave = document.createElement('button'); vsave.type = 'button'; vsave.className = 'btn sm'; vsave.textContent = t('pnSaveVer'); vsave.onclick = () => saveVersion(c.id);
   const vl = document.createElement('span'); vl.className = 'small'; vl.textContent = t('pnVersions');
-  vrow.append(vl, vsel, vsave);
+  vrow.append(vl, vsel); void vsave;
+  if (lastOpen !== c.id){ lastOpen = c.id; verAsked = null; }   // nouvelle visite du panel : on redemandera
   head.append(back, h, pen, sp, add, del, meta, vrow); list.append(head);
   const ids = c.ids || [];
   if (!ids.length){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = t('citeEmpty'); list.append(e); }
@@ -115,7 +117,27 @@ async function remove(id){
   if (!ok) return;
   saveLists(lists().filter(x => x.id !== id)); log('citation-delete', c.name); openId = null; renderRegister();
 }
-function setIds(id, ids){ saveLists(lists().map(x => x.id === id ? { ...x, ids } : x)); renderRegister(); }
+// Liste des anticorps changée (v1.66) : on demande si c'est une nouvelle version (avec un nom facultatif) ou une simple mise à
+// jour de la version en cours. Une seule question par visite du panel : les changements suivants vont dans la même version.
+// Pas de question pour le premier remplissage d'un panel vide.
+async function setIds(id, ids){
+  const c = lists().find(x => x.id === id); if (!c) return;
+  const old = c.ids || []; if (JSON.stringify(old) === JSON.stringify(ids)) return;
+  let upd = { ids };
+  if (old.length && verAsked !== id){
+    verAsked = id;
+    const o = curN(c), v = o + 1;
+    const ch = await choose({ title: t('pnChTitle'), text: t('pnChAsk', { o }), options: [{ label: t('pnChNew', { v }), value: 'new', primary: true }, { label: t('pnChKeep', { o }), value: 'keep' }] });
+    if (!ch){ verAsked = null; renderRegister(); return; }   // annulé : rien ne change
+    if (ch === 'new'){
+      const name = await ask({ title: t('pnNewName', { v }), text: t('pnVerAsk'), value: '' });
+      if (name == null){ verAsked = null; renderRegister(); return; }
+      upd = { ids, versions: snapshot(c, c.verName || ''), verName: name.trim() };
+      log('panel-version', c.name, { v, name: name.trim() }); toast(t('pnNewDone', { v }));
+    }
+  }
+  saveLists(lists().map(x => x.id === id ? { ...x, ...upd } : x)); renderRegister();
+}
 
 // choix des fioles : toutes celles de l'inventaire (consommées comprises : elles ont pu servir à la manip), en stock
 // d'abord ; cochées = déjà dans la liste ; recherche dans les champs, la boîte et la case
@@ -280,8 +302,8 @@ async function restoreVersion(id, v){
   const ok = await choose({ title: t('pnRestore', { v: v.n }), text: t('pnRestoreAsk', { v: v.n, d: dateOnly(v.date), n: (v.ids || []).length }), options: [{ label: t('pnRestore', { v: v.n }), value: 1, primary: true }] });
   if (!ok) return;
   const same = JSON.stringify(c.ids || []) === JSON.stringify(v.ids || []);
-  const versions = same ? (c.versions || []) : snapshot(c, t('pnAuto'));
-  saveLists(lists().map(x => x.id === id ? { ...x, ids: [...(v.ids || [])], versions } : x)); log('panel-restore', c.name, { v: v.n });
+  const versions = same ? (c.versions || []) : snapshot(c, c.verName || t('pnAuto'));
+  saveLists(lists().map(x => x.id === id ? { ...x, ids: [...(v.ids || [])], versions, verName: v.name || '' } : x)); verAsked = id; log('panel-restore', c.name, { v: v.n });
   toast(t('pnRestored', { v: v.n })); renderRegister();
 }
 

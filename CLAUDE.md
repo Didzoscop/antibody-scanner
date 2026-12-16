@@ -854,6 +854,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   `#cmx=<base64url du JSON réduit {cmx_version, save_name, instrument, rows}>` (UTF-8). Cytomix ne le lit pas encore (à faire côté
   Atlascope, demandé à l'utilisateur) ; le # survit à la redirection vers la connexion (auth.getatlascope.com).
 
+- **v1.66** : panel : nom modifiable à tout moment (bouton « Rename » avec crayon, `.ctren`). Liste des anticorps changée (`setIds` :
+  « + Antibodies » ou ✕) → question « New version vN… » (puis nom facultatif) ou « No, just update vN-1 » ; une seule question par
+  visite du panel (`verAsked`, remis à zéro quand on ouvre un autre panel ou la liste), pas de question au premier remplissage d'un
+  panel vide ; annuler = rien ne change. Version en cours : `c.verName`, numéro `curN` ; menu « Current: vN · nom ». Bouton
+  « Save version » retiré. Rétablir une version : la version en cours est gardée avec son nom. `ICON.pen` redessiné (crayon plein,
+  gomme séparée), partout où il sert.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
