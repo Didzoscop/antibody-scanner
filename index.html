@@ -585,6 +585,8 @@ html:not(.desk) .fhint.rrid{top:calc(100% + 1px);right:0;transform:none;font-siz
 .rp-main.cite .rp-tools{display:none}
 .citebar{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:.8rem;padding:.7rem var(--b) .3rem 0;border-top:2px dashed var(--line,#999)}
 .citebar .small{color:var(--muted)}
+.citebar{flex-wrap:wrap}.cmbtn{display:inline-flex;align-items:center;gap:.45rem}.cmic svg{width:1.5rem;height:1.5rem;display:block}
+.ctvers{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;width:100%;margin-top:.3rem}.ctvers select{border:2px solid var(--ink);background:var(--paper);padding:.2rem .3rem;font:inherit;max-width:100%}
 .cthead{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
 .cthead h3{margin:0;font-size:1.15rem;text-transform:uppercase;letter-spacing:.05em;flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 .cthead .ctmeta{flex-basis:100%;margin:0;font-size:.8rem;color:var(--muted)}
@@ -861,7 +863,13 @@ html.desk .viewbtn{display:none}
 .boxview{display:grid!important;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(150px,210px);gap:1rem;align-items:start;padding-top:.6rem}
 .bv-left,.bv-right{display:flex;flex-direction:column;gap:.55rem;align-items:stretch;min-width:0}
 .bv-right{align-self:stretch}.bv-right .bv-sp{flex:1}
-.bv-left .bv-title{flex-wrap:wrap}.bv-left .bv-title b{font-size:1.5rem}.bv-left .bv-title .bv-rm{font-size:1.05rem}
+.bv-left .bv-title{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.5rem;row-gap:.35rem;width:100%}
+.bv-left .bv-title b{font-size:2rem;line-height:1.1;overflow-wrap:anywhere;min-width:0}.bv-left .bv-title .bv-rm{font-size:1.05rem;grid-column:1/-1;justify-self:start}   /* v1.64 : nom plus grand, pièce sous le nom et le crayon */
+.bv-title b.bcol{padding:.05rem .4rem;border:2px solid var(--ink)}
+.rrow.boxcol{background:var(--bc)}
+.bv-colors{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}.bv-colors .bvc-l{width:100%;font-size:.85rem}
+.bvc{width:1.7rem;height:1.7rem;border:2px solid var(--ink);padding:0;cursor:pointer;background:var(--paper)}.bvc.on{outline:3px solid var(--ink);outline-offset:2px}
+.bvc.none{background:linear-gradient(135deg,transparent 45%,#D2402F 45%,#D2402F 55%,transparent 55%),var(--paper)}
 .bv-title .bv-pen{order:-1}   /* crayon avant le nom (v1.15) */
 .bv-left .bv-edit{flex-direction:column;align-items:stretch}.bv-left .bv-edit input{width:100%}
 .bv-left .bv-leg{flex-direction:column;align-items:flex-start;margin:.3rem 0 0}.bv-left .bv-lasers{margin-left:0;flex-direction:column}
@@ -877,7 +885,7 @@ html.desk .viewbtn{display:none}
   .bv-right{order:1}.bv-center{order:2;overflow:auto;max-width:100%}
   .bv-right .bv-sp{display:none}.bv-right .btn span{display:none}.bv-right .btn{min-width:40px;padding:.2rem .45rem}
   .bv-left .bv-leg{flex-direction:row;margin:0}.bv-left .bv-lasers{flex-direction:row}
-  .bv-left .bv-title b{font-size:1.15rem}
+  .bv-left .bv-title b{font-size:1.5rem}
   /* v1.41 : la pièce toujours sur sa propre ligne, le nom coupé par « … » : la boîte ne bouge pas d'une boîte à l'autre */
   .bv-left .bv-title{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.5rem;row-gap:.3rem;width:100%}
   .bv-left .bv-title b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -1084,7 +1092,7 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <div class="rp-tools"><button class="btn iconbtn" id="btnAdd" type="button" data-i18n-aria="addManual"></button><button class="btn hidden" id="btnNewBox" type="button"></button><button class="btn iconbtn phone-only" type="button" id="regScan" data-i18n-aria="start"></button><button class="btn primary phone-only hidden" id="btnReviewP" type="button"></button><span class="fsp"></span><button class="btn hidden" id="btnBoxBackup" type="button" data-i18n="backup"></button><button class="btn iconbtn" id="btnCsv" type="button" data-i18n-aria="exportCsv"></button></div>
     <ul class="reglist" id="regList"></ul>
     <!-- liste de citation ouverte : « Generate citation » en bas à droite (v1.07) -->
-    <div class="citebar hidden" id="citeBar"><span class="small" id="citeCount"></span><button class="btn primary" type="button" id="btnCite" data-i18n="citeGen"></button></div>
+    <div class="citebar hidden" id="citeBar"><span class="small" id="citeCount"></span><button class="btn cmbtn" type="button" id="btnCytomix"><span class="cmic"></span><span data-i18n="cmBtn"></span></button><button class="btn" type="button" id="btnFinder" data-i18n="pfBtn"></button><button class="btn primary" type="button" id="btnCite" data-i18n="citeGen"></button></div>
   </div>
 </section>
 
@@ -1440,12 +1448,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.63"></script>
-<script src="engine.js?v=1.63"></script>
-<script src="reader.js?v=1.63"></script>
+<script src="mascot.js?v=1.64"></script>
+<script src="engine.js?v=1.64"></script>
+<script src="reader.js?v=1.64"></script>
 <script>
 'use strict';
-const VERSION = 'v1.63';
+const VERSION = 'v1.64';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1593,7 +1601,7 @@ const I18N = {
     tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with <b>More</b> {more} → <b>Download CSV…</b>.",
     tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>New box</b> {box+plus} can be filled with vials from other boxes; <b>Add an antibody</b> {addvial} adds one by hand.",
     tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> {=⇅} works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
-    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.", tu13t: "Citations", tu13b: "In the <b>Citations</b> tab, <b>+ New list</b> makes a list for an experiment or a paper; <b>+ Antibodies</b> adds vials (tick them, or pick a box). Each one shows its <b>RRID</b> from Antibody Registry. <b>Generate citation</b> writes the sentence for your Methods (journal, short or table format), ready to <b>Copy</b>.",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.", tu13t: "Panels", tu13b: "In the <b>Panels</b> tab, <b>+ New panel</b> makes a panel for an experiment or a paper; <b>+ Antibodies</b> adds vials (tick them, or pick a box). Each one shows its <b>RRID</b> from Antibody Registry. <b>Save version</b> keeps the panel as it is, so you can go back to it if it changes. <b>Position finder</b> prints one page per box (square for a notebook, A5 or A4): your antibodies in colour with their name, the other vials in black. <b>Check spectrum (Cytomix)</b> downloads the panel as an Excel file and opens Cytomix. <b>Generate citation</b> writes the sentence for your Methods (journal, short or table format), ready to <b>Copy</b>.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1604,7 +1612,7 @@ const I18N = {
     f_marker: 'Marker', f_fluor: 'Fluorochrome', f_maker: 'Manufacturer', f_cat: 'Catalogue no.', f_lot: 'Lot', f_clone: 'Clone', f_exp: 'Expiry',
     tabScans: 'All scanned', sf_all: 'All', sf_review: 'To review', sf_manual: 'Manual check', sf_ok: 'Approved', sf_nobox: 'Not in a box', sf_partial: 'Partial / hammer', sfMaker: 'Manufacturer', sfFluor: 'Fluorochrome', sfSort: 'Order', sfAny: 'All', sfClear: 'Clear filters', sfNone: 'No vial matches these filters.', so_newest: 'Newest first', so_oldest: 'Oldest first', so_marker: 'Marker A–Z', so_fluor: 'Fluorochrome A–Z', so_maker: 'Manufacturer A–Z', so_box: 'Box and slot', so_exp: 'Expiry (soonest first)', tabBoxes: 'Boxes', tabConsumed: 'Consumed', noBoxes: 'No boxes yet: start one with Box scan.', boxFill: '{n}/{t} slots filled', backBoxes: '◀ Boxes',
     emptySlot: '{p} is empty', slOpen: 'Open', markConsumed: 'Mark consumed', backToStock: 'Back to stock', consumeAsk: 'Mark {s} ({p}) as consumed?',
-    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabCite: 'Citations', citeGen: 'Generate citation', cgAdv: 'Advanced: edit the template', cpBox: 'Box', cpAnyBox: 'All boxes', cpNoBox: 'Not in a box', cpAll: 'Tick all {n}', citePick: 'Antibodies used', cpStock: 'Show all', cpSel: 'Selected only', cpOk: 'Save ({n} selected)', cgFormat: 'Format', cgSep: 'Between antibodies', cgSemi: 'semicolon ( ; )', cgComma: 'comma ( , )', cgLine: 'new line', cgTpl: 'Template', cgHelp: 'Fields: {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp}. Text inside [ ] is left out when one of its fields is empty. One mention per antibody (same catalogue number = same antibody, lots grouped).', cgSave: 'Save this format…', cgSaveAsk: 'Name of the format (shared with your team)', cgSaved: 'Format saved', cgDel: 'Delete this format', cgCopy: 'Copy', cgCopied: 'Citation copied', cgPresets: 'Formats', cgMine: 'Saved formats', cgCustom: 'Custom (edit the template)', cf_journal: 'Journal: anti-mouse CD4 BV421 (clone, maker, Cat#, RRID)', cf_markfluo: 'Short: CD4-BV421 (RRID)', cf_rridonly: 'List: CD4 BV421: RRID (one per line)', cf_table: 'Table for Excel / Word (tab-separated)', cgNoRrid: '{n} of {t} antibodies have no RRID yet (not confirmed by Antibody Registry, or not checked).', citeNew: '+ New list', citeIntro: 'One list per experiment: choose the antibodies used, then generate the citation for the methods section.', citeNone: 'No citation list yet.', citeUntitled: 'Untitled list', citeBy: '{d} · by {s}', citeN: '{n} antibodies', citeBack: '‹ Lists', citeRename: 'Rename the list', citeAdd: '+ Antibodies', citeDelete: 'Delete the list', citeDelAsk: 'Delete “{s}”? The antibodies stay in the inventory.', citeMeta: 'Created {d} by {s}', citeEmpty: 'No antibody in this list yet: “+ Antibodies” to choose them.', citeGone: 'Removed from the inventory', citeGoneTip: 'This vial was deleted; ✕ takes it off the list.', citeNoRrid: 'no RRID', citeUsed: 'consumed', citeRemove: 'Take off the list', citeCount: '{n} vials · {a} antibodies', citeNameAsk: 'Name of the experiment', citeDefName: 'Experiment {d}', 'act_citation-new': 'Citation list created', 'act_citation-rename': 'Citation list renamed', 'act_citation-delete': 'Citation list deleted', 'act_citation-edit': 'Citation list changed', 'act_citation-copy': 'Citation copied', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
+    consumedDone: '{s} marked consumed', restoredStock: '{s} back in stock', noConsumed: 'No consumed vials yet.', tabCite: 'Panels', boxColor: 'Box colour', boxColorNone: 'No colour', citeGen: 'Generate citation', cgAdv: 'Advanced: edit the template', cpBox: 'Box', cpAnyBox: 'All boxes', cpNoBox: 'Not in a box', cpAll: 'Tick all {n}', citePick: 'Antibodies used', cpStock: 'Show all', cpSel: 'Selected only', cpOk: 'Save ({n} selected)', cgFormat: 'Format', cgSep: 'Between antibodies', cgSemi: 'semicolon ( ; )', cgComma: 'comma ( , )', cgLine: 'new line', cgTpl: 'Template', cgHelp: 'Fields: {marker} {fluor} {clone} {maker} {cat} {lot} {rrid} {species} {exp}. Text inside [ ] is left out when one of its fields is empty. One mention per antibody (same catalogue number = same antibody, lots grouped).', cgSave: 'Save this format…', cgSaveAsk: 'Name of the format (shared with your team)', cgSaved: 'Format saved', cgDel: 'Delete this format', cgCopy: 'Copy', cgCopied: 'Citation copied', cgPresets: 'Formats', cgMine: 'Saved formats', cgCustom: 'Custom (edit the template)', cf_journal: 'Journal: anti-mouse CD4 BV421 (clone, maker, Cat#, RRID)', cf_markfluo: 'Short: CD4-BV421 (RRID)', cf_rridonly: 'List: CD4 BV421: RRID (one per line)', cf_table: 'Table for Excel / Word (tab-separated)', cgNoRrid: '{n} of {t} antibodies have no RRID yet (not confirmed by Antibody Registry, or not checked).', citeNew: '+ New panel', citeIntro: 'One panel per experiment: choose the antibodies, find them in the boxes (Position finder), check the spectrum in Cytomix and generate the citation for the methods section.', citeNone: 'No panel yet.', citeUntitled: 'Untitled panel', citeBy: '{d} · by {s}', citeN: '{n} antibodies', citeBack: '‹ Panels', citeRename: 'Rename the panel', citeAdd: '+ Antibodies', citeDelete: 'Delete the panel', pnVersions: 'Versions', pnCurrent: 'Current (v{v}, {n} vials)', pnVersion: 'v{v} · {d} · {s} · {n} vials', pnSaveVer: 'Save version', pnVerAsk: 'Optional note for this version (e.g. “before CD25 swap”).', pnVerSaved: 'Version v{v} saved', pnRestore: 'Restore v{v}', pnRestoreAsk: 'Go back to v{v} ({d}, {n} vials)? The current list is saved as a version first, so nothing is lost.', pnRestored: 'v{v} restored', pnAuto: 'saved before restoring', pfBtn: 'Position finder', pfTitle: 'Position finder', pfAsk: 'A printable page per box, showing where the antibodies of this panel are. Page size:', pfSq: 'Square 148 mm (notebook)', pfNone: 'No antibody of this panel is in a box.', pfErr: 'Could not make the file (network?)', pfLoose: 'Also in this panel, not in a box:', cmBtn: 'Check spectrum (Cytomix)', cmDone: 'Excel downloaded: import it in Cytomix', citeDelAsk: 'Delete the panel “{s}”? The antibodies stay in the inventory.', citeMeta: 'Created {d} by {s}', citeEmpty: 'No antibody in this panel yet: “+ Antibodies” to choose them.', citeGone: 'Removed from the inventory', citeGoneTip: 'This vial was deleted; ✕ takes it off the list.', citeNoRrid: 'no RRID', citeUsed: 'consumed', citeRemove: 'Take off the panel', citeCount: '{n} vials · {a} antibodies', citeNameAsk: 'Name of the experiment', citeDefName: 'Experiment {d}', 'act_citation-new': 'Citation list created', 'act_citation-rename': 'Citation list renamed', 'act_citation-delete': 'Citation list deleted', 'act_citation-edit': 'Citation list changed', 'act_citation-copy': 'Citation copied', tabTodo: 'Checklist', todoNone: 'Checklist empty: add a vial from its page (“Add to checklist”).', todoAdd: '☐ Add to checklist', todoRemove: '☑ In checklist (remove)', todoAdded: 'Added to the checklist', todoRemoved: 'Removed from the checklist', todoWhere: 'Checklist · find it in: {s}', todoDone: 'Checked: removed from the checklist', notInBox: 'not in a box', boxCsv: 'CSV of this box', boxTeam: 'Team', boxTeamPick: 'Choose a team…', boxTeamNeed: 'Choose the team this box belongs to', actAs: 'Working for: {s}', actAsTitle: 'Work for which team?', actAsText: 'The inventory then shows that team’s boxes and vials.', actAsDone: 'Now working for {s}', boxTeamBtn: 'Team: {s}', boxMoveTitle: 'Move this box to which team?', boxMoveText: 'The box and its {n} vials go to that team; it disappears from {s}.', boxMoved: 'Box moved to {s}', 'act_admin-switch': 'Admin works for team', 'act_box-team': 'Box moved to another team', boxReview: 'Review this box ({n})', boxReviewNone: 'Nothing to review in this box', 'act_todo': 'Added to checklist', 'act_todo-off': 'Removed from checklist', consumedOn: 'Consumed {d}', wasIn: 'was in {p}',
     consumeScan: 'Scan consumed vials', consumeMode: ['Scan consumed vials', 'Put the empty vial in the holder: the app shows where the vials of this antibody are.'],
     conTitle: 'Which vial is finished?', conSearch: 'Search (cat, marker, lot…)', conHelp: 'Tap the vial you finished, then Mark consumed. Not the right antibody? Search it.',
     noMatch: 'No vial of this antibody in stock. Search it by catalogue or marker.', notInBox: 'Not in a box',
@@ -3355,13 +3363,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.63"></script>
-<script src="inventory.js?v=1.63"></script>
-<script src="sync.js?v=1.63"></script>
-<script src="verify.js?v=1.63"></script>
-<script src="citations.js?v=1.63"></script>
-<script src="reorg.js?v=1.63"></script>
-<script src="fill.js?v=1.63"></script>
-<script src="boxlabel.js?v=1.63"></script>
+<script src="boxes.js?v=1.64"></script>
+<script src="inventory.js?v=1.64"></script>
+<script src="sync.js?v=1.64"></script>
+<script src="verify.js?v=1.64"></script>
+<script src="citations.js?v=1.64"></script>
+<script src="reorg.js?v=1.64"></script>
+<script src="fill.js?v=1.64"></script>
+<script src="boxlabel.js?v=1.64"></script>
 </body>
 </html>

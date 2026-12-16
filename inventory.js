@@ -55,6 +55,7 @@ function row(list, title, l2, l3, onClick, img, icon = 'pen'){
 }
 // Pièces (v1.38) : une couleur pastel par pièce, tirée de son nom (la même partout et sur tous les appareils), un
 // en-tête par pièce dans l'onglet Boxes, et un filtre « toutes les pièces / une pièce » gardé sur l'appareil.
+const BOX_COL = ['#F7E39A', '#C8E6B5', '#BFD9F2', '#F5C6D6', '#D9CCF2', '#F7CFA8', '#B9E2D8', '#F2B8B5', '#E0E5A6', '#E8D7BE', '#9FC5E8', '#E8A0A0'];   // couleurs des boîtes (v1.64)
 const ROOM_COL = ['#F7E39A', '#C8E6B5', '#BFD9F2', '#F5C6D6', '#D9CCF2', '#F7CFA8', '#B9E2D8', '#F2B8B5', '#E0E5A6', '#E8D7BE'];   // 10 pastels bien distincts
 const roomOf = b => (b.room || '').trim();
 const roomHash = r => { let h = 2166136261; for (const c of r.toLowerCase()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) % ROOM_COL.length; };
@@ -124,7 +125,8 @@ async function renderBoxes(list, recs){
   const boxRow = b => {
     const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
     const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
-    el.style.setProperty('--rc', roomCol(roomOf(b))); el.classList.add('roomed');   // icône de la boîte à la couleur de sa pièce (v1.38)
+    el.style.setProperty('--rc', roomCol(roomOf(b))); el.classList.add('roomed');
+    if (b.color){ el.style.setProperty('--bc', b.color); el.classList.add('boxcol'); }   // couleur choisie pour la boîte (v1.64)   // icône de la boîte à la couleur de sa pièce (v1.38)
     // barre de remplissage sous les lignes de la boîte (v0.89, de nouveau en v0.92) ; orange à 90 %, rouge pleine
     const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
     bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';
@@ -184,7 +186,7 @@ async function renderBox(list, recs, b){
   // droite de la grille. Les boutons + / Backup / CSV de la barre de l'inventaire sont masqués pendant ce temps.
   li.innerHTML = '<div class="bv-left"><button class="btn sm bv-back" type="button"></button>'
     + '<div class="bv-title"><b></b><span class="bv-rm"></span><button class="btn sm bv-pen" type="button">✎</button></div>'
-    + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input type="hidden" class="bv-roomin"><button class="btn sm roompick bv-roompick" type="button"></button>'
+    + '<form class="bv-edit hidden"><input class="bv-name" autocomplete="off"><input type="hidden" class="bv-roomin"><button class="btn sm roompick bv-roompick" type="button"></button><div class="bv-colors"></div>'
     + '<button class="btn sm primary" type="submit"></button><button class="btn sm bv-cancel" type="button"></button></form>'
     + '<div class="bv-tools hidden"><button class="btn sm bv-merge" type="button"></button><button class="btn sm bv-unmerge" type="button"></button><span class="note bv-hint"></span><button class="btn sm primary bv-mgok hidden" type="button"></button></div>'
     + '<button class="btn sm bv-team hidden" type="button"></button>'
@@ -237,13 +239,17 @@ async function renderBox(list, recs, b){
   li.querySelector('.bv-review').onclick = () => nRv ? openReview(false, b.id) : toast(t('boxReviewNone'));
   // nom et pièce : affichés en titre ; le crayon ouvre leur modification (pièce choisie parmi les existantes ou nouvelle)
   const title = li.querySelector('.bv-title'), form = li.querySelector('.bv-edit'), ni = li.querySelector('.bv-name'), ri = li.querySelector('.bv-roomin');
-  li.querySelector('b').textContent = b.name; li.querySelector('b').title = b.name; li.querySelector('.bv-rm').textContent = b.room || t('roomNone'); li.querySelector('.bv-rm').style.background = roomCol(roomOf(b));   // pièce en pastille de sa couleur (v1.38)
+  li.querySelector('b').textContent = b.name; li.querySelector('b').title = b.name; li.querySelector('.bv-rm').textContent = b.room || t('roomNone'); li.querySelector('.bv-rm').style.background = roomCol(roomOf(b)); li.querySelector('.bv-title b').style.background = b.color || ''; li.querySelector('.bv-title b').classList.toggle('bcol', !!b.color);   // pièce en pastille de sa couleur (v1.38)
   li.querySelector('.bv-pen').setAttribute('aria-label', t('boxEdit'));
   ni.placeholder = t('boxName'); ri.placeholder = t('roomPh');
   form.querySelector('[type=submit]').textContent = t('save'); li.querySelector('.bv-cancel').textContent = t('cancel');
   // crayon : nom, pièce, et en haut Merge / Unmerge pour les cases (le mode reste ouvert d'un rendu à l'autre)
   const tools = li.querySelector('.bv-tools'), hint = li.querySelector('.bv-hint'), mgok = li.querySelector('.bv-mgok');
-  const openEdit = () => { ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); Boxes.bindRoomBtn(li.querySelector('.bv-roompick'), ri, () => window.Sync && Sync.tidOf(b)); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
+  let pickCol = b.color || '';
+  const paintCols = () => { const w = li.querySelector('.bv-colors'); w.innerHTML = '<span class="bvc-l"></span>'; w.firstChild.textContent = t('boxColor');
+    for (const c of ['', ...BOX_COL]){ const k = document.createElement('button'); k.type = 'button'; k.className = 'bvc' + (c === pickCol ? ' on' : '') + (c ? '' : ' none');
+      if (c) k.style.background = c; k.title = k.ariaLabel = c || t('boxColorNone'); k.onclick = () => { pickCol = c; paintCols(); }; w.append(k); } };
+  const openEdit = () => { pickCol = b.color || ''; paintCols(); ni.value = b.name; ri.value = b.room || ''; Boxes.fillRooms(); Boxes.bindRoomBtn(li.querySelector('.bv-roompick'), ri, () => window.Sync && Sync.tidOf(b)); title.classList.add('hidden'); form.classList.remove('hidden'); tools.classList.remove('hidden'); };
   li.querySelector('.bv-pen').onclick = () => { editBox = b.id; gridMode = null; openEdit(); ni.focus(); };
   li.querySelector('.bv-cancel').onclick = () => { editBox = null; gridMode = null; renderRegister(); };
   li.querySelector('.bv-merge').textContent = t('mgMerge'); li.querySelector('.bv-unmerge').textContent = t('mgUnmerge');
@@ -264,6 +270,7 @@ async function renderBox(list, recs, b){
     e.preventDefault();
     const name = ni.value.trim() || b.name, room = ri.value.trim();
     if (room !== (b.room || '')) Boxes.setRoom(b.id, room);
+    if (pickCol !== (b.color || '')) Boxes.setColor(b.id, pickCol);
     if (name !== b.name) await Boxes.rename(b.id, name);
     toast(t('boxEdited')); editBox = null; gridMode = null; renderRegister();
   };

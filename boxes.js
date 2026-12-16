@@ -69,6 +69,12 @@ async function rename(id, name){
   for (const r of await DB.all()) if (r.box === id && r.boxName !== name){ r.boxName = name; await DB.put(r); }
   if (window.Sync) Sync.log('boxrename', name, { from: old });
 }
+// couleur d'une boîte (v1.64) : '' = aucune (la carte reste blanche)
+function setColor(id, color){
+  const bs = boxes(), b = bs.find(x => x.id === id); if (!b || (b.color || '') === (color || '')) return;
+  if (color) b.color = color; else delete b.color; saveBoxes(bs); if (current && current.id === id) current.color = color;
+  if (window.Sync) Sync.log('boxcolor', b.name, { color: color || 'none' });
+}
 function setRoom(id, room){
   const bs = boxes(), b = bs.find(x => x.id === id); if (!b) return;
   room = room.trim(); if ((b.room || '') === room) return;
@@ -486,7 +492,7 @@ async function unmergeSlot(id, label){
   if (window.Sync) Sync.log('box-unmerge', b.name, { slot: label });
 }
 
-window.Boxes = {
+window.Boxes = { setColor,
   openSetup: openBoxSetup, openSwap, placeAt: place, placeIn, mergeCells, unmergeSlot, place: placeScan, slotsOf, drawGrid, list: vboxes, rooms, fillRooms, setRoom, rename, newRoom, pickRoom, bindRoomBtn,
   counts,
   get current(){ return current; }, stop(){ current = null; window.scanMode = 'batch'; $('boxInfo').classList.add('hidden'); $('miniBox').classList.add('hidden'); },

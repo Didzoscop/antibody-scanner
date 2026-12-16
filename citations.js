@@ -53,7 +53,19 @@ function renderList(list, recs, c){
   const del = document.createElement('button'); del.type = 'button'; del.className = 'btn sm iconbtn danger'; del.innerHTML = ICON.trash; del.title = del.ariaLabel = t('citeDelete'); del.onclick = () => remove(c.id);
   const meta = document.createElement('p'); meta.className = 'ctmeta';
   meta.innerHTML = t('citeMeta', { d: '<b></b>', s: '<b></b>' }); const bb = meta.querySelectorAll('b'); bb[0].textContent = dateOnly(c.date || Date.now()); bb[1].textContent = c.by || '?';
-  head.append(back, h, pen, sp, add, del, meta); list.append(head);
+  // versions (v1.64) : « Save version » garde la liste telle quelle ; choisir une version la rétablit (la liste en cours
+  // est d'abord gardée comme version, rien n'est perdu)
+  const vers = (c.versions || []).slice().sort((a, b) => b.n - a.n);
+  const vrow = document.createElement('div'); vrow.className = 'ctvers';
+  const vsel = document.createElement('select'); vsel.className = 'ctvsel'; vsel.title = vsel.ariaLabel = t('pnVersions');
+  const vo = (v, txt) => { const o = document.createElement('option'); o.value = v; o.textContent = txt; vsel.append(o); };
+  vo('', t('pnCurrent', { n: (c.ids || []).length, v: vers.length ? vers[0].n + 1 : 1 }));
+  for (const v of vers) vo(v.n, t('pnVersion', { v: v.n, d: dateOnly(v.date), s: v.by || '?', n: (v.ids || []).length }) + (v.name ? ' · ' + v.name : ''));
+  vsel.onchange = () => { const v = vers.find(x => String(x.n) === vsel.value); vsel.value = ''; if (v) restoreVersion(c.id, v); };
+  const vsave = document.createElement('button'); vsave.type = 'button'; vsave.className = 'btn sm'; vsave.textContent = t('pnSaveVer'); vsave.onclick = () => saveVersion(c.id);
+  const vl = document.createElement('span'); vl.className = 'small'; vl.textContent = t('pnVersions');
+  vrow.append(vl, vsel, vsave);
+  head.append(back, h, pen, sp, add, del, meta, vrow); list.append(head);
   const ids = c.ids || [];
   if (!ids.length){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = t('citeEmpty'); list.append(e); }
   for (const uid of ids){
@@ -79,6 +91,9 @@ function renderList(list, recs, c){
   const n = cited(ids.map(u => byUid.get(u)).filter(Boolean)).length;
   $('citeCount').textContent = ids.length ? t('citeCount', { n: ids.length, a: n }) : '';
   $('btnCite').disabled = !n; $('btnCite').onclick = () => generate(c.id);
+  $('btnFinder').disabled = !ids.length; $('btnFinder').onclick = () => finder(c.id);
+  $('btnCytomix').querySelector('.cmic').innerHTML = CMIC; $('btnCytomix').title = CYTOMIX;
+  $('btnCytomix').disabled = !n; $('btnCytomix').onclick = () => cytomix(c.id);
   $('citeBar').classList.remove('hidden');
 }
 
@@ -250,5 +265,137 @@ async function generate(id){
   d.showModal();
 }
 
-window.Citations = { render, home(){ openId = null; }, cited, fill, text, PRESETS };
+/* ---------- Versions (v1.64) ---------- */
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random();
+function snapshot(c, name){ const vs = c.versions || [], n = vs.reduce((m, v) => Math.max(m, v.n), 0) + 1; return [...vs, { n, date: Date.now(), by: me(), ids: [...(c.ids || [])], name: name || '' }]; }
+async function saveVersion(id){
+  const c = lists().find(x => x.id === id); if (!c) return;
+  const name = await ask({ title: t('pnSaveVer'), text: t('pnVerAsk'), value: '' }); if (name == null) return;
+  const versions = snapshot(c, name.trim());
+  saveLists(lists().map(x => x.id === id ? { ...x, versions } : x)); log('panel-version', c.name, { v: versions[versions.length - 1].n });
+  toast(t('pnVerSaved', { v: versions[versions.length - 1].n })); renderRegister();
+}
+async function restoreVersion(id, v){
+  const c = lists().find(x => x.id === id); if (!c) return;
+  const ok = await choose({ title: t('pnRestore', { v: v.n }), text: t('pnRestoreAsk', { v: v.n, d: dateOnly(v.date), n: (v.ids || []).length }), options: [{ label: t('pnRestore', { v: v.n }), value: 1, primary: true }] });
+  if (!ok) return;
+  const same = JSON.stringify(c.ids || []) === JSON.stringify(v.ids || []);
+  const versions = same ? (c.versions || []) : snapshot(c, t('pnAuto'));
+  saveLists(lists().map(x => x.id === id ? { ...x, ids: [...(v.ids || [])], versions } : x)); log('panel-restore', c.name, { v: v.n });
+  toast(t('pnRestored', { v: v.n })); renderRegister();
+}
+
+/* ---------- Position finder (v1.64) : où sont les anticorps du panel, boîte par boîte, en PDF ----------
+   Une page par boîte : nom du panel, boîte · pièce, la grille (cases prises par d'autres fioles en noir, cases vides en
+   blanc, fioles du panel en couleur du laser avec leur nom), puis la liste des fioles du panel de cette boîte. */
+const LCOL = { UV: '#E2D8F6', V: '#D3DDFA', B: '#CDEBF6', YG: '#E4EDC0', R: '#F8D3D3', '': '#E7EAED' };
+const lkOf = fl => { const p = fl && typeof fluoInfo === 'function' ? fluoInfo(fl) : null; return p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; };
+const FORMATS = { a4: [210, 297], a5: [148, 210], sq: [148, 148] };
+async function finder(id){
+  const c = lists().find(x => x.id === id); if (!c) return;
+  const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r])), bs = new Map(Boxes.list().map(b => [b.id, b]));
+  const mine = (c.ids || []).map(u => byUid.get(u)).filter(Boolean);
+  const placed = mine.filter(r => r.status !== 'consumed' && r.box && r.pos && bs.has(r.box)), loose = mine.filter(r => !placed.includes(r));
+  if (!placed.length){ toast(t('pfNone')); return; }
+  const last = store.get('finderFmt', 'sq');
+  const fmt = await choose({ title: t('pfTitle'), text: t('pfAsk'), options: [
+    { label: t('pfSq'), value: 'sq', primary: last === 'sq' }, { label: 'A5', value: 'a5', primary: last === 'a5' }, { label: 'A4', value: 'a4', primary: last === 'a4' }] });
+  if (!fmt) return;
+  store.set('finderFmt', fmt);
+  try { await loadPdf(); } catch (e){ toast(t('pfErr')); return; }
+  const [W, H] = FORMATS[fmt], small = fmt !== 'a4', m = small ? 9 : 12;
+  const doc = new window.jspdf.jsPDF({ unit: 'mm', format: [W, H], orientation: W > H ? 'landscape' : 'portrait' });
+  const L = s => latin(s), boxIds = [...new Set(placed.map(r => r.box))];
+  boxIds.sort((a, b) => bs.get(a).name.localeCompare(bs.get(b).name, undefined, { numeric: true, sensitivity: 'base' }));
+  const fitText = (txt, maxW, size, min) => { let s = size; doc.setFontSize(s); while (s > min && doc.getTextWidth(txt) > maxW){ s -= .25; doc.setFontSize(s); } return s; };
+  boxIds.forEach((bid, pi) => {
+    if (pi) doc.addPage([W, H], W > H ? 'landscape' : 'portrait');
+    const b = bs.get(bid), lay = b.layout, slots = Boxes.slotsOf(lay);
+    const here = placed.filter(r => r.box === bid), mineAt = new Map(here.map(r => [r.pos, r]));
+    const taken = new Set(all.filter(r => r.box === bid && r.pos && r.status !== 'consumed' && !r.partial).map(r => r.pos));
+    // en-tête
+    doc.setTextColor(26, 26, 26); doc.setFont('helvetica', 'bold');
+    fitText(L(c.name || t('citeUntitled')), W - 2 * m, small ? 13 : 16, 8); doc.text(L(c.name || t('citeUntitled')), m, m + 5);
+    doc.setFont('helvetica', 'normal'); const sub = [b.name, b.room].filter(Boolean).join(' · ');
+    fitText(L(sub), W - 2 * m - 30, small ? 10 : 12, 7); doc.text(L(sub), m, m + 11);
+    doc.setFontSize(small ? 7 : 8); doc.setTextColor(110); doc.text(L(new Date().toLocaleDateString('en-GB') + (boxIds.length > 1 ? '  ·  ' + (pi + 1) + '/' + boxIds.length : '')), W - m, m + 11, { align: 'right' });
+    doc.setDrawColor(26); doc.setLineWidth(.5); doc.line(m, m + 14, W - m, m + 14);
+    // légende sous la grille : les fioles du panel de cette boîte
+    const extra = pi === 0 && loose.length ? 1 : 0, cols2 = small ? 2 : 3, lh = small ? 4 : 4.6;
+    const legH = (Math.ceil(here.length / cols2) + extra * 2) * lh + 6;
+    const top = m + 18, availW = W - 2 * m - 6, availH = H - top - m - legH - 6;
+    const cs = Math.min(availW / lay.cols, availH / lay.rows), gw = cs * lay.cols, gx = m + 6 + (availW - gw) / 2, gy = top + 5;
+    // repères A, B… et 1, 2…
+    doc.setTextColor(26); doc.setFontSize(Math.min(9, cs * 1.6)); doc.setFont('helvetica', 'bold');
+    for (let cI = 0; cI < lay.cols; cI++) doc.text(String(cI + 1), gx + (cI + .5) * cs, gy - 1.2, { align: 'center' });
+    for (let rI = 0; rI < lay.rows; rI++) doc.text(String.fromCharCode(65 + rI), gx - 2, gy + (rI + .5) * cs + 1, { align: 'right' });
+    const pad = Math.max(.35, cs * .06);
+    for (const s of slots){
+      const x = gx + s.c0 * cs + pad, y = gy + s.r0 * cs + pad, w = (s.c1 - s.c0 + 1) * cs - 2 * pad, h = (s.r1 - s.r0 + 1) * cs - 2 * pad;
+      const r = mineAt.get(s.label);
+      if (r){
+        const f = r.fields || {}, col = LCOL[lkOf(f.fluor)] || LCOL[''];
+        doc.setFillColor(col); doc.setDrawColor(26); doc.setLineWidth(.6); doc.rect(x, y, w, h, 'FD');
+        doc.setTextColor(26); doc.setFont('helvetica', 'bold');
+        const name = L(f.marker || '?'), sz = fitText(name, w - 1, Math.min(10, h * 1.4), 3.2);
+        const lines = doc.getTextWidth(name) > w - 1 ? doc.splitTextToSize(name, w - 1).slice(0, 2) : [name];
+        const lh2 = sz * .36; lines.forEach((ln, i) => doc.text(ln, x + w / 2, y + h / 2 + (i - (lines.length - 1) / 2) * lh2 + sz * .12, { align: 'center' }));
+      } else if (taken.has(s.label)){ doc.setFillColor(26, 26, 26); doc.rect(x, y, w, h, 'F'); }
+      else { doc.setDrawColor(150); doc.setLineWidth(.25); doc.rect(x, y, w, h, 'S'); }
+    }
+    // liste
+    let ly = gy + lay.rows * cs + 7; doc.setFontSize(small ? 7.5 : 8.5);
+    const order = here.slice().sort((a, b2) => slots.findIndex(s => s.label === a.pos) - slots.findIndex(s => s.label === b2.pos)), colW = (W - 2 * m) / cols2;
+    order.forEach((r, i) => {
+      const f = r.fields || {}, x = m + (i % cols2) * colW, y = ly + Math.floor(i / cols2) * lh;
+      doc.setFillColor(LCOL[lkOf(f.fluor)] || LCOL['']); doc.setDrawColor(26); doc.setLineWidth(.2); doc.rect(x, y - 2.6, 3, 3, 'FD');
+      doc.setFont('helvetica', 'bold'); doc.setTextColor(26); doc.text(L(r.pos), x + 4, y);
+      doc.setFont('helvetica', 'normal'); const txt = L([f.marker, f.fluor].filter(Boolean).join(' ')); fitText(txt, colW - 14, small ? 7.5 : 8.5, 5); doc.text(txt, x + 12, y); doc.setFontSize(small ? 7.5 : 8.5);
+    });
+    if (extra){
+      const y = ly + Math.ceil(order.length / cols2) * lh + 2; doc.setTextColor(110); doc.setFont('helvetica', 'italic');
+      const txt = L(t('pfLoose') + ' ' + loose.map(r => [r.fields && r.fields.marker, r.fields && r.fields.fluor].filter(Boolean).join(' ') + (r.status === 'consumed' ? ' (' + t('citeUsed') + ')' : '')).join(', '));
+      doc.text(doc.splitTextToSize(txt, W - 2 * m).slice(0, 2), m, y);
+    }
+  });
+  const safe = (c.name || 'panel').replace(/[^\w.-]+/g, '_').slice(0, 40);
+  await giveFile(doc.output('blob'), `position_finder_${safe}_${fmt}.pdf`); log('panel-finder', c.name, { boxes: boxIds.length, fmt });
+}
+
+/* ---------- Cytomix / Atlascope (v1.64) : Excel du panel (même colonnes que le modèle de Cytomix), puis le site ---------- */
+const CYTOMIX = 'https://app.getatlascope.com/cytomix/';
+// logo de Cytomix en pixels (d'après le logo fourni par l'utilisateur)
+const CMIC = '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="10" height="1" fill="#4CAF50"/><rect x="0" y="1" width="12" height="1" fill="#4CAF50"/><rect x="0" y="2" width="3" height="1" fill="#4CAF50"/><rect x="3" y="2" width="4" height="1" fill="#FFFFFF"/><rect x="7" y="2" width="5" height="1" fill="#4CAF50"/><rect x="0" y="3" width="2" height="1" fill="#4CAF50"/><rect x="2" y="3" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="3" width="2" height="1" fill="#4CAF50"/><rect x="6" y="3" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="3" width="4" height="1" fill="#4CAF50"/><rect x="0" y="4" width="2" height="1" fill="#4CAF50"/><rect x="2" y="4" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="4" width="2" height="1" fill="#4CAF50"/><rect x="6" y="4" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="4" width="4" height="1" fill="#4CAF50"/><rect x="0" y="5" width="2" height="1" fill="#4CAF50"/><rect x="2" y="5" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="5" width="2" height="1" fill="#4CAF50"/><rect x="6" y="5" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="5" width="4" height="1" fill="#4CAF50"/><rect x="0" y="6" width="2" height="1" fill="#4CAF50"/><rect x="2" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="6" width="2" height="1" fill="#4CAF50"/><rect x="6" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="6" width="4" height="1" fill="#4CAF50"/><rect x="0" y="7" width="2" height="1" fill="#4CAF50"/><rect x="2" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="7" width="2" height="1" fill="#4CAF50"/><rect x="6" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="8" y="7" width="4" height="1" fill="#4CAF50"/><rect x="0" y="8" width="2" height="1" fill="#4CAF50"/><rect x="2" y="8" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="8" width="3" height="1" fill="#4CAF50"/><rect x="7" y="8" width="2" height="1" fill="#FFFFFF"/><rect x="9" y="8" width="2" height="1" fill="#A5D6A7"/><rect x="11" y="8" width="1" height="1" fill="#4CAF50"/><rect x="0" y="9" width="2" height="1" fill="#4CAF50"/><rect x="2" y="9" width="2" height="1" fill="#FFFFFF"/><rect x="4" y="9" width="4" height="1" fill="#4CAF50"/><rect x="8" y="9" width="3" height="1" fill="#A5D6A7"/><rect x="11" y="9" width="1" height="1" fill="#4CAF50"/><rect x="0" y="10" width="12" height="1" fill="#4CAF50"/><rect x="1" y="11" width="10" height="1" fill="#4CAF50"/></svg>';
+const xesc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+async function xlsxBlob(rows){
+  await loadZip(); const zip = new window.JSZip();
+  const col = i => String.fromCharCode(65 + i);
+  const sheet = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'
+    + rows.map((r, ri) => '<row r="' + (ri + 1) + '">' + r.map((v, ci) => '<c r="' + col(ci) + (ri + 1) + '" t="inlineStr"><is><t>' + xesc(v) + '</t></is></c>').join('') + '</row>').join('')
+    + '</sheetData></worksheet>';
+  const zf = zip.file.bind(zip); zip.file = (n, d) => zf(n, d, { createFolders: false });   // pas d'entrées de dossier dans le .xlsx
+  zip.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>');
+  zip.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  zip.file('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Panel" sheetId="1" r:id="rId1"/></sheets></workbook>');
+  zip.file('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>');
+  zip.file('xl/worksheets/sheet1.xml', sheet);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function cytomixRows(groups){
+  const head = ['Marker', 'Fluorochrome', 'Laser', 'Channel', 'Clone', 'Supplier', 'Cat #'];
+  return [head, ...groups.map(g => { const f = g.f || {}, p = typeof fluoInfo === 'function' && f.fluor ? fluoInfo(f.fluor) : null, ch = p && p.peak || '';
+    return [f.marker || '', f.fluor || '', (ch.match(/^[A-Z]+/) || [''])[0], ch, f.clone || '', f.maker || '', f.cat || '']; })];
+}
+async function cytomix(id){
+  const c = lists().find(x => x.id === id); if (!c) return;
+  const all = await DB.all(), byUid = new Map(all.map(r => [r.uid, r]));
+  const groups = cited((c.ids || []).map(u => byUid.get(u)).filter(Boolean)); if (!groups.length){ toast(t('citeEmpty')); return; }
+  const win = window.open('about:blank', '_blank');   // ouvert tout de suite (sinon le navigateur bloque la fenêtre après l'attente)
+  let blob; try { blob = await xlsxBlob(cytomixRows(groups)); } catch (e){ if (win) win.close(); toast(t('pfErr')); return; }
+  await giveFile(blob, (c.name || 'Untitled').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 60) + ' panel.xlsx');
+  if (win) win.location = CYTOMIX; else window.open(CYTOMIX, '_blank');
+  toast(t('cmDone')); log('panel-cytomix', c.name, { n: groups.length });
+}
+
+window.Citations = { render, cytomixRows, xlsxBlob, home(){ openId = null; }, cited, fill, text, PRESETS };
 })();

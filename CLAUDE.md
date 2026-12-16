@@ -828,6 +828,25 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.63** : titre « AbScanner » de la page tuto en 3 rem (2,2 rem en portrait) ; noms d'équipe de l'onglet Boxes (admin, `.teamhead`) en 1,5 rem.
 
+- **v1.64 — couleurs de boîte, panels** :
+  - Couleur de boîte : crayon d'une boîte ouverte → « Box colour » (12 pastels `BOX_COL`, inventory.js, ou aucune) → `Boxes.setColor`
+    (`b.color`, synchronisée avec la boîte ; journal boxcolor). Ligne de la boîte dans la liste sur fond de sa couleur (`.rrow.boxcol`,
+    `--bc`) ; nom de la boîte ouverte sur sa couleur (`.bcol`).
+  - Boîte ouverte : nom en 2 rem sur ordinateur (1,5 rem téléphone), crayon à côté, pièce sur la ligne en dessous (grille).
+  - Onglet « Citations » renommé **Panels** (« + New panel », textes « panel ») ; le code garde citations.js / `store 'citations'`.
+  - Versions d'un panel (`c.versions` [{n, date, by, ids, name}], synchronisées avec le panel) : « Save version » (note facultative),
+    menu Versions dans l'en-tête ; rétablir une version garde d'abord l'état en cours comme version (« saved before restoring »).
+    Journal panel-version / panel-restore.
+  - **Position finder** (`finder`, barre du bas du panel) : format Carré 148 mm (défaut, pour un carnet), A5 ou A4 (`store finderFmt`) →
+    PDF jsPDF, une page par boîte contenant des fioles du panel : nom du panel, boîte · pièce, grille (autres fioles en noir, cases vides
+    en blanc, fioles du panel en pastel du laser avec le marqueur), liste case → marqueur fluorochrome ; fioles hors boîte en note sur la 1re page.
+  - **Check spectrum (Cytomix)** (`cytomix`, logo en pixels `CMIC`) : Excel au format du modèle de Cytomix (Marker, Fluorochrome, Laser,
+    Channel du cytomètre des Réglages, Clone, Supplier, Cat # ; une ligne par anticorps, `cited`), « <panel> panel.xlsx », écrit par JSZip
+    (`xlsxBlob`, cellules texte, sans entrées de dossier ; `window.loadZip` exposé par sync.js), puis https://app.getatlascope.com/cytomix/
+    dans un nouvel onglet (ouvert avant l'attente : bloqueur de fenêtres). Import automatique : à faire côté Atlascope (pas encore).
+  - Testé hors connexion : 2 boîtes partagées 9 × 9, panel de 6 fioles → PDF carré de 2 pages ; xlsx ouvert dans Excel ; versions ;
+    couleur de boîte. Pas testé connecté.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
