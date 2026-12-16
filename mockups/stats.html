@@ -14,13 +14,14 @@ h1{font-size:1.6rem;margin:0 0 18px;letter-spacing:.08em}
 .g svg{display:block}
 .g .v{font-size:1.25rem;font-weight:700;margin-top:-6px;line-height:1}
 .g .l{font-size:.7rem;color:var(--muted);text-align:center;margin-top:2px}
-.row{display:flex;justify-content:space-between;gap:4px}
+.row{display:flex;justify-content:space-between;gap:4px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}.row4 .l{font-size:.62rem}.row4 .v{font-size:1.05rem}
+.cands{width:640px}.cands .row4{grid-template-columns:repeat(4,1fr);gap:14px 6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px}
 .facts{display:flex;justify-content:space-between;margin-top:10px;border:2px solid var(--ink);background:var(--paper);padding:6px 8px;font-size:.75rem}
 .facts b{font-size:1.1rem;display:block}
 .card{border:2px solid var(--ink);background:var(--paper);padding:8px 6px 6px}
 </style></head><body>
-<h1>STATISTICS : 3 MAQUETTES (colonne de 300 px)</h1>
+<h1>STATISTICS : 4 COMPTEURS (colonne de 300 px)</h1>
 <div class="wrap" id="wrap"></div>
 <script>
 // jauge en arc de 240° (compteur) : zones de couleur facultatives, aiguille, graduations
@@ -51,6 +52,14 @@ const mk = [
  ['C · Quatre compteurs à aiguille', '2 × 2 petits compteurs à aiguille et zones de couleur, comme un tableau de bord.',
   `<h4>Statistics</h4><div class="grid2">${G(.62, 140, '62 %', 'box space', { zones: RYG, needle: true, ticks: true })}${G(.94, 140, '94 %', 'approved', { zones: [[0, .7, '#D64545'], [.7, .9, '#F2B640'], [.9, 1, '#5BBF6A']], needle: true, ticks: true })}${G(.86, 140, '86 %', 'in date', { zones: [[0, .7, '#D64545'], [.7, .9, '#F2B640'], [.9, 1, '#5BBF6A']], needle: true, ticks: true })}${G(.25, 140, '2 / 8', 'reminders low', { zones: [[0, .2, '#5BBF6A'], [.2, .5, '#F2B640'], [.5, 1, '#D64545']], needle: true, ticks: true })}</div>`]
 ];
-document.getElementById('wrap').innerHTML = mk.map(([t, d, h]) => `<div class="mk"><h2>${t}</h2><p>${d}</p><div class="side">${h}</div></div>`).join('');
+const C = [
+ [.62, '62 %', '1 · box space', '#1A1A1A'], [.94, '94 %', '2 · approved', '#5BBF6A'], [.86, '86 %', '3 · in date', '#4F86C6'], [.75, '6 / 8', '4 · reminders OK', '#E8812F'],
+ [.71, '71 %', '5 · with RRID', '#8E6CC9'], [.40, '40 %', '6 · used this year', '#D64545'], [.88, '88 %', '7 · in a box', '#2E9C8F'], [.55, '55 %', '8 · lasers covered', '#6B4FB8']];
+mk.unshift(['A4 · Quatre compteurs', 'La proposition : 1 à 4 de la liste ci-contre, sur une ligne.',
+  '<h4>Statistics</h4><div class="row4">' + C.slice(0, 4).map(c => G(c[0], 72, c[1], c[2].replace(/^\d · /, ''), { col: c[3] })).join('') + '</div>']);
+mk.splice(1, 0, ['Idées (8)', 'Chaque compteur possible, numéroté. On en garde 4.',
+  '<h4>Candidates</h4><div class="row4">' + C.map(c => G(c[0], 120, c[1], c[2], { col: c[3] })).join('') + '</div>']);
+mk.length = 2;
+document.getElementById('wrap').innerHTML = mk.map(([t, d, h], i) => `<div class="mk${i ? ' cands' : ''}"><h2>${t}</h2><p>${d}</p><div class="side">${h}</div></div>`).join('');
 </script>
 </body></html>
