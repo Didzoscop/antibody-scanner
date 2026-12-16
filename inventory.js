@@ -63,6 +63,8 @@ const roomHash = r => { let h = 2166136261; for (const c of r.toLowerCase()) { h
 // chaque pièce prend la couleur tirée de son nom ; si elle est déjà prise par une autre pièce, la suivante libre
 // (pièces parcourues par ordre alphabétique : le résultat ne dépend que de la liste des pièces)
 let roomMap = { key: '', map: new Map() };
+// couleur un peu plus foncée (v1.72) : chaque composante multipliée par k
+function shade(hex, k){ const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const n = parseInt(m[1], 16); return '#' + [16, 8, 0].map(s => Math.round(((n >> s) & 255) * k).toString(16).padStart(2, '0')).join(''); }
 function roomCol(r){
   if (!r) return '#E7EAED';
   const all = [...new Set([...Boxes.rooms(), r].map(x => x.toLowerCase()))].sort(), key = all.join('\n');
@@ -127,7 +129,7 @@ async function renderBoxes(list, recs){
     const L = b.layout, k = n.get(b.id) || 0, tot = Boxes.slotsOf(L).length;
     const el = row(list, b.name, t('boxFill', { n: k, t: tot }), [b.room || t('roomNone'), L.preset || L.rows + ' × ' + L.cols].join(' · '), () => { openBox = b.id; renderRegister(); }, '', 'box');
     el.style.setProperty('--rc', roomCol(roomOf(b))); el.classList.add('roomed');
-    if (b.color){ el.style.setProperty('--bc', b.color); el.classList.add('boxcol'); }   // couleur choisie pour la boîte (v1.64)   // icône de la boîte à la couleur de sa pièce (v1.38)
+    if (b.color){ el.style.setProperty('--bc', b.color); el.style.setProperty('--bd', shade(b.color, .86)); el.classList.add('boxcol'); }   // v1.72 : icône un ton plus foncé que le fond   // couleur choisie pour la boîte (v1.64)   // icône de la boîte à la couleur de sa pièce (v1.38)
     // barre de remplissage sous les lignes de la boîte (v0.89, de nouveau en v0.92) ; orange à 90 %, rouge pleine
     const bar = document.createElement('i'), pc = Math.round(100 * k / Math.max(1, tot)); bar.className = 'fillbar' + (pc >= 100 ? ' full' : pc >= 90 ? ' high' : '');
     bar.innerHTML = '<b></b>'; bar.firstChild.style.width = Math.min(100, pc) + '%'; bar.title = pc + ' %';

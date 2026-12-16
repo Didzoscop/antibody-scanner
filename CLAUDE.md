@@ -877,6 +877,8 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.71** : couleurs des boîtes : 12 pastels distincts (`BOX_COL` : rose, pêche, beurre, citron vert, menthe, eau, pervenche, lavande, orchidée, sable, sauge, ardoise ; pas de bleu proche du fond) ; le choix ne propose que les couleurs qu'aucune autre boîte de l'équipe n'a déjà (toutes si elles sont toutes prises ; la couleur actuelle de la boîte reste proposée).
 
+- **v1.72** : liste des boîtes : une boîte colorée a aussi son icône dans sa couleur, un ton plus foncé que le fond de la ligne (`shade(color, .86)`, `--bd`) au lieu de la couleur de sa pièce. Sans couleur choisie : icône à la couleur de la pièce, comme avant.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
