@@ -532,25 +532,99 @@ $('conCancel').onclick = () => closeConsume();
 function closeConsume(){ $('conPage').classList.add('hidden'); const d = cDone; cDone = null; if (d) d(); }
 
 /* ---------- Rappels ---------- */
+// v1.73 : un rappel peut ignorer des boîtes (rs[k].ignore = [id de boîte], '-' = fioles sans boîte) : leurs fioles ne comptent
+// pas dans le stock, mais l'alerte dit où elles sont (« also 2 in Box 1 · 2.21 Lung Lab (not counted) »). Nouvelle boîte = comptée.
 const reminders = () => store.get('reminders', {});
-async function alerts(){
-  const rs = reminders(), recs = (await DB.all()).filter(inStock), n = new Map();
-  for (const r of recs){ const k = keyOf(r); if (k) n.set(k, (n.get(k) || 0) + 1); }
-  return Object.entries(rs).map(([k, v]) => ({ key: k, ...v, count: n.get(k) || 0 })).map(a => ({ ...a, low: a.count <= a.threshold }));
+const boxKey = (r, bs) => r.box && bs.has(r.box) ? r.box : '-';
+function alertsFrom(all){
+  const rs = reminders(), bs = new Map(store.get('boxes', []).map(b => [b.id, b])), by = new Map();
+  for (const r of all) if (inStock(r)){ const k = keyOf(r); if (!k) continue; if (!by.has(k)) by.set(k, new Map()); const m = by.get(k), bk = boxKey(r, bs); m.set(bk, (m.get(bk) || 0) + 1); }
+  return Object.entries(rs).map(([k, v]) => {
+    const ign = new Set(v.ignore || []), m = by.get(k) || new Map(); let count = 0; const elsewhere = [];
+    for (const [bk, n] of m){ if (!ign.has(bk)) count += n; else { const b = bs.get(bk); elsewhere.push({ n, box: b ? b.name : t('remNoBox'), room: b ? roomOf(b) : '' }); } }
+    return { key: k, ...v, count, elsewhere, low: count <= v.threshold };
+  });
 }
+async function alerts(){ return alertsFrom(await DB.all()); }
+const elseTxt = a => a.elsewhere.length ? t('remElse', { s: a.elsewhere.map(e => t('remElseOne', { n: e.n, b: e.box + (e.room ? ' · ' + e.room : '') })).join(', ') }) : '';
 async function refreshBell(){
   const low = (await alerts()).filter(a => a.low);
   $('bellDot').classList.toggle('hidden', !low.length); const rb = document.querySelector('#regBell .rbdot'); if (rb) rb.classList.toggle('hidden', !low.length);
   $('bellMsg').classList.toggle('hidden', !low.length);
-  if (low.length) $('bellMsg').textContent = low.length > 1 ? t('manyLow', { n: low.length }) : low[0].count ? t('onlyLeft', { n: low[0].count, s: low[0].label }) : t('noneLeft', { s: low[0].label });
+  if (low.length){ const a = low[0], e = elseTxt(a); $('bellMsg').textContent = low.length > 1 ? t('manyLow', { n: low.length }) : (a.count ? t('onlyLeft', { n: a.count, s: a.label }) : t('noneLeft', { s: a.label })) + (e ? ' · ' + e : ''); }
+}
+// Fenêtre du rappel : seuil + boîtes comptées. keys : clés d'anticorps (le nombre de fioles de chaque boîte est affiché).
+// Renvoie { threshold, ignore } ou null.
+function remDialog({ title, text, value = 1, ignore = [], keys = [] }){
+  return new Promise(done => {
+    const d = $('remDlg'), list = $('rdList'), inp = $('rdN'), ks = new Set(keys), ign = new Set(ignore);
+    $('rdTitle').textContent = title; $('rdText').textContent = text; inp.value = value;
+    const step = k => { inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + k); };
+    $('rdMinus').onclick = () => step(-1); $('rdPlus').onclick = () => step(1);
+    DB.all().then(all => {
+      const bsAll = new Map(store.get('boxes', []).map(b => [b.id, b])), n = new Map();
+      for (const r of all) if (inStock(r) && ks.has(keyOf(r))){ const bk = boxKey(r, bsAll); n.set(bk, (n.get(bk) || 0) + 1); }
+      list.innerHTML = '';
+      const row = (id, label, sub) => {
+        const l = document.createElement('label'), c = document.createElement('input'), sp = document.createElement('span'), sm = document.createElement('small');
+        c.type = 'checkbox'; c.value = id; c.checked = !ign.has(id); sp.textContent = label; if (sub) sp.title = sub;
+        const k = n.get(id) || 0; sm.textContent = k ? t('remHas', { n: k }) : ''; l.classList.toggle('has', !!k);
+        l.append(c, sp, sm); list.appendChild(l);
+      };
+      // boîtes groupées par pièce ; celles qui contiennent l'anticorps d'abord dans chaque pièce
+      const g = new Map();
+      for (const b of Boxes.list()){ const r = roomOf(b); if (!g.has(r)) g.set(r, []); g.get(r).push(b); }
+      for (const r of [...g.keys()].sort(roomSort)){
+        const h = document.createElement('div'); h.className = 'rdroom'; h.textContent = r || t('remNoRoom'); list.appendChild(h);
+        for (const b of g.get(r).sort((x, y) => (n.get(y.id) || 0) - (n.get(x.id) || 0) || x.name.localeCompare(y.name, undefined, { numeric: true }))) row(b.id, b.name);
+      }
+      const h = document.createElement('div'); h.className = 'rdroom'; h.textContent = '—'; list.appendChild(h); row('-', t('remNoBox'));
+    });
+    const boxes = () => [...list.querySelectorAll('input')];
+    $('rdAll').onclick = () => boxes().forEach(c => c.checked = true);
+    $('rdNone').onclick = () => boxes().forEach(c => c.checked = false);
+    let finished = false;
+    const end = v => { if (finished) return; finished = true; d.removeEventListener('close', onClose); if (d.open) d.close(); done(v); };
+    const onClose = () => { if (!d.open) end(null); };
+    $('rdOk').onclick = () => {
+      // ignorées = décochées ; une boîte que la personne ne voit pas (autre équipe) garde son état
+      const shown = boxes(), seen = new Set(shown.map(c => c.value));
+      end({ threshold: Math.max(0, parseInt(inp.value, 10) || 0), ignore: [...[...ign].filter(x => !seen.has(x)), ...shown.filter(c => !c.checked).map(c => c.value)] });
+    };
+    $('rdCancel').onclick = () => end(null);
+    d.addEventListener('close', onClose);
+    d.showModal();
+  });
 }
 async function setReminder(r){
   const k = keyOf(r); if (!k){ toast(t('remNoKey')); return; }
-  const rs = reminders(), cur = rs[k] ? rs[k].threshold : 1;
-  const v = await ask({ title: t('remTitle', { s: nameOf(r) }), text: t('remAskShort'), value: cur, type: 'number', min: 0 }); if (v === null) return;
-  const n = Math.max(0, parseInt(v, 10) || 0);
-  rs[k] = { threshold: n, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs);
-  logAct('reminder', r, { threshold: n }); toast(t('remSet', { s: nameOf(r), n })); refreshBell();
+  const rs = reminders(), cur = rs[k] || {};
+  const v = await remDialog({ title: t('remTitle', { s: nameOf(r) }), text: t('remAskShort'), value: cur.threshold != null ? cur.threshold : 1, ignore: cur.ignore || [], keys: [k] }); if (!v) return;
+  const rs2 = reminders(); rs2[k] = { ...(rs2[k] || {}), threshold: v.threshold, ignore: v.ignore, label: nameOf(r), cat: (r.fields || {}).cat || '' }; store.set('reminders', rs2);
+  logAct('reminder', r, { threshold: v.threshold, ignored: v.ignore.length }); toast(t('remSet', { s: nameOf(r), n: v.threshold })); refreshBell();
+}
+// Tous les anticorps d'un panel d'un coup (citations.js) : recs = fioles du panel. Renvoie le nombre de rappels posés.
+async function setReminders(recs, title){
+  const by = new Map(); for (const r of recs){ const k = keyOf(r); if (k && !by.has(k)) by.set(k, r); }
+  if (!by.size){ toast(t('pnRemNone')); return 0; }
+  const rs = reminders(), ex = [...by.keys()].map(k => rs[k]).filter(Boolean);
+  const same = (a, b) => JSON.stringify([...(a || [])].sort()) === JSON.stringify([...(b || [])].sort());
+  const ign = ex.length && ex.every(x => same(x.ignore, ex[0].ignore)) ? ex[0].ignore || [] : [];
+  const th = ex.length && ex.every(x => x.threshold === ex[0].threshold) ? ex[0].threshold : 1;
+  const v = await remDialog({ title: t('pnRemT', { s: title }), text: t('pnRemX', { n: by.size }), value: th, ignore: ign, keys: [...by.keys()] }); if (!v) return 0;
+  const rs2 = reminders();
+  for (const [k, r] of by) rs2[k] = { ...(rs2[k] || {}), threshold: v.threshold, ignore: v.ignore, label: nameOf(r), cat: (r.fields || {}).cat || '' };
+  store.set('reminders', rs2);
+  if (window.Sync) Sync.log('panel-reminders', title, { n: by.size, threshold: v.threshold, ignored: v.ignore.length });
+  toast(t('remSetMany', { n: by.size, t: v.threshold })); refreshBell(); return by.size;
+}
+// État de la cloche d'un panel : null (rien à suivre), 'off' (un anticorps sans rappel), 'ok', 'low' (seuil atteint). Synchrone.
+function bellOf(recs, all){
+  const ks = new Set(recs.map(keyOf).filter(Boolean)); if (!ks.size) return null;
+  const rs = reminders(), missing = [...ks].filter(k => !rs[k]).length;
+  if (missing) return { st: 'off', n: missing };
+  const low = alertsFrom(all).filter(a => a.low && ks.has(a.key)).length;
+  return low ? { st: 'low', n: low } : { st: 'ok', n: 0 };
 }
 async function openReminders(){
   const list = $('remList'), all = (await alerts()).sort((a, b) => b.low - a.low || a.label.localeCompare(b.label));
@@ -558,13 +632,21 @@ async function openReminders(){
   if (!all.length) list.innerHTML = `<li class="empty">${t('noReminders')}</li>`;
   for (const a of all){
     const li = document.createElement('li'); li.className = 'remrow' + (a.low ? ' low' : '');
-    li.innerHTML = '<div><b></b><span></span></div><label><span></span><input type="number" min="0" inputmode="numeric"></label><button class="btn sm" type="button"></button>';
+    li.innerHTML = '<div><b></b><span></span><span class="relse"></span></div><label><span></span><input type="number" min="0" inputmode="numeric"></label><button class="btn sm rbx" type="button"></button><button class="btn sm rdel" type="button"></button>';
     li.querySelector('b').textContent = (a.low ? '! ' : '') + a.label;
-    li.querySelector('div span').textContent = (a.cat ? 'Cat ' + a.cat + ' · ' : '') + t('inStock', { n: a.count });
+    const ni = (a.ignore || []).length;
+    li.querySelector('div span').textContent = (a.cat ? 'Cat ' + a.cat + ' · ' : '') + t('inStock', { n: a.count }) + ' · ' + (ni ? t('remIgnoring', { n: ni }) : t('remAllBoxes'));
+    const e = li.querySelector('.relse'); e.textContent = elseTxt(a); e.classList.toggle('hidden', !a.elsewhere.length);
     li.querySelector('label span').textContent = t('remWhen');
     const inp = li.querySelector('input'); inp.value = a.threshold;
     inp.onchange = () => { const rs = reminders(); if (rs[a.key]){ rs[a.key].threshold = Math.max(0, parseInt(inp.value, 10) || 0); store.set('reminders', rs); refreshBell(); openReminders(); } };
-    const del = li.querySelector('.btn'); del.textContent = t('remDelete');
+    const bx = li.querySelector('.rbx'); bx.textContent = t('remBoxesBtn');
+    bx.onclick = async () => {
+      const v = await remDialog({ title: t('remTitle', { s: a.label }), text: t('remAskShort'), value: a.threshold, ignore: a.ignore || [], keys: [a.key] }); if (!v) return;
+      const rs = reminders(); if (!rs[a.key]) return; rs[a.key].threshold = v.threshold; rs[a.key].ignore = v.ignore; store.set('reminders', rs);
+      if (window.Sync) Sync.log('reminder', a.label, { threshold: v.threshold, ignored: v.ignore.length }); refreshBell(); openReminders();
+    };
+    const del = li.querySelector('.rdel'); del.textContent = t('remDelete');
     del.onclick = () => { const rs = reminders(); delete rs[a.key]; store.set('reminders', rs); if (window.Sync) Sync.log('reminder-delete', a.label); refreshBell(); openReminders(); };
     list.appendChild(li);
   }
@@ -673,7 +755,7 @@ window.Inventory = {
     }
   },
   dropPick(){ moveSel = null; renderRegister(); },
-  home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, refreshBell,
+  home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, setReminders, bellOf, refreshBell,
   get tab(){ return tab; }, setTab, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

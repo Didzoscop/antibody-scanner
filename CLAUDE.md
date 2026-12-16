@@ -879,6 +879,15 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
 
 - **v1.72** : liste des boîtes : une boîte colorée a aussi son icône dans sa couleur, un ton plus foncé que le fond de la ligne (`shade(color, .86)`, `--bd`) au lieu de la couleur de sa pièce. Sans couleur choisie : icône à la couleur de la pièce, comme avant.
 
+- **v1.73 — rappels par boîte, rappels d'un panel** : un rappel peut ignorer des boîtes (`rs[k].ignore` = id de boîtes, '-' = fioles
+  sans boîte ; nouvelle boîte = comptée) : fenêtre `#remDlg` (`remDialog`, inventory.js : seuil − / +, boîtes par pièce cochées =
+  comptées, nombre de fioles de l'anticorps dans chacune), depuis « Reminder… » de la fiche et « Boxes… » de la page Rappels.
+  `alertsFrom(recs)` : stock = fioles hors boîtes ignorées ; `elsewhere` = fioles des boîtes ignorées, citées dans l'alerte
+  (« No CD3 · BUV395 left · also 2 in Box 1 · 3.10 Cold room (not counted) ») et dans la page Rappels. Panel : bouton « Reminders
+  for all » (`Inventory.setReminders` : un rappel par anticorps, `keyOf`, mêmes seuil et boîtes, remplace les rappels existants ;
+  journal panel-reminders) ; cloche sur la carte du panel et sur le bouton (`Inventory.bellOf`) : contour vide = un anticorps
+  sans rappel, verte = tous suivis, rouge + point = au moins un au seuil. Testé hors connexion.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non

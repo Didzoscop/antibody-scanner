@@ -24,6 +24,14 @@ let draft = null, shownN = null;
 const verOf = (c, n) => (c.versions || []).find(v => v.n === n);
 const idsShown = c => draft && draft.id === c.id ? draft.ids : shownN != null && verOf(c, shownN) ? verOf(c, shownN).ids || [] : c.ids || [];
 const teamName = c => { if (!window.Sync || !Sync.teams) return ''; const id = Sync.tidOf(c); return (Sync.teams.find(x => x.id === id) || {}).name || ''; };   // v1.69
+// v1.73 : cloche du panel (Inventory.bellOf) : contour vide = un anticorps sans rappel, vert = tous suivis, rouge + point = seuil atteint
+const BELL = '<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path class="bf" d="M3 2h5v5H3z"/><path fill="currentColor" d="M5 0h1v1H5zM3 1h5v1H3zM2 2h1v5H2zM8 2h1v5H8zM1 7h9v1H1zM4 9h3v1H4z"/></svg>';
+function bellEl(recs, all){
+  const st = window.Inventory && Inventory.bellOf ? Inventory.bellOf(recs, all) : null; if (!st) return null;
+  const e = document.createElement('span'); e.className = 'pbell ' + st.st; e.innerHTML = BELL + (st.st === 'low' ? '<i></i>' : '');
+  e.title = e.ariaLabel = st.st === 'ok' ? t('pnBellOk') : st.st === 'low' ? t('pnBellLow', { n: st.n }) : t('pnBellOff', { n: st.n });
+  return e;
+}
 const curN = c => (c.versions || []).reduce((m, v) => Math.max(m, v.n), 0) + 1;   // numéro de la version en cours
 
 /* ---------- Onglet : listes, puis une liste ---------- */
@@ -46,6 +54,7 @@ function render(list, recs){
     b.querySelector('.l2').textContent = t('citeBy', { d: dateOnly(x.date || Date.now()), s: x.by || '?' }); void admin; void tname;
     const tn = teamName(x); if (tn){ const tg = document.createElement('span'); tg.className = 'ctteam'; tg.textContent = t('pnTeam', { s: tn }); b.querySelector('div').append(tg); }
     b.querySelector('.l3').textContent = t('citeN', { n: (x.ids || []).length });
+    b.classList.add('ctcard'); const bu = new Map(recs.map(r => [r.uid, r])), be = bellEl((x.ids || []).map(u => bu.get(u)).filter(Boolean), recs); if (be) b.append(be);
     b.onclick = () => { openId = x.id; renderRegister(); };
     li.append(b); list.append(li);
   }
@@ -93,7 +102,10 @@ function renderList(list, recs, c){
     const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'btn primary'; ok.textContent = t('pnConfirm'); ok.onclick = () => confirmEdit(c.id);
     head.append(tag, nm, add, sp, cancel, ok); list.append(head);
   } else {
-    head.append(back, h, pen, sp, del, meta, vrow); list.append(head);
+    const mine = idsShown(c).map(u => byUid.get(u)).filter(Boolean), rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn sm ctbellbtn';
+    const be = bellEl(mine, recs); if (be) rb.append(be); rb.append(t('pnRem')); rb.disabled = !mine.length;
+    rb.onclick = async () => { if (await Inventory.setReminders(mine, c.name || t('citeUntitled'))) renderRegister(); };
+    head.append(back, h, pen, rb, sp, del, meta, vrow); list.append(head);
     if (shownN != null){
       const v = verOf(c, shownN), ban = document.createElement('li'); ban.className = 'ctold';
       const p = document.createElement('span'); p.textContent = t('pnOld', { v: v.n, s: v.name ? ' · ' + v.name : '', d: dateOnly(v.date) });

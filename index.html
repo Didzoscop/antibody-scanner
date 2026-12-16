@@ -797,8 +797,20 @@ html.desk .viewbtn{display:none}
 .remrow.tmrow{display:flex;flex-wrap:wrap}.remrow.adminrow{background:#FFF1E2;border-color:#E8812F}.tmrow>div:first-child{flex:1 1 12rem}
 .tmwho{flex-basis:100%;list-style:none;margin:.3rem 0 0;padding:.5rem 0 0;border-top:2px dashed var(--muted);display:flex;flex-direction:column;gap:.35rem}
 .tmwho.hidden{display:none}.tmwho li{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline}
-.remrow{display:grid;grid-template-columns:1fr auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.7rem .9rem}
+.remrow{display:grid;grid-template-columns:1fr auto auto auto;gap:.6rem;align-items:center;border:var(--b) solid var(--ink);background:var(--paper);padding:.7rem .9rem}
 .remrow.low{border-color:var(--err);background:#FBE3DF}
+@media (max-width:600px){.remrow:not(.tmrow){grid-template-columns:1fr auto auto}.remrow:not(.tmrow)>div{grid-column:1/-1}}
+.remrow div span.relse{color:var(--ink);font-weight:600}
+.remdlg{max-width:min(34rem,94vw)}.remdlg .rdh{margin:.9rem 0 .1rem;font-size:1rem}.remdlg .askrow{margin:.4rem 0}
+.pklist .rdroom{font-size:.78rem;color:var(--muted);font-weight:700;margin-top:.3rem;text-transform:uppercase;letter-spacing:.06em}
+.pklist label.has small{color:var(--ink);font-weight:700}
+/* cloche des panels (v1.73) : vert = tous les anticorps ont un rappel ; contour vide = pas sécurisé ; rouge + point = seuil atteint */
+.pbell{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
+.pbell svg{width:26px;height:26px;display:block}.pbell .bf{fill:transparent}
+.pbell.ok .bf{fill:#5BBF6A}.pbell.low .bf{fill:var(--err)}
+.pbell.low i{position:absolute;top:-1px;right:-2px;width:10px;height:10px;background:var(--err);border:2px solid var(--ink)}
+.rrow.ctcard{position:relative}.rrow.ctcard>.pbell{position:absolute;top:.45rem;right:.5rem}
+.ctbellbtn{display:inline-flex;align-items:center;gap:.4rem}.ctbellbtn .pbell{width:22px;height:22px}.ctbellbtn .pbell svg{width:20px;height:20px}
 .remrow b{display:block}.remrow div span{display:block;font-size:.78rem;color:var(--muted)}
 .remrow label{display:flex;align-items:center;gap:.3rem;font-size:.78rem}
 .remrow input{width:3.5rem;border:2px solid var(--ink);padding:.1rem .3rem;font-size:16px;border-radius:0}
@@ -1386,6 +1398,16 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
   </div>
   <ul class="reglist remlist" id="remList"></ul>
 </section>
+<!-- rappel (v1.73) : seuil + boîtes comptées (décochée = ignorée : ses fioles sont seulement citées dans l'alerte) -->
+<dialog class="pix choose remdlg" id="remDlg">
+  <h2 id="rdTitle"></h2>
+  <p class="slwhat" id="rdText"></p>
+  <div class="askrow"><button class="btn sm" type="button" id="rdMinus">−</button><input id="rdN" type="number" inputmode="numeric" min="0"><button class="btn sm" type="button" id="rdPlus">+</button></div>
+  <h3 class="rdh" data-i18n="remBoxesT"></h3><p class="note" data-i18n="remBoxesX"></p>
+  <div class="pkrow"><button class="btn sm" id="rdAll" type="button" data-i18n="pkAll"></button><button class="btn sm" id="rdNone" type="button" data-i18n="pkNone"></button></div>
+  <div class="pklist" id="rdList"></div>
+  <div class="col"><button class="btn primary" id="rdOk" type="button" data-i18n="ok"></button><button class="btn" id="rdCancel" type="button" data-i18n="cancel"></button></div>
+</dialog>
 <!-- connexion : équipe + mot de passe de l'équipe -->
 <section class="loginpage hidden" id="loginPage">
   <div class="lg-card">
@@ -1453,12 +1475,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.72"></script>
-<script src="engine.js?v=1.72"></script>
-<script src="reader.js?v=1.72"></script>
+<script src="mascot.js?v=1.73"></script>
+<script src="engine.js?v=1.73"></script>
+<script src="reader.js?v=1.73"></script>
 <script>
 'use strict';
-const VERSION = 'v1.72';
+const VERSION = 'v1.73';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1606,7 +1628,7 @@ const I18N = {
     tu8t: "Find your antibodies", tu8b: "In the <b>Inventory</b>: <b>All scanned</b> (search, filters), <b>Boxes</b> (by room), <b>Consumed</b>, <b>Checklist</b> and <b>Citations</b> (RRIDs for a paper). Export a CSV with <b>More</b> {more} → <b>Download CSV…</b>.",
     tu9t: "Organise your boxes", tu9b: "Open a box to see every vial in its slot, coloured by laser. Tap a vial to open it; long press (phone) or right-click (computer) → <b>Move</b> to put it in another slot or another box. <b>New box</b> {box+plus} can be filled with vials from other boxes; <b>Add an antibody</b> {addvial} adds one by hand.",
     tu10t: "Reorganise", tu10b: "<b>Reorganise box</b> {=⇅} works on a draft: move vials, add other boxes, or use <b>New sorting</b> (marker, laser…, with empty slots between groups). Nothing changes until you confirm: the app gives the list of moves to make in the real boxes, you tick them, then <b>Confirm</b>. To move vials <b>between boxes</b>, two boxes are shown side by side: tap a vial in one, then a slot in the other (here: filling a <b>New box</b> from Box 1).",
-    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time.", tu13t: "Panels", tu13b: "In the <b>Panels</b> tab, <b>+ New panel</b> makes a panel for an experiment or a paper; <b>+ Antibodies</b> adds vials (tick them, or pick a box). Each one shows its <b>RRID</b> from Antibody Registry. <b>Edit</b> {pen} changes the name and the antibodies; on <b>Confirm</b>, the app asks whether the new list is a <b>new version</b> (with an optional name). Older versions stay in <b>Displayed version</b>: pick one to look at it, or make it current again. <b>Position finder</b> prints one page per box (square for a notebook, A5 or A4): your antibodies in colour with their name, the other vials in black. <b>Check spectrum (Cytomix)</b> downloads the panel as an Excel file and opens Cytomix. <b>Generate citation</b> writes the sentence for your Methods (journal, short or table format), ready to <b>Copy</b>.",
+    tu11t: "Box label", tu11b: "In an open box, <b>Box label</b> {print} makes a PDF to print and stick on the lid (128 × 128 mm by default, several designs, pastel colours). Print at 100 %, then cut along the marks: you see what is in the box without opening it.", tu12t: "Reminders", tu12b: "On an antibody's card, <b>Reminder…</b> sets a stock threshold (for example: warn at 2). When the stock falls to it, the <b>Reminders</b> bell {bell} (home screen and Inventory) gets a red dot and its page lists it in red, so you reorder in time. <b>Boxes…</b> lets you ignore boxes (another room, for example): their vials are not counted but the warning says where they are. A panel can get reminders for all its antibodies at once.", tu13t: "Panels", tu13b: "In the <b>Panels</b> tab, <b>+ New panel</b> makes a panel for an experiment or a paper; <b>+ Antibodies</b> adds vials (tick them, or pick a box). Each one shows its <b>RRID</b> from Antibody Registry. <b>Edit</b> {pen} changes the name and the antibodies; on <b>Confirm</b>, the app asks whether the new list is a <b>new version</b> (with an optional name). Older versions stay in <b>Displayed version</b>: pick one to look at it, or make it current again. <b>Position finder</b> prints one page per box (square for a notebook, A5 or A4): your antibodies in colour with their name, the other vials in black. <b>Check spectrum (Cytomix)</b> downloads the panel as an Excel file and opens Cytomix. <b>Generate citation</b> writes the sentence for your Methods (journal, short or table format), ready to <b>Copy</b>.",
     tag: 'Antibody vial label scanner', start: 'Start scan', settings: 'Settings', register: 'Inventory', close: 'Close',
     rotate: 'Turn your phone sideways: the app works in landscape only.', back: 'Back to home', lens: 'Lens',
     camera: 'Camera', camLater: 'Camera settings appear during a scan.', camFile: 'Test video: no camera settings.',
@@ -1655,6 +1677,8 @@ const I18N = {
     statCode: 'From barcodes: {p} % right ({n} fields).', statSure: 'Sure text readings: {p} % right ({n} fields checked).', statUnsure: 'Uncertain: {p} % right ({n}).', statNone: 'Reliability: measured as you check scans.',
     lastReading: 'Reading…',
     addManual: 'Add an antibody', home: 'Home', fluoNone: 'Fluorochrome table not available: the Aurora 5L peak channel column will be empty', adWhere: 'Where is this antibody stored?', adNoLoc: 'No location (add without a box)', adTitle: 'New antibody: choose its slot', adBoxL: 'Box: {s}', adHelp: 'Tap a free slot. Filled slots cannot be used.', adTaken: '{p} is already taken ({s})', adPick: 'Choose a free slot first', manual: 'manual entry', newEntry: 'New antibody', scanIt: 'Scan this vial',
+    remBoxesT: 'Which boxes count?', remBoxesX: 'Untick a box to ignore it (for example a box kept in another room): its vials are not counted, but the warning still says where they are. New boxes count.', remNoBox: 'Not in a box', remHas: '{n} here', remBoxesBtn: 'Boxes…', remAllBoxes: 'all boxes count', remIgnoring: '{n} box(es) ignored', remElse: 'also {s} (not counted)', remElseOne: '{n} in {b}', remSetMany: 'Reminders set for {n} antibodies (at {t} or fewer)', remNoRoom: 'No room',
+    pnRem: 'Reminders for all', pnRemT: 'Reminders: {s}', pnRemX: 'Warn me when any of the {n} antibodies of this panel has this many vials left, or fewer (their current reminders are replaced):', pnRemNone: 'No antibody with a catalogue or marker in this panel.', pnBellOk: 'Secured: every antibody of this panel has a reminder', pnBellOff: 'Not secured: {n} antibody(ies) without a reminder', pnBellLow: 'Secured, but {n} antibody(ies) at or below the threshold', 'act_panel-reminders': 'Panel reminders set',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV · 1/2: what to export', pkNext: 'Next ({n} box(es)) ›', cyBack: '‹ Back', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'approved', st_todo: 'to review', st_part: 'incomplete',
@@ -3368,13 +3392,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.72"></script>
-<script src="inventory.js?v=1.72"></script>
-<script src="sync.js?v=1.72"></script>
-<script src="verify.js?v=1.72"></script>
-<script src="citations.js?v=1.72"></script>
-<script src="reorg.js?v=1.72"></script>
-<script src="fill.js?v=1.72"></script>
-<script src="boxlabel.js?v=1.72"></script>
+<script src="boxes.js?v=1.73"></script>
+<script src="inventory.js?v=1.73"></script>
+<script src="sync.js?v=1.73"></script>
+<script src="verify.js?v=1.73"></script>
+<script src="citations.js?v=1.73"></script>
+<script src="reorg.js?v=1.73"></script>
+<script src="fill.js?v=1.73"></script>
+<script src="boxlabel.js?v=1.73"></script>
 </body>
 </html>
