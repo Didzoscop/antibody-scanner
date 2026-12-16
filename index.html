@@ -813,24 +813,17 @@ html.desk .viewbtn{display:none}
 li.ctab:has(.ctx) .remtag{right:2.8rem}
 .rrow .boxbell{position:absolute;top:.35rem;right:.4rem;width:24px;height:24px}.rrow .boxbell svg{width:20px;height:20px}
 #btnRemind{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}#btnRemind svg{width:16px;height:16px}
-.rstats{display:flex;flex-direction:column;gap:.85rem;border-top:3px solid var(--ink);padding-top:.7rem;margin-top:.2rem}
-.rstats h4{margin:0 0 .35rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
-.rs-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
-.rs-tile{border:2px solid var(--ink);background:var(--paper);padding:.35rem .45rem;display:flex;flex-direction:column;gap:.15rem;min-width:0}
-.rs-tile b{font-size:1.35rem;line-height:1}.rs-tile span{font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rs-tile.warn{background:#FBE3DF;border-color:var(--err)}.rs-tile.warn b{color:var(--err)}
-.rs-months{display:flex;align-items:flex-end;gap:.4rem;height:78px;border-bottom:2px solid var(--ink);padding:0 .2rem}
-.rs-m{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%}
-.rs-m i{width:42%;background:var(--ink);display:block;min-height:1px}.rs-m i.c{background:#E8812F}
-.rs-mlab{display:flex;gap:.4rem;padding:0 .2rem}.rs-mlab span{flex:1;text-align:center;font-size:.65rem;color:var(--muted)}
-.rs-stack{display:flex;height:16px;border:2px solid var(--ink);background:var(--paper)}
-.rs-stack i{display:block;height:100%;background:var(--lc,#9AA4AE)}
-.rs-leg{display:flex;flex-wrap:wrap;gap:.2rem .65rem;font-size:.7rem;margin-top:.35rem}.rs-leg span{display:inline-flex;align-items:center;gap:.25rem}
-.rs-leg i{width:10px;height:10px;border:1.5px solid var(--ink);display:inline-block;background:var(--lc,#9AA4AE)}
-.rs-bar{display:grid;grid-template-columns:minmax(0,7.5rem) 1fr 2rem;gap:.4rem;align-items:center;font-size:.72rem;margin-bottom:.2rem}
-.rs-bar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-bar i{display:block;height:10px;background:var(--ink)}.rs-bar em{font-style:normal;text-align:right;font-weight:700}
-.rs-gauge{height:12px;border:2px solid var(--ink);background:var(--paper)}.rs-gauge i{display:block;height:100%;background:#5BBF6A}
-.rs-note{font-size:.72rem;margin:.3rem 0 0}
+.rstats{display:flex;flex-direction:column;gap:.5rem;border-top:3px solid var(--ink);padding-top:.7rem;margin-top:.2rem}
+.rstats h4{margin:0 0 .2rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
+.rs-quad{display:grid;grid-template-columns:1fr 1fr;gap:14px 4px}
+.rs-q{display:flex;flex-direction:column;align-items:center;min-width:0}.rs-q svg{display:block;width:100%;max-width:128px;height:auto}
+.rs-q .v{font-size:1.6rem;font-weight:700;margin-top:-6px;line-height:1}
+.rs-q .l{font-size:.9rem;color:var(--muted);text-align:center;margin-top:2px}
+.rs-q .sub{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:center;display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
+.rs-q .sub.bad{color:var(--err)}.rs-dot{width:10px;height:10px;display:inline-block;border:1.5px solid var(--ink)}
+.rs-fav{display:grid;grid-template-columns:22px auto 1fr auto;gap:6px;align-items:center;border-top:2px solid var(--ink);padding:6px 2px 0;margin-top:4px;font-size:.92rem}
+.rs-fav .ic{font-size:1rem;text-align:center}.rs-fav b{font-size:1.1rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rs-fav em{font-style:normal;color:var(--muted)}
+.rs-sq{width:14px;height:14px;display:inline-block;border:2px solid var(--ink);vertical-align:middle}
 @media (orientation:portrait){.rstats{display:none!important}}
 .pbell{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
 .pbell svg{width:26px;height:26px;display:block}.pbell .bf{fill:transparent}
@@ -1503,12 +1496,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.74"></script>
-<script src="engine.js?v=1.74"></script>
-<script src="reader.js?v=1.74"></script>
+<script src="mascot.js?v=1.75"></script>
+<script src="engine.js?v=1.75"></script>
+<script src="reader.js?v=1.75"></script>
 <script>
 'use strict';
-const VERSION = 'v1.74';
+const VERSION = 'v1.75';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1709,7 +1702,7 @@ const I18N = {
     remBoxesT: 'Which boxes count?', remBoxesX: 'Untick a box to ignore it (for example a box kept in another room): its vials are not counted, but the warning still says where they are. New boxes count.', remNoBox: 'Not in a box', remHas: '{n} here', remBoxesBtn: 'Boxes…', remAllBoxes: 'all boxes count', remIgnoring: '{n} box(es) ignored', remElse: 'also {s} (not counted)', remElseOne: '{n} in {b}', remSetMany: 'Reminders set for {n} antibodies (at {t} or fewer)', remNoRoom: 'No room',
     pnRem: 'Reminders for all', pnRemT: 'Reminders: {s}', pnRemX: 'Warn me when any of the {n} antibodies of this panel has this many vials left, or fewer (their current reminders are replaced):', pnRemNone: 'No antibody with a catalogue or marker in this panel.', pnBellOk: 'Secured: every antibody of this panel has a reminder', pnBellOff: 'Not secured: {n} antibody(ies) without a reminder', pnBellLow: 'Secured, but {n} antibody(ies) at or below the threshold', 'act_panel-reminders': 'Panel reminders set',
     remTagTip: 'Reminder: warn at {n} or fewer ({c} counted in stock)', remTagLow: 'Running low: {c} counted in stock, reminder at {n}', boxLowTip: 'Running low (reminder reached): {s}', pnRemOff: 'Remove reminders', pnRemOffT: 'Remove reminders: {s}', pnRemOffX: 'The reminders of the {n} antibodies of this panel will be deleted (also for the other panels that use them).', pnRemOffGo: 'Remove {n} reminder(s)', pnRemOffDone: '{n} reminder(s) removed', 'act_panel-reminders-off': 'Panel reminders removed',
-    stTitle: 'Statistics', stStock: 'vials in stock', stAbs: 'antibodies', stBoxes: 'boxes', stPanels: 'panels', stUsed: 'consumed', stLow: 'running low', stMonths: 'Last 6 months', stScanned: 'scanned', stConsumed: 'consumed', stLaser: 'Stock by laser ({s})', stNoLaser: 'no laser', stMakers: 'Top manufacturers', stExp: 'Expiry', stExpired: 'expired', stSoon: '< 3 months', stLater: 'later', stUnknown: 'unknown', stSpace: 'Box space: {n} / {t} slots used', stMonthTip: '{m}: {a} scanned, {c} consumed',
+    stTitle: 'Statistics', stInDate: 'in date', stExpN: '{n} expired', stNoDateN: '{n} no date', stExpTip: 'In stock: {a} in date, {x} expired, {u} without a readable expiry date', stUsedYear: 'consumed in {y}', stUsedPct: '{p} % of the stock', stUsedTip: '{n} vials consumed in {y} ({s} in stock now)', stRemOk: 'reminders OK', stReorder: '{n} to reorder', stAllOk: 'all above threshold', stNoRem: 'no reminder yet', stRemTip: '{o} of {n} reminders above their threshold; {l} at or below', stAbs: 'antibodies', stAbsSub: '{n} in stock · {v} vials', stAbsTip: '{a} different antibodies scanned so far, {n} still in stock ({v} vials)', stFavMaker: 'Favourite supplier', stFavLaser: 'Favourite laser', laserUV: 'Ultraviolet', laserV: 'Violet', laserB: 'Blue', laserYG: 'Yellow-green', laserR: 'Red',
     ok: 'OK', remTitle: 'Reminder: {s}', remAskShort: 'Warn me when this many vials are left, or fewer:',
     search: 'Search (marker, lot, cat…)', exportCsv: 'Download CSV', moreMenu: 'More: backup, CSV', csvTitle: 'Export as CSV · 1/2: what to export', pkNext: 'Next ({n} box(es)) ›', cyBack: '‹ Back', csvAllN: 'Everything ({n})', csvBoxes: 'Choose boxes…', pkTitle: 'Boxes to export', pkAll: 'All', pkNone: 'None', pkOk: 'Export {n} box(es)', noLaser: 'No laser', prevScan: 'Previous scan', locOpen: 'open ›', locNone: 'no location', goBoxTip: 'Show {p} in {b}', bkTitle: 'Backup', bkPick: 'Choose boxes…', bkAllBoxes: 'All boxes (whole inventory)', bkAllTeams: 'All teams (admin, .zip)', bkRestore: 'Restore a backup (admin)…', bkPickTitle: 'Boxes to back up', bkPickOk: 'Back up {n} box(es)', bkAdminOnly: 'Only the admin can restore a backup', boxBackupDone: 'Box saved ({n} antibodies). Restore reloads it.', swapBox: '⇄ Swap box', tmCounts: '{b} boxes · {v} vials', tmDelTitle: 'Delete team {s}?', tmDelHas: 'This team has {b} boxes and {v} vials.', tmDelMove: 'Move them to another team…', tmDelAll: 'Delete them too ({v} vials)', tmDelAllSure: 'Delete {s} with its {b} boxes and {v} vials? This cannot be undone.', tmDeleted: 'Team {s} deleted', tmGone: 'This team no longer exists: sign in with another team.', undo: 'Undo', redo: 'Redo', swTaken: '{p} is taken now: not moved', swFromT: 'From…', swToT: 'To…', swFromL: 'From:', swToL: 'To:', swNew: '+ New box', boxCreate: 'Create box', swHelp0: 'Choose the box to take vials from, then where they go.', swHelp1: 'Tap a vial, then an empty slot (in either box).', swHelpSel: '{s} ({p}) selected: tap an empty slot.', backup: 'Backup', restore: 'Restore',
     regStat: '{n} scans · {c} checked · {t} to check', regStatRead: ' · {r} reading', unread: 'Not read yet', st_ok: 'approved', st_todo: 'to review', st_part: 'incomplete',
@@ -2221,49 +2214,53 @@ function readingStats(recs){
   }
   return st;
 }
-// Statistiques de la colonne de gauche (v1.74, ordinateur) : chiffres clés, scannées / consommées par mois, stock par laser
-// (cytomètre des Réglages), fabricants, péremption, place dans les boîtes. Tout est calculé sur la copie locale (vue en cours).
+// Statistiques de la colonne de gauche (v1.75, ordinateur, paysage ; maquette mockups/stats.html) : 4 jauges en arc de 240°
+// (péremption, consommées cette année, rappels OK, anticorps) puis le fournisseur et le laser favoris. Copie locale, vue en cours.
+function statGauge(zones){
+  const w = 128, h = 100, cx = 64, cy = 66, r = 51, sw = 14, ang = p => (-210 + 240 * p) * Math.PI / 180;
+  const pt = p => [cx + r * Math.cos(ang(p)), cy + r * Math.sin(ang(p))];
+  const arc = (p0, p1, col, width) => { if (p1 - p0 < .002) return ''; const [x0, y0] = pt(p0), [x1, y1] = pt(p1); return '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + ((p1 - p0) * 240 > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="' + width + '"/>'; };
+  let g = '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + arc(0, 1, '#1A1A1A', sw + 6) + arc(0, 1, '#F1F7FB', sw), p = 0;
+  for (const [x, c] of zones){ const q = Math.min(1, p + Math.max(0, x)); g += arc(p, q, c, sw); p = q; }
+  return g + '</svg>';
+}
 function renderStats(recs){
   const el = $('regStats'); if (!el || !document.documentElement.classList.contains('desk')) return;
   const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const stock = recs.filter(r => r.status !== 'consumed' && !r.partial), used = recs.filter(r => r.status === 'consumed');
-  const keys = new Set(stock.map(Inventory.keyOf).filter(Boolean)), bxs = Boxes.list();
-  const pans = (store.get('citations', []) || []).filter(c => typeof inView !== 'function' || !window.Sync || inView(c));
-  const low = [...Inventory.remIndex(recs).values()].filter(a => a.low).length;
-  const tile = (n, k, warn) => '<div class="rs-tile' + (warn ? ' warn' : '') + '"><b>' + n + '</b><span>' + esc(t(k)) + '</span></div>';
-  let h = '<h4>' + esc(t('stTitle')) + '</h4><div class="rs-tiles">' + tile(stock.length, 'stStock') + tile(keys.size, 'stAbs') + tile(bxs.length, 'stBoxes')
-    + tile(pans.length, 'stPanels') + tile(used.length, 'stUsed') + tile(low, 'stLow', low > 0) + '</div>';
-  // 6 derniers mois
-  const now = new Date(), ms = [];
-  for (let i = 5; i >= 0; i--){ const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push({ y: d.getFullYear(), m: d.getMonth(), a: 0, c: 0, lab: d.toLocaleDateString('en-GB', { month: 'short' }) }); }
-  const mi = ts => { if (!ts) return null; const d = new Date(ts); return ms.find(x => x.y === d.getFullYear() && x.m === d.getMonth()); };
-  for (const r of recs){ const a = mi(r.date); if (a) a.a++; if (r.status === 'consumed'){ const c = mi(r.consumedAt); if (c) c.c++; } }
-  const mx = Math.max(1, ...ms.map(x => Math.max(x.a, x.c)));
-  h += '<div><h4>' + esc(t('stMonths')) + '</h4><div class="rs-months">' + ms.map(x => '<div class="rs-m" title="' + esc(t('stMonthTip', { m: x.lab, a: x.a, c: x.c })) + '"><i style="height:' + (100 * x.a / mx) + '%"></i><i class="c" style="height:' + (100 * x.c / mx) + '%"></i></div>').join('')
-    + '</div><div class="rs-mlab">' + ms.map(x => '<span>' + esc(x.lab) + '</span>').join('') + '</div><div class="rs-leg"><span><i style="background:var(--ink)"></i>' + esc(t('stScanned')) + '</span><span><i style="background:#E8812F"></i>' + esc(t('stConsumed')) + '</span></div></div>';
-  // stock par laser
-  if (stock.length){
-    const L = ['UV', 'V', 'B', 'YG', 'R', ''], n = new Map(L.map(k => [k, 0]));
-    for (const r of stock){ const p = fluoInfo((r.fields || {}).fluor); const k = p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; n.set(L.includes(k) ? k : '', (n.get(L.includes(k) ? k : '') || 0) + 1); }
-    const seg = L.filter(k => n.get(k));
-    h += '<div><h4>' + esc(t('stLaser', { s: cytoName().replace(/^Cytek /, '').replace(/ \(.*/, '') })) + '</h4><div class="rs-stack">' + seg.map(k => '<i class="l-' + (k || 'none') + '" style="width:' + (100 * n.get(k) / stock.length) + '%" title="' + esc((k || t('stNoLaser')) + ': ' + n.get(k)) + '"></i>').join('')
-      + '</div><div class="rs-leg">' + seg.map(k => '<span class="l-' + (k || 'none') + '"><i></i>' + esc(k || t('stNoLaser')) + ' ' + n.get(k) + '</span>').join('') + '</div></div>';
-    // fabricants
+  const all = recs.filter(r => !r.partial && r.type !== 'else'), stock = all.filter(r => r.status !== 'consumed'), N = stock.length;
+  const now = new Date(), Q = (zones, v, l, sub, tip, bad) => '<div class="rs-q" title="' + esc(tip) + '">' + statGauge(zones) + '<div class="v">' + v + '</div><div class="l">' + esc(l) + '</div><div class="sub' + (bad ? ' bad' : '') + '">' + sub + '</div></div>';
+  const dot = c => '<i class="rs-dot" style="background:' + c + '"></i>';
+  // péremption : périmées / valides / sans date lue
+  const e = { x: 0, ok: 0, u: 0 };
+  for (const r of stock){ const d = String((r.fields || {}).exp || ''), y = d.match(/(?:19|20)\d\d/); if (!y){ e.u++; continue; }
+    const mo = (d.replace(y[0], ' ').match(/\b(0?[1-9]|1[0-2])\b/) || [])[1] || 12; if (new Date(+y[0], +mo, 0) < now) e.x++; else e.ok++; }
+  const known = e.x + e.ok, D = Math.max(1, N);
+  let h = '<h4>' + esc(t('stTitle')) + '</h4><div class="rs-quad">';
+  h += Q([[e.x / D, '#D64545'], [e.ok / D, '#5BBF6A'], [e.u / D, '#B7C0C8']], known ? Math.round(100 * e.ok / known) + ' %' : '–', t('stInDate'),
+    dot('#D64545') + esc(t('stExpN', { n: e.x })) + ' ' + dot('#B7C0C8') + esc(t('stNoDateN', { n: e.u })), t('stExpTip', { a: e.ok, x: e.x, u: e.u }));
+  // consommées cette année
+  const yr = now.getFullYear(), used = all.filter(r => r.status === 'consumed' && r.consumedAt && new Date(r.consumedAt).getFullYear() === yr).length;
+  const up = used / Math.max(1, used + N);
+  h += Q([[up, '#E8812F']], used, t('stUsedYear', { y: yr }), esc(t('stUsedPct', { p: Math.round(100 * up) })), t('stUsedTip', { n: used, y: yr, s: N }));
+  // rappels au-dessus du seuil
+  const al = [...Inventory.remIndex(recs).values()], low = al.filter(a => a.low).length, ok = al.length - low;
+  h += Q([[al.length ? ok / al.length : 0, '#5BBF6A']], al.length ? ok + ' / ' + al.length : '0', t('stRemOk'),
+    esc(al.length ? (low ? t('stReorder', { n: low }) : t('stAllOk')) : t('stNoRem')), t('stRemTip', { o: ok, n: al.length, l: low }), low > 0);
+  // anticorps différents (déjà possédés), dont en stock
+  const ks = new Set(all.map(Inventory.keyOf).filter(Boolean)), kin = new Set(stock.map(Inventory.keyOf).filter(Boolean));
+  h += Q([[ks.size ? kin.size / ks.size : 0, '#4F86C6']], ks.size, t('stAbs'), esc(t('stAbsSub', { n: kin.size, v: N })), t('stAbsTip', { a: ks.size, n: kin.size, v: N }));
+  h += '</div>';
+  // fournisseur et laser favoris (stock)
+  if (N){
+    const top = m => [...m].sort((a, b) => b[1] - a[1])[0];
     const mk = new Map(); for (const r of stock){ const m = ((r.fields || {}).maker || '').trim(); if (m) mk.set(m, (mk.get(m) || 0) + 1); }
-    const top = [...mk].sort((a, b) => b[1] - a[1]).slice(0, 5), tm = top.length ? top[0][1] : 1;
-    if (top.length) h += '<div><h4>' + esc(t('stMakers')) + '</h4>' + top.map(([m, k]) => '<div class="rs-bar"><span title="' + esc(m) + '">' + esc(m) + '</span><i style="width:' + (100 * k / tm) + '%"></i><em>' + k + '</em></div>').join('') + '</div>';
-    // péremption
-    const e = { x: 0, s: 0, l: 0, u: 0 }, cut = new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
-    for (const r of stock){ const s = String((r.fields || {}).exp || ''), y = s.match(/(?:19|20)\d\d/); if (!y){ e.u++; continue; }
-      const mo = (s.replace(y[0], ' ').match(/\b(0?[1-9]|1[0-2])\b/) || [])[1] || 12, end = new Date(+y[0], +mo, 0);
-      if (end < now) e.x++; else if (end < cut) e.s++; else e.l++; }
-    const E = [['x', '#D64545', 'stExpired'], ['s', '#E8812F', 'stSoon'], ['l', '#5BBF6A', 'stLater'], ['u', '#9AA4AE', 'stUnknown']].filter(z => e[z[0]]);
-    h += '<div><h4>' + esc(t('stExp')) + '</h4><div class="rs-stack">' + E.map(z => '<i style="--lc:' + z[1] + ';width:' + (100 * e[z[0]] / stock.length) + '%" title="' + esc(t(z[2]) + ': ' + e[z[0]]) + '"></i>').join('')
-      + '</div><div class="rs-leg">' + E.map(z => '<span style="--lc:' + z[1] + '"><i></i>' + esc(t(z[2])) + ' ' + e[z[0]] + '</span>').join('') + '</div></div>';
+    const fm = top(mk);
+    if (fm) h += '<div class="rs-fav" title="' + esc(fm[0] + ': ' + fm[1] + ' / ' + N) + '"><span class="ic">★</span><span>' + esc(t('stFavMaker')) + '</span><b>' + esc(fm[0]) + '</b><em>' + Math.round(100 * fm[1] / N) + ' %</em></div>';
+    const LN = { UV: ['laserUV', '#6B4FB8'], V: ['laserV', '#3D5BD9'], B: ['laserB', '#1F9BC8'], YG: ['laserYG', '#7E9A0E'], R: ['laserR', '#D64545'] }, lz = new Map();
+    for (const r of stock){ const p = fluoInfo((r.fields || {}).fluor), k = p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; if (LN[k]) lz.set(k, (lz.get(k) || 0) + 1); }
+    const fl = top(lz);
+    if (fl) h += '<div class="rs-fav" title="' + esc(t(LN[fl[0]][0]) + ': ' + fl[1] + ' / ' + N) + '"><span class="ic"><i class="rs-sq" style="background:' + LN[fl[0]][1] + '"></i></span><span>' + esc(t('stFavLaser')) + '</span><b>' + esc(t(LN[fl[0]][0])) + '</b><em>' + Math.round(100 * fl[1] / N) + ' %</em></div>';
   }
-  // place dans les boîtes
-  const tot = bxs.reduce((s, b) => s + Boxes.slotsOf(b.layout).length, 0), ids = new Set(bxs.map(b => b.id)), pl = stock.filter(r => r.box && r.pos && ids.has(r.box)).length;
-  if (tot) h += '<div><h4>' + esc(t('stSpace', { n: pl, t: tot })) + '</h4><div class="rs-gauge"><i style="width:' + Math.min(100, 100 * pl / tot) + '%"></i></div></div>';
   el.innerHTML = h;
 }
 function statText(recs){
@@ -3470,13 +3467,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.74"></script>
-<script src="inventory.js?v=1.74"></script>
-<script src="sync.js?v=1.74"></script>
-<script src="verify.js?v=1.74"></script>
-<script src="citations.js?v=1.74"></script>
-<script src="reorg.js?v=1.74"></script>
-<script src="fill.js?v=1.74"></script>
-<script src="boxlabel.js?v=1.74"></script>
+<script src="boxes.js?v=1.75"></script>
+<script src="inventory.js?v=1.75"></script>
+<script src="sync.js?v=1.75"></script>
+<script src="verify.js?v=1.75"></script>
+<script src="citations.js?v=1.75"></script>
+<script src="reorg.js?v=1.75"></script>
+<script src="fill.js?v=1.75"></script>
+<script src="boxlabel.js?v=1.75"></script>
 </body>
 </html>

@@ -898,6 +898,13 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   panels, consommées, au seuil ; scannées / consommées sur 6 mois ; stock par laser (cytomètre des Réglages) ; 5 premiers
   fabricants ; péremption (dépassée, < 3 mois, plus tard, inconnue) ; place dans les boîtes. Masquées en portrait.
 
+- **v1.75** : statistiques de la colonne refaites (maquette `mockups/stats.html`, choix de l'utilisateur : les graphiques de la v1.74
+  encombraient) : 4 jauges en arc de 240° sans cadre, en carré (`statGauge`, `renderStats`) : péremption (rouge périmées, vert
+  valides, gris sans date lue ; chiffre = % valides parmi les dates lues), consommées cette année (part de stock + consommées),
+  rappels au-dessus du seuil (« 6 / 8 », « n to reorder » en rouge), anticorps différents déjà scannés (arc = part encore en stock).
+  Dessous : fournisseur favori et laser favori (nom générique Ultraviolet / Violet / Blue / Yellow-green / Red, d'après le canal du
+  pic du cytomètre choisi), en % du stock. Détail au survol. Type « else » et scans partiels exclus. Ordinateur en paysage seulement.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
