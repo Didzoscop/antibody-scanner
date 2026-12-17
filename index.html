@@ -815,18 +815,6 @@ html.desk .viewbtn{display:none}
 li.ctab:has(.ctx) .remtag{right:2.8rem}
 .rrow .boxbell{position:absolute;top:.35rem;right:.4rem;width:24px;height:24px}.rrow .boxbell svg{width:20px;height:20px}
 #btnRemind{display:inline-flex;align-items:center;justify-content:center;gap:.4rem}#btnRemind svg{width:16px;height:16px}
-.rstats{display:flex;flex-direction:column;gap:.5rem;border-top:3px solid var(--ink);padding-top:.7rem;margin-top:.2rem}
-.rstats h4{margin:0 0 .2rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}
-.rs-quad{display:grid;grid-template-columns:1fr 1fr;gap:14px 4px}
-.rs-q{display:flex;flex-direction:column;align-items:center;min-width:0}.rs-q svg{display:block;width:100%;max-width:128px;height:auto}
-.rs-q .v{font-size:1.6rem;font-weight:700;margin-top:-6px;line-height:1}
-.rs-q .l{font-size:.9rem;color:var(--muted);text-align:center;margin-top:2px}
-.rs-q .sub{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:center;display:flex;align-items:center;gap:3px;flex-wrap:wrap;justify-content:center}
-.rs-q .sub.bad{color:var(--err)}.rs-dot{width:10px;height:10px;display:inline-block;border:1.5px solid var(--ink)}
-.rs-fav{display:grid;grid-template-columns:22px auto 1fr auto;gap:6px;align-items:center;border-top:2px solid var(--ink);padding:6px 2px 0;margin-top:4px;font-size:.92rem}
-.rs-fav .ic{font-size:1rem;text-align:center}.rs-fav b{font-size:1.1rem;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rs-fav em{font-style:normal;color:var(--muted)}
-.rs-sq{width:14px;height:14px;display:inline-block;border:2px solid var(--ink);vertical-align:middle}
-@media (orientation:portrait){.rstats{display:none!important}}
 .pbell{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;flex:none;color:var(--ink)}
 .pbell svg{width:26px;height:26px;display:block}.pbell .bf{fill:transparent}
 .pbell.ok .bf{fill:#5BBF6A}.pbell.low .bf{fill:var(--err)}
@@ -1124,7 +1112,6 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
     <input type="search" id="regSearch" data-i18n-ph="search" autocomplete="off">
     <p class="note" id="statNote"></p>
     <p class="note" id="storeNote"></p>
-    <div class="rstats desk-only" id="regStats"></div>
   </div>
   <!-- v0.84 : onglets en haut, « + » (ajouter) à gauche et téléchargement CSV à droite, puis la liste -->
   <div class="rp-main">
@@ -1498,12 +1485,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.76"></script>
-<script src="engine.js?v=1.76"></script>
-<script src="reader.js?v=1.76"></script>
+<script src="mascot.js?v=1.77"></script>
+<script src="engine.js?v=1.77"></script>
+<script src="reader.js?v=1.77"></script>
 <script>
 'use strict';
-const VERSION = 'v1.76';
+const VERSION = 'v1.77';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1956,7 +1943,7 @@ async function renderRegister(){
       + '<span class="sleg"><span><i class="bm"></i>' + ICON.hand + t('statBy', { n: nc }) + '</span><span><i class="ba"></i>' + ICON.check + t('statAuto', { n: na }) + '</span><span><i class="bt"></i>' + t('statRev', { n: nt }) + '</span></span>'
       + '<span class="stot">' + t('statTot', { n: stock.length }) + (nr ? t('regStatRead', { r: nr }) : '') + '</span>'; }
   regNotes[0].textContent = statText(recs);
-  if (typeof Inventory !== 'undefined'){ Inventory.remIndex(recs); renderStats(recs); }   // v1.74 : rappels (pastilles) et statistiques
+  if (typeof Inventory !== 'undefined') Inventory.remIndex(recs);   // v1.74 : pastilles des rappels
   const nrv = recs.filter(needsReview).length; $('btnReview').textContent = nrv ? t('review', { n: nrv }) : t('reviewNone'); $('btnReview').disabled = !nrv;
   $('btnReviewP').textContent = $('btnReview').textContent; $('btnReviewP').disabled = !nrv;   // v1.42 : téléphone, à droite du « + » de All scanned
   urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pruneThumbs(recs);
@@ -2215,55 +2202,6 @@ function readingStats(recs){
     }
   }
   return st;
-}
-// Statistiques de la colonne de gauche (v1.75, ordinateur, paysage ; maquette mockups/stats.html) : 4 jauges en arc de 240°
-// (péremption, consommées cette année, rappels OK, anticorps) puis le fournisseur et le laser favoris. Copie locale, vue en cours.
-function statGauge(zones){
-  const w = 128, h = 100, cx = 64, cy = 66, r = 51, sw = 14, ang = p => (-210 + 240 * p) * Math.PI / 180;
-  const pt = p => [cx + r * Math.cos(ang(p)), cy + r * Math.sin(ang(p))];
-  const arc = (p0, p1, col, width) => { if (p1 - p0 < .002) return ''; const [x0, y0] = pt(p0), [x1, y1] = pt(p1); return '<path d="M' + x0.toFixed(1) + ' ' + y0.toFixed(1) + ' A' + r + ' ' + r + ' 0 ' + ((p1 - p0) * 240 > 180 ? 1 : 0) + ' 1 ' + x1.toFixed(1) + ' ' + y1.toFixed(1) + '" fill="none" stroke="' + col + '" stroke-width="' + width + '"/>'; };
-  let g = '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">' + arc(0, 1, '#1A1A1A', sw + 6) + arc(0, 1, '#F1F7FB', sw), p = 0;
-  for (const [x, c] of zones){ const q = Math.min(1, p + Math.max(0, x)); g += arc(p, q, c, sw); p = q; }
-  return g + '</svg>';
-}
-function renderStats(recs){
-  const el = $('regStats'); if (!el || !document.documentElement.classList.contains('desk')) return;
-  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const all = recs.filter(r => !r.partial && r.type !== 'else'), stock = all.filter(r => r.status !== 'consumed'), N = stock.length;
-  const now = new Date(), Q = (zones, v, l, sub, tip, bad) => '<div class="rs-q" title="' + esc(tip) + '">' + statGauge(zones) + '<div class="v">' + v + '</div><div class="l">' + esc(l) + '</div><div class="sub' + (bad ? ' bad' : '') + '">' + sub + '</div></div>';
-  const dot = c => '<i class="rs-dot" style="background:' + c + '"></i>';
-  // péremption : périmées / valides / sans date lue
-  const e = { x: 0, ok: 0, u: 0 };
-  for (const r of stock){ const d = String((r.fields || {}).exp || ''), y = d.match(/(?:19|20)\d\d/); if (!y){ e.u++; continue; }
-    const mo = (d.replace(y[0], ' ').match(/\b(0?[1-9]|1[0-2])\b/) || [])[1] || 12; if (new Date(+y[0], +mo, 0) < now) e.x++; else e.ok++; }
-  const known = e.x + e.ok, D = Math.max(1, N);
-  let h = '<h4>' + esc(t('stTitle')) + '</h4><div class="rs-quad">';
-  h += Q([[e.x / D, '#D64545'], [e.ok / D, '#5BBF6A'], [e.u / D, '#B7C0C8']], known ? Math.round(100 * e.ok / known) + ' %' : '–', t('stInDate'),
-    dot('#D64545') + esc(t('stExpN', { n: e.x })) + ' ' + dot('#B7C0C8') + esc(t('stNoDateN', { n: e.u })), t('stExpTip', { a: e.ok, x: e.x, u: e.u }));
-  // consommées cette année
-  const yr = now.getFullYear(), used = all.filter(r => r.status === 'consumed' && r.consumedAt && new Date(r.consumedAt).getFullYear() === yr).length;
-  const up = used / Math.max(1, used + N);
-  h += Q([[up, '#E8812F']], used, t('stUsedYear', { y: yr }), esc(t('stUsedPct', { p: Math.round(100 * up) })), t('stUsedTip', { n: used, y: yr, s: N }));
-  // rappels au-dessus du seuil
-  const al = [...Inventory.remIndex(recs).values()], low = al.filter(a => a.low).length, ok = al.length - low;
-  h += Q([[al.length ? ok / al.length : 0, '#5BBF6A']], al.length ? ok + ' / ' + al.length : '0', t('stRemOk'),
-    esc(al.length ? (low ? t('stReorder', { n: low }) : t('stAllOk')) : t('stNoRem')), t('stRemTip', { o: ok, n: al.length, l: low }), low > 0);
-  // anticorps différents (déjà possédés), dont en stock
-  const ks = new Set(all.map(Inventory.keyOf).filter(Boolean)), kin = new Set(stock.map(Inventory.keyOf).filter(Boolean));
-  h += Q([[ks.size ? kin.size / ks.size : 0, '#4F86C6']], ks.size, t('stAbs'), esc(t('stAbsSub', { n: kin.size, v: N })), t('stAbsTip', { a: ks.size, n: kin.size, v: N }));
-  h += '</div>';
-  // fournisseur et laser favoris (stock)
-  if (N){
-    const top = m => [...m].sort((a, b) => b[1] - a[1])[0];
-    const mk = new Map(); for (const r of stock){ const m = ((r.fields || {}).maker || '').trim(); if (m) mk.set(m, (mk.get(m) || 0) + 1); }
-    const fm = top(mk);
-    if (fm) h += '<div class="rs-fav" title="' + esc(fm[0] + ': ' + fm[1] + ' / ' + N) + '"><span class="ic">★</span><span>' + esc(t('stFavMaker')) + '</span><b>' + esc(fm[0]) + '</b><em>' + Math.round(100 * fm[1] / N) + ' %</em></div>';
-    const LN = { UV: ['laserUV', '#6B4FB8'], V: ['laserV', '#3D5BD9'], B: ['laserB', '#1F9BC8'], YG: ['laserYG', '#7E9A0E'], R: ['laserR', '#D64545'] }, lz = new Map();
-    for (const r of stock){ const p = fluoInfo((r.fields || {}).fluor), k = p && p.peak ? (String(p.peak).match(/^[A-Z]+/) || [''])[0] : ''; if (LN[k]) lz.set(k, (lz.get(k) || 0) + 1); }
-    const fl = top(lz);
-    if (fl) h += '<div class="rs-fav" title="' + esc(t(LN[fl[0]][0]) + ': ' + fl[1] + ' / ' + N) + '"><span class="ic"><i class="rs-sq" style="background:' + LN[fl[0]][1] + '"></i></span><span>' + esc(t('stFavLaser')) + '</span><b>' + esc(t(LN[fl[0]][0])) + '</b><em>' + Math.round(100 * fl[1] / N) + ' %</em></div>';
-  }
-  el.innerHTML = h;
 }
 function statText(recs){
   const st = readingStats(recs), p = a => Math.round(100 * a[0] / a[1]);
@@ -3469,13 +3407,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.76"></script>
-<script src="inventory.js?v=1.76"></script>
-<script src="sync.js?v=1.76"></script>
-<script src="verify.js?v=1.76"></script>
-<script src="citations.js?v=1.76"></script>
-<script src="reorg.js?v=1.76"></script>
-<script src="fill.js?v=1.76"></script>
-<script src="boxlabel.js?v=1.76"></script>
+<script src="boxes.js?v=1.77"></script>
+<script src="inventory.js?v=1.77"></script>
+<script src="sync.js?v=1.77"></script>
+<script src="verify.js?v=1.77"></script>
+<script src="citations.js?v=1.77"></script>
+<script src="reorg.js?v=1.77"></script>
+<script src="fill.js?v=1.77"></script>
+<script src="boxlabel.js?v=1.77"></script>
 </body>
 </html>

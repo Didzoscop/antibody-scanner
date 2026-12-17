@@ -909,6 +909,9 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   bouton œil, `viewAsTip`) ; colonne de gauche de l'inventaire sans barre de défilement visible (`.regpage > .rp-side`), elle
   défile encore si elle déborde. Le bandeau sur deux lignes faisait déborder la colonne avec les statistiques.
 
+- **v1.77** : statistiques de la colonne de gauche (v1.74–v1.75 : jauges, fournisseur et laser favoris) retirées à la demande de
+  l'utilisateur (pas de plus-value) : `#regStats`, `statGauge`, `renderStats` et leurs styles supprimés. Maquette `mockups/stats.html` gardée.
+
 ## Inventaire (inventory.js, v0.25)
 
 - Un anticorps = son n° de catalogue (à défaut marqueur + fluorochrome + fabricant) : `keyOf`. Stock = scans non
