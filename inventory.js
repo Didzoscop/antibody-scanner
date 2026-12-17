@@ -184,6 +184,25 @@ function dotOf(r){
   if (r.type === 'else' || String(f.cat || '').replace(/[^A-Za-z0-9]/g, '').length < 4) return 'warn';
   return 'wait';
 }
+/* v1.78 : la grille est dessinée à la taille de la boîte au moment de l'affichage. Téléphone tourné (scan en paysage puis
+   retour en portrait) ou inventaire affiché alors qu'il était caché : elle gardait l'ancienne taille et débordait sur les
+   boutons. La largeur de la boîte est surveillée ; si elle change, la boîte est redessinée (défilement gardé). */
+let boxRO = null, roT = null, boxLi = null, boxW = 0;
+function boxResized(){
+  const li = boxLi; if (!li || !li.isConnected) return;
+  const w = Math.round(li.getBoundingClientRect().width); if (!w || Math.abs(w - boxW) < 3) return;
+  clearTimeout(roT); roT = setTimeout(async () => {
+    if (!li.isConnected || tab !== 'boxes' || !openBox) return;
+    const list = li.parentElement, sc = [list.scrollTop, document.scrollingElement ? document.scrollingElement.scrollTop : 0];
+    await renderRegister(); list.scrollTop = sc[0]; if (document.scrollingElement) document.scrollingElement.scrollTop = sc[1];
+  }, 200);
+}
+function watchWidth(li){
+  boxLi = li; boxW = Math.round(li.getBoundingClientRect().width);
+  if (!window.ResizeObserver) return;
+  if (boxRO) boxRO.disconnect(); boxRO = new ResizeObserver(boxResized); boxRO.observe(li);
+}
+addEventListener('resize', boxResized);
 async function renderBox(list, recs, b){
   const li = document.createElement('li'); li.className = 'boxview';
   // Disposition A (v0.96, choix de l'utilisateur) : la grille au centre, sur toute la hauteur ; à gauche ce qui décrit la
@@ -304,6 +323,7 @@ async function renderBox(list, recs, b){
   // la case est prise), un appui sur une case vide l'y envoie.
   if (moveSel && (moveSel.box !== b.id || !byPos.has(moveSel.pos))) moveSel = null;   // fiole prise ailleurs : lâchée (la session continue)
   const cellsOf = s => { const out = []; for (let r = s.r0; r <= s.r1; r++) for (let c = s.c0; c <= s.c1; c++) out.push(r + ',' + c); return out; };
+  watchWidth(li);
   Boxes.drawGrid(g, b.layout, { occupied: occ,
     selected: s => gridMode && gridMode.mode === 'merge' ? cellsOf(s).every(k => gridMode.sel.has(k)) : !!moveSel && s.label === moveSel.pos,
     blocked: s => !!moveSel && occ.has(s.label) && s.label !== moveSel.pos,

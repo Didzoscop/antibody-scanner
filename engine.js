@@ -365,6 +365,7 @@ class ScanEngine{
   // Mise à plat finale, de bord à bord. Renvoie { canvas, junction }.
   result(){
     const { H, H2, mos, gm, filled, umin, umax } = this, P = this.period;
+    const has = u => u >= umin && u <= umax && filled[u];
     // jonction début/fin : colonne sombre sur presque toute la hauteur
     const dark = new Float32Array(CAP), y0 = Math.round(H * .05), y1 = Math.round(H * .95), col = [];
     for (let u = umin; u <= umax; u++){
@@ -407,13 +408,41 @@ class ScanEngine{
       }
       while (start - P >= umin) start -= P;
     }
+    // v1.78 : la coupe ne tombe jamais au milieu d'une ligne de texte quand une colonne blanche est toute proche. Étiquettes
+    // Invitrogen / eBioscience (texte dans le sens de la hauteur, rabat transparent qui recouvre le début du texte) : le bord
+    // du rabat passait pour l'espace sombre et la coupe tranchait une ligne (« Anti-Mo/Rt Ki-67 » coupé, 15 étiquettes sur
+    // 371 dans l'inventaire de décembre 2026). On cherche, à ±max(12, 6 % du tour), la bande de 5 colonnes la moins texturée ;
+    // on n'y va que si la coupe est sur du texte et que la bande est nettement plus vide (la moitié au plus).
+    {
+      const texAt = u => { if (!has(u - 2) || !has(u + 2)) return Infinity; let t = 0, n = 0;
+        for (let y = Math.round(H2 * .05); y < H2 * .95; y += 2){ t += Math.abs(gm[(u + 2) * H2 + y] - gm[(u - 2) * H2 + y]); n++; } return t / n; };
+      const band = u => { let s = 0; for (let k = -2; k <= 2; k++) s += texAt(u + k); return s / 5; };
+      const R = Math.max(12, Math.round(P * .06)), all = [];
+      for (let u = umin + 5; u <= umax - 5; u++) if (filled[u]) all.push(texAt(u));
+      const med = all.filter(Number.isFinite).length ? median(all.filter(Number.isFinite)) : 0;
+      // la coupe peut être n'importe quelle occurrence (± un tour) : on regarde celle qui a ses voisines dans le panorama
+      let at = start; while (at + P <= umax - R - 5 && !(has(at - R - 5) && has(at + R + 5))) at += P;
+      // bord franc sur toute la hauteur (fin de l'étiquette contre l'espace sombre, bord du rabat) : la médiane sur la hauteur
+      // de l'écart entre colonnes est forte, alors qu'une ligne de texte la laisse faible (lignes blanches) ; on ne touche pas
+      const edgeMed = u => { if (!has(u - 2) || !has(u + 2)) return 0; const d = [];
+        for (let y = Math.round(H2 * .05); y < H2 * .95; y += 2) d.push(Math.abs(gm[(u + 2) * H2 + y] - gm[(u - 2) * H2 + y])); return median(d); };
+      const em = []; for (let u = umin + 5; u <= umax - 5; u += 3) if (filled[u]) em.push(edgeMed(u));
+      const eth = Math.max(10, 3 * (em.length ? median(em) : 0));
+      let clean = false; for (let k = -3; k <= 3; k++) if (edgeMed(at + k) > eth) clean = true;
+      const here = band(at);
+      if (!clean && Number.isFinite(here) && here > med){
+        let best = here, bu = at;
+        for (let u = at - R; u <= at + R; u++){ const b = band(u) + Math.abs(u - at) * med * .004; if (b < best){ best = b; bu = u; } }
+        if (best <= here * .5){ start += bu - at; while (start - P >= umin) start -= P; while (start < umin) start += P; }
+      }
+    }
     // On suit le panorama tel qu'il a été assemblé, de la jonction jusqu'à un tour plus loin. Mais chaque morceau de
     // l'étiquette a été vu une fois par tour : un bloc de BL colonnes flou ou manquant est pris dans un autre tour,
     // là où il est net. Les tours ne se superposent pas exactement (le suivi recale chaque image sur les colonnes vues
     // juste avant, pas sur le tour précédent : quelques pixels en largeur, 20 à 50 px en hauteur à la main), donc la
     // copie est recalée sur le bloc qu'elle remplace. Choisir colonne par colonne, sans recalage, hachait le texte ;
     // changer de tour sans nécessité ajoutait des raccords.
-    const BL = 32, RX = 10, RY = 16, ys = [], has = u => u >= umin && u <= umax && filled[u];
+    const BL = 32, RX = 10, RY = 16, ys = [];
     for (let y = RY + 2; y < H2 - RY - 2; y += 2) ys.push(y);
     const match = (ua, ub) => {   // (dx, dy) tel que la colonne ub + k + dx, ligne y + dy ≈ la colonne ua + k, ligne y
       let bestC = -2, bx = 0, by = 0;

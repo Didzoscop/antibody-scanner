@@ -1036,6 +1036,32 @@ date. Testé : vidéo socle v2, format perso 6 × 8 avec A1-B2 fusionné, 3 fiol
   A647 → confirmed ; mauvais fluorochrome, clone 30-F1, marqueur CD44 → check ; 128528 → suggestion 126528.
   Pas testé avec la vraie fonction Supabase (connexion de production).
 
+### v1.78 (18/12/2026) : relecture, registre, coupe, boîte sur téléphone
+Mesuré sur l'export de toutes les équipes (zip du 18/12, 371 fioles ; images copiées dans `test/local/labels/`, ignoré par git) :
+- **Approbation seule** (`autoOk`, index.html) : un champ « lu avec doute » qui concorde avec le registre ne fait plus partir en
+  relecture, le lot incertain non plus. Sur 44 fioles vérifiées à la main dont les 4 champs lus concordaient, 31 avaient un champ
+  incertain ; tout était juste, lots compris (13 lots incertains, 0 erreur). Restent en relecture : champ pas lu, rempli ou
+  corrigé par le registre, différent du registre ; « lu avec doute » n'apparaît dans les raisons que pour un champ déjà en cause.
+- **Comparaison au registre** (verify.js, `ver: 7`, toute fiole revérifiée une fois) : grec en code HTML (« IFN-&gamma; ») et
+  γ lu « y » (IFN-y, RORyt) ; clone à une confusion de lecture près (`lookalike` : 11811 = 11B11, TRFKS = TRFK5) ; autre
+  fabricant toléré si catalogue, marqueur et fluorochrome concordent (revendeur : RM90522 Invitrogen noté Innovative Research) ;
+  espèce retirée du nom du registre (« Mouse IL-4 » → IL-4). Témoin : CD8 lu sur une fiche CD6 reste en vérification manuelle.
+  Box6 (décembre) : les oranges venaient surtout de là, pas du doute de lecture.
+- **Relecture** : un champ corrigé est cherché tout de suite dans le registre (`Verify.soon`, la fiole en relecture passe en tête
+  de file) et le verdict s'affiche sans changer de fiole (`shown` met aussi à jour `rvRec`). Avant : au mieux 20 s plus tard,
+  affiché seulement en revenant sur la fiole.
+- **Coupe** (engine.js `result`) : après la jonction, la coupe glisse (±max(12, 6 % du tour)) vers la bande de 5 colonnes la
+  moins texturée si elle est sur du texte et que la bande est au moins deux fois plus vide ; jamais depuis un bord franc sur
+  toute la hauteur (fin d'étiquette contre l'espace sombre). Simulé sur les 371 étiquettes recollées bout à bout : 16 déplacées
+  (BioLegend FcεRIα : le « A » d'Alexa n'est plus coupé). Vidéo de test : 448, champs justes.
+- **Étiquettes Invitrogen / eBioscience au texte vertical** (rabat transparent) : le bord du rabat passe pour l'espace sombre, et
+  l'assemblage fait des raies et des répétitions (« REF » en double). La lecture les tourne déjà d'un quart de tour
+  (`rotate`, reader.js). Reste à étudier sur une vidéo de ces fioles : prendre de chaque image des bandes plus larges
+  (moins de raccords) plutôt que la colonne la plus centrale.
+- **Boîte sur téléphone** (inventory.js `watchWidth`) : grille dessinée en paysage (après un scan) puis affichée en portrait :
+  elle gardait l'ancienne taille et passait sous les boutons. La largeur de la boîte est surveillée (ResizeObserver + resize),
+  la boîte est redessinée ; place de la barre de défilement réservée (`scrollbar-gutter`) pour que la mesure ne change pas.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**

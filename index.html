@@ -887,6 +887,8 @@ li.ctab:has(.ctx) .remtag{right:2.8rem}
 .bv-leg{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin:.5rem 0 .2rem}
 /* boîte ouverte, disposition A (v0.96) : infos | grille + « + » | actions */
 .rp-main.boxopen .rp-tools{display:none}
+/* v1.78 : place de la barre de défilement toujours réservée : la grille est mesurée sans elle puis elle apparaît (débordait) */
+.reglist:has(.boxview){scrollbar-gutter:stable}
 .boxview{display:grid!important;grid-template-columns:minmax(150px,210px) minmax(0,1fr) minmax(150px,210px);gap:1rem;align-items:start;padding-top:.6rem}
 .bv-left,.bv-right{display:flex;flex-direction:column;gap:.55rem;align-items:stretch;min-width:0}
 .bv-right{align-self:stretch}.bv-right .bv-sp{flex:1}
@@ -1485,12 +1487,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.77"></script>
-<script src="engine.js?v=1.77"></script>
-<script src="reader.js?v=1.77"></script>
+<script src="mascot.js?v=1.78"></script>
+<script src="engine.js?v=1.78"></script>
+<script src="reader.js?v=1.78"></script>
 <script>
 'use strict';
-const VERSION = 'v1.77';
+const VERSION = 'v1.78';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2135,16 +2137,19 @@ function blobCanvas(blob){
 // orange : lu sans certitude ; pointillés : champ clé vide. Plus rien une fois le scan vérifié.
 const KEY = ['marker', 'fluor', 'cat', 'lot'];
 // vérifiée par la personne ou confirmée par Antibody Registry : plus de « ? » (champs incertains) nulle part
-/* Approuvée seule (v1.43) : confirmée par Antibody Registry ET marqueur, fluorochrome, catalogue et clone LUS sur l'étiquette
-   concordent tous (verify.exact, calculé avant toute correction) ; aucun de ces champs incertain, rempli ou corrigé par le
-   registre (un simple changement de nom d'un champ qui concordait, autofix[k].ren, est toléré) ; lot pas incertain ; et la
+/* Approuvée seule (v1.43, v1.78) : confirmée par Antibody Registry ET marqueur, fluorochrome, catalogue et clone LUS sur l'étiquette
+   concordent tous (verify.exact, calculé avant toute correction) ; aucun de ces champs rempli ou corrigé par le
+   registre (un simple changement de nom d'un champ qui concordait, autofix[k].ren, est toléré) ; lu avec doute = toléré ; et la
    personne qui a scanné n'a pas demandé une relecture de tout (rec.forceReview, réglage « Auto-approve »). */
 const AUTO_K = ['marker', 'fluor', 'cat', 'clone'];
 const autoOk = r => {
   const v = r && r.verify, f = (r && r.fields) || {}, c = r.conf || {}, fx = r.autofix || {};
-  if (!v || v.state !== 'confirmed' || !v.exact || r.forceReview || r.type === 'else' || r.partial || c.lot === 'unsure') return false;
+  if (!v || v.state !== 'confirmed' || !v.exact || r.forceReview || r.type === 'else' || r.partial) return false;
   if (window.Verify && Verify.state(r) !== 'confirmed') return false;   // champs changés depuis la vérification
-  return AUTO_K.every(k => f[k] && c[k] !== 'unsure' && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
+  // v1.78 : un champ lu « avec doute » qui concorde avec le registre ne fait plus partir en relecture (ni le lot incertain) :
+  // sur 44 fioles vérifiées à la main dont les 4 champs concordaient, 31 avaient un champ incertain, et tout était juste,
+  // lots compris (13 lots incertains, 0 erreur). Restent en relecture : champ pas lu, rempli ou corrigé par le registre, différent.
+  return AUTO_K.every(k => f[k] && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
 };
 // approuvée : par la personne (Checked) ou seule ; plus de « ? » (champs incertains) nulle part
 const settled = r => isChecked(r) || autoOk(r);
@@ -2171,9 +2176,9 @@ function reviewWhy(r){
     else if (v.exact === undefined) continue;
     else if (m[k] === false) out.push({ k, msg: reg[k] ? t('why_diff', { f: F(k), a: q(f[k]), b: q(reg[k]) }) : t('why_diff0', { f: F(k), a: q(f[k]) }) });
     else if (m[k] !== true) out.push({ k, msg: t('why_nocmp', { f: F(k) }) });
-    if (f[k] && c[k] === 'unsure') out.push({ k, msg: t('why_unsure', { f: F(k), a: q(f[k]) }) });
+    // v1.78 : « lu avec doute » n'est plus une raison en soi ; dit seulement pour un champ déjà en cause
+    if (f[k] && c[k] === 'unsure' && out.some(w => w.k === k)) out.push({ k, msg: t('why_unsure', { f: F(k), a: q(f[k]) }) });
   }
-  if (c.lot === 'unsure') out.push({ k: 'lot', msg: t('why_unsure', { f: F('lot'), a: q(f.lot || '') }) });
   if (v.exact === undefined && !out.length) out.push({ msg: t('why_old') });
   return out;
 }
@@ -2457,6 +2462,9 @@ async function rvSave(checked){
   if (checked) rec.checked = true;
   if (checked) rec.todo = false;
   await DB.put(rec); rvRec = rec;
+  // v1.78 : champ corrigé en relecture : recherché tout de suite dans Antibody Registry (avant : au mieux 20 s plus tard,
+  // et le résultat ne s'affichait qu'en revenant sur la fiole)
+  if (changed && !checked && window.Verify){ Verify.showVerify(rec); Verify.soon(); }
 }
 $('rvFields').oninput = () => { clearTimeout(rvTimer); rvTimer = setTimeout(() => rvSave(false), 400); };
 $('rvFields').onsubmit = async e => {
@@ -3407,13 +3415,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.77"></script>
-<script src="inventory.js?v=1.77"></script>
-<script src="sync.js?v=1.77"></script>
-<script src="verify.js?v=1.77"></script>
-<script src="citations.js?v=1.77"></script>
-<script src="reorg.js?v=1.77"></script>
-<script src="fill.js?v=1.77"></script>
-<script src="boxlabel.js?v=1.77"></script>
+<script src="boxes.js?v=1.78"></script>
+<script src="inventory.js?v=1.78"></script>
+<script src="sync.js?v=1.78"></script>
+<script src="verify.js?v=1.78"></script>
+<script src="citations.js?v=1.78"></script>
+<script src="reorg.js?v=1.78"></script>
+<script src="fill.js?v=1.78"></script>
+<script src="boxlabel.js?v=1.78"></script>
 </body>
 </html>

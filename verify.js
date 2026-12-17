@@ -19,7 +19,10 @@ const sig = f => [f.cat, f.marker, f.fluor, f.clone, f.maker].map(N).join('|');
 const tokens = s => String(s || '').split(/[^A-Za-z0-9-]+/).map(N).filter(Boolean);
 const MARKER_SKIP = new Set(['AND', 'ANTI', 'MOUSE', 'HUMAN', 'RAT', 'THE']);
 // marqueurs : grec écrit en latin (FcεRIα = FceRIa), et l / 1 / I, 0 / O confondus à la lecture, des deux côtés
-const greek = s => String(s || '').replace(/ε|epsilon/gi, 'e').replace(/α|alpha/gi, 'a').replace(/β|beta/gi, 'b').replace(/γ|gamma/gi, 'g');
+// v1.78 : le registre écrit parfois le grec en code HTML (« IFN-&gamma; ») ; et γ est lu « y » sur l'étiquette (« IFN-y »,
+// « RORyt », « TCR y ») : sans ça l'IFN-γ ne concordait jamais et partait en vérification manuelle
+const ent = s => String(s || '').replace(/&(alpha|beta|gamma|delta|epsilon|kappa|lambda);/gi, ' $1').replace(/&[a-z]+;|&#\d+;/gi, ' ');
+const greek = s => ent(s).replace(/\b(IFN|TCR|ROR)\s*-?\s*y(?=t?\b)/gi, '$1γ').replace(/ε|epsilon/gi, 'e').replace(/α|alpha/gi, 'a').replace(/β|beta/gi, 'b').replace(/γ|gamma/gi, 'g');
 // noms du registre écrits avec les lettres grecques (« Fc epsilon RI alpha » → FcεRIα, « TNF alpha » → TNFα ; v0.56)
 const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', kappa: 'κ', lambda: 'λ' };
 // Collée au mot d'avant s'il est court (Fc, TNF, IFN, FcεRI) et au suivant s'il est court (RI, 4) : FcεRIα, TNFα,
@@ -30,7 +33,7 @@ const greekify = s => {
     prev + (prev && prev.length > 5 ? ' ' : '') + g + (next && next.length > 3 ? ' ' : '') + next);
   return out;
 };
-const regName = it => greekify(String(it.target || '').replace(/\s*antibody\s*$/i, '').trim());
+const regName = it => greekify(ent(it.target).replace(/\s+/g, ' ').replace(/-\s+/g, '-').replace(/^(mouse|human|rat|hamster)\s+(?=\S)/i, '').replace(/\s*antibody\s*$/i, '').trim());
 const MK = s => N(greek(s)).replace(/[L1]/g, 'I').replace(/0/g, 'O');
 // Correction automatique (v0.45) : seulement des confusions de lecture connues, caractère par caractère, au plus 2,
 // même longueur (CD1iC → CD11c, RB8-8C5 → RB6-8C5, BMS → BM8).
@@ -71,7 +74,8 @@ function compare(f, it){
   const fluor = ourF && regF ? ourF.toUpperCase() === regF.toUpperCase() : null;
   const marker = markerMatch(f.marker, it);
   const regC = N(String(it.clone || '').replace(/^\s*clone\s*/i, ''));
-  const clone = f.clone && regC ? N(f.clone) === regC : null;
+  // v1.78 : clone lu avec une confusion de lecture connue (11811 = 11B11, TRFKS = TRFK5) : concorde, comme pour le marqueur
+  const clone = f.clone && regC ? N(f.clone) === regC || lookalike(f.clone, regC) : null;
   const a = vgroup(f.maker), b = vgroup(it.vendor);
   const vendor = a && b ? a === b || (a[0] !== '#' && b.includes(a.slice(0, 6))) : null;
   return { fluor, marker, clone, vendor, regF, it };
@@ -108,7 +112,9 @@ function judge(f, items, keep = {}){
   const best = all[0], it = best.it, regClone = regCloneOf(it), ref = refOfIt(it, best.regF);
   // 3 critères sur 4 ; une contradiction franche sur le quatrième (autre fluorochrome, autre fabricant) n'est tolérée que
   // si c'est une lecture à moitié (tandem) : sinon le catalogue a pu être mal lu et tomber sur le produit voisin
-  const hard = CRIT.some(k => best[k] === false && !(k === 'fluor' && best.half));
+  // v1.78 : autre fabricant toléré quand catalogue, marqueur et fluorochrome concordent tous (le registre cite parfois un
+  // revendeur : RM90522 Invitrogen noté « Innovative Research ») ; ce n'est alors pas un produit voisin
+  const hard = CRIT.some(k => best[k] === false && !(k === 'fluor' && best.half) && !(k === 'vendor' && best.cat === true && best.marker === true && best.fluor === true));
   if (best.n >= 3 && !hard){
     // Confirmé : les champs prennent les noms du registre (marqueur, clone, fluorochrome, fabricant) pour que l'inventaire
     // parle d'une seule voix. Jamais le catalogue, le lot ni la date ; jamais un champ tapé à la main.
@@ -186,7 +192,7 @@ async function checkOne(r){
     const ids = [...new Set(ok.map(c => c.it.rrid))];
     res.man = 1; if (ids.length === 1) res.rrid = ids[0];
   }
-  return { ...res, sig: sig(f), at: Date.now(), ver: 6 };
+  return { ...res, sig: sig(f), at: Date.now(), ver: 7 };
 }
 // RRID d'une fiole, sous sa forme citable « RRID:AB_2562537 » : celui de la fiche du registre si la fiole est confirmée,
 // sinon celui trouvé pour une fiole cochée Checked. Rien tant que les champs ont changé depuis la vérification.
@@ -213,7 +219,7 @@ function fill(r){
 // v1.02 : toutes, une fois, avec la règle des 3 critères sur 4
 // v1.07 : une fiole cochée Checked mais pas confirmée est recherchée une fois de plus pour son RRID (verify.man)
 const needs = r => r.type !== 'else' && r.fields && N(r.fields.cat).length >= 4 && !r.partial && (!r.verify || r.verify.sig !== sig(r.fields)
-  || (r.verify.ver || 0) < 6 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
+  || (r.verify.ver || 0) < 7 || ((r.checked || r.edited) && r.verify.state === 'check' && !r.verify.man));
 let again = false;
 async function run(){
   if (busy){ again = true; return; }   // demandé pendant un lot : relancé juste après (fiche ouverte entre-temps)
@@ -222,7 +228,8 @@ async function run(){
   try {
     // la fiche ouverte d'abord, puis les autres ; par lots de 25, le lot suivant 2 s après (revérification de tout
     // l'inventaire après une mise à jour : avant, 10 fioles toutes les 20 s)
-    const open = typeof viewing !== 'undefined' && viewing ? viewing.id : null;
+    // v1.78 : la fiole ouverte en relecture aussi (rvRec), pour que ses corrections soient revérifiées tout de suite
+    const open = typeof viewing !== 'undefined' && viewing ? viewing.id : typeof rvRec !== 'undefined' && rvRec ? rvRec.id : null;
     const queue = (await DB.allRaw()).filter(r => needs(r) && !waiting(r)).sort((a, b) => (b.id === open) - (a.id === open));
     if (queue.length > 25) setTimeout(soon, 2000);
     for (const r0 of queue.slice(0, 25)){
@@ -274,6 +281,13 @@ function shown(r, done){
     viewing.fields = r.fields; viewing.conf = r.conf; viewing.verify = r.verify;
     // pas compté comme une modification de la personne dans le journal
     if (typeof viewSnap !== 'undefined' && viewSnap && viewSnap.fields) for (const k of done) viewSnap.fields[k] = r.fields[k];
+  }
+  // v1.78 : fiole ouverte en relecture : le verdict du registre (et les champs qu'il complète) s'affiche sans changer de fiole
+  if (typeof rvRec !== 'undefined' && rvRec && rvRec.id === r.id){
+    const form = $('rvFields');
+    for (const k of done){ const el = form.elements[k]; if (el && (!el.value || (r.autofix && r.autofix[k] && el.value === r.autofix[k].from))){ el.value = r.fields[k]; el.classList.remove('missing', 'unsure'); } }
+    rvRec.fields = r.fields; rvRec.conf = r.conf; rvRec.verify = r.verify; rvRec.autofix = r.autofix;
+    showVerify(r); if (typeof markConf === 'function') markConf(form, r);
   }
   renderRegister();
 }
