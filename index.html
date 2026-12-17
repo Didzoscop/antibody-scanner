@@ -500,6 +500,8 @@ html.desk .fiche #ficNext{right:max(6px, calc(50vw - min(calc(50vw - 75px), 550p
 .mpgrid .btn{min-width:0;padding:0;font-size:1.6rem;display:grid;place-items:center}
 .mpgrid #mpInfo{font-size:.75rem}
 .rp-side{display:flex;flex-direction:column;gap:.85rem;min-height:0;overflow:auto;padding:0 var(--b) var(--b) 0}
+/* v1.76 : colonne de l'inventaire sans barre de défilement visible (elle défile encore à la molette si elle déborde) */
+.regpage > .rp-side{scrollbar-width:none}.regpage > .rp-side::-webkit-scrollbar{display:none}
 .rp-title{display:flex;align-items:center;gap:.5rem}
 .rp-title h2{margin:0 auto 0 0;font-size:1.6rem;text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:flex-end;gap:.5rem;flex-wrap:wrap}
 /* titre en image pixel (v1.52) + mention « © AbScanner vX » */
@@ -1496,12 +1498,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.75"></script>
-<script src="engine.js?v=1.75"></script>
-<script src="reader.js?v=1.75"></script>
+<script src="mascot.js?v=1.76"></script>
+<script src="engine.js?v=1.76"></script>
+<script src="reader.js?v=1.76"></script>
 <script>
 'use strict';
-const VERSION = 'v1.75';
+const VERSION = 'v1.76';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1673,7 +1675,7 @@ const I18N = {
     lgTeam: 'Team', lgPass: 'Password', lgOfflineBtn: 'Use without account (this phone only)', lgWrong: 'Wrong password, or no account for this team (Supabase: Authentication > Users).', lgUnconfirmed: 'This account is not confirmed in Supabase (Authentication > Users: confirm it, or create it with Auto Confirm User).', lgErr: 'Sign-in failed: {s}', lgOffline: 'No connection to the shared database.',
     lgHello: 'Signed in: {s}', lgOutAsk: 'Sign out? The inventory stays in the shared database; this phone’s copy is removed.',
     tmHelp: 'Add a team: its name appears in the sign-in menu. Password: 6 characters or more.', tmNamePh: 'Team name', tmPassPh: 'Team password', tmAddBtn: 'Add team',
-    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', viewAsTxt: 'Team view: {s} (as a member sees it)', viewAdmin: 'Admin view', viewPick: 'Choose the view', viewPickT: 'Which view?', viewPickX: 'Admin: all teams, with the admin buttons. A team: only its boxes and vials, as a member sees them.', viewTeam: 'Team view…', viewTeamT: 'See the inventory as which team?', viewTeamX: 'Only that team’s boxes and vials, without the admin buttons. What you add goes to that team.', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
+    tmRename: 'Rename', reloadAll: 'Reload everything', reloadAsk: 'Rebuild this device’s copy from the database? Nothing is deleted in the database.', reloadDone: 'Database: {n} vials (all teams) · on this device: {l}', viewAsTxt: 'Team view: {s}', viewAsTip: 'Team view: {s} (as a member sees it)', viewAdmin: 'Admin view', viewPick: 'Choose the view', viewPickT: 'Which view?', viewPickX: 'Admin: all teams, with the admin buttons. A team: only its boxes and vials, as a member sees them.', viewTeam: 'Team view…', viewTeamT: 'See the inventory as which team?', viewTeamX: 'Only that team’s boxes and vials, without the admin buttons. What you add goes to that team.', allTeams: 'Admin · all teams', backupAll: '⬇ Backup all teams', 'act_backup-all': 'Backup of all teams', 'act_restore-all': 'Team restored from backup', bkStep: 'Backup: {s}…', bkImgs: 'Backup: images {i}/{n}…', bkZip: 'Backup: building the file ({p} %)…', bkDone: 'Backup ready: {t} teams, {v} items, {l} log lines, {i} images ({m} missing)', bkFail: 'Backup failed: {s}', raTitle: 'Restore which team?', raText: 'Backup of {d}: the vials, boxes, rooms, presets and reminders of the team you choose are put back (same id = backup version wins; nothing else is deleted). Images too.', raInto: 'Restore {s} into which team?', raSure: 'Restore {n} items and {i} images of {s} into team {t}?', raDone: '{n} items and {i} images restored into {t}', raOnlyAdmin: 'Only the Admin team can restore a backup of all teams.',  change: 'Change', switchTitle: 'Switch to team {s}?', switchText: 'The inventory will show team {s} instead of {c}, until you change it again (Settings → Working for).', switchGo: 'Switch and open {b}', switchCreate: 'Create the box in {s}',  tmCurrent: 'you are working for this team', tmWho: 'People', tmWhoNone: 'Nobody has used this team yet.', tmWhoLine: 'last seen {l} · first seen {f} · {n} actions', tmPass: 'Password', tmNameAsk: 'New name:', tmPassAsk: 'New password for {s} (6 characters or more):', tmPassDone: 'Password changed for {s}',
     tmDelAsk: 'Delete team {s} and its whole inventory? This cannot be undone.', tmAdded: 'Team {s} added', tmErr: 'Error: {s}',
     lgId: 'Your ID', lgNeedId: 'Enter your ID (the part before @malaghan.org.nz).', logs: 'Activity log', logsNone: 'No activity yet.', logsPending: 'not sent yet', logsFilter: 'Filter (name, action, marker…)',
     logsHelp: 'Who did what, and when (last 300 actions, or everything in the chosen period). The log cannot be edited.',
@@ -3467,13 +3469,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.75"></script>
-<script src="inventory.js?v=1.75"></script>
-<script src="sync.js?v=1.75"></script>
-<script src="verify.js?v=1.75"></script>
-<script src="citations.js?v=1.75"></script>
-<script src="reorg.js?v=1.75"></script>
-<script src="fill.js?v=1.75"></script>
-<script src="boxlabel.js?v=1.75"></script>
+<script src="boxes.js?v=1.76"></script>
+<script src="inventory.js?v=1.76"></script>
+<script src="sync.js?v=1.76"></script>
+<script src="verify.js?v=1.76"></script>
+<script src="citations.js?v=1.76"></script>
+<script src="reorg.js?v=1.76"></script>
+<script src="fill.js?v=1.76"></script>
+<script src="boxlabel.js?v=1.76"></script>
 </body>
 </html>

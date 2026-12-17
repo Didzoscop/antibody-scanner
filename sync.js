@@ -478,7 +478,7 @@ function renderAccount(){
   if (team && team.is_admin){
     const v = store.get('viewAs', ''), vn = v && (teams.find(x => x.id === v) || {}).name;
     $('workFor').classList.toggle('asteam', !!v); $('viewBtn').classList.toggle('asteam', !!v);
-    $('viewBtn').title = v ? t('viewAsTxt', { s: vn || '?' }) : t('allTeams');
+    $('viewBtn').title = v ? t('viewAsTip', { s: vn || '?' }) : t('allTeams');
     $('workForTxt').textContent = v ? t('viewAsTxt', { s: vn || '?' }) : t('allTeams');
     $('workForBtn').textContent = v ? t('viewAdmin') : t('viewTeam'); $('workForBtn').classList.remove('hidden');
   }
