@@ -121,6 +121,9 @@ a.btn{color:inherit;text-decoration:none}
 .panel .big{font-size:1.45rem;font-weight:700;line-height:1.1}
 .panel .small{color:var(--muted);font-size:1rem;line-height:1.25}
 .panel .txt{display:flex;flex-direction:column;gap:.3rem;flex:1}
+/* v1.81 : pendant le scan, une ligne par message : le cadre ne change plus de hauteur quand le conseil change */
+body[data-st=scan] .panel .txt{min-width:0}
+body[data-st=scan] .panel .txt .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel .row{display:flex;padding:0 var(--b) var(--b) 0}
 .panel .row .btn{flex:1}
 .panel .row #btnReg2{min-height:38px;font-size:.9rem}
@@ -1487,12 +1490,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.80"></script>
-<script src="engine.js?v=1.80"></script>
-<script src="reader.js?v=1.80"></script>
+<script src="mascot.js?v=1.81"></script>
+<script src="engine.js?v=1.81"></script>
+<script src="reader.js?v=1.81"></script>
 <script>
 'use strict';
-const VERSION = 'v1.80';
+const VERSION = 'v1.81';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -1707,23 +1710,23 @@ const I18N = {
     zone: ['Scan zone', 'Empty holder: drag the frame onto the holder window (move, corners, pinch), then run the scan. Make it tall: from just under the cap to the bottom of the slot, so large labels are not cut. It can be wider than the vial: the app measures the vial and picks the strip to use.'],
     wait: ['Insert a vial', 'The scan starts as soon as a vial is detected in the holder.'],
     focus: ['Don’t move the vial', 'Focusing… (only for the first vial of the series)'], focusOk: 'Focus locked: turn the vial',
-    scan: ['Turn the vial', 'Slowly, either way, until the bar is full.'],
+    scan: ['Turn the vial', 'Slowly, until the bar is full.'],
     done: ['Scan complete', 'Saved to the inventory. Remove the vial and insert the next one.'],
     next: ['Next vial', 'Insert the next vial in the holder.'],
-    tooFast: ['Too fast!', 'Slow down until the frame stops blinking red: steady and slow is what works.'],
-    measure: ['Turn the vial', 'Measuring the vial…'],
-    verify: ['Keep turning', 'Turn recognised: a little further to check it.'],
-    settle: ['Vial detected', 'Let go of the vial for a moment: the scan starts once it is still.'],
-    blurry: ['Keep turning, more slowly', 'Some parts of the label were only seen blurred. The bar fills up as they are seen sharp.'],
+    tooFast: ['Too fast!', 'Slow down.'],
+    measure: ['Turn the vial', 'Measuring the vial.'],
+    verify: ['Keep turning', 'Almost there.'],
+    settle: ['Vial detected', 'Let go for a moment.'],
+    blurry: ['Keep turning', 'Slower: some parts blurred.'],
     removed: 'Vial removed before the scan finished. Put it back to start again.',
     restart: 'Start again', restarted: 'Waiting for a vial: the empty holder has been measured again.',
-    badStitch: ['Turn the vial again', 'The label did not join up properly: scanning it once more.'],
+    badStitch: ['Turn the vial again', 'Label did not join up.'],
     saved: 'Scan saved to the inventory', savedNoJ: 'Scan saved (label start not found)', saveFail: 'Could not save the scan: ',
     again: 'Scan saved. Run again whenever you like.', videoEnd: 'End of video: full turn not detected.',
     res: 'Resolution {w}×{h}', fps: ' at {f} fps', noCtl: ' This browser cannot set exposure or focus (Safari on iPhone, for example).',
     exposure: 'Exposure', iso: 'ISO', focus: 'Focus', zoom: 'Zoom', sport: 'Sport mode (1 ms)', torch: 'Torch', refused: 'Setting refused: ',
     lensFail: 'This lens could not be opened', fpsNow: '{f} frames/s processed', langTo: 'Language: English. Switch to French',
-    noTurn: ['Keep turning', 'Full turn not recognised yet. If the label has gone all the way round, press Stop: the app will finish from what it captured.'], install: 'Install the app',
+    noTurn: ['Keep turning', 'Or press Stop to finish.'], install: 'Install the app',
     match: 'match', finishing: 'Finishing…',
   }
 };
@@ -2144,12 +2147,16 @@ const KEY = ['marker', 'fluor', 'cat', 'lot'];
 const AUTO_K = ['marker', 'fluor', 'cat', 'clone'];
 const autoOk = r => {
   const v = r && r.verify, f = (r && r.fields) || {}, c = r.conf || {}, fx = r.autofix || {};
-  if (!v || v.state !== 'confirmed' || !v.exact || r.forceReview || r.type === 'else' || r.partial) return false;
+  if (!v || v.state !== 'confirmed' || r.forceReview || r.type === 'else' || r.partial) return false;
+  // v1.81 : marqueur, fluorochrome et catalogue lus concordent : le catalogue désigne le produit, donc son clone. Un clone
+  // absent de l'étiquette ou mal lu (suites de lettres : MIH5, 11B11) est pris au registre sans relecture.
+  const m = v.m || {}, ec = m.marker === true && m.fluor === true && m.cat === true;
+  if (!v.exact && !ec) return false;
   if (window.Verify && Verify.state(r) !== 'confirmed') return false;   // champs changés depuis la vérification
   // v1.78 : un champ lu « avec doute » qui concorde avec le registre ne fait plus partir en relecture (ni le lot incertain) :
   // sur 44 fioles vérifiées à la main dont les 4 champs concordaient, 31 avaient un champ incertain, et tout était juste,
   // lots compris (13 lots incertains, 0 erreur). Restent en relecture : champ pas lu, rempli ou corrigé par le registre, différent.
-  return AUTO_K.every(k => (k === 'clone' && !f.clone && window.LabelReader && LabelReader.noClone(f.marker) && !(c.clone === 'registry')) || f[k] && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
+  return AUTO_K.every(k => (k === 'clone' && ec) || (k === 'clone' && !f.clone && window.LabelReader && LabelReader.noClone(f.marker) && !(c.clone === 'registry')) || f[k] && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
 };
 // approuvée : par la personne (Checked) ou seule ; plus de « ? » (champs incertains) nulle part
 const settled = r => isChecked(r) || autoOk(r);
@@ -3023,7 +3030,7 @@ let state = 'idle', engine = null, wc = null, wctx = null, W = 0, H = 0;
 const det = { bg: null, bgFrames: 0, occ: false, n: 0 };
 function setStatus(big, small, cls){ $('stBig').textContent = big; $('stSmall').textContent = small; $('stSmall').className = 'small' + (cls ? ' ' + cls : ''); }
 function setState(s, small){
-  state = s; const [b, m] = I18N.en[s] ? t(s) : ['', '']; setStatus(b, small || m);
+  state = s; document.body.dataset.st = s; const [b, m] = I18N.en[s] ? t(s) : ['', '']; setStatus(b, small || m);
   if (s !== 'scan' && typeof applyLast === 'function') applyLast();
   if (s !== 'scan' && s !== 'done'){ probe = null; band = null; drawBand(); }
   const zone = s === 'zone';
@@ -3431,13 +3438,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.80"></script>
-<script src="inventory.js?v=1.80"></script>
-<script src="sync.js?v=1.80"></script>
-<script src="verify.js?v=1.80"></script>
-<script src="citations.js?v=1.80"></script>
-<script src="reorg.js?v=1.80"></script>
-<script src="fill.js?v=1.80"></script>
-<script src="boxlabel.js?v=1.80"></script>
+<script src="boxes.js?v=1.81"></script>
+<script src="inventory.js?v=1.81"></script>
+<script src="sync.js?v=1.81"></script>
+<script src="verify.js?v=1.81"></script>
+<script src="citations.js?v=1.81"></script>
+<script src="reorg.js?v=1.81"></script>
+<script src="fill.js?v=1.81"></script>
+<script src="boxlabel.js?v=1.81"></script>
 </body>
 </html>

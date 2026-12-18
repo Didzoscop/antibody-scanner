@@ -8,7 +8,7 @@
 const CAP = 12000, OFF = 6000, MARGIN = 6;
 const MINP = 3;                             // circonférence minimale, en largeurs de bande (π ≈ 3,14 : la bande est posée sur la fiole)
 const CLOSURE_OPS = 1.5e6;                  // travail de recherche du tour complet par image (quelques ms sur téléphone)
-const REFQ_MIN = 1.5, NET = .45;            // une colonne est nette si Q ≥ NET × la netteté de référence (voir analyse)
+const REFQ_MIN = 1.5, NET = .45, RY_REF = .35;            // une colonne est nette si Q ≥ NET × la netteté de référence (voir analyse)
 const SETTLE = 3;                           // images de suite sans mouvement vertical avant de commencer le panorama
 const median = a => { const s = [...a].sort((p, q) => p - q); return s[s.length >> 1]; };
 
@@ -19,7 +19,7 @@ class ScanEngine{
     this.gm = new Float32Array(CAP * this.H2);           // panorama en gris (une ligne sur deux), colonne par colonne
     this.best = new Float32Array(CAP).fill(-1e9); this.filled = new Uint8Array(CAP);
     this.qcol = new Float32Array(CAP); this.qfcol = new Float32Array(CAP); this.steady = new Uint8Array(CAP);   // netteté (Q) et stabilité verticale de la capture gardée
-    this.qHist = []; this.refQ = REFQ_MIN; this.settled = 0; this.started = false;
+    this.qHist = []; this.ryHist = []; this.refQ = REFQ_MIN; this.settled = 0; this.started = false;
     // circonférence minimale (colonnes). Sans rien savoir : π × la bande, posée sur la fiole. Quand le rayon a été
     // mesuré (RadiusProbe), l'interface la relève près de la circonférence attendue, ce qui écarte les faux tours.
     this.minP = MINP * W; this.expectP = 0;
@@ -60,7 +60,7 @@ class ScanEngine{
       q[x] = r8 + t < tex ? 9 : (p / (r8 + 1e-6)) / ((r2 + 1e-6) / (t + 1e-6));
     }
     const qf = A8 + B8 < tex * W / (2 * Rw + 1) ? 0 : (A2 / A8) / (B2 / B8);
-    return { px, g, fx, fxh, sharp: sharp / (W * H2), q, qf };
+    return { px, g, fx, fxh, sharp: sharp / (W * H2), q, qf, ry: B8 > 0 ? B2 / B8 : 0 };
   }
 
   // Recherche grossière du mouvement sur TOUTE la plage possible (±0,45 largeur), à demi-résolution.
@@ -128,6 +128,18 @@ class ScanEngine{
     return { pos: p0 + bp + sub, ypos: 2 * (yo2 + bd), cost: bestC };
   }
 
+  // v1.81 : plancher de la netteté de référence, selon l'étiquette. Q = Rx / Ry : une étiquette au texte vertical
+  // (Invitrogen / eBioscience) a beaucoup de détail fin en hauteur (Ry ≈ 0,46–0,61 contre 0,32–0,35 pour le texte
+  // horizontal) et paraît floue même nette : Q 0,6–1 sur tout le scan, contre ~2. Avec le plancher fixe de 1,5, presque
+  // toutes ses images comptaient floues : le scan ne finissait pas et la mise à plat prenait des blocs dans tous les tours
+  // (étiquette hachée). Ry ne dépend pas du flou de rotation (horizontal) : le plancher est ramené à la même exigence sur
+  // Rx (1,5 × 0,35 ≈ 0,5). Texte horizontal : plancher inchangé.
+  qFloor(){
+    if (this.ryHist.length < 8) return REFQ_MIN;
+    const s = [...this.ryHist].sort((p, q) => p - q), ry = s[s.length >> 1];
+    return ry > RY_REF ? Math.max(.6, REFQ_MIN * RY_REF / ry) : REFQ_MIN;
+  }
+
   // Une image de plus. Renvoie l'état pour l'interface.
   push(px){
     const f = this.analyse(px); this.frames++;
@@ -161,8 +173,8 @@ class ScanEngine{
     this.prevFx = f.fx; this.prevFxh = f.fxh;
     // netteté de référence : les images les plus nettes de ce scan (3e quartile), au moins REFQ_MIN pour qu'un scan
     // entièrement flou ne se juge pas net
-    if (f.qf > 0){ this.qHist.push(f.qf); if (this.qHist.length > 900) this.qHist.shift(); }
-    if (this.frames % 5 === 0 && this.qHist.length >= 8){ const s = [...this.qHist].sort((p, q) => p - q); this.refQ = Math.max(REFQ_MIN, s[Math.floor(s.length * .75)]); }
+    if (f.qf > 0){ this.qHist.push(f.qf); this.ryHist.push(f.ry); if (this.qHist.length > 900){ this.qHist.shift(); this.ryHist.shift(); } }
+    if (this.frames % 5 === 0 && this.qHist.length >= 8){ const s = [...this.qHist].sort((p, q) => p - q); this.refQ = Math.max(this.qFloor(), s[Math.floor(s.length * .75)]); }
     const steady = Math.abs(this.ypos - y0) <= 5;
     if (f.qf > 0 && f.qf < NET * this.refQ) this.rejected++;
     this.write(f, steady);

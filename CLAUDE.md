@@ -1088,6 +1088,21 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - Rescan : `openSheet('sheetRegister')` rouvrait toujours la liste des boîtes. `rescanFrom` garde les pages ouvertes,
   l'onglet et la boîte (`Inventory.view/setView`) et le défilement ; `backFromRescan` y revient, rescan fini ou annulé.
 
+### v1.81 (18/12/2026) : Invitrogen au texte vertical jugées floues, clone seul pris au registre, messages courts
+- **Netteté de référence selon l'étiquette** (`engine.js`, `qFloor`, `RY_REF`) : Q = Rx / Ry (détail fin / large, en largeur
+  puis en hauteur). Texte vertical : beaucoup de détail fin en hauteur, Ry médian 0,46–0,61 contre 0,32–0,35 pour le texte
+  horizontal, donc Q 0,6–1 sur tout le scan même net (étiquettes normales ~2). Avec le plancher fixe `REFQ_MIN` 1,5, presque
+  toutes les images comptaient floues : pas de fin seule, et la mise à plat prenait des blocs dans tous les tours
+  (étiquette hachée chez l'utilisateur, fiole CD45 cassée au milieu sur le banc). Ry ne bouge pas avec le flou de
+  rotation (horizontal) : plancher = 1,5 × 0,35 / Ry médian (≥ 0,6) quand Ry > 0,35, sinon 1,5 comme avant.
+  Vidéo `test/local/v1714.mp4` (2 Invitrogen, 1–12,4 s et 17–29 s, `roi=0.43,0.17,0.07,0.42`) : avant, aucune
+  ne finit (couverture 0,78) ; après, les deux finissent seules et sont propres.
+  Non-régression : `test/local/regress.js` (`regress('base')` / `regress('new')`, 15 morceaux de 5 vidéos).
+- **Clone** (`autoOk`) : marqueur, fluorochrome et catalogue lus concordent → le clone du registre est pris sans relecture
+  (clone absent de l'étiquette, ou mal lu : suites de lettres).
+- **Messages pendant le scan** : phrases courtes, et une seule ligne (`body[data-st=scan]`) : le cadre ne change plus de
+  hauteur quand le conseil change.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**
