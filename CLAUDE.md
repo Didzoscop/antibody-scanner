@@ -1119,6 +1119,27 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - **Retirée en v1.84** à la demande de l'utilisateur : la fiole portait bien « B532 », c'était une erreur de saisie. Un
   fluorochrome doit être écrit exactement ; l'app ne devine pas la lettre du laser.
 
+### v1.85 (18/12/2026) : cadence qui s'effondrait en fin de scan
+- Signalé : pile essayée à la place d'une fiole, 30 images/s au début puis 4–6 dans les derniers %. Cause : la vérification du tour
+  (`verify` → `periodogram`) comparait TOUTES les circonférences, sur tout le panorama, en une seule image toutes les 8 images ;
+  coût ~ carré de la longueur du panorama (30 ms sur PC à 1,5 tour). Sur un scan qui traîne, la cadence baisse, les sauts entre
+  deux images grandissent, le suivi décroche (coupures) et le tour est encore plus dur à vérifier : cercle vicieux.
+- Maintenant (`pgStart` / `pgCorr` / `pgStep` / `pgEnd`, état `vg`) : circonférences jusqu'à 1,6 × le candidat (ou le tour attendu),
+  au plus 24 blocs par circonférence, calcul avancé de `CLOSURE_OPS` opérations par image. `periodogram(pmax)` (Stop, marteau) fait
+  tout d'un coup, comme avant.
+- Banc d'essai (`test/local/`, ignoré par git, refait sur ce PC) : `bench.html` (`run({vid, roi, t0, t1, fps, rt, …})`, `?eng=` pour un
+  autre moteur), `regress.js` (`suite(nom, options)`, 9 fioles), `save.js` (port 8099, enregistre les étiquettes dans `out/`),
+  `engine_base.js` (moteur v1.84). Vidéos de l'utilisateur dans le socle, 4K 60 i/s : a = `20261117_160428.mp4` (1 fiole, BioLegend
+  CD183), b = `20261218_171454.mp4` (= « v1714 », 2 Invitrogen texte vertical), c = `20261218_123205.mp4` (= « v1218 », 6 fioles dont
+  3 Invitrogen texte vertical). `fps: 20` = une image sur 3 ; `rt: 4` = rejeu en temps réel, travail mesuré × 4 (téléphone plus lent),
+  caméra à 30 i/s : une image lente fait sauter les suivantes.
+- Mesures : scan forcé à traîner (vérification jamais acceptée, fiole c1, `rt: 4`) : avant, cadence 30 → ~13 images/s et trou de 360 ms ;
+  après, 30 images/s constantes, trou max 74 ms. Les 9 fioles à 60 i/s : mêmes tours (à 1 colonne près), toutes finies seules.
+  `rt: 4` : 8/9 avant comme après (a1 : vidéo trop courte pour vérifier le tour à cette cadence).
+- Autres résultats du banc (pas publiés) : bandes d'écriture larges (~2 et ~4 mm) et remise à plat par arc-sinus : pas mieux, souvent pire
+  (rayon mesuré à ±10–15 %, coutures de luminosité entre bandes). À 12 images/s traitées, b1 coupée (secteur manquant) et b2 en double
+  (deux tours pris pour un) ; à 20 et 30 images/s, tout est juste.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**

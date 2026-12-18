@@ -182,7 +182,8 @@ class ScanEngine{
       if (!this.cl && this.umax - this.umin > Math.max(3.5 * this.W, this.minP + this.W)) this.startClosure(f);
       if (this.cl) this.stepClosure();
     }
-    if (this.period && !this.verified && this.frames % 8 === 0) this.verify();
+    // vérification étalée sur plusieurs images (v1.85) : commencée toutes les 8 images, poursuivie à chaque image
+    if (this.period && !this.verified && (this.vg || this.frames % 8 === 0)) this.verify();
     const cov = this.period ? this.coverage() : { coverage: 0, gap: 0, blurry: 0 };
     // fin du scan : tour vérifié, et tout le tour vu NET, à de petits trous près (4 colonnes au plus, comblés par
     // les voisines à la mise à plat). Une zone vue seulement floue fait continuer le scan.
@@ -207,8 +208,17 @@ class ScanEngine{
     // aussi une circonférence 1,35 fois plus grande. Fiole BioLegend CD183 scannée sur le téléphone : étiquette coupée,
     // tour validé aux 3/4 du vrai.
     const need = Math.max(this.expectP ? 1.5 * this.period : 1.8 * this.period, this.expectP && this.period < .85 * this.expectP ? 1.4 * this.expectP : 0);
-    if (ext < need) return;
-    const pg = this.periodogram(); if (!pg) return;
+    if (ext < need){ this.vg = null; return; }
+    // v1.85 : la comparaison de toutes les circonférences coûtait de plus en plus cher à mesure que le panorama
+    // s'allongeait (environ le carré de sa longueur), et tout se faisait sur une seule image, toutes les 8 images. Sur
+    // un scan qui traîne (étiquette difficile, pile essayée par l'utilisateur), la cadence tombait de 30 à 4–6 images/s
+    // dans les derniers %, et les grands sauts entre deux images faisaient décrocher le suivi (coupures). Maintenant :
+    // circonférences jusqu'à 1,6 × le candidat (ou le tour attendu) seulement, au plus 24 blocs par circonférence, et
+    // le calcul avance de CLOSURE_OPS opérations par image.
+    if (!this.vg) this.vg = this.pgStart(Math.round(1.6 * Math.max(this.period, this.expectP || 0)));
+    if (!this.vg){ return; }
+    if (!this.pgStep(this.vg, this.ops)) return;
+    const pg = this.pgEnd(this.vg); this.vg = null; if (!pg) return;
     this.trace.push({ frame: this.frames, c: +pg.c.toFixed(3), second: -1, P: pg.P, verify: this.period });
     if (this.trace.length > 50) this.trace.shift();
     if (Math.abs(pg.P - this.period) <= Math.max(4, .03 * this.period)){ if (pg.c >= .7){ this.verified = true; } return; }
@@ -221,37 +231,56 @@ class ScanEngine{
   // Ressemblance du panorama avec lui-même décalé de P colonnes, pour tous les P possibles. Par blocs de 24 colonnes,
   // chacun avec son propre recalage vertical (la hauteur dérive au fil du tour : 20 à 50 px à la main), en niveaux de
   // gris, puis médiane des blocs : un bloc raté (jonction, reflet) ne fausse pas tout. Renvoie { P, c } ou null.
-  periodogram(){
-    const { H2, gm, filled, umin, umax } = this, BL = 24, R = 16, ys = [];
+  periodogram(pmax){
+    const vg = this.pgStart(pmax); if (!vg) return null;
+    this.pgStep(vg, Infinity); return this.pgEnd(vg);
+  }
+  pgStart(pmax){
+    const { H2, umin, umax } = this, BL = 24, R = 16, ys = [];
     for (let y = R + 2; y < H2 - R - 2; y += 4) ys.push(y);
-    const corr = P => {
-      const vals = [];
-      for (let a0 = umin; a0 + BL + P <= umax; a0 += BL){
-        let best = -2;
-        for (let dy = -R; dy <= R; dy += 2){
-          let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, m = 0;
-          for (let k = 0; k < BL; k += 2){
-            const a = a0 + k, b = a + P; if (!filled[a] || !filled[b]) continue;
-            for (const y of ys){ const va = gm[a * H2 + y], vb = gm[b * H2 + y + dy]; sa += va; sb += vb; saa += va * va; sbb += vb * vb; sab += va * vb; m++; }
-          }
-          if (m < ys.length * 4) continue;
-          const c = (sab - sa * sb / m) / Math.sqrt((saa - sa * sa / m) * (sbb - sb * sb / m) + 1e-9);
-          if (c > best) best = c;
+    const Ps = [], hi = Math.min(umax - umin - 3 * BL, pmax || Infinity);
+    for (let P = Math.round(this.minP); P <= hi; P += 3) Ps.push(P);
+    if (Ps.length < 3) return null;
+    return { BL, R, ys, umin, umax, Ps, i: 0, curve: [] };
+  }
+  // ressemblance pour une circonférence P : médiane des blocs (au plus 24, répartis sur le panorama)
+  pgCorr(vg, P){
+    const { H2, gm, filled } = this, { BL, R, ys, umin, umax } = vg, vals = [], starts = [];
+    for (let a0 = umin; a0 + BL + P <= umax; a0 += BL) starts.push(a0);
+    const nb = Math.min(24, starts.length), pick = [];
+    for (let j = 0; j < nb; j++) pick.push(starts[Math.floor((j + .5) * starts.length / nb)]);
+    for (const a0 of pick){
+      let best = -2;
+      for (let dy = -R; dy <= R; dy += 2){
+        let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, m = 0;
+        for (let k = 0; k < BL; k += 2){
+          const a = a0 + k, b = a + P; if (!filled[a] || !filled[b]) continue;
+          for (const y of ys){ const va = gm[a * H2 + y], vb = gm[b * H2 + y + dy]; sa += va; sb += vb; saa += va * va; sbb += vb * vb; sab += va * vb; m++; }
         }
-        if (best > -2) vals.push(best);
+        if (m < ys.length * 4) continue;
+        const c = (sab - sa * sb / m) / Math.sqrt((saa - sa * sa / m) * (sbb - sb * sb / m) + 1e-9);
+        if (c > best) best = c;
       }
-      if (vals.length < 3) return -1;
-      vals.sort((p, q) => p - q); return vals[vals.length >> 1];
-    };
-    const curve = [];
-    for (let P = Math.round(this.minP); P + 3 * BL <= umax - umin; P += 3) curve.push({ P, c: corr(P) });
+      if (best > -2) vals.push(best);
+    }
+    vg.cost = (pick.length || 1) * (2 * R / 2 + 1) * (BL / 2) * ys.length;
+    if (vals.length < 3) return -1;
+    vals.sort((p, q) => p - q); return vals[vals.length >> 1];
+  }
+  // avance le calcul ; renvoie true quand toutes les circonférences ont été comparées
+  pgStep(vg, budget){
+    while (vg.i < vg.Ps.length && budget > 0){ const P = vg.Ps[vg.i++]; vg.curve.push({ P, c: this.pgCorr(vg, P) }); budget -= vg.cost; }
+    return vg.i >= vg.Ps.length;
+  }
+  pgEnd(vg){
+    const curve = vg.curve;
     if (curve.length < 3) return null;
     const top = curve.reduce((m, v) => v.c > m.c ? v : m);
     // le plus petit pic proche du meilleur : un tour, pas deux (2P ressemble autant que P)
     let pk = top;
     for (let i = 1; i < curve.length - 1; i++){ const v = curve[i]; if (v.c >= top.c - .04 && v.c >= curve[i - 1].c && v.c >= curve[i + 1].c){ pk = v; break; } }
     let P = pk.P, c = pk.c;
-    for (const q of [P - 2, P - 1, P + 1, P + 2]){ const cq = corr(q); if (cq > c){ c = cq; P = q; } }
+    for (const q of [P - 2, P - 1, P + 1, P + 2]){ const cq = this.pgCorr(vg, q); if (cq > c){ c = cq; P = q; } }
     return { P, c };
   }
 
