@@ -355,7 +355,9 @@ class ScanEngine{
     // Vue dans deux tours au moins, par des images correctes, et jamais nette localement : c'est le contenu (jonction de
     // l'étiquette, trait), pas du flou, qui ne se répète pas au même endroit à chaque tour. Vidéo du socle v2 : 8 colonnes
     // à Q local 0,2–0,9 dans trois tours, images à 0,5–0,6 × la référence ; le scan ne finissait jamais.
-    for (let k = 0; k < P; k++) if (!ok[k] && seen[k] >= 2 && qmax[k] >= .55 * this.refQ) ok[k] = 1;
+    // v1.79 : vue dans trois tours, toujours un peu molle : c'est l'étiquette (Invitrogen au texte vertical, rabat transparent
+    // et brillant : 51 colonnes à Q 0,6–0,85 pour une référence de 1,5, dans les trois tours ; le scan ne finissait jamais)
+    for (let k = 0; k < P; k++) if (!ok[k] && ((seen[k] >= 2 && qmax[k] >= .55 * this.refQ) || (seen[k] >= 3 && qmax[k] >= .4 * this.refQ))) ok[k] = 1;
     let n = 0, ns = 0, gap = 0, run = 0;
     for (let k = 0; k < P; k++){ n += ok[k]; ns += seen[k] ? 1 : 0; }
     if (n < P) for (let i = 0; i < 2 * P; i++){ if (ok[i % P]) run = 0; else if (++run > gap) gap = run; }
@@ -445,7 +447,7 @@ class ScanEngine{
     const BL = 32, RX = 10, RY = 16, ys = [];
     for (let y = RY + 2; y < H2 - RY - 2; y += 2) ys.push(y);
     const match = (ua, ub) => {   // (dx, dy) tel que la colonne ub + k + dx, ligne y + dy ≈ la colonne ua + k, ligne y
-      let bestC = -2, bx = 0, by = 0;
+      let bestC = -2, bx = 0, by = 0, ga = 1, gb = 0;
       for (let dx = -RX; dx <= RX; dx++) for (let dy = -RY; dy <= RY; dy += 2){
         let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0, m = 0;
         for (let k = 0; k < BL; k += 2){
@@ -454,9 +456,12 @@ class ScanEngine{
         }
         if (m < ys.length * 10) continue;
         const c = (sab - sa * sb / m) / Math.sqrt((saa - sa * sa / m) * (sbb - sb * sb / m) + 1e-9);
-        if (c > bestC){ bestC = c; bx = dx; by = dy; }
+        // v1.79 : gain et décalage qui ramènent la copie à la luminosité du bloc remplacé (va ≈ ga × vb + gb)
+        if (c > bestC){ bestC = c; bx = dx; by = dy; const vb2 = sbb - sb * sb / m; ga = vb2 > 1 ? (sab - sa * sb / m) / vb2 : 1; gb = (sa - ga * sb) / m; }
       }
-      return bestC > .3 ? { dx: bx, dy: 2 * by } : null;
+      // gain borné : un bloc presque blanc donne une pente instable ; sans recalage fiable, pas de correction
+      if (!(ga >= .7 && ga <= 1.4)){ ga = 1; gb = 0; }
+      return bestC > .3 ? { dx: bx, dy: 2 * by, ga, gb } : null;
     };
     const stat = u0 => { let g = 0, f = 0; for (let k = 0; k < BL; k++){ const u = u0 + k; if (!has(u)) continue; f++; if (this.good(u)) g++; } return { g, f }; };
     const blocks = [], carry = {};   // carry[j] : dernier recalage connu du tour j par rapport au panorama suivi
@@ -486,9 +491,12 @@ class ScanEngine{
       const u0 = bk.u + bk.off.dx + k % BL; let u = u0;
       for (let d = 1; !has(u) && d <= 8; d++) u = has(u0 - d) ? u0 - d : u0 + d;   // petit trou : colonne voisine
       if (!has(u)) continue;
+      // v1.79 : un bloc pris dans un autre tour est ramené à la luminosité du panorama suivi (l'ombre des doigts, la
+      // lumière qui change d'un tour à l'autre faisaient des bandes plus sombres ou plus claires dans l'étiquette)
+      const ga = bk.off.ga || 1, gb = bk.off.gb || 0;
       for (let y = 0; y < H; y++){
         const sy = Math.min(H - 1, Math.max(0, y + bk.off.dy)), o = (sy * CAP + u) * 4, d = (y * len + k) * 4;
-        img.data[d] = mos[o]; img.data[d + 1] = mos[o + 1]; img.data[d + 2] = mos[o + 2]; img.data[d + 3] = 255;
+        img.data[d] = ga * mos[o] + gb; img.data[d + 1] = ga * mos[o + 1] + gb; img.data[d + 2] = ga * mos[o + 2] + gb; img.data[d + 3] = 255;
       }
     }
     canvas.getContext('2d').putImageData(img, 0, 0);

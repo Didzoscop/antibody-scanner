@@ -1062,6 +1062,22 @@ Mesuré sur l'export de toutes les équipes (zip du 18/12, 371 fioles ; images c
   elle gardait l'ancienne taille et passait sous les boutons. La largeur de la boîte est surveillée (ResizeObserver + resize),
   la boîte est redessinée ; place de la barre de défilement réservée (`scrollbar-gutter`) pour que la mesure ne change pas.
 
+### v1.79 (18/12/2026) : étiquettes au texte vertical, vidéo de l'utilisateur
+Sauvegardes du moteur avant ces essais : tags git `stitch-v1.77` (avant le 18/12) et `stitch-v1.78`.
+Vidéo `test/local/v1218.mp4` (lien vers le fichier de l'utilisateur, 4K 60 i/s, 2 min, pas dans le dépôt) : 6 fioles,
+1–16 s, 22–34, 40–52, 58–70, 79–91, 106–118 ; les 1re, 2e et 4e sont des Invitrogen au texte vertical. Cadre
+`roi=0.447,0.235,0.048,0.375`. Banc d'essai `test/local/bench.html?eng=/engine.js` (ou `eng=/test/local/engine_base.js`,
+copie du moteur sauvegardé) : `run(t0, t1, roi, fps, nom, vidéo)` rejoue un morceau image par image, sonde du rayon comprise,
+et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
+- **Fin du scan** (`coverage`) : colonne vue dans trois tours, toujours un peu molle (Q de l'image ≥ 0,4 × la référence) =
+  contenu, pas flou. Fiole 2 : 51 colonnes à Q 0,6–0,85 (référence 1,5) dans les trois tours, rabat transparent et brillant ;
+  le scan ne finissait jamais (Stop obligatoire). Avant 5/6 fioles finies seules, après 6/6, mêmes tours et largeurs.
+- **Luminosité** (`result`) : un bloc pris dans un autre tour est ramené à la luminosité du bloc remplacé (gain et décalage
+  tirés du recalage, gain borné à 0,7–1,4). Les raies du rabat brillant (fiole 1 : ~55 colonnes plus sombres, reflets qui
+  changent d'une image à l'autre) viennent de l'étiquette elle-même : pas corrigeables proprement.
+- Bandes plus larges (moins de raccords) : pas fait. Chaque image ne donne que les ~1–2 colonnes les plus au centre, mais
+  elles sont recalées sur le panorama ; les défauts visibles venaient des reflets et de la fin du scan, pas des raccords.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**
