@@ -1116,6 +1116,8 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - « cFluor532 » tapé à la main (Cytek RC-00293, absent du registre) : aucun canal, la règle cFluor exigeait la lettre du
   laser (B, V, R, YG, BYG, UV). Nouvelle règle (`reader.js`) : sans lettre, on prend le seul cFluor du tableau qui a ce
   numéro (532 → cFluor B532, B2, Blue 488) ; plusieurs possibles (515, 570, 610, 670, 745, 780) → rien, comme avant.
+- **Retirée en v1.84** à la demande de l'utilisateur : la fiole portait bien « B532 », c'était une erreur de saisie. Un
+  fluorochrome doit être écrit exactement ; l'app ne devine pas la lettre du laser.
 
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
