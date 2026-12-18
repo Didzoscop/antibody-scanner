@@ -275,6 +275,9 @@ function reactivityOf(text){
   for (const tok of m[1].split(/[\s\/&,-]+/).filter(Boolean)){ const sp = (SPECIES.find(([re]) => re.test(tok)) || [])[1]; if (sp && !out.includes(sp)) out.push(sp); }
   return out.join('/');
 }
+// réactifs qui ne sont pas des anticorps : pas de clone sur l'étiquette ni dans le registre (v1.80)
+const NOAB = /\bs[tf]rep?t?[ae]?\s?-?\s?av[il1]d[il1]?n\b/i;
+const noClone = m => /^streptavidin$/i.test(String(m || '').trim());
 function parseText(raw){
   // ™ ® © ° glissés dans les noms (« APC-Cy™7 » lu au lieu de APC-Cy7)
   const text = raw.replace(/\r/g, '').replace(/[™®©°]/g, ''), one = text.replace(/\n/g, ' '), f = {};
@@ -307,6 +310,9 @@ function parseText(raw){
     else if (v && /\b(and|&)$|[\/,]$/.test(clean(m[2])) && lines[i + 1]) v = clean(m[2]).replace(/[\s,]+$/, '') + ' ' + marker(lines[i + 1]);   // « Ly-6G and » + « Ly-6C »
     f.marker = v.trim();
   }
+  // v1.80 : streptavidine (« BUV395 Streptavidin » chez BD, « PE Streptavidin » chez BioLegend) : pas d'« anti- », une seule
+  // majuscule, donc aucun marqueur trouvé et la fiole partait en relecture. Lecture tolérante (Streptavidln, Strepavidin).
+  if (!f.marker && NOAB.test(one)) f.marker = 'Streptavidin';
   // « Isotype: Armenian Hamster IgG » décrit l'isotype de l'anticorps, ce n'est pas un contrôle isotypique
   if (!f.marker && /isotype\s*(control|ctrl)/i.test(one)) f.marker = 'Isotype control';
   if (!f.marker && (m = one.match(/\bCD\s?\d{1,3}[a-z]?\b/i))) f.marker = m[0].replace(/\s/, '').toUpperCase();
@@ -386,5 +392,5 @@ async function readLabel(canvas, extra = [], onStep = () => {}){
 // Nom de fluorochrome normalisé, depuis n'importe quel texte (« Alexa Fluor(R) 647 », « A647 », « APC/Cyanine7 »,
 // « Brilliant Violet 510 »…) : sert à comparer avec les fiches d'Antibody Registry (verify.js)
 const fluorOf = txt => fluorMatch(canonF(txt));
-window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, reactivityOf, setFluors, get tableSize(){ return TABLE.length; } };
+window.LabelReader = { readLabel, parseText, parseGS1, parseCode, scanCode, prepare, fluorOf, reactivityOf, setFluors, noClone, get tableSize(){ return TABLE.length; } };
 })();

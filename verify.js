@@ -121,7 +121,9 @@ function judge(f, items, keep = {}){
     const fix = {}, want = { marker: best.marker === true ? regName(it) : '', clone: regClone, fluor: best.regF || '', maker: best.vendor === true ? it.vendor || '' : '' };
     for (const [k, v] of Object.entries(want)) if (v && f[k] && v !== f[k] && !keep[k]) fix[k] = v;
     // v1.43 : les 4 champs lus concordent tous (avant correction) → la fiole peut être approuvée seule (autoOk)
-    const exact = ['marker', 'fluor', 'cat', 'clone'].every(k => best[k] === true);
+    // v1.80 : streptavidine : pas de clone à comparer (ni lu ni au registre), les trois autres suffisent
+    const cloneOk = best.clone === true || (LabelReader.noClone(f.marker) && !regClone && !f.clone);
+    const exact = ['marker', 'fluor', 'cat'].every(k => best[k] === true) && cloneOk;
     return { state: 'confirmed', n: best.n, ref, exact, m: { marker: best.marker, fluor: best.fluor, cat: best.cat, clone: best.clone }, ...(Object.keys(fix).length ? { fix } : {}) };
   }
   const reasons = [];
@@ -230,6 +232,14 @@ async function run(){
     // l'inventaire après une mise à jour : avant, 10 fioles toutes les 20 s)
     // v1.78 : la fiole ouverte en relecture aussi (rvRec), pour que ses corrections soient revérifiées tout de suite
     const open = typeof viewing !== 'undefined' && viewing ? viewing.id : typeof rvRec !== 'undefined' && rvRec ? rvRec.id : null;
+    // v1.80 : streptavidine lue avant la v1.80 (marqueur vide, ou rempli par le registre) : marqueur repris du texte déjà
+    // lu, puis revérifiée (pas de clone à attendre). Une seule tentative par fiole, jamais sur un champ tapé à la main.
+    for (const r of (await DB.allRaw()).filter(r => r.fields && r.ocr && !r.saTried && r.type !== 'else' && !keepOf(r).marker && (!r.fields.marker || (r.conf || {}).marker === 'registry'))){
+      if (LabelReader.parseText(r.ocr).marker !== 'Streptavidin') continue;
+      r.saTried = true; r.fields.marker = 'Streptavidin'; (r.conf = r.conf || {}).marker = 'unsure';
+      if (r.autofix) delete r.autofix.marker; if (r.verify) r.verify.ver = 0;
+      r.updatedAt = Date.now(); await DB.putRaw(r); shown(r, ['marker']);
+    }
     const queue = (await DB.allRaw()).filter(r => needs(r) && !waiting(r)).sort((a, b) => (b.id === open) - (a.id === open));
     if (queue.length > 25) setTimeout(soon, 2000);
     for (const r0 of queue.slice(0, 25)){

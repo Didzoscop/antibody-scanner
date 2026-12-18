@@ -804,6 +804,8 @@ window.Inventory = {
   },
   dropPick(){ moveSel = null; renderRegister(); },
   home(){ moveSel = null; moveSess = null; $('movePad').classList.add('hidden'); tab = 'boxes'; openBox = null; markTab('boxes'); }, restore, consumeScan, setReminder, setReminders, clearReminders, bellOf, remIndex, remTag, paintRemBtn, refreshBell,
+  // v1.80 : vue de l'inventaire (onglet, boîte ouverte), gardée pendant un rescan pour y revenir ensuite
+  view(){ return { tab, openBox }; }, setView(v){ if (!v) return; tab = v.tab; openBox = v.openBox; markTab(tab); },
   get tab(){ return tab; }, setTab, get openBoxId(){ return tab === 'boxes' ? openBox : null; },
   exportData: () => ({ reminders: reminders() }),
   importData(d){ if (d && d.reminders) store.set('reminders', { ...d.reminders, ...reminders() }); refreshBell(); }

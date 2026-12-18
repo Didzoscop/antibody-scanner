@@ -1078,6 +1078,16 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - Bandes plus larges (moins de raccords) : pas fait. Chaque image ne donne que les ~1–2 colonnes les plus au centre, mais
   elles sont recalées sur le panorama ; les défauts visibles venaient des reflets et de la fin du scan, pas des raccords.
 
+### v1.80 (18/12/2026) : streptavidine, retour après un rescan
+- Streptavidine (« BUV395 Streptavidin » BD, « PE Streptavidin » BioLegend) : pas d'« anti- » et une seule majuscule, donc
+  aucun marqueur lu, puis rempli par le registre : toujours en relecture. `reader.js` : `NOAB` (lecture tolérante,
+  Streptavldin, Strepavidin) donne le marqueur `Streptavidin`. Pas de clone sur ces réactifs : `LabelReader.noClone`,
+  `judge` compte la fiole `exact` sans clone si ni l'étiquette ni le registre n'en ont, `autoOk` n'exige pas le clone.
+  Un anticorps sans clone lu reste en relecture. Les fioles déjà scannées sont reprises une fois depuis `r.ocr`
+  (`saTried`), jamais sur un champ tapé à la main.
+- Rescan : `openSheet('sheetRegister')` rouvrait toujours la liste des boîtes. `rescanFrom` garde les pages ouvertes,
+  l'onglet et la boîte (`Inventory.view/setView`) et le défilement ; `backFromRescan` y revient, rescan fini ou annulé.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**

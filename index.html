@@ -1487,12 +1487,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.79"></script>
-<script src="engine.js?v=1.79"></script>
-<script src="reader.js?v=1.79"></script>
+<script src="mascot.js?v=1.80"></script>
+<script src="engine.js?v=1.80"></script>
+<script src="reader.js?v=1.80"></script>
 <script>
 'use strict';
-const VERSION = 'v1.79';
+const VERSION = 'v1.80';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2149,7 +2149,7 @@ const autoOk = r => {
   // v1.78 : un champ lu « avec doute » qui concorde avec le registre ne fait plus partir en relecture (ni le lot incertain) :
   // sur 44 fioles vérifiées à la main dont les 4 champs concordaient, 31 avaient un champ incertain, et tout était juste,
   // lots compris (13 lots incertains, 0 erreur). Restent en relecture : champ pas lu, rempli ou corrigé par le registre, différent.
-  return AUTO_K.every(k => f[k] && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
+  return AUTO_K.every(k => (k === 'clone' && !f.clone && window.LabelReader && LabelReader.noClone(f.marker) && !(c.clone === 'registry')) || f[k] && !(fx[k] && !fx[k].ren) && !(c[k] === 'registry' && !(fx[k] && fx[k].ren)));
 };
 // approuvée : par la personne (Checked) ou seule ; plus de « ? » (champs incertains) nulle part
 const settled = r => isChecked(r) || autoOk(r);
@@ -2264,6 +2264,9 @@ $('btnRescan').onclick = async () => {
   rescanFirst = !viewing.blob;
   rescanId = viewing.id; const name = rescanFirst ? (label(viewing) || t('newEntry')) + (viewing.box && viewing.pos ? ' — ' + whereOf(viewing) : '')
     : (label(viewing) || fmtDate(viewing.date)) + (viewing.todo ? ' — ' + whereOf(viewing) : '');
+  // v1.80 : page d'où on part (inventaire sur une boîte, liste de rappels…) : on y revient après le rescan, au même défilement
+  const pages = [...document.querySelectorAll('.regpage.open')].map(p => p.id), list = $('regList');
+  rescanFrom = { pages, view: window.Inventory ? Inventory.view() : null, scroll: list ? list.scrollTop : 0 };
   await closeFiche(); closeSheets();
   if (state === 'idle') await enterScan();
   // on scanne tout de suite cette fiole (pas de choix Batch / Box) ; elle garde sa boîte et sa case (v0.80)
@@ -2271,7 +2274,18 @@ $('btnRescan').onclick = async () => {
   rescanWhat = name; setStatus(t(rescanFirst ? 'firstBig' : 'rescanBig'), name); showRescanTag();
   toast(t(rescanFirst ? 'firstOn' : 'rescanOn', { s: name }));
 };
-let rescanWhat = '', rescanned = null, rescanFirst = false;
+let rescanWhat = '', rescanned = null, rescanFirst = false, rescanFrom = null;
+// retour là où on était avant le rescan (fini ou annulé) ; sans page notée : l'inventaire, comme avant
+async function backFromRescan(){
+  const from = rescanFrom; rescanFrom = null;
+  if (!from || !from.pages.length){ openSheet('sheetRegister'); return; }
+  for (const id of from.pages){ $(id).classList.add('open'); }
+  if (from.pages.includes('sheetRegister')){
+    if (window.Inventory) Inventory.setView(from.view);
+    await renderRegister(); if (window.Sync) Sync.syncNow();
+    const list = $('regList'); if (list) requestAnimationFrame(() => { list.scrollTop = from.scroll; });
+  }
+}
 // bandeau « Rescan : … » sur l'écran de scan, tant qu'un rescan attend ; annulé dès qu'on quitte ou qu'on arrête (v1.02)
 function showRescanTag(){ $('rescanTag').classList.toggle('hidden', rescanId === null); $('rescanTag').textContent = rescanId === null ? '' : t(rescanFirst ? 'firstTag' : 'rescanTag', { s: rescanWhat }); }
 // v1.45 : annulé sans bruit, le scan suivant devenait une nouvelle fiole sans emplacement : on le dit
@@ -3042,6 +3056,7 @@ async function enterScan(){
   drawRoi(); setState('zone'); loop();
 }
 function leaveScan(){
+  const back = rescanId !== null && rescanFrom;   // v1.80 : rescan annulé (Retour) : on revient aussi d'où on venait
   cancelRescan();
   document.body.classList.remove('scanning');
   Boxes.stop();
@@ -3050,6 +3065,7 @@ function leaveScan(){
   try { screen.orientation?.unlock?.(); } catch (e){}
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $('scan').classList.add('hidden'); $('home').classList.remove('hidden'); renderRegister();
+  if (back) backFromRescan(); else rescanFrom = null;
 }
 $('btnStart').onclick = enterScan;
 $('btnBack').onclick = leaveScan;
@@ -3341,7 +3357,7 @@ async function saveScan(canvas, junction, opt = {}){
   catch (e){ toast(t('saveFail') + e.message); }
   // rescan fini : retour à l'inventaire, sur la fiche de la fiole (la lecture s'y affiche quand elle arrive)
   if (rescanned !== null){
-    const rid = rescanned; rescanned = null; rescanWhat = ''; leaveScan(); openSheet('sheetRegister');
+    const rid = rescanned; rescanned = null; rescanWhat = ''; const from = rescanFrom; leaveScan(); rescanFrom = from; await backFromRescan();
     const rec = await DB.get(rid); if (rec) openScan(rec, rec.blob ? URL.createObjectURL(rec.blob) : '');
     return;
   }
@@ -3415,13 +3431,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.79"></script>
-<script src="inventory.js?v=1.79"></script>
-<script src="sync.js?v=1.79"></script>
-<script src="verify.js?v=1.79"></script>
-<script src="citations.js?v=1.79"></script>
-<script src="reorg.js?v=1.79"></script>
-<script src="fill.js?v=1.79"></script>
-<script src="boxlabel.js?v=1.79"></script>
+<script src="boxes.js?v=1.80"></script>
+<script src="inventory.js?v=1.80"></script>
+<script src="sync.js?v=1.80"></script>
+<script src="verify.js?v=1.80"></script>
+<script src="citations.js?v=1.80"></script>
+<script src="reorg.js?v=1.80"></script>
+<script src="fill.js?v=1.80"></script>
+<script src="boxlabel.js?v=1.80"></script>
 </body>
 </html>
