@@ -1112,6 +1112,11 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - Clone (rappel v1.81) : la fiole « Clone corrigé par le registre, 53-6 → 53-6.7 » est approuvée seule en v1.81 ; le
   téléphone avait encore l'ancienne version (pas de rechargement pendant un scan, `verReload`).
 
+### v1.83 (18/12/2026) : cFluor sans lettre de laser
+- « cFluor532 » tapé à la main (Cytek RC-00293, absent du registre) : aucun canal, la règle cFluor exigeait la lettre du
+  laser (B, V, R, YG, BYG, UV). Nouvelle règle (`reader.js`) : sans lettre, on prend le seul cFluor du tableau qui a ce
+  numéro (532 → cFluor B532, B2, Blue 488) ; plusieurs possibles (515, 570, 610, 670, 745, 780) → rien, comme avant.
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**

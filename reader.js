@@ -209,6 +209,8 @@ const FLUOR = [
   [/\bStar\s?Bright\s*(UltraViolet|Violet|Blue|Yellow|Red)\s*(\d{3})/i, m => 'StarBright ' + m[1][0].toUpperCase() + m[1].slice(1) + ' ' + m[2]],
   [/\bNova\s?Fluor\s*(Blue|Yellow|Red)\s*(\d{3})/i, m => 'NovaFluor ' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() + ' ' + m[2]],
   [/\bcFluor\s?(BYG|UV|YG|B|V|R)\s?(\d{3})/i, m => 'cFluor ' + m[1].toUpperCase() + m[2]],
+  // v1.83 : « cFluor532 », lettre du laser omise (Cytek, RC-00293) : prise dans le tableau si un seul cFluor a ce numéro
+  [/\bcFluor\s?-?\s?(\d{3})(?!\d)/i, m => { const c = TABLE.map(x => x[1]).filter(n => new RegExp('^cFluor [A-Z]+' + m[1] + '$', 'i').test(n)); return c.length === 1 ? c[0] : ''; }],
   [/\bVio\s?(Blue|Green)\b/i, m => 'Vio' + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase()], [/\bKrome\s*Orange/i, () => 'Krome Orange'],
   [/\bBiotin/i, () => 'Biotin'], [/Purified/i, () => 'Purified (unconjugated)'], [/\bDAPI\b/i, () => 'DAPI'], [/7-?AAD/i, () => '7-AAD']
 ];
