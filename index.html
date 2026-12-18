@@ -1490,12 +1490,12 @@ dialog.choose .col{display:flex;flex-direction:column;gap:.6rem;padding:0 var(--
 <div class="toast" id="toast" role="status"></div>
 <div class="rotate" id="rotate"><div class="phone" aria-hidden="true"></div><p data-i18n="rotate"></p></div>
 
-<script src="mascot.js?v=1.81"></script>
-<script src="engine.js?v=1.81"></script>
-<script src="reader.js?v=1.81"></script>
+<script src="mascot.js?v=1.82"></script>
+<script src="engine.js?v=1.82"></script>
+<script src="reader.js?v=1.82"></script>
 <script>
 'use strict';
-const VERSION = 'v1.81';
+const VERSION = 'v1.82';
 // Plusieurs onglets ou fenêtres de l'app partagent la même copie locale : une ancienne version restée ouverte défaisait
 // le travail de la nouvelle (incident v0.66 : des fioles disparaissaient toutes les 30 s). La version la plus récente
 // s'annonce (localStorage « abs-live ») ; une plus ancienne ne synchronise plus et se recharge.
@@ -2917,6 +2917,15 @@ const VIRTUAL_CAM = /dual|triple|double|virtu/i;
    (images floues). Pas de réglage possible (iPhone / Safari n'expose pas la mise au point) : on passe. */
 let focusLocked = false;
 function canFocus(){ const c = track && track.getCapabilities ? track.getCapabilities() : {}; return (c.focusMode || []).some(m => m === 'manual' || m === 'single-shot'); }
+/* v1.82 : distance de mise au point retenue d'une série à l'autre (et après un rechargement), par caméra. Le socle est
+   fixe : la bonne distance est la même pour toutes les fioles. Chaque mise au point automatique est notée (5 dernières) ;
+   on applique la médiane : un essai raté (gant dans le champ, fiole pas encore en place) ne l'emporte plus, alors qu'avant
+   il valait pour toute la série (dernière rangée d'une boîte floue). Réglée à la main (curseur Focus) : elle remplace tout.
+   À chaque fiole, la caméra est revérifiée : revenue en autofocus ou à une autre distance → la distance est réappliquée. */
+let focusD = null;
+const focusKey = () => 'focusHist:' + ((track && track.getSettings().deviceId) || '');
+const medianOf = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
+async function setFocusD(d){ focusD = d; try { await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: d }] }); } catch (e){} }
 async function lockFocus(){
   const c = track.getCapabilities(), modes = c.focusMode || [];
   try {
@@ -2926,14 +2935,22 @@ async function lockFocus(){
   await new Promise(r => setTimeout(r, 1500));   // le temps que l'autofocus trouve la fiole
   try {
     const d = track.getSettings().focusDistance;
-    if (modes.includes('manual') && d != null) await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: d }] });
+    if (modes.includes('manual') && d != null){
+      const h = [...store.get(focusKey(), []), d].slice(-5); store.set(focusKey(), h);
+      await setFocusD(h.length >= 3 ? medianOf(h) : d);
+    }
     else if (modes.includes('single-shot')) await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
   } catch (e){}
   focusLocked = true;
 }
+async function keepFocus(){
+  if (focusD == null || !track) return;
+  const s = track.getSettings();
+  if (s.focusMode !== 'manual' || s.focusDistance == null || Math.abs(s.focusDistance - focusD) > 1e-3) await setFocusD(focusD);
+}
 // fiole posée : mise au point la première fois de la série, puis scan
 async function beginVial(){
-  if (focusLocked || !track || !canFocus()){ startEngine(); return; }
+  if (focusLocked || !track || !canFocus()){ if (focusLocked) keepFocus(); startEngine(); return; }
   setState('focus');
   await lockFocus();
   if (state !== 'focus') return;   // série arrêtée entre-temps
@@ -2964,7 +2981,7 @@ async function startSource(){
     }
   }
   video.removeAttribute('src'); video.srcObject = stream; await video.play();
-  track = stream.getVideoTracks()[0]; buildCamControls(); focusLocked = false;
+  track = stream.getVideoTracks()[0]; buildCamControls(); focusLocked = false; focusD = null;
   await listLenses();
 }
 function stopSource(){
@@ -3005,7 +3022,8 @@ function buildCamControls(){
     const d = document.createElement('div'); d.className = 'field';
     d.innerHTML = `<label><span>${label}</span> <span></span></label><input type="range" min="${c.min}" max="${c.max}" step="${c.step || (c.max - c.min) / 100}" value="${set[key] ?? c.min}">`;
     const inp = d.querySelector('input'), out = d.querySelector('span+span'), show = () => { out.textContent = fmt(+inp.value); fillRange(inp); };
-    inp.oninput = () => { show(); apply(modeKey ? { [modeKey]: 'manual', [key]: +inp.value } : { [key]: +inp.value }); };
+    inp.oninput = () => { show(); apply(modeKey ? { [modeKey]: 'manual', [key]: +inp.value } : { [key]: +inp.value });
+      if (key === 'focusDistance'){ focusD = +inp.value; store.set(focusKey(), [focusD]); focusLocked = true; } };   // v1.82 : réglage à la main retenu
     show(); box.appendChild(d); return inp;
   };
   const exp = slider('exposureTime', t('exposure'), v => (v / 10).toFixed(1) + ' ms', 'exposureMode'); // unités de 100 µs
@@ -3438,13 +3456,13 @@ function stepFile(ts){
   video.currentTime = ts;
 }
 </script>
-<script src="boxes.js?v=1.81"></script>
-<script src="inventory.js?v=1.81"></script>
-<script src="sync.js?v=1.81"></script>
-<script src="verify.js?v=1.81"></script>
-<script src="citations.js?v=1.81"></script>
-<script src="reorg.js?v=1.81"></script>
-<script src="fill.js?v=1.81"></script>
-<script src="boxlabel.js?v=1.81"></script>
+<script src="boxes.js?v=1.82"></script>
+<script src="inventory.js?v=1.82"></script>
+<script src="sync.js?v=1.82"></script>
+<script src="verify.js?v=1.82"></script>
+<script src="citations.js?v=1.82"></script>
+<script src="reorg.js?v=1.82"></script>
+<script src="fill.js?v=1.82"></script>
+<script src="boxlabel.js?v=1.82"></script>
 </body>
 </html>

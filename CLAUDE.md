@@ -1103,6 +1103,15 @@ et affiche l'étiquette ; permet de comparer deux moteurs sur les mêmes images.
 - **Messages pendant le scan** : phrases courtes, et une seule ligne (`body[data-st=scan]`) : le cadre ne change plus de
   hauteur quand le conseil change.
 
+### v1.82 (18/12/2026) : distance de mise au point retenue
+- Dernière rangée d'une boîte toute floue : la mise au point se refaisait à la 1re fiole de chaque série (Stop, rescan,
+  rechargement pour une mise à jour) et un essai raté valait pour toute la série. Maintenant chaque mise au point auto est
+  notée par caméra (`focusHist:<deviceId>`, 5 dernières) et la médiane est appliquée (dès 3 essais) ; le curseur Focus
+  remplace l'historique. `keepFocus` revérifie à chaque fiole (caméra revenue en autofocus ou à une autre distance →
+  réappliquée). Sans mode manuel (iPhone), rien ne change.
+- Clone (rappel v1.81) : la fiole « Clone corrigé par le registre, 53-6 → 53-6.7 » est approuvée seule en v1.81 ; le
+  téléphone avait encore l'ancienne version (pas de rechargement pendant un scan, `verReload`).
+
 ## Détection du socle (index.html, `detect` + `gainFit`)
 
 Grille de 12 × N cases grises comparée au fond mémorisé (socle vide), **après correction de la luminosité générale**
